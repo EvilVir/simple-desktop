@@ -75,3 +75,5 @@ A surface effect is one module; the base (`src/shared/highlightEffectPaint.js`) 
 - `src/taskbar/taskbarAppItemFactory.js:TaskbarAppItemFactory._buildHighlightLayers` creates the highlight and attention actors. `TaskbarAppItemFactory._connectButtonSignals` sends Magnify clone releases through `_queueActivation`, and `destroy` cancels any pending activations.
 
 - `src/taskbar/taskbarController.js:TaskbarController` constructor calls `_createLayout`, `_createEntryModelsAndAppearance`, `_createOverlays`, `_createDragControllers`, `_createItemInteractions`, `_createItemFactory` and `_createHoverAnimationController` in this order; input is wired after the models, appearance and overlays it calls into.
+
+- `src/taskbar/windowPreviewController.js:WindowPreviewController.show` builds the menu, then `_connectMenuInteraction` (hover, scroll and motion of the popup) and `_openPreview` (open, place, stack). `_createWindowPreview` leaves the close button, overlay or in-card, to `_addCloseButton`.

@@ -959,6 +959,16 @@ export class WindowPreviewController {
         this._setPreviewItem(item);
         this._setHoverItem(item);
 
+        this._connectMenuInteraction(menu, item, button, scrollPreviews);
+
+        this._openPreview(menu, item, monitor, blur);
+        if (!item._taskbarAppFolderPopupActor)
+            this._setHoverAnimationPreviewLock(item, () => this._pointerIsInsideBox(menu));
+        this._startPointerTrail();
+        this._watchUndrawn(item, windows);
+    }
+
+    _connectMenuInteraction(menu, item, button, scrollPreviews) {
         menu.actor.connect('notify::hover', actor => {
             if (this._previewItem !== item)
                 return;
@@ -1011,7 +1021,9 @@ export class WindowPreviewController {
                 button._taskbarPreviewMenu === menu)
                 this.scheduleClose();
         });
+    }
 
+    _openPreview(menu, item, monitor, blur) {
         const animation = this._settings.get_string(ANIMATION_KEY);
         openPopupMenu(menu, animation === 'default');
         if (menu._taskbarPreviewOffset)
@@ -1032,10 +1044,6 @@ export class WindowPreviewController {
             this._stackPreview(menu, item);
             this._queueAnchorFollow();
         }
-        if (!item._taskbarAppFolderPopupActor)
-            this._setHoverAnimationPreviewLock(item, () => this._pointerIsInsideBox(menu));
-        this._startPointerTrail();
-        this._watchUndrawn(item, windows);
     }
 
     hide(animate = false) {
@@ -2079,6 +2087,18 @@ export class WindowPreviewController {
             }
         });
 
+        this._addCloseButton(preview, window, enhanced, menuActor);
+
+        // The blur of the highlight is added beside the preview, which in
+        // the box of previews would take a place of its own and push the
+        // preview aside, so the preview gets a parent of its own.
+        const slot = new St.Widget({layout_manager: new Clutter.BinLayout()});
+        slot._taskbarPreviewWidth = previewWidth;
+        slot.add_child(preview);
+        return slot;
+    }
+
+    _addCloseButton(preview, window, enhanced, menuActor) {
         if (this._settings.get_boolean(WINDOW_CLOSE_BUTTON_KEYS.visible) && window.can_close()) {
             const corner = closeButtonCorner(this._settings, WINDOW_CLOSE_BUTTON_KEYS);
             const closeButton = new St.Button({
@@ -2165,13 +2185,5 @@ export class WindowPreviewController {
                 preview.add_child(closeButtonBin);
             }
         }
-
-        // The blur of the highlight is added beside the preview, which in
-        // the box of previews would take a place of its own and push the
-        // preview aside, so the preview gets a parent of its own.
-        const slot = new St.Widget({layout_manager: new Clutter.BinLayout()});
-        slot._taskbarPreviewWidth = previewWidth;
-        slot.add_child(preview);
-        return slot;
     }
 }
