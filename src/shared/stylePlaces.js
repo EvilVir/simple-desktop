@@ -551,15 +551,20 @@ export function placeHasDirection(place) {
     return place.entries.some(([, field]) => field === 'direction');
 }
 
-// Places whose Background off keeps the theme surface: bars, popups and
-// their containers, titles, and content whose background is the element
-// itself (indicators, badges, folder tiles, the search box).
-const THEME_SURFACE_PLACES = /Popup$|^popups$|^(taskbar|dock)(Touched)?$|Title(?:Hover|Pressed|Attention)?$|^(preview|altTab)Miniature|^indicator|^notificationBadges$|^startMenu(FooterBar|Heading|Search)|^folderIcon$|^(systemButtons|systemSliders|clockWidgets|clockNotifications)$/;
+// Places whose Background off keeps the theme surface: content whose
+// background is the element itself (indicators, badges, folder tiles,
+// the system menu sliders and the Shell menu widgets), and
+// titles and window miniatures, which draw no theme background, so a style
+// there would only lose the text and shadow they take from their card
+// (windowThumbnailStyle.js:syncTitleStyle).
+const THEME_SURFACE_PLACES = /Title(?:Hover|Pressed|Attention)?$|^(preview|altTab)Miniature|^indicator|^notificationBadges$|^folderIcon$|^(systemButtons|systemSliders|clockWidgets|clockNotifications)$/;
 
 // The style a place draws. In a state the user styled, Background off draws
 // no background rather than the theme's, so the theme look shows only in a
-// state without a style. Border off already draws none. A style that holds
-// only options (an animation, a spark) leaves the look untouched.
+// state without a style: bars, popups, buttons, items and cards alike turn
+// transparent, with no blur behind them. Border off already draws
+// none. A style that holds only options (an animation, a spark) leaves the
+// look untouched.
 export function drawnPlaceStyle(placeId, style) {
     if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId) ||
         isOptionsOnlyStyle(style))

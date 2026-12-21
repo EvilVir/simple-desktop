@@ -620,6 +620,15 @@
       <summary>Attention spark color</summary>
       <description>Empty uses the attention border color</description>
     </key>
+    <key name="window-attention-spark-color-source" type="s">
+      <choices>
+        <choice value="custom"/>
+        <choice value="dominant"/>
+      </choices>
+      <default>'custom'</default>
+      <summary>Attention spark color source</summary>
+      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon</description>
+    </key>
     <key name="window-attention-spark-size" type="i">
       <range min="1" max="40"/>
       <default>5</default>
@@ -745,6 +754,15 @@
       <default>''</default>
       <summary>Attention spark color of folder popup applications</summary>
       <description>Empty uses the attention border color</description>
+    </key>
+    <key name="folder-item-attention-spark-color-source" type="s">
+      <choices>
+        <choice value="custom"/>
+        <choice value="dominant"/>
+      </choices>
+      <default>'custom'</default>
+      <summary>Attention spark color of folder popup applications source</summary>
+      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon</description>
     </key>
     <key name="folder-item-attention-spark-size" type="i">
       <range min="1" max="40"/>

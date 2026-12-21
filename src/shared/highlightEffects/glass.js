@@ -27,6 +27,12 @@ const DEFAULT_REFRACTION_WIDTH = 28;
 // a share in proportion at other widths: past half the side it bends the
 // whole surface, as a dome lens does.
 const BAND_SHARE = 0.4;
+// How far the rim bends at most at the default width, in framebuffer
+// pixels. A wider band bends further in proportion: along the circular
+// profile the bend falls off fast inward, so at 18 a band of 96 on a large
+// surface (a popup) moved what is behind by about 2 px halfway in and showed
+// it straight through. Narrower bands keep 18.
+const MAX_BEND = 18;
 
 const DECLARATIONS = `
     uniform float glass_bend;
@@ -114,11 +120,13 @@ export default Object.freeze({
 
     // In framebuffer pixels, from the smaller side of the shape. The
     // refraction width scales the share of the smaller side the band takes
-    // (0.4 at the default 28) and caps it.
+    // (0.4 at the default 28) and caps it, and past the default it raises
+    // the cap of the bend with it.
     metrics({side, blurRadius, options}) {
-        const bend = Math.min(Math.max(side * 0.28, 3), 18);
-        const blur = Math.min(blurRadius / 4, MAX_BLUR);
         const width = options.refractionWidth;
+        const bend = Math.min(Math.max(side * 0.28, 3),
+            MAX_BEND * Math.max(width / DEFAULT_REFRACTION_WIDTH, 1));
+        const blur = Math.min(blurRadius / 4, MAX_BLUR);
         const share = BAND_SHARE * width / DEFAULT_REFRACTION_WIDTH;
         const chroma = options.chromaticAberration / 100;
         return {

@@ -746,10 +746,10 @@ rounded.destroy();
 if (radii[0] !== 3 || radii[1] !== -1)
     throw new Error(`Corner radius keys gave ${radii}`);
 
-// A style that only gives corners leaves a popup unstyled otherwise, so it
-// keeps the look of its stylesheet. A button state with such a style is
-// styled: its Background off draws no background (stylePlaces.js:
-// drawnPlaceStyle).
+// A style that only gives corners still shows its Background off, so the
+// popup and the button state alike draw no background (stylePlaces.js:
+// drawnPlaceStyle; the user asked on 2026-12-21 that Background off be
+// transparent on popups too, where it kept the stylesheet look before).
 main.set_string('style-library', JSON.stringify({version: 2, sets: {round: {
     name: 'Round',
     styles: {'appPopups-popups-normal': {radius: 5}, 'appButtons-buttons-normal': {radius: 4}},
@@ -768,7 +768,7 @@ const popupLook = [
 cornered.destroy();
 main.reset('style-library');
 main.reset('style-assignments');
-if (JSON.stringify(popupLook) !== JSON.stringify([false, 5, true, 4]))
+if (JSON.stringify(popupLook) !== JSON.stringify([true, 5, true, 4]))
     throw new Error(`A style of corners only gave ${popupLook}`);
 
 // Padding works the same way, with the four sides in one key.
@@ -871,8 +871,10 @@ if (JSON.stringify(wideKeyLook) !== JSON.stringify([15, 70, '60 61 62 63', 60, 1
     throw new Error(`A wide style fed the keys ${wideKeyLook}`);
 
 // Shadows work the same way: a popup takes them from keys of its own, an
-// element from its element keys. A button state with shadows only is styled
-// (stylePlaces.js:drawnPlaceStyle), the tooltip popup is not.
+// element from its element keys. A button state and the tooltip popup with
+// shadows only are styled, so their Background off draws no background
+// (stylePlaces.js:drawnPlaceStyle; before 2026-12-21 the popup kept its
+// stylesheet look).
 if (Object.keys(POPUP_EFFECT_KEYS).some(id => !stylePlace(id)))
     throw new Error('Every popup shadow key needs a place');
 const shadow = {color: 'rgb(1,2,3)', transparency: 20, size: 6, offset: 2};
@@ -898,11 +900,12 @@ const shadedLook = [
     elementEffects(shaded, 'iconRestIdle').glow?.color.join(),
     elementEffects(shaded, 'iconRestIdle').iconShadow?.offset,
     elementEffects(shaded, 'iconRestIdle').shadow,
+    shaded.get_boolean('tooltip-style-override'),
 ];
 shaded.destroy();
 main.reset('style-library');
 main.reset('style-assignments');
-if (JSON.stringify(shadedLook) !== JSON.stringify([false, 0, 6, '', true, '1,2,3,0.8', 2, null]))
+if (JSON.stringify(shadedLook) !== JSON.stringify([false, 0, 6, '', true, '1,2,3,0.8', 2, null, true]))
     throw new Error(`A style of shadows only gave ${shadedLook}`);
 
 // A shadow has a solid outline (size) and a blur (spread); icons and text

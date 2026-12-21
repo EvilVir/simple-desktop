@@ -362,6 +362,29 @@ surface_effects() {
         return true;'
     python3 -I tests/shell/screenshots.py glass-chroma "$OUT_DIR/glass-chroma-default.png" "$OUT_DIR/glass-chroma-none.png" || exit 1
 
+    # A wide refraction band bends what is behind across the band, not only at
+    # its outer edge: on a surface as large as a folder popup, Refraction width
+    # 96 shifts the stripes behind it halfway into the band by several pixels.
+    # The bend stopped at 18 framebuffer px whatever the width, so the backdrop
+    # 48 px in moved about 2 px and showed straight through.
+    test "Check that a wide Glass refraction band bends what is behind across the band"
+    check "$(js surface_effects_15)"
+    sleep 0.5  # settle
+    check 'const state = global.testGlassBand;
+        const effect = state.layer.get_effect("simple-taskbar-glass-material");
+        return (!state.error && effect?.strength === 1 && effect.options.refractionWidth === 96) ||
+            JSON.stringify([state.error, effect?.strength, effect?.options]);'
+    screenshot glass-band-bent >/dev/null
+    check 'const state = global.testGlassBand;
+        state.module.syncHighlightEffect(state.layer, null);
+        return true;'
+    sleep 0.4  # frames
+    screenshot glass-band-plain >/dev/null
+    check 'global.testGlassBand.backdrop.destroy();
+        delete global.testGlassBand;
+        return true;'
+    python3 -I tests/shell/screenshots.py glass-band "$OUT_DIR/glass-band-bent.png" "$OUT_DIR/glass-band-plain.png" || exit 1
+
     # A flat, opaque surface makes the inner bevel and its reversal measurable.
     test "Check that Emboss reverses its inner lighting for the pressed look"
     check "$(js surface_effects_4)"
@@ -1035,6 +1058,49 @@ surface_effects() {
         return true;'
     python3 -I tests/shell/screenshots.py mica-wallpaper "$OUT_DIR/mica-wallpaper-none.png" "$OUT_DIR/mica-wallpaper-default.png" "$OUT_DIR/mica-wallpaper-strong.png" || exit 1
 
+    # Mica shows the wallpaper behind it, stripes here, and not a flat colour:
+    # sharp at Wallpaper blur 0, smooth at 24 and smoother at 48, and still
+    # there under the tint at the default options. The blurred wallpaper is
+    # drawn once, not in every paint.
+    test "Check that Mica shows the wallpaper behind it, blurred by its Wallpaper blur"
+    check "$(js surface_effects_16)"
+    wait_until 'const manager = Main.layoutManager._bgManagers[0];
+        const file = manager.backgroundActor.content.background._file;
+        return Boolean(global.testMicaBlur.show) && !manager._newBackgroundActor &&
+            file?.get_path() === global.testMicaBlur.path;'
+    for blur in 0 24 48; do
+        check "global.testMicaBlur.show({tintStrength: 100, wallpaperBlur: $blur}); return true;"
+        sleep 0.4  # frames
+        screenshot mica-blur-$blur >/dev/null
+    done
+    check 'global.testMicaBlur.show({}); return true;'
+    sleep 0.4  # frames
+    screenshot mica-blur-default >/dev/null
+    check 'global.testMicaBlur.show(null); return true;'
+    sleep 0.4  # frames
+    screenshot mica-blur-none >/dev/null
+    python3 -I tests/shell/screenshots.py mica-blur "$OUT_DIR"/mica-blur-{0,24,48,default,none}.png || exit 1
+    check 'const state = global.testMicaBlur;
+        state.show({});
+        state.draws = state.sources.wallpaperDrawCount();
+        return true;'
+    sleep 0.4  # frames
+    check 'const state = global.testMicaBlur;
+        state.paints = state.layer.get_effect("simple-taskbar-mica-material").paints;
+        state.layer.queue_redraw();
+        return true;'
+    sleep 0.4  # frames
+    check 'const state = global.testMicaBlur;
+        const draws = state.sources.wallpaperDrawCount() - state.draws;
+        const paints = state.layer.get_effect("simple-taskbar-mica-material").paints - state.paints;
+        state.show(null);
+        state.cover.destroy();
+        for (const [key, value] of state.background)
+            state.backgroundSettings.set_value(key, value);
+        imports.gi.Gio.File.new_for_path(state.path).delete(null);
+        delete global.testMicaBlur;
+        return (draws === 1 && paints > 0) || JSON.stringify([draws, paints]);'
+
     # Aurora rotates a conic colour gradient around the border using the base
     # clock, adds a soft inner glow controlled by Glow, and stops scheduling
     # frames once no Aurora layer is visible.
@@ -1072,4 +1138,37 @@ surface_effects() {
         delete global.testAurora;
         return gone;'
     python3 -I tests/shell/screenshots.py aurora "$OUT_DIR/aurora-t1.png" "$OUT_DIR/aurora-t2.png" "$OUT_DIR/aurora-glow0.png" || exit 1
+}
+
+background_off_surfaces() {
+    # A style that switches Background off draws no background, neither its
+    # own nor the theme one, and no blur: every bar and popup shows the
+    # striped backdrop through, with only its text, icons and borders on it.
+    test "Check that every surface whose style switches Background off draws no background"
+    toggle EnableExtension 1
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    wait_until 'return ext._core.taskbarController.getOrderedApplicationItems()
+        .some(item => item.mapped && item._taskbarApp?.get_n_windows() > 0);' 20
+    check_async "$(js background_off_surfaces_1)"
+    local surface entries errors
+    for surface in bar startMenu spotlight folderPopup tray overflow preview tooltip altTab dock; do
+        check_async "return await global.testBgOff.surfaces.$surface.show();"
+        sleep 0.3  # frames
+        screenshot "background-off-$surface" >/dev/null
+        check "global.testBgOff.surfaces.$surface.hide(); return true;"
+        sleep 0.4  # settle
+    done
+    entries=$(shell_eval 'Object.entries(global.testBgOff.boxes).map(([name, boxes]) => `${name}:${boxes}`).join(" ")')
+    entries=${entries#"(true, '\""}
+    entries=${entries%"\"')"}
+    echo "Surface boxes: $entries"
+    check 'return global.testBgOff.cleanUp();'
+    kill "$calculator"
+    wait "$calculator" 2>/dev/null || :
+    toggle DisableExtension 2
+    errors=$(extension_call "$UUID" GetExtensionErrors)
+    [[ $errors == '(@as [],)' ]] || { echo "Extension errors: $errors" >&2; exit 1; }
+    # shellcheck disable=SC2086
+    python3 -I tests/shell/screenshots.py background-off "$OUT_DIR" $entries || exit 1
 }

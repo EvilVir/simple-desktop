@@ -33,6 +33,7 @@ run_unit folder_popup_animations
 run_unit attention_animations
 run_unit attention_timing
 run_unit attention_style
+run_unit attention_spark_dominant
 run_unit folder_item_attention
 run_unit folder_member_neighbour
 run_unit hover_animation_menu
@@ -48,6 +49,7 @@ run_unit preferences_icon_overlays
 run_unit progress_geometry
 run_unit tooltip_and_start_menu_styles
 run_unit popup_styler_policies
+run_unit background_off_surfaces
 run_unit window_preview_styles surface_effects alt_tab_close
 run_unit app_grid_empty_click
 run_unit app_grid_scroll

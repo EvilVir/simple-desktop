@@ -25,6 +25,8 @@
 // - color: '' for the automatic color, else a color;
 // - plain-color: a color;
 // - source-color: a color, used while the boolean option followKey is off;
+// - color-source: like color, with the choices of the source of the color
+//   in the setting of its first relatedKeys entry (the Spark color);
 // - auto-int: automatic (the value of auto) or an integer from lower to
 //   upper;
 // - bool: on or off;
@@ -190,6 +192,7 @@ function validOption(option, value) {
         return value === option.auto ||
             (Number.isInteger(value) && value >= option.lower && value <= option.upper);
     case 'color':
+    case 'color-source':
         return value === '' || (typeof value === 'string' && COLOR_PATTERN.test(value));
     case 'plain-color':
     case 'source-color':
