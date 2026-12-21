@@ -13,7 +13,8 @@ import {readHighlightEffect} from './highlightEffects/index.js';
 const appStatePlaces = prefix => ['Rest', 'Hover', 'Pressed'].flatMap(pointer =>
     ['Idle', 'Running'].map(run => `${prefix}${pointer}${run}`));
 const pointerPlaces = prefix => ['Rest', 'Hover', 'Pressed'].map(pointer => `${prefix}${pointer}`);
-const highlightPlaces = id => [id, `${id}Hover`, `${id}Pressed`];
+// An application highlight in each state (stylePlaces.js:highlightPlaceIds).
+const highlightPlaces = id => [id, `${id}Hover`, `${id}Pressed`, `${id}FocusHover`];
 
 const SURFACE_EFFECT_PLACES = Object.freeze({
     // The bars and the popups, under their whole background.

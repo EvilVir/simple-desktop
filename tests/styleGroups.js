@@ -82,16 +82,20 @@ for (const groupId of ['windowPopups', 'altTab']) {
 // The Surface effect is a field of exactly these styles: the bars and the
 // popups of Alt-Tab, the Start menu (and Spotlight), the folders and the
 // tray, and every state of the app buttons, the other buttons, the folder
-// items, the window preview cards and the Alt-Tab cards.
+// items, the window preview cards and the Alt-Tab cards but Open, whose
+// button draws the effect of Hover (Start) or Active (panel buttons).
+// Open has no shape rows either: the button keeps the shape of that state.
 {
     const effectStyles = GROUP_STYLES.filter(({id}) => groupStyleFields(id).has('highlightEffect')).map(({id}) => id);
     const states = (part, ids) => ids.map(state => `${part}-${state}`);
     const expected = [
         'taskbar-bar-normal', 'dock-bar-normal',
-        ...states('appButtons-buttons', ['normal', 'running', 'hover', 'pressed', 'active', 'attention']),
+        ...states('appButtons-buttons', ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover',
+            'attention']),
         ...states('otherButtons-buttons', ['normal', 'hover', 'pressed', 'active']),
         'appPopups-popups-normal',
-        ...states('appPopups-items', ['normal', 'running', 'hover', 'pressed', 'active', 'attention']),
+        ...states('appPopups-items', ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover',
+            'attention']),
         'trayPopups-popups-normal', 'startMenu-popups-normal',
         ...states('windowPopups-cards', ['normal', 'hover', 'pressed', 'attention']),
         'altTab-popups-normal',
@@ -99,6 +103,11 @@ for (const groupId of ['windowPopups', 'altTab']) {
     ];
     if (JSON.stringify([...effectStyles].sort()) !== JSON.stringify([...expected].sort()))
         throw new Error(`The Surface effect is a field of ${JSON.stringify(effectStyles)}`);
+    const openShape = ['appButtons-buttons-open', 'otherButtons-buttons-open'].flatMap(id =>
+        ['radius', 'padding', 'margin', 'iconSize'].filter(field => groupStyleFields(id).has(field))
+            .map(field => `${id} ${field}`));
+    if (openShape.length)
+        throw new Error(`Open shows shape rows: ${openShape}`);
 }
 
 const window = openPreferences();
