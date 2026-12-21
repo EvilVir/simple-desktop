@@ -12,6 +12,17 @@ attention_animations() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+attention_timing() {
+    # With no interval the next play starts as the previous one ends, one at a
+    # time, and Animation None, whose play takes no time, ends the plays
+    # instead of restarting at once. Focus takes the mark and stops them.
+    test "Check that the Attention animation repeats back to back with no interval and stops on focus"
+    toggle EnableExtension 1
+    check_async "$(js attention_timing_1)" 20
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 attention_style() {
     # While its mark shows, an app button takes the text colour and the padding
     # of the Attention style, and gives them back when the mark goes.

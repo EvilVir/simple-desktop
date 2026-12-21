@@ -631,16 +631,16 @@
       <description>Move and zoom the highlight behind the icon, or the attention mark, together with the icon while the attention animation plays</description>
     </key>
     <key name="window-attention-repeat-count" type="i">
-      <range min="0" max="10"/>
+      <range min="0" max="50"/>
       <default>3</default>
       <summary>Window attention animation repeats</summary>
       <description>How many times the animation plays, or 0 to repeat until the window is focused</description>
     </key>
     <key name="window-attention-repeat-interval" type="i">
-      <range min="1" max="30"/>
+      <range min="0" max="30"/>
       <default>1</default>
       <summary>Window attention repeat interval</summary>
-      <description>Seconds between two plays of the animation</description>
+      <description>Seconds between two plays of the animation, 0 to play the next one right after the previous one ends</description>
     </key>
     <key name="window-attention-animation-speed" type="i">
       <range min="50" max="200"/>

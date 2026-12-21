@@ -29,6 +29,7 @@ load_helpers
 run_unit glass_hovered
 run_unit folder_popup_animations
 run_unit attention_animations
+run_unit attention_timing
 run_unit attention_style
 run_unit folder_item_attention
 run_unit folder_member_neighbour

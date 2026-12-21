@@ -13,6 +13,9 @@ import {addComboRow} from './preferencesWidgets.js';
 import {addCardSwitch, addIcon, expanderRows} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
 
+// The schema range of window-attention-repeat-count.
+const MAX_REPEAT_COUNT = 50;
+
 function addActionRow(rows, settings, connectSettings) {
     const row = addComboRow(rows, settings, {
         key: WINDOW_ATTENTION_SETTINGS.action,
@@ -50,9 +53,11 @@ function addAnimationRows(rows, settings, connectSettings) {
         title: _('Repeat'),
         tooltip: _('How many times the animation plays'),
         iconName: 'media-playlist-repeat-symbolic',
-        lower: 0,
-        upper: 10,
-        format: value => value === 0 ? _('Until Focused') : `${value}`,
+        lower: 1,
+        upper: MAX_REPEAT_COUNT,
+        // The right end plays until the window is focused, stored as 0.
+        endValue: 0,
+        format: value => value > MAX_REPEAT_COUNT ? _('∞ (until focused)') : `${value}`,
     });
     addAnimationSlider(animationRows, settings, connectSettings, {
         key: WINDOW_ATTENTION_SETTINGS.repeatInterval,
@@ -60,7 +65,7 @@ function addAnimationRows(rows, settings, connectSettings) {
         title: _('Interval Between Repeats'),
         tooltip: _('Seconds between two plays of the animation'),
         iconName: 'preferences-system-time-symbolic',
-        lower: 1,
+        lower: 0,
         upper: 30,
     });
     addAnimationSlider(animationRows, settings, connectSettings, {
