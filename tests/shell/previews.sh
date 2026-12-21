@@ -466,6 +466,7 @@ preview_heading() {
             await state.walk(s, s, owners);
             await state.walk(s, cross, owners);
             await state.settled();
+            owners.push(state.owner());
             return owners.at(-1) === "org.gnome.Calculator.desktop" || JSON.stringify(owners);'
     heading_eval "Moving along the bar onto a window-less icon" org.gnome.Nautilus.desktop \
         'const {s, cross} = state.path(editor, neighbour, false);
@@ -473,6 +474,7 @@ preview_heading() {
             await state.walk(s, s, owners);
             await state.walk(s, cross, owners);
             await state.settled();
+            owners.push(state.owner());
             return owners.at(-1) === null || JSON.stringify(owners);'
     # A folder icon on the bar shows no previews: crossing it on the way into the
     # preview holds the preview like any icon, while resting on it or moving
@@ -498,6 +500,7 @@ preview_heading() {
             await state.walk(s, s, owners);
             await state.walk(s, cross, owners);
             await state.settled();
+            owners.push(state.owner());
             return owners.at(-1) === null || JSON.stringify(owners);'
     check 'const state = global.testHeading;
         ext._core.windowPreviews.hide();
