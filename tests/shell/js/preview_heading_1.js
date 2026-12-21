@@ -67,6 +67,32 @@ ext => {
         await sleep(400);
         return shown() ? editor : null;
     };
+    // Resolves once the idles of the previews have run: a switch to an icon the
+    // pointer rests on shows its preview from a high-priority idle, which the
+    // 16 ms timer of the last step can overtake under load.
+    state.settled = () => new Promise(resolve => GLib.idle_add(GLib.PRIORITY_LOW, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    // Warm-up: hover each windowed icon once, so the first heading walk does not
+    // pay for the first build of its preview.
+    state.warm = async () => {
+        for (const id of ["org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop"]) {
+            previews().hide();
+            move([640, 360]);
+            await sleep(80);
+            const item = state.item(id);
+            const r = rect(item);
+            move([Math.round(centre(r, "x")), Math.round(centre(r, "y"))]);
+            for (let waited = 0; previews()._previewItem !== item && waited < 2000; waited += 50)
+                await sleep(50);
+            await sleep(400);
+        }
+        previews().hide();
+        move([640, 360]);
+        await sleep(200);
+        return true;
+    };
     // S lies on the editor next to the neighbour and T inside the box. When
     // heading, the line from S to T crosses the neighbour at C; otherwise C
     // lies on the neighbour level with S. `areas` gives the actors that take
@@ -102,12 +128,22 @@ ext => {
     };
     // Moves in steps of at most 8 px, 16 ms apart, and records the owner of
     // the preview after each step.
+    // The previews take a heading from motion at most 100 ms old, so a walk
+    // during which the Shell stalled (a step took over 60 ms or its motion was
+    // not seen yet when the next step came) says nothing: `stalled` marks it.
+    state.stalled = false;
     state.walk = async (from, to, owners) => {
         const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 8));
         for (let i = 1; i <= steps; i++) {
-            move([Math.round(from[0] + (to[0] - from[0]) * i / steps),
-                Math.round(from[1] + (to[1] - from[1]) * i / steps)]);
+            const point = [Math.round(from[0] + (to[0] - from[0]) * i / steps),
+                Math.round(from[1] + (to[1] - from[1]) * i / steps)];
+            const start = GLib.get_monotonic_time();
+            move(point);
             await sleep(16);
+            const seen = previews()._pointerTrail?.at(-1)?.point;
+            if (GLib.get_monotonic_time() - start > 60000 ||
+                !seen || Math.abs(seen[0] - point[0]) > 1 || Math.abs(seen[1] - point[1]) > 1)
+                state.stalled = true;
             owners.push(state.owner());
         }
     };

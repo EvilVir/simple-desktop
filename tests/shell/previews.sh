@@ -334,9 +334,27 @@ preview_heading() {
         sleep 0.1
     done
     check "$(js preview_heading_1)"
+    shell_eval 'global.testHeading.warm()' >/dev/null
+    sleep 1  # settle
+    # eval_unstalled <title> <script>: runs the script, an async function of
+    # the walk, and fails unless it answers true. A walk during which the Shell
+    # stalled (global.testHeading.stalled) proves nothing, so a failure after a
+    # stall runs it again, up to three more times; a failure after a walk that
+    # kept pace fails at once.
+    eval_unstalled() {
+        local result try
+        for ((try=0; try<4; try++)); do
+            shell_eval 'global.testHeading.stalled = false; true' >/dev/null
+            result=$(shell_eval "$2")
+            [[ $result == "(true, 'true')" ]] && break
+            [[ $(shell_eval 'global.testHeading.stalled') == "(true, 'true')" ]] || break
+            echo "$1: the Shell stalled, trying again: $result"
+        done
+        echo "$1: $result"
+        [[ $result == "(true, 'true')" ]] || { echo "Failed: $1" >&2; exit 1; }
+    }
     heading_eval() {
-        local result
-        result=$(shell_eval '(async () => {
+        eval_unstalled "$1" '(async () => {
             const state = global.testHeading;
             const editor = await state.open();
             if (!editor)
@@ -344,9 +362,7 @@ preview_heading() {
             const neighbour = state.item("'"$2"'");
             const areas = {};
             '"$3"'
-        })()')
-        echo "$1: $result"
-        [[ $result == "(true, 'true')" ]] || { echo "Failed: $1" >&2; exit 1; }
+        })()'
     }
     heading_across='const {s, cross, t, box, valid} = state.path(editor, neighbour, true, areas);
             if (!valid)
@@ -376,12 +392,17 @@ preview_heading() {
         ext._settings.reset("window-preview-offset");
         return true;'
     # The previews of folder popup members follow the same corridor.
-    result=$(shell_eval '(async () => {
+    eval_unstalled "Heading for the preview of a folder popup member" '(async () => {
         const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
         const state = global.testHeading;
         const taskbar = ext._core.taskbarController;
         const model = taskbar.getAppFolderModel();
         ext._core.windowPreviews.hide();
+        if (state.folder) {
+            taskbar._appFolderPopupController.close(false);
+            model.removeFolder(state.folder);
+            await state.sleep(300);
+        }
         ext._settings.set_string("app-folder-popup-appicon-hover-animation-type", "none");
         state.folder = model.createFolder("org.gnome.TextEditor.desktop", "org.gnome.Calculator.desktop");
         await state.sleep(800);
@@ -400,16 +421,29 @@ preview_heading() {
         const {item: neighbour, cell: neighbourCell} = member("org.gnome.Calculator.desktop");
         const areas = {editor: editorCell, neighbour: neighbourCell};
         const r = state.rect(editorCell);
-        state.move([Math.round((r.x1 + r.x2) / 2), Math.round((r.y1 + r.y2) / 2) + 1]);
-        await state.sleep(40);
-        state.move([Math.round((r.x1 + r.x2) / 2), Math.round((r.y1 + r.y2) / 2)]);
-        await state.sleep(700);
-        if (state.owner() !== "org.gnome.TextEditor.desktop" || !Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(editor._taskbarButton)?.box.mapped)
+        const openMember = async () => {
+            ext._core.windowPreviews.hide();
+            state.move([640, 360]);
+            await state.sleep(80);
+            state.move([Math.round((r.x1 + r.x2) / 2), Math.round((r.y1 + r.y2) / 2) + 1]);
+            await state.sleep(40);
+            state.move([Math.round((r.x1 + r.x2) / 2), Math.round((r.y1 + r.y2) / 2)]);
+            await state.sleep(700);
+            return state.owner() === "org.gnome.TextEditor.desktop" &&
+                ext._core.windowPreviews.previewMenu(editor._taskbarButton)?.box.mapped;
+        };
+        // A first walk through a popup builds what it needs, which under load
+        // stalls the pointer motion longer than a heading lasts, so the
+        // measured walk comes second.
+        if (!await openMember())
+            return `The preview of the editor member did not open: ${state.owner()}`;
+        const {s: ds, cross: dc, t: dt} = state.path(editor, neighbour, true, areas);
+        await state.walk(ds, dc, []);
+        await state.walk(dc, dt, []);
+        if (!await openMember())
             return `The preview of the editor member did not open: ${state.owner()}`;
         '"$heading_across"'
-    })()')
-    echo "Heading for the preview of a folder popup member: $result"
-    [[ $result == "(true, 'true')" ]] || { echo "Failed: Heading for the preview of a folder popup member" >&2; exit 1; }
+    })()'
     check 'const state = global.testHeading;
         ext._core.windowPreviews.hide();
         ext._core.taskbarController._appFolderPopupController.close(false);
@@ -431,12 +465,14 @@ preview_heading() {
             const owners = [];
             await state.walk(s, s, owners);
             await state.walk(s, cross, owners);
+            await state.settled();
             return owners.at(-1) === "org.gnome.Calculator.desktop" || JSON.stringify(owners);'
     heading_eval "Moving along the bar onto a window-less icon" org.gnome.Nautilus.desktop \
         'const {s, cross} = state.path(editor, neighbour, false);
             const owners = [];
             await state.walk(s, s, owners);
             await state.walk(s, cross, owners);
+            await state.settled();
             return owners.at(-1) === null || JSON.stringify(owners);'
     # A folder icon on the bar shows no previews: crossing it on the way into the
     # preview holds the preview like any icon, while resting on it or moving
@@ -461,6 +497,7 @@ preview_heading() {
             const owners = [];
             await state.walk(s, s, owners);
             await state.walk(s, cross, owners);
+            await state.settled();
             return owners.at(-1) === null || JSON.stringify(owners);'
     check 'const state = global.testHeading;
         ext._core.windowPreviews.hide();
