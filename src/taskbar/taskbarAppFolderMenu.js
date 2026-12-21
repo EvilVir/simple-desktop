@@ -29,6 +29,14 @@ function fallbackChoices() {
     ];
 }
 
+// The names the folder popup shows, each a check item after the layouts.
+function nameChoices() {
+    return [
+        {field: 'showAppNames', label: _('Show app names')},
+        {field: 'showFolderName', label: _('Show folder name')},
+    ];
+}
+
 function layoutChoices() {
     return [
         {value: '', label: _('Default')},
@@ -162,6 +170,16 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
                 this._model.setFolderLayout(this._folderId, value);
             }),
         }));
+        parts.layoutSubmenu.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        // A choice stores the opposite of what the popup shows now as the
+        // folder's own value.
+        parts.nameItems = nameChoices().map(({field, label}) => ({
+            field,
+            item: parts.layoutSubmenu.menu.addAction(label, () => {
+                this._model.setFolderPopupShows(this._folderId, field,
+                    !this._model.folderPopupShows(this._folderId, field));
+            }),
+        }));
 
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         menu.addAction(_('Remove Folder'), () => {
@@ -191,7 +209,7 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
     }
 
     open(animate) {
-        const {renameItem, renameEntryItem, styleItems, fallbackItems, layoutItems} =
+        const {renameItem, renameEntryItem, styleItems, fallbackItems, layoutItems, nameItems} =
             this._folderParts;
         renameItem.show();
         renameEntryItem.hide();
@@ -217,6 +235,11 @@ export class TaskbarAppFolderMenu extends PopupMenu.PopupMenu {
         );
         for (const {value, item} of layoutItems) {
             item.setOrnament(value === layout
+                ? PopupMenu.Ornament.CHECK
+                : PopupMenu.Ornament.HIDDEN);
+        }
+        for (const {field, item} of nameItems) {
+            item.setOrnament(this._model.folderPopupShows(this._folderId, field)
                 ? PopupMenu.Ornament.CHECK
                 : PopupMenu.Ornament.HIDDEN);
         }

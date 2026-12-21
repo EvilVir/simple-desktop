@@ -64,6 +64,13 @@ function folderLayout(settings, id) {
     );
 }
 
+// The folder's own choice for the names its popup shows: '' follows the
+// setting of the style.
+function folderNames(settings, id, field) {
+    const shown = readFolders(settings).find(folder => folder.id === id)?.[field];
+    return typeof shown === 'boolean' ? shown ? 'on' : 'off' : '';
+}
+
 function updateFolder(settings, id, change) {
     const values = settings.get_strv(APP_FOLDERS_KEY);
     const updated = values.map(value => {
@@ -236,6 +243,24 @@ class FolderListGroup {
             setValue: value => this._setFolderLayout(folder.id, value),
             addRow: layoutRow => row.add_row(layoutRow),
         }, connectRowSettings);
+        for (const [field, title] of [
+            ['showAppNames', _('Show app names')],
+            ['showFolderName', _('Show folder name')],
+        ]) {
+            addComboRow(null, this._settings, {
+                key: APP_FOLDERS_KEY,
+                title,
+                subtitle: _('Overrides the setting on the Appearance page'),
+                choices: [
+                    {value: '', label: _('Default')},
+                    {value: 'on', label: _('On')},
+                    {value: 'off', label: _('Off')},
+                ],
+                getValue: () => folderNames(this._settings, folder.id, field),
+                setValue: value => this._setFolderNames(folder.id, field, value),
+                addRow: namesRow => row.add_row(namesRow),
+            }, connectRowSettings);
+        }
         return row;
     }
 
@@ -298,6 +323,11 @@ class FolderListGroup {
     _setFolderLayout(id, layout) {
         updateFolder(this._settings, id, ({layout: _layout, ...folder}) =>
             layout ? {...folder, layout} : folder);
+    }
+
+    _setFolderNames(id, field, value) {
+        updateFolder(this._settings, id, ({[field]: _shown, ...folder}) =>
+            value ? {...folder, [field]: value === 'on'} : folder);
     }
 
     _removeFolder(id) {

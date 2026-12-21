@@ -46,3 +46,13 @@ grid_folder_spin() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+folder_popup_names() {
+    # A folder can show or hide the names in its popup on its own, chosen in
+    # the Popup layout submenu of its menu; other folders keep the style.
+    test "Check that the folder menu shows and hides the names of one folder popup"
+    toggle EnableExtension 1
+    check_async "$(js folder_popup_names_1)" 30
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
