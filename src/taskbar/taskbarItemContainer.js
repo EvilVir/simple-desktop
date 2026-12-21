@@ -82,6 +82,7 @@ class TaskbarItemContainer extends Dash.DashItemContainer {
         this._taskbarStateEffects = undefined;
         this._taskbarStateTextCss = undefined;
         this._taskbarAttentionShown = undefined;
+        this._taskbarAttentionStyled = undefined;
         this._taskbarAttentionTextCss = undefined;
         // taskbarWindowAttention.js
         this._taskbarAttentionHalo = undefined;

@@ -265,6 +265,30 @@ def folder_shadow(out, *entries):
         sys.exit(f'Folder icons without their shadow: {", ".join(failed)}')
 
 
+def attention_look(case, path, *points):
+    """A marked item at rest draws the Attention look, not the look of its
+    state below it: an own fill, border and round corners show, and an own
+    Background or Border off shows neither the green fill nor the yellow
+    border of the state."""
+    image = rgb(path)
+    fill, edge, corner = (image.getpixel((int(x), int(y))) for x, y in zip(points[::2], points[1::2]))
+    print(f'{case}: fill {fill}, edge {edge}, corner {corner}')
+    green, yellow, red, blue = (20, 160, 20), (230, 230, 20), (220, 20, 20), (20, 20, 220)
+    near = lambda pixel, color: channel_diff(pixel, color) < 40
+    wrong = []
+    if case.endswith('-own'):
+        wrong += [] if near(fill, red) else ['the fill is not the Attention red']
+        wrong += [] if near(edge, blue) else ['the border is not the Attention blue']
+        wrong += [f'the round corner shows {name}' for name, color in
+                  [('red', red), ('blue', blue), ('the state green', green), ('the state yellow', yellow)]
+                  if near(corner, color)]
+    else:
+        wrong += ['the state green fill shows'] if near(fill, green) else []
+        wrong += ['the state yellow border shows'] if near(edge, yellow) else []
+    if wrong:
+        sys.exit(f'{case}: {", ".join(wrong)}')
+
+
 CASES = {
     'glass-close-rim': glass_close_rim,
     'glass-chroma': glass_chroma,
@@ -280,6 +304,7 @@ CASES = {
     'aurora': aurora,
     'sharp-shadow': sharp_shadow,
     'folder-shadow': folder_shadow,
+    'attention-look': attention_look,
 }
 
 if __name__ == '__main__':

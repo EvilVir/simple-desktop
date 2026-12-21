@@ -33,6 +33,37 @@ attention_style() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+attention_look() {
+    # While its mark shows, an item at rest draws the look of the Attention
+    # style in place of the look of its state: an own fill, border and round
+    # corners, and nothing of the state for an own Background or Border off
+    # (also with the surface effect of Midnight Glass turned off). Application
+    # buttons, folder icons on the bar and folder popup items alike.
+    test "Check that a marked app button, folder icon and folder item draw the Attention look in place of their state"
+    toggle EnableExtension 1
+    check_async "$(js attention_look_1)"
+    local name points
+    for name in button-own button-off folder-off member-own member-off midnight-off; do
+        check_async "return await global.testAttentionLook.show(\"$name\");" 15
+        points=$(shell_eval 'global.testAttentionLook.points.fill.concat(global.testAttentionLook.points.edge,
+            global.testAttentionLook.points.corner).join(" ")')
+        [[ $points =~ ^\(true,\ \'\"([0-9\ ]+)\"\'\)$ ]] || { echo "No points: $points" >&2; exit 1; }
+        points=${BASH_REMATCH[1]}
+        sleep 0.3  # frames
+        screenshot "attention-look-$name" >/dev/null
+        [[ $name == midnight-off ]] ||
+            python3 -I tests/shell/screenshots.py attention-look "$name" "$OUT_DIR/attention-look-$name.png" \
+                $points || exit 1
+        # The state layer below the mark, and the surface effect on it, draw
+        # nothing.
+        check 'const layer = global.testAttentionLook.layer();
+            return layer.paint === 0 || JSON.stringify(layer);'
+    done
+    check_async 'return await global.testAttentionLook.finish();'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 hover_animation_menu() {
     test "Check that a hovered taskbar icon keeps its hover animation while its menu is open"
     toggle EnableExtension 1

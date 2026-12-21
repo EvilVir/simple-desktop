@@ -50,7 +50,7 @@ export function iconStylePlace(item, settings) {
     const place = focused
         ? pointer === 'Rest' ? highlight : highlightStatePlaceId(highlight, pointer.toLowerCase())
         : `${prefix}${pointer}${run}`;
-    return {place, focused};
+    return {place, focused, rest: pointer === 'Rest'};
 }
 
 export function iconSurfaceCss(surface, renderScale, painted = false) {

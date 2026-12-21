@@ -9,7 +9,9 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 import {highlightCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {IconDominantColorCache} from './iconDominantColor.js';
 import {TaskbarAppFolderIcon} from './taskbarAppFolderIcon.js';
-import {iconStateStylesAssigned, iconStylePlace, iconSurfaceCss} from './taskbarIconStyles.js';
+import {
+    FOLDER_ITEM_ATTENTION, iconStateStylesAssigned, iconStylePlace, iconSurfaceCss,
+} from './taskbarIconStyles.js';
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
@@ -585,27 +587,32 @@ export class TaskbarAppearanceController {
             }
         }
         const state = iconStylePlace(item, this._settings);
+        // At rest, an attention mark with a style of its own draws the look
+        // of the Attention state in place of the look of the state below it.
+        const attention = state.rest && !state.focused && this._attentionStyled(item);
         const stateFadeDuration = iconStateStylesAssigned(item, this._settings) ? HIGHLIGHT_FADE_DURATION : 0;
-        const surface = item._taskbarApp?._simpleTaskbarLocation
+        const surface = item._taskbarApp?._simpleTaskbarLocation || attention
             ? null : this.iconStateSurface(item, state.place);
-        const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration, state.place);
+        const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration, state.place,
+            attention);
         // The focused look comes from the highlight settings, which have no
         // blur mode, so the blur of its style is that of its layers.
         const focusedBlur = state.focused ? surface?.blur ?? null : null;
         for (const layer of item._taskbarHighlightLayers)
             item._taskbarHighlightBlur.setTargetOverride(layer, layer === target ? surface.blur : focusedBlur);
-        this._syncStateEffects(item, state.place);
+        this._syncStateEffects(item, state.place, attention);
         this._syncStateLabelStyle(item, (surface ? surfaceTextCss(surface) : '') +
             textShadowCss(item._taskbarStateEffects.textShadow));
-        if (!item._taskbarHighlightSuppressed)
+        if (!item._taskbarHighlightSuppressed && !attention)
             return;
 
         setHighlightLayerOpacity(item._taskbarHighlight, 0, false);
     }
 
     // The shadow and glow of the state go on the layer that draws the
-    // state, and show while it does; the icon takes the icon shadow.
-    _syncStateEffects(item, place) {
+    // state, and show while it does; the icon takes the icon shadow. A styled
+    // attention mark draws its own shadow and glow instead.
+    _syncStateEffects(item, place, attention = false) {
         const effects = item._taskbarApp?._simpleTaskbarLocation
             ? NO_EFFECTS
             : elementEffects(this._settings, place);
@@ -613,14 +620,14 @@ export class TaskbarAppearanceController {
         const target = item._taskbarHighlight;
         // The host of the layers paints them in the shape of the layer of the
         // state, so they show also while that layer is faded out at rest.
-        syncStyleEffects(item._taskbarHighlightHost, effects, target);
+        syncStyleEffects(item._taskbarHighlightHost, attention ? NO_EFFECTS : effects, target);
         if (item._taskbarIcon)
             syncContentShadows(item._taskbarIcon, {iconShadow: effects.iconShadow});
         if (item._taskbarIcon instanceof TaskbarAppFolderIcon)
             item._taskbarIcon.setIconShadow(effects.iconShadow);
     }
 
-    _syncHighlightLayers(item, surface, stateFadeDuration, place) {
+    _syncHighlightLayers(item, surface, stateFadeDuration, place, attention = false) {
         const windowsXpTheme = this._settings.get_boolean(
             'windows-xp-theme-enabled'
         );
@@ -629,22 +636,22 @@ export class TaskbarAppearanceController {
         const fade = highlightFades(settings, theme, stateFadeDuration);
         item._taskbarHighlightTheme = theme;
         // The look behind each application of a folder popup, below its
-        // highlight.
+        // highlight; a styled attention mark draws its own.
         if (item._taskbarAppFolderId) {
             const host = item._taskbarHighlightHost;
-            const cell = folderPopupCellSurface(this._settings);
+            const cell = attention ? null : folderPopupCellSurface(this._settings);
             const painted = syncSurfaceGradient(host, cell);
             host.set_style(folderPopupCellStyle(cell, this.highlightCornerRadius(item), painted));
         }
         item._taskbarHighlightTexture.visible = !surface?.custom;
         item._taskbarHighlightBorder.visible = !surface?.custom;
         // The surface effect of the state shows below its look, unless the
-        // hover or the focus highlight is hidden; the Windows XP theme
-        // draws none.
+        // hover or the focus highlight is hidden or a styled attention mark
+        // draws its own; the Windows XP theme draws none.
         const pointed = item.hover || item.has_style_pseudo_class('hover') || item._taskbarButton.pressed;
-        const hidden = pointed ? item._taskbarHoverHighlightHidden
+        const hidden = attention || (pointed ? item._taskbarHoverHighlightHidden
             : item._taskbarFocused && (item._taskbarFocusHighlightHidden ||
-                !settings.get_boolean(APP_HIGHLIGHT_SETTINGS.focusEnabled));
+                !settings.get_boolean(APP_HIGHLIGHT_SETTINGS.focusEnabled)));
         syncStateEffect(item._taskbarHighlight,
             windowsXpTheme || hidden ? null : stateSurfaceEffect(this._settings, place), {
                 fade,
@@ -1006,13 +1013,30 @@ export class TaskbarAppearanceController {
     }
 
     // The attention mark shows or hides: the button takes or leaves the
-    // padding of the Attention style.
+    // padding of the Attention style and, while the style draws a look, its
+    // look (syncHighlight). The mark syncs on each change of its style.
     syncAttentionShown(item, shown) {
-        if (Boolean(item._taskbarAttentionShown) === shown)
+        const styled = shown && this._attentionStyled(item, true);
+        if (Boolean(item._taskbarAttentionShown) === shown &&
+            Boolean(item._taskbarAttentionStyled) === styled)
             return;
 
         item._taskbarAttentionShown = shown;
+        item._taskbarAttentionStyled = styled;
         this.syncHighlight(item);
+    }
+
+    // Whether the attention mark of an item draws a style of its own, which
+    // taskbarWindowAttention.js:_syncHighlight takes from the folder items'
+    // Attention state for a folder member with one, else from that of the
+    // application buttons; without one it draws the theme highlight over the
+    // look of the state. The Windows XP theme keeps its buttons.
+    _attentionStyled(item, shown = item._taskbarAttentionShown) {
+        if (!shown || this._settings.get_boolean('windows-xp-theme-enabled'))
+            return false;
+
+        return (Boolean(item._taskbarAppFolderId) && elementStyleAssigned(this._settings, FOLDER_ITEM_ATTENTION)) ||
+            elementStyleAssigned(this._settings, ATTENTION_PLACE);
     }
 
     syncAttentionLabelStyle(item, surface) {
