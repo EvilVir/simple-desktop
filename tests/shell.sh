@@ -33,10 +33,13 @@ run_unit folder_popup_animations
 run_unit attention_animations
 run_unit attention_timing
 run_unit attention_style
+run_unit attention_look
+run_unit state_off_look
 run_unit attention_spark_dominant
 run_unit folder_item_attention
 run_unit folder_member_neighbour
 run_unit hover_animation_menu
+run_unit folder_popup_magnify
 run_unit grid_folder_spin
 run_unit folder_popup_names
 run_unit show_desktop_border
@@ -61,6 +64,8 @@ run_unit badge_and_icon_shadows preview_volume
 run_unit still_stage
 run_unit preview_heading
 run_unit undrawn_windows
+run_unit style_set_sizes
+run_unit style_set_round_trip
 run_unit preferences
 # Last, and outside a unit: it leaves the extension enabled for the Shell
 # shutdown that ends the session.

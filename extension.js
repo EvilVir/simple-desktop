@@ -108,7 +108,10 @@ export default class SimpleTaskbarExtension extends Extension {
             endPreview(styleSettings);
             styleSettings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
         }
-        this._styleSetCapture = new StyleSetCapture(styleSettings);
+        // The routed settings: a set carries the Dock and default panel
+        // settings of the child schemas too, and applySet resets each one
+        // the set left out.
+        this._styleSetCapture = new StyleSetCapture(this._settings);
         this._runStartupMigrations();
         this._enableWindowIntegrations();
         this._createPrimaryTaskbarCore();
