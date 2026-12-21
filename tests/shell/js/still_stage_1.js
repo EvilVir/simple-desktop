@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /* global Main */
-// Check that Midnight Glass leaves the stage still while nothing changes
+// Check that Dark Acrylic with Glass leaves the stage still while nothing changes
 ext => {
     const {Clutter, Cogl, Gio, GLib} = imports.gi;
     const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
@@ -25,9 +25,15 @@ ext => {
     state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 300);
     import(extension.dir.get_child("src/shared/styles.js").get_uri()).then(styles => {
         state.styles = styles;
-        const ref = styles.builtinSetRef("midnight");
+        // Dark Acrylic with Glass where it draws Acrylic, as the Midnight
+        // Glass set this check was made for drew it.
         const library = styles.parseLibrary(ext._settings.get_string("style-library"));
-        styles.applySet(ext._settings, ref, styles.librarySet(library, ref));
+        const set = styles.librarySet(library, styles.builtinSetRef("darkAcrylic"));
+        const glass = Object.fromEntries(Object.entries(set.styles).map(([id, style]) =>
+            [id, style.highlightEffect ? {...style, highlightEffect: {id: "liquid-glass"}} : style]));
+        const added = styles.addSet(library, {...set, name: "Dark Glass", styles: glass});
+        ext._settings.set_string("style-library", styles.serializeLibrary(added.library));
+        styles.applySet(ext._settings, added.ref, styles.librarySet(added.library, added.ref));
         state.applied = true;
     }).catch(error => {
         state.error = String(error);

@@ -22,7 +22,7 @@ await wait(100);
 const activate = title => find(navigation.visible_page,
     widget => widget instanceof Adw.ActionRow && !(widget instanceof Adw.ExpanderRow) && widget.title === title)
     .emit('activated');
-activate('Midnight Glass');
+activate('Dark Acrylic');
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');
 await wait(100);
@@ -32,7 +32,7 @@ await wait(100);
 const page = navigation.visible_page;
 const rowIn = (parent, title) => findAll(parent, widget => widget instanceof Adw.PreferencesRow &&
     widget.title === title)[0];
-const options = () => librarySet(parseLibrary(settings.get_string('style-library')), 'builtin:midnight')
+const options = () => librarySet(parseLibrary(settings.get_string('style-library')), 'builtin:darkAcrylic')
     .styles['appButtons-progress-normal'].options;
 
 // Show Progress Bars holds the height of the bar on the taskbar and in the

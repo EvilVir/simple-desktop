@@ -10,7 +10,7 @@ async ext => {
     const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
     new Gio.Settings({schema_id: "org.gnome.desktop.interface"}).set_boolean("enable-hot-corners", false);
     const styles = await import(extension.dir.get_child("src/shared/styles.js").get_uri());
-    const ref = styles.builtinSetRef("midnight");
+    const ref = styles.builtinSetRef("darkAcrylic");
     const library = styles.parseLibrary(ext._settings.get_string("style-library"));
     styles.applySet(ext._settings, ref, styles.librarySet(library, ref));
     Main.overview.hide();

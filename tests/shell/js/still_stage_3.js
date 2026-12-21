@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /* global Main */
-// Check that Midnight Glass leaves the stage still while nothing changes
+// Check that Dark Acrylic with Glass leaves the stage still while nothing changes
 ext => {
     const {Cogl, GLib} = imports.gi;
     const extension = Main.extensionManager.lookup("simple-taskbar@sultech");

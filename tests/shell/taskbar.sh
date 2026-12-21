@@ -647,7 +647,7 @@ badge_and_icon_shadows() {
     sleep 0.5  # settle
 
     # A folder icon shows the icon shadow of its state like an app icon, in
-    # every arrangement. With overlapping icons outlined (Midnight Glass: Fan),
+    # every arrangement. With overlapping icons outlined (Dark Acrylic: Fan),
     # the folder hides its icons and draws them as one picture on a drawing
     # area, which no icon-shadow rule reaches; the layer takes the shadow
     # around the whole picture (taskbarAppFolderIcon.js:setIconShadow).
