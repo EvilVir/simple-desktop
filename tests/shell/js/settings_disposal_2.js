@@ -10,7 +10,7 @@ async ext => {
     const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
     // A style set is written through settings objects made for that write.
     const styles = await import(extension.dir.get_child("src/shared/styles.js").get_uri());
-    const ref = styles.builtinSetRef("midnight");
+    const ref = styles.builtinSetRef("darkAcrylic");
     styles.applySet(ext._settings, ref, styles.librarySet(styles.parseLibrary(ext._settings.get_string("style-library")), ref));
     // A rebuild disables and enables the extension within Shell.
     const before = ext._settings;

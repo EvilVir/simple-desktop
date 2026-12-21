@@ -3,7 +3,7 @@
 // Check that Alt-Tab titles inherit their style state by state
 ext => {
     // globalThis.altTabTitleMatrix(look, ext) styles the titles of the set in use
-    // (none, or Midnight Glass) in each inheritance case, reads the title of
+    // (none, or Dark Acrylic) in each inheritance case, reads the title of
     // a card in each of its states and returns the cells that differ from
     // the expected resolution (an empty list when all match).
     const {GLib, Pango} = imports.gi;
@@ -48,11 +48,11 @@ ext => {
     // The cases: the title styles and, per state, the fields expected from
     // them over the theme (an unstyled title: those of the card).
     const cases = [
-        // Midnight Glass centres the text of resting cards. Pressed takes the
+        // Dark Acrylic centres the text of resting cards. Pressed takes the
         // alignment of Hover, which has none, and the Attention card here
         // has a style of its own without one.
         {name: "no title style", titles: {}, cards: true, expected: (state, look) => ({shadow: CARD_SHADOWS[state],
-            ...(look === "midnight" && state === "normal" ? {halign: 0.5} : {})})},
+            ...(look === "darkAcrylic" && state === "normal" ? {halign: 0.5} : {})})},
         {name: "normal styled, the others inherit it", titles: {normal: full}, cards: true,
             expected: () => FULL},
         {name: "hover with its own style, no inherit", titles: {normal: full, hover: green}, cards: true,
@@ -71,7 +71,7 @@ ext => {
         {name: "titles with only a text shadow or a shape", cards: true,
             titles: {normal: {textShadow: shadow(3)}, hover: {radius: 0}},
             expected: (state, look) => ({shadow: state === "hover" ? CARD_SHADOWS.hover : 3,
-                ...(look === "midnight" && state === "normal" ? {halign: 0.5} : {})})},
+                ...(look === "darkAcrylic" && state === "normal" ? {halign: 0.5} : {})})},
         {name: "theme text transparency", titles: {normal: {text: text(null, 50)}, hover: framed,
             attention: {...framed, inherit: ["text"]}},
         expected: state => (state === "hover" ? {} : {opacity: 128})},
@@ -83,8 +83,8 @@ ext => {
         const [styles, thumbnails, popupModule] = await Promise.all(["src/shared/styles.js",
             "src/windowSwitching/windowThumbnailStyle.js", "src/windowSwitching/gridAltTabPopup.js"].map(load));
         const library = styles.parseLibrary(settings.get_string("style-library"));
-        const base = look === "midnight"
-            ? styles.librarySet(library, styles.builtinSetRef("midnight")).styles : {};
+        const base = look === "darkAcrylic"
+            ? styles.librarySet(library, styles.builtinSetRef("darkAcrylic")).styles : {};
         const use = (titles, cards) => {
             const raw = JSON.parse(JSON.stringify(base));
             for (const [state, style] of Object.entries(titles))

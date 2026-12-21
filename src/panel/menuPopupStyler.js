@@ -25,17 +25,16 @@ import {defaultPopupStyle, popupPadding, resolvePopupStyle} from './popupSurface
 // styles the popups, and the blur is dropped while it blurs them; a popup
 // Blur My Shell does not reach passes important false and keepBlur. Without
 // a style a popup keeps its theme look, or takes the built-in look of its
-// scope keys with fallbackToDefault. keepThemeBackground is that of
-// resolvePopupStyle. paddingFallback is CSS appended while no style part
-// sets the padding.
+// scope keys with fallbackToDefault. A style with Background off draws no
+// background and no blur (stylePlaces.js:drawnPlaceStyle). paddingFallback
+// is CSS appended while no style part sets the padding.
 export function popupSurfaceStyle(settings, scope, light, actor, {
     important = blurMyShellStylesPopups(),
     keepBlur = false,
     fallbackToDefault = false,
-    keepThemeBackground = false,
     paddingFallback = '',
 } = {}) {
-    let resolved = resolvePopupStyle(settings, scope, light, {actor, important, keepThemeBackground});
+    let resolved = resolvePopupStyle(settings, scope, light, {actor, important});
     if (fallbackToDefault && !resolved.style)
         resolved = defaultPopupStyle(settings, scope, light, {actor, important});
     const css = (resolved.style ?? '') + resolved.shape;

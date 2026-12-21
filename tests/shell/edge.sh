@@ -160,8 +160,8 @@ edge_hover() {
 }
 
 edge_reach() {
-    # With a style margin, bar padding and Magnify hover animation (the Midnight
-    # Glass setup), every item kind still takes hover and clicks from monitor edge
+    # With a style margin, bar padding and Magnify hover animation (the Dark
+    # Acrylic setup), every item kind still takes hover and clicks from monitor edge
     # - 1 and across every pixel row between item and edge, including while Magnify
     # has lifted and stretched the icons and while moving along the edge from item
     # to item. Show desktop Extend to corner also works with margin and padding in

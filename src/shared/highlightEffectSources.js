@@ -6,11 +6,16 @@
 // background. Nothing here runs while no such effect is on a highlight.
 
 import Clutter from 'gi://Clutter';
+import Cogl from 'gi://Cogl';
+import GLib from 'gi://GLib';
 import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import Mtk from 'gi://Mtk';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+import {fragmentSnippet} from './fragmentSnippets.js';
+import {setUniforms} from './pipelineUniforms.js';
 
 // The effects that follow the pointer, told of each move through
 // pointerMoved(). The cursor tracker reports moves also while a popup holds
@@ -69,42 +74,192 @@ export function pointerDistance(actor) {
     return Math.hypot(dx, dy);
 }
 
-// The desktop background of each monitor, drawn into the effects that ask
-// for it: a background actor of our own at the bottom of the UI group,
-// transparent so it never shows, which shares the background of the
-// Shell's own (that one is unmapped in the overview). It lives while any
+// The desktop background of each monitor, for the effects that ask for it
+// (needs.wallpaper): a background actor of our own at the bottom of the UI
+// group, transparent so it never shows, which shares the background of the
+// Shell's own (that one is unmapped in the overview). It is drawn once into
+// a texture of the whole monitor at its framebuffer resolution, blurred as
+// the effects ask, and that texture is kept until the background or the
+// monitors change, so a paint only samples it: an effect sees the wallpaper
+// well past its own shape, the blur is the same in every paint, and
+// nothing draws the background again in each paint. It all lives while any
 // effect uses it.
 const wallpapers = new Map();
 const wallpaperUsers = new Set();
+// The largest standard deviation, in texels, the blur passes take; a wider
+// blur halves the texture first, as often as it needs.
+const MAX_PASS_SIGMA = 3;
+// How many wallpaper textures were drawn (for tests).
+let wallpaperDraws = 0;
+
+const BLUR_PASS = `
+    uniform vec2 wallpaper_step;
+    uniform float wallpaper_sigma;
+`;
+
+// One direction of a Gaussian blur of layer 0, wallpaper_step apart.
+const BLUR_PASS_BODY = `
+    vec2 uv = cogl_tex_coord0_in.st;
+    float reach = ceil(wallpaper_sigma * 3.0);
+    vec4 sum = vec4(0.0);
+    float weight = 0.0;
+    for (int i = -9; i <= 9; i++) {
+        float x = float(i);
+        if (abs(x) > reach)
+            continue;
+        float w = exp(-0.5 * x * x / (wallpaper_sigma * wallpaper_sigma));
+        sum += texture2D(cogl_sampler0, uv + wallpaper_step * x) * w;
+        weight += w;
+    }
+    cogl_color_out = sum / weight;
+`;
+
+function cogl() {
+    return (global.stage.context?.get_backend() ?? global.backend).get_cogl_context();
+}
+
+function newTarget(width, height) {
+    const texture = Cogl.Texture2D.new_with_size(cogl(), width, height);
+    const framebuffer = Cogl.Offscreen.new_with_texture(texture);
+    framebuffer.allocate();
+    framebuffer.orthographic(0, 0, width, height, -1, 100);
+    return {texture, framebuffer, width, height};
+}
+
+// A pass that draws texture over the whole of target, with a Gaussian
+// blur of sigma texels along step (uv) when sigma is given.
+function addPass(node, target, texture, blur = null) {
+    const pipeline = Cogl.Pipeline.new(cogl());
+    pipeline.set_layer_texture(0, texture);
+    pipeline.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
+    pipeline.set_layer_wrap_mode(0, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
+    pipeline.set_blend('RGBA = ADD (SRC_COLOR, 0)');
+    if (blur) {
+        pipeline.add_snippet(fragmentSnippet(BLUR_PASS, BLUR_PASS_BODY));
+        setUniforms(pipeline, {wallpaper_step: blur.step, wallpaper_sigma: [blur.sigma]});
+    }
+    const layer = Clutter.LayerNode.new_to_framebuffer(target.framebuffer, layerPipeline());
+    const pass = Clutter.PipelineNode.new(pipeline);
+    pass.add_texture_rectangle(new Clutter.ActorBox({x1: 0, y1: 0, x2: target.width, y2: target.height}),
+        0, 0, 1, 1);
+    layer.add_child(pass);
+    node.add_child(layer);
+}
+
+// The pipeline the layer nodes that draw into a texture take; they draw
+// nothing with it.
+let layerPipelineCache = null;
+
+function layerPipeline() {
+    layerPipelineCache ??= Cogl.Pipeline.new(cogl());
+    return layerPipelineCache;
+}
 
 function shellBackground(monitor) {
     return Main.layoutManager._bgManagers?.[monitor]?.backgroundActor?.content?.background ?? null;
 }
 
-function wallpaperActor(monitor) {
-    let actor = wallpapers.get(monitor);
+// Drops the textures of a monitor and redraws the effects that use them.
+function wallpaperChanged(entry) {
+    entry.textures.clear();
+    for (const user of wallpaperUsers)
+        user.queue_repaint();
+}
+
+function wallpaperEntry(monitor) {
+    let entry = wallpapers.get(monitor);
     const geometry = Main.layoutManager.monitors[monitor];
     const background = shellBackground(monitor);
     if (!geometry || !background)
         return null;
-    if (!actor) {
+    if (!entry) {
         const content = new Meta.BackgroundContent({meta_display: global.display, monitor});
-        actor = new Meta.BackgroundActor({
+        const actor = new Meta.BackgroundActor({
             meta_display: global.display, monitor, content, opacity: 0, reactive: false,
         });
         Main.layoutManager.uiGroup.insert_child_below(actor, null);
-        wallpapers.set(monitor, actor);
+        entry = {actor, textures: new Map(), geometry: null, manager: null};
+        wallpapers.set(monitor, entry);
+        // Shell shutdown destroys the UI group with it.
+        actor.connect('destroy', () => {
+            if (wallpapers.get(monitor) === entry)
+                wallpapers.delete(monitor);
+        });
     }
-    if (actor.content.background !== background)
+    const {actor} = entry;
+    // The Shell swaps its background actor when the wallpaper changes.
+    const manager = Main.layoutManager._bgManagers[monitor];
+    if (entry.manager !== manager) {
+        entry.manager?.disconnectObject(actor);
+        entry.manager = manager;
+        manager.connectObject('changed', () => wallpaperChanged(entry), actor);
+    }
+    if (actor.content.background !== background) {
+        actor.content.background?.disconnectObject?.(actor);
         actor.content.background = background;
-    actor.set_position(geometry.x, geometry.y);
-    actor.set_size(geometry.width, geometry.height);
-    return actor;
+        background.connectObject('changed', () => wallpaperChanged(entry), actor);
+        entry.textures.clear();
+    }
+    const {x, y, width, height} = geometry;
+    if (entry.geometry?.join() !== [x, y, width, height].join()) {
+        entry.geometry = [x, y, width, height];
+        actor.set_position(x, y);
+        actor.set_size(width, height);
+        entry.textures.clear();
+    }
+    return entry;
 }
 
+// Draws the background of a monitor into a texture of scale texels per
+// stage pixel and blurs it by blur texels (two standard deviations),
+// halving it first while the blur is wider than a pass takes.
+function drawWallpaper(node, entry, scale, blur) {
+    wallpaperDraws++;
+    const [x, y, width, height] = entry.geometry;
+    let target = newTarget(Math.max(Math.round(width * scale), 1), Math.max(Math.round(height * scale), 1));
+    const matrix = new Graphene.Matrix();
+    matrix.init_translate(new Graphene.Point3D({x: -x, y: -y, z: 0}));
+    matrix.scale(target.width / width, target.height / height, 1);
+    const transform = Clutter.TransformNode.new(matrix);
+    transform.add_child(Clutter.ActorNode.new(entry.actor, 255));
+    const layer = Clutter.LayerNode.new_to_framebuffer(target.framebuffer, layerPipeline());
+    layer.add_child(transform);
+    node.add_child(layer);
+    let sigma = blur / 2;
+    if (sigma < 0.5)
+        return target.texture;
+    while (sigma > MAX_PASS_SIGMA && Math.min(target.width, target.height) > 1) {
+        const half = newTarget(Math.ceil(target.width / 2), Math.ceil(target.height / 2));
+        addPass(node, half, target.texture);
+        target = half;
+        sigma /= 2;
+    }
+    const across = newTarget(target.width, target.height);
+    addPass(node, across, target.texture, {step: [1 / target.width, 0], sigma});
+    const down = newTarget(target.width, target.height);
+    addPass(node, down, across.texture, {step: [0, 1 / target.height], sigma});
+    return down.texture;
+}
+
+// A background actor has no allocation until the next layout and draws
+// nothing before it, so the effects paint again then.
+let repaintLater = 0;
+
+function repaintAfterLayout() {
+    repaintLater ||= global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+        repaintLater = 0;
+        for (const user of wallpaperUsers)
+            user.queue_repaint();
+        return GLib.SOURCE_REMOVE;
+    });
+}
+
+// The background actors are made as the first effect starts using them,
+// outside a paint, so they are laid out before it paints.
 export function useWallpaper(user, used) {
     if (used) {
         wallpaperUsers.add(user);
+        Main.layoutManager.monitors.forEach((monitor, index) => wallpaperEntry(index));
         return;
     }
     wallpaperUsers.delete(user);
@@ -113,7 +268,11 @@ export function useWallpaper(user, used) {
 }
 
 function clearWallpapers() {
-    for (const actor of wallpapers.values())
+    if (repaintLater)
+        global.compositor.get_laters().remove(repaintLater);
+    repaintLater = 0;
+    // Their signal connections go with them.
+    for (const {actor} of [...wallpapers.values()])
         actor.destroy();
     wallpapers.clear();
 }
@@ -123,24 +282,35 @@ export function wallpaperCount() {
     return wallpapers.size;
 }
 
-// Adds to node the drawing of the desktop background below a stage
-// rectangle (left, top, width, height) into framebuffer, whose size is
-// textureWidth by textureHeight. Returns false when there is no background.
-export function addWallpaperNodes(node, framebuffer, rect, textureWidth, textureHeight) {
+// How many wallpaper textures were drawn (for tests).
+export function wallpaperDrawCount() {
+    return wallpaperDraws;
+}
+
+// The desktop background of the monitor under a stage rectangle (left, top,
+// width, height), blurred by blur texels, in a texture of scale texels per
+// stage pixel: {texture, geometry: [x, y, width, height] of the monitor in
+// stage pixels}, or null when there is none. A texture not drawn yet is
+// drawn by nodes added to node, which paint before what follows them.
+export function wallpaperTexture(node, rect, scale, blur) {
     const [left, top, width, height] = rect;
     const monitor = global.display.get_monitor_index_for_rect(new Mtk.Rectangle({
         x: Math.floor(left), y: Math.floor(top), width: Math.max(Math.ceil(width), 1),
         height: Math.max(Math.ceil(height), 1)}));
-    const actor = monitor >= 0 ? wallpaperActor(monitor) : null;
-    if (!actor)
-        return false;
-    const matrix = new Graphene.Matrix();
-    matrix.init_translate(new Graphene.Point3D({x: -left, y: -top, z: 0}));
-    matrix.scale(textureWidth / width, textureHeight / height, 1);
-    const transform = Clutter.TransformNode.new(matrix);
-    node.add_child(transform);
-    transform.add_child(Clutter.ActorNode.new(actor, 255));
-    return true;
+    const entry = monitor >= 0 ? wallpaperEntry(monitor) : null;
+    if (!entry)
+        return null;
+    if (!entry.actor.has_allocation()) {
+        repaintAfterLayout();
+        return null;
+    }
+    const key = `${Math.round(scale * 100) / 100}:${blur}`;
+    let texture = entry.textures.get(key);
+    if (!texture) {
+        texture = drawWallpaper(node, entry, Math.round(scale * 100) / 100, blur);
+        entry.textures.set(key, texture);
+    }
+    return {texture, geometry: entry.geometry};
 }
 
 export function clearSources() {
@@ -148,4 +318,5 @@ export function clearSources() {
         followPointer(effect, false);
     wallpaperUsers.clear();
     clearWallpapers();
+    layerPipelineCache = null;
 }

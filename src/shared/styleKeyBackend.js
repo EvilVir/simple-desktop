@@ -166,8 +166,11 @@ export class StyleKeyBackend {
             for (const [key, field] of place.entries)
                 values.set(key, styleFieldValue(style, field, STYLE_KEY_DEFAULTS.get(key)[1], placeContext));
         }
+        // The bar draws its transparency from these keys, so a Background
+        // off reaches it as the full transparency of the drawn style.
         for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
-            const transparency = panelTransparencyValues(keys, styleOf(keys.place), styleOf(keys.touched),
+            const transparency = panelTransparencyValues(keys, drawnPlaceStyle(keys.place, styleOf(keys.place)),
+                drawnPlaceStyle(keys.touched, styleOf(keys.touched)),
                 touching(assignments, keys), {
                     enabled: STYLE_KEY_DEFAULTS.get(keys.enabled)[1],
                     level: STYLE_KEY_DEFAULTS.get(keys.level)[1],

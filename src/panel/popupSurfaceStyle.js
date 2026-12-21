@@ -3,7 +3,6 @@
 
 import {POPUP_RADIUS_KEY, popupRadiusKey} from '../shared/cornerRadius.js';
 import {paddingCss, POPUP_PADDING_KEY, popupPaddingKey, readPadding} from '../shared/stylePadding.js';
-import {plainStyleCss} from '../shared/plainStyle.js';
 import {NO_EFFECTS} from '../shared/elementStyle.js';
 import {popupEffectKey, readEffect, textShadowCss} from '../shared/styleEffects.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
@@ -119,7 +118,7 @@ export function resolvePopupStyle(settings, scope, light, options = {}) {
     return resolved;
 }
 
-function resolvePopupLook(settings, scope, light, {actor = null, important = false, keepThemeBackground = false} = {}) {
+function resolvePopupLook(settings, scope, light, {actor = null, important = false} = {}) {
     const shape = popupShapeCss(settings, scope, important, actor);
     const keys = popupStyleSurfaceKeys(settings, scope, light);
     if (!keys) {
@@ -128,18 +127,12 @@ function resolvePopupLook(settings, scope, light, {actor = null, important = fal
         return shape ? {...NO_POPUP_STYLE, shape} : NO_POPUP_STYLE;
     }
 
-    const surface = resolveSurface(settings, keys, {light});
-    if (keepThemeBackground && !surface.custom && scope && !followsOtherPopups(settings, scope)) {
-        if (actor)
-            syncSurfaceGradient(actor, null);
-        return {...NO_POPUP_STYLE, surface, style: plainStyleCss(surface) || null, shape};
-    }
-    return popupStyle(surface, important, {actor, borderWidth: true, shape});
+    return popupStyle(resolveSurface(settings, keys, {light}), important, {actor, borderWidth: true, shape});
 }
 
 // The built-in look of a popup that drew its style from its scope keys before
 // the global style existed: those keys at their defaults.
-export function defaultPopupStyle(settings, scope, light, {actor = null, important = false, keepThemeBackground = false} = {}) {
+export function defaultPopupStyle(settings, scope, light, {actor = null, important = false} = {}) {
     return popupStyle(
         resolveSurface(settingsDefaults(settings), popupScopeSurfaceKeys(scope), {light}),
         important,
