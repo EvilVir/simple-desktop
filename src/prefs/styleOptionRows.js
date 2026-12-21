@@ -104,6 +104,51 @@ const BUILT_IN_KINDS = {
             () => write(row.enable_expansion ? button.rgba.to_string() : automatic));
         return {row, show, parts: [[colorRow, [option.key]]]};
     },
+    // A color row with a source: off is the automatic color (empty, source
+    // Custom), on takes the color of the source the style picks, shown
+    // beside the color while it is Custom. The source is the setting of
+    // relatedKeys[0].
+    'color-source': (option, {title, shown, shownOf, write, writeAll}) => {
+        const sourceKey = option.relatedKeys[0].key;
+        const custom = option.choices[0][0];
+        const automatic = '';
+        const own = () => shown() !== automatic || shownOf(sourceKey) !== custom;
+        let lastSource = shownOf(sourceKey);
+        const row = switchFoldRow({title, enable_expansion: own()});
+        const button = colorButton(title, shown() || 'rgb(255,255,255)', color => write(color));
+        const colorRow = new Adw.ActionRow({title: _('Color')});
+        colorRow.add_suffix(button);
+        colorRow.activatable_widget = button;
+        const sourceRow = comboRow(_('Source'), option.choices, lastSource, source => {
+            lastSource = source;
+            colorRow.visible = source === custom;
+            writeAll({[sourceKey]: source, [option.key]: button.rgba.to_string()});
+        });
+        colorRow.visible = lastSource === custom;
+        row.add_row(sourceRow);
+        row.add_row(colorRow);
+        const show = value => {
+            if (value) {
+                const color = new Gdk.RGBA();
+                color.parse(value);
+                button.rgba = color;
+            }
+            const source = shownOf(sourceKey);
+            if (source !== custom || value)
+                lastSource = source;
+            selectChoice(sourceRow, option.choices, lastSource);
+            colorRow.visible = lastSource === custom;
+            row.enable_expansion = own();
+        };
+        row.connect('notify::enable-expansion', () => {
+            if (row.enable_expansion === own())
+                return;
+            writeAll(row.enable_expansion
+                ? {[option.key]: button.rgba.to_string(), [sourceKey]: lastSource}
+                : {[option.key]: automatic, [sourceKey]: custom});
+        });
+        return {row, show, parts: [[sourceRow, [sourceKey]], [colorRow, [option.key]]]};
+    },
     // The leftmost position is the automatic value.
     'auto-int': (option, {title, shown, write, connectSettings}) => {
         const slider = defaultSliderRow(title, shown(), write, connectSettings, {

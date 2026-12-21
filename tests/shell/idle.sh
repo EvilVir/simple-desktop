@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 still_stage() {
-    # With Midnight Glass a focused app button draws Glass over the blur of the
-    # bar. The Glass repair of partial redraws and the blur shapes' repair set
-    # each other off, so the stage was redrawn in every frame (135 frames in 3 s)
-    # while nothing changed. The repairs are now redrawn together and ignore the
-    # frames they cause (src/shared/partialRedrawRepair.js).
-    test "Check that Midnight Glass leaves the stage still while nothing changes"
+    # With Dark Acrylic drawing Glass (still_stage_1) a focused app button
+    # draws Glass over the blur of the bar. The Glass repair of partial
+    # redraws and the blur shapes' repair set each other off, so the stage was
+    # redrawn in every frame (135 frames in 3 s) while nothing changed. The
+    # repairs are now redrawn together and ignore the frames they cause
+    # (src/shared/partialRedrawRepair.js).
+    test "Check that Dark Acrylic with Glass leaves the stage still while nothing changes"
     toggle EnableExtension 1
     gnome-text-editor >/dev/null 2>&1 &
     editor=$!

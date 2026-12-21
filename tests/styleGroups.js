@@ -123,10 +123,10 @@ for (const [file, names, siblings] of stylesModules) {
 const settings = window._settings;
 const {applySet, librarySet, parseLibrary} = await import('../src/shared/styles.js');
 const library = () => parseLibrary(settings.get_string('style-library'));
-applySet(settings, 'builtin:midnight', librarySet(library(), 'builtin:midnight'));
+applySet(settings, 'builtin:darkAcrylic', librarySet(library(), 'builtin:darkAcrylic'));
 const assigned = () => settings.get_value('style-assignments').deepUnpack();
-if (assigned().iconRestRunning)
-    throw new Error('Midnight Glass should leave running app buttons alone');
+if (assigned().folderItemRestRunning)
+    throw new Error('Dark Acrylic should leave running folder items alone');
 
 // Edit a state the set in use has no style for yet.
 const navigation = window._stylesNavigation;
@@ -142,7 +142,7 @@ const section = title => {
     row.expanded = true;
     return row;
 };
-activate('Midnight Glass');
+activate('Dark Acrylic');
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');
 await wait(100);
@@ -159,6 +159,14 @@ selectPart('progress', 'buttons');
 await wait(100);
 if (sample())
     throw new Error('Switching away from Progress did not clear the desktop sample');
+// Dark Acrylic styles every state of the app buttons; it leaves running
+// folder items alone.
+navigation.pop();
+await wait(100);
+activate('Folder popups');
+await wait(100);
+selectPart('popups', 'items');
+await wait(100);
 find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'normal')
     .active_name = 'running';
 await wait(100);
@@ -168,18 +176,18 @@ await wait(100);
 // A state without a style shows the background it inherits from Normal;
 // turning its switch gives the state a background of its own.
 const {effectiveStyle} = await import('../src/shared/styleInheritance.js');
-const midnightNormal = effectiveStyle(librarySet(library(), 'builtin:midnight').styles, 'appButtons-buttons-normal');
-const hoverBackgroundOn = midnightNormal.background.source !== 'theme';
+const darkNormal = effectiveStyle(librarySet(library(), 'builtin:darkAcrylic').styles, 'appPopups-items-normal');
+const hoverBackgroundOn = (darkNormal?.background.source ?? 'theme') !== 'theme';
 const ownBackground = find(colours, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Background');
 if (!ownBackground?._enableSwitch || ownBackground.enable_expansion !== hoverBackgroundOn ||
     !ownBackground._styleInherit?.inherited())
     throw new Error('The background of a state without a style does not show the one it inherits');
 ownBackground.enable_expansion = !hoverBackgroundOn;
 await wait(400);
-const pressed = 'builtin:midnight/appButtons-buttons-running';
-if (assigned().iconRestRunning !== pressed || assigned().topPanelIconRestRunning !== pressed)
+const pressed = 'builtin:darkAcrylic/appPopups-items-running';
+if (assigned().folderItemRestRunning !== pressed)
     throw new Error(`The edit did not reach the desktop: ${JSON.stringify(assigned())}`);
-const pressedStyle = library().builtinSets.midnight?.styles['appButtons-buttons-running'];
+const pressedStyle = library().builtinSets.darkAcrylic?.styles['appPopups-items-running'];
 if ((pressedStyle?.background.source !== 'theme') === hoverBackgroundOn || pressedStyle.inherit?.includes('background') ||
     !pressedStyle.inherit?.includes('border'))
     throw new Error(`The edit was not saved in the set: ${JSON.stringify(pressedStyle)}`);
@@ -188,14 +196,14 @@ if ((pressedStyle?.background.source !== 'theme') === hoverBackgroundOn || press
 const stored = new Gio.Settings({settings_schema: settings.mainSettings.settings_schema,
     path: settings.mainSettings.path});
 if (settings.mainSettings.has_unapplied ||
-    !parseLibrary(stored.get_string('style-library')).builtinSets.midnight)
+    !parseLibrary(stored.get_string('style-library')).builtinSets.darkAcrylic)
     throw new Error('The edit waits unsaved in the window since the set was applied');
 
 // Back at the default look, the state stops styling its places.
 find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
     widget.title === 'Restore original').emit('activated');
 await wait(100);
-if (assigned().iconRestRunning || library().builtinSets.midnight)
+if (assigned().folderItemRestRunning || library().builtinSets.darkAcrylic)
     throw new Error('Restore original did not give the state its shipped look back');
 if (find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
     widget.title === 'Restore original').is_visible())
@@ -203,42 +211,42 @@ if (find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&
 
 // A set that is not in use shows on the desktop while its pages are open.
 const {setAssignments} = await import('../src/shared/styles.js');
-const midnight = JSON.stringify(setAssignments('builtin:midnight', librarySet(library(), 'builtin:midnight')));
-const midday = JSON.stringify(setAssignments('builtin:midday', librarySet(library(), 'builtin:midday')));
+const darkInUse = JSON.stringify(setAssignments('builtin:darkAcrylic', librarySet(library(), 'builtin:darkAcrylic')));
+const lightInUse = JSON.stringify(setAssignments('builtin:lightAcrylic', librarySet(library(), 'builtin:lightAcrylic')));
 const shows = expected => JSON.stringify(assigned()) === expected;
 // Back from the group page and the set page to the list of sets.
 navigation.pop();
 navigation.pop();
 await wait(100);
-activate('Midday Glass');
+activate('Light Acrylic');
 await wait(100);
-if (!shows(midday) || JSON.parse(settings.get_string('style-preview')).ref !== 'builtin:midday')
+if (!shows(lightInUse) || JSON.parse(settings.get_string('style-preview')).ref !== 'builtin:lightAcrylic')
     throw new Error('Opening a set that is not in use did not preview it');
 const apply = () => find(navigation.visible_page, widget => widget instanceof Gtk.Button && widget.label === 'Apply');
 if (!apply().sensitive)
     throw new Error('Apply is off for a set that is not in use');
 navigation.pop();
 await wait(100);
-if (!shows(midnight) || settings.get_string('style-preview'))
+if (!shows(darkInUse) || settings.get_string('style-preview'))
     throw new Error('Leaving a previewed set did not bring back the set in use');
 
 // Apply makes the set the one in use, without a preview to undo.
-activate('Midday Glass');
+activate('Light Acrylic');
 await wait(100);
 apply().emit('clicked');
 await wait(100);
-if (!shows(midday) || settings.get_string('style-preview') || apply().sensitive)
+if (!shows(lightInUse) || settings.get_string('style-preview') || apply().sensitive)
     throw new Error('Apply did not make the set the one in use');
 navigation.pop();
 await wait(100);
-if (!shows(midday))
+if (!shows(lightInUse))
     throw new Error('Leaving the set in use changed the desktop');
 
 // Closing the window ends a preview.
-activate('Midnight Glass');
+activate('Dark Acrylic');
 await wait(100);
-if (!shows(midnight))
-    throw new Error('Midnight Glass was not previewed');
+if (!shows(darkInUse))
+    throw new Error('Dark Acrylic was not previewed');
 
 // The options of a part are fields of its style, and preview live.
 activate('Taskbar app, folder and Start menu buttons');
@@ -248,7 +256,7 @@ find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && wid
 await wait(100);
 find(section('Shape and position'), widget => widget instanceof Adw.ComboRow && widget.title === 'Style').selected = 3;
 await wait(400);
-const indicators = library().builtinSets.midnight?.styles['appButtons-indicators-running'];
+const indicators = library().builtinSets.darkAcrylic?.styles['appButtons-indicators-running'];
 if (indicators?.options['running-indicator-style'] !== 'dashes' ||
     settings.get_string('running-indicator-style') !== 'dashes')
     throw new Error(`The indicator style option did not reach the desktop: ${JSON.stringify(indicators)}`);
@@ -261,7 +269,7 @@ const ownShape = fold('Shape and position');
 const ownLength = fold('Length and space');
 if (!ownShape?.enable_expansion || !ownLength)
     throw new Error('The groups of the indicator options do not fold under switches, or an edited one is off');
-const indicatorOptions = () => library().builtinSets.midnight?.styles['appButtons-indicators-running']?.options ?? {};
+const indicatorOptions = () => library().builtinSets.darkAcrylic?.styles['appButtons-indicators-running']?.options ?? {};
 const lengthOwned = ownLength.enable_expansion;
 ownLength.enable_expansion = !lengthOwned;
 await wait(400);
@@ -299,7 +307,7 @@ groupSpacing.set_value(12);
 await wait(400);
 groupSpacing.set_value(groupSpacing.get_adjustment().get_lower());
 await wait(400);
-if (library().builtinSets.midnight?.styles['taskbar-bar-normal']?.options['panel-group-spacing'] !== -1)
+if (library().builtinSets.darkAcrylic?.styles['taskbar-bar-normal']?.options['panel-group-spacing'] !== -1)
     throw new Error('The leftmost spacing is not the spacing of the theme');
 // A shadow falls at an angle.
 const effects = section('Effects');
@@ -307,14 +315,14 @@ find(effects, widget => widget instanceof Adw.ExpanderRow && widget.title === 'S
 const angle = find(effects, widget => widget.title === 'Angle' && 'get_adjustment' in widget);
 angle.set_value(90);
 await wait(400);
-if (library().builtinSets.midnight?.styles['taskbar-bar-normal']?.shadow?.angle !== 90)
+if (library().builtinSets.darkAcrylic?.styles['taskbar-bar-normal']?.shadow?.angle !== 90)
     throw new Error('The shadow angle was not saved');
 // Every changed value offers its own revert, also rows inside another row:
 // the angle of a shadow the shipped style lacks, one side of the margins
 // and the thickness of the bar.
 const revertOf = row => find(row, widget => widget instanceof Gtk.Button &&
     widget.tooltip_text === 'Restore Default');
-const barStyle = () => library().builtinSets.midnight?.styles['taskbar-bar-normal'];
+const barStyle = () => library().builtinSets.darkAcrylic?.styles['taskbar-bar-normal'];
 const marginBefore = JSON.stringify(barStyle()?.margin ?? null);
 const margins = section('Margins');
 find(margins, widget => widget instanceof Adw.SwitchRow && widget.title === 'Same on every side').active = false;
@@ -363,8 +371,8 @@ if (find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
     throw new Error('The dock shows a thickness');
 find(navigation.visible_page, widget => widget instanceof Adw.ComboRow && widget.title === 'Theme').selected = 1;
 await wait(400);
-const barOptions = library().builtinSets.midnight?.styles['dock-bar-normal']?.options;
-const taskbarBarOptions = library().builtinSets.midnight?.styles['taskbar-bar-normal']?.options ?? {};
+const barOptions = library().builtinSets.darkAcrylic?.styles['dock-bar-normal']?.options;
+const taskbarBarOptions = library().builtinSets.darkAcrylic?.styles['taskbar-bar-normal']?.options ?? {};
 if (barOptions?.['dock-panel-theme'] !== 'light' || barOptions?.['dock-panel-theme-follow-system'] !== false ||
     'panel-theme' in barOptions || 'dock-panel-theme' in taskbarBarOptions ||
     settings.get_string('dock-panel-theme') !== 'light')
@@ -403,7 +411,7 @@ await wait(100);
 const verticalSpacing = find(spacing, widget => widget.title === 'Vertical' && 'set_value' in widget);
 verticalSpacing.set_value(19);
 await wait(400);
-const folderOptions = library().builtinSets.midnight?.styles['appPopups-popups-normal']?.options;
+const folderOptions = library().builtinSets.darkAcrylic?.styles['appPopups-popups-normal']?.options;
 if (!Number.isInteger(folderOptions?.['app-folder-popup-spacing']) ||
     settings.get_int('app-folder-popup-spacing') !== folderOptions['app-folder-popup-spacing'] ||
     folderOptions['app-folder-popup-spacing-vertical'] !== 19 ||
@@ -430,7 +438,7 @@ if (!textShadowWeight)
     throw new Error('Text shadow offers no Weight slider');
 textShadowWeight.set_value(4);
 await wait(400);
-const itemStyle = library().builtinSets.midnight?.styles['appPopups-items-normal'];
+const itemStyle = library().builtinSets.darkAcrylic?.styles['appPopups-items-normal'];
 if (itemStyle?.iconShadow?.size !== 5 || itemStyle?.textShadow?.size !== 4)
     throw new Error(`Icon and text shadow sizes were not saved: ${JSON.stringify(itemStyle)}`);
 // The folder title is one line as tall as its text: it aligns only
@@ -449,14 +457,14 @@ navigation.pop();
 await wait(100);
 
 // The overflow and tray popups show the tray menu options, not those of
-// the folder popup. Midnight Glass styles the tray items; without those
+// the folder popup. Dark Acrylic styles the tray items; without those
 // styles the items show the padding the menu draws them with.
 {
     const {putSet, serializeLibrary} = await import('../src/shared/styles.js');
-    const midnightSet = librarySet(library(), 'builtin:midnight');
-    const styles = Object.fromEntries(Object.entries(midnightSet.styles)
+    const darkSet = librarySet(library(), 'builtin:darkAcrylic');
+    const styles = Object.fromEntries(Object.entries(darkSet.styles)
         .filter(([id]) => !id.startsWith('trayPopups-trayItems-')));
-    settings.set_string('style-library', serializeLibrary(putSet(library(), 'builtin:midnight', {...midnightSet, styles})));
+    settings.set_string('style-library', serializeLibrary(putSet(library(), 'builtin:darkAcrylic', {...darkSet, styles})));
     await wait(100);
 }
 activate('Overflow and tray popups');
@@ -481,7 +489,7 @@ for (const [key, value] of [['taskbar-dynamic', false], ['default-gnome-panel', 
     settings.set_boolean(key, value);
 const slider = (title, root = navigation.visible_page) =>
     find(root, widget => widget.title === title && 'get_adjustment' in widget);
-const setStyles = () => library().builtinSets.midnight?.styles ?? {};
+const setStyles = () => library().builtinSets.darkAcrylic?.styles ?? {};
 activate('Taskbar');
 await wait(100);
 find(section('Thickness'), widget => widget instanceof Adw.SwitchRow &&
@@ -522,7 +530,7 @@ await wait(100);
     if (JSON.stringify(titles) !== JSON.stringify(HIGHLIGHT_EFFECT_CHOICES.map(([, title]) => title)) ||
         JSON.stringify(titles) !== JSON.stringify(['None', 'Glass', 'Frosted', 'Mica', 'Acrylic', 'Reveal light', 'Emboss', 'Aurora', 'Iridescent']))
         throw new Error(`The Surface effect offers ${JSON.stringify(titles)}`);
-    const hoverStyle = () => library().builtinSets.midnight?.styles['appButtons-buttons-hover'];
+    const hoverStyle = () => library().builtinSets.darkAcrylic?.styles['appButtons-buttons-hover'];
     dropDown.selected = 0;
     await wait(400);
     if (optionRows().length || row.enable_expansion || row.subtitle !== 'Draws the style as it is' ||
@@ -879,8 +887,8 @@ popupColour.selected = popupColour.selected === 1 ? 2 : 1;
 await wait(400);
 if (JSON.stringify(setStyles()['windowPopups-popups-normal']) !== hoverPopupStyle ||
     JSON.stringify(setStyles()['altTab-popups-normal']) === altTabPopupStyle ||
-    assigned().gridAltTabPopup !== 'builtin:midnight/altTab-popups-normal' ||
-    assigned().previewPopup !== 'builtin:midnight/windowPopups-popups-normal')
+    assigned().gridAltTabPopup !== 'builtin:darkAcrylic/altTab-popups-normal' ||
+    assigned().previewPopup !== 'builtin:darkAcrylic/windowPopups-popups-normal')
     throw new Error(`The Alt-Tab popup edit reached ${JSON.stringify(assigned())}`);
 const popupArea = previewArea();
 const altTabCard = popupArea._groupPreview.elements(popupArea.get_width(), popupArea.get_height())
@@ -1009,7 +1017,7 @@ navigation.pop();
 await wait(100);
 settings.set_string('style-library', serializeLibrary(deleteSet(library(), copyRef)));
 await wait(100);
-activate('Midnight Glass');
+activate('Dark Acrylic');
 await wait(100);
 activate('Taskbar');
 await wait(100);
@@ -1026,7 +1034,7 @@ if (navigation.visible_page !== editing)
 // Copy/paste: copy Background from Hover into Pressed, verify stored style.
 navigation.pop();
 await wait(100);
-applySet(settings, 'builtin:midnight', librarySet(library(), 'builtin:midnight'));
+applySet(settings, 'builtin:darkAcrylic', librarySet(library(), 'builtin:darkAcrylic'));
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');
 await wait(100);
@@ -1049,7 +1057,7 @@ if (!pressedBg._styleRowCopyPaste.canPaste())
     throw new Error('Paste is not available on Pressed background after copying Hover background');
 pressedBg._styleRowCopyPaste.paste();
 await wait(400);
-const pressedStyleCp = library().builtinSets.midnight?.styles['appButtons-buttons-pressed'];
+const pressedStyleCp = library().builtinSets.darkAcrylic?.styles['appButtons-buttons-pressed'];
 if (!pressedStyleCp || pressedStyleCp.background.source !== 'custom')
     throw new Error(`Pasting Hover background into Pressed did not apply: ${JSON.stringify(pressedStyleCp?.background)}`);
 // Copy/paste: copy corner radius from Hover into Pressed; a Background
@@ -1128,6 +1136,13 @@ await wait(400);
 if (lookRow('Border')._styleInherit.inherited() || storedHover()?.inherit?.includes('border') ||
     !storedHover()?.inherit?.includes('background') || storedHover().border.source === 'theme')
     throw new Error(`Editing the Hover border did not make it its own: ${JSON.stringify(storedHover())}`);
+// The inherit button draws the extension's own stemmed up arrow: Adwaita's
+// go-up-symbolic is a chevron like the unfolding arrow beside it.
+const inheritButton = find(navigation.visible_page, widget => widget instanceof Gtk.Button &&
+    widget.tooltip_text === 'Reset to inherited' && widget.get_mapped());
+if (inheritButton?.icon_name !== 'simple-taskbar-inherit-symbolic' ||
+    !Gtk.IconTheme.get_for_display(inheritButton.get_display()).has_icon(inheritButton.icon_name))
+    throw new Error(`Reset to inherited shows ${inheritButton?.icon_name}, not the bundled inherit arrow`);
 lookRow('Border')._styleInherit.reset();
 await wait(100);
 if (!lookRow('Border')?._styleInherit.inherited() || storedHover())
@@ -1245,7 +1260,7 @@ navigation.pop();
 await wait(100);
 settings.set_string('style-library', serializeLibrary(deleteSet(library(), added.ref)));
 await wait(100);
-activate('Midnight Glass');
+activate('Dark Acrylic');
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');
 await wait(100);
@@ -1261,5 +1276,5 @@ window.close();
 await wait(100);
 if (sample())
     throw new Error('Closing preferences did not clear the desktop sample');
-if (!shows(midday) || settings.get_string('style-preview'))
+if (!shows(lightInUse) || settings.get_string('style-preview'))
     throw new Error('Closing the window did not end the preview');

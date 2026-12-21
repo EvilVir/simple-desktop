@@ -20,6 +20,10 @@ preferences() {
     test "Check the Window Attention repeat and interval sliders"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/attentionPrefs.js
+
+    test "Check the Spark color source of the Attention styles"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/sparkColorPrefs.js
 }
 
 # The icon sizes are options of the styles, and the stored setting draws

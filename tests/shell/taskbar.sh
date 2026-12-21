@@ -33,6 +33,16 @@ attention_style() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+attention_spark_dominant() {
+    # The spark takes the dominant color of the icon (and follows the icon theme),
+    # the color the style sets, or else the color of the border.
+    test "Check that the spark of the attention border can take the dominant color of the icon"
+    toggle EnableExtension 1
+    check_async "$(js attention_spark_dominant_1)"
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 hover_animation_menu() {
     test "Check that a hovered taskbar icon keeps its hover animation while its menu is open"
     toggle EnableExtension 1
@@ -637,7 +647,7 @@ badge_and_icon_shadows() {
     sleep 0.5  # settle
 
     # A folder icon shows the icon shadow of its state like an app icon, in
-    # every arrangement. With overlapping icons outlined (Midnight Glass: Fan),
+    # every arrangement. With overlapping icons outlined (Dark Acrylic: Fan),
     # the folder hides its icons and draws them as one picture on a drawing
     # area, which no icon-shadow rule reaches; the layer takes the shadow
     # around the whole picture (taskbarAppFolderIcon.js:setIconShadow).
