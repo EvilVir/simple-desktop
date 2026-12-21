@@ -3,6 +3,7 @@
 
 import {migrateNotificationBadgeGradient} from './iconOverlaySettings.js';
 import {childSettings, newSettings, releaseSettings} from './settingsRegistry.js';
+import {appliedInParts} from './settingsUtils.js';
 import {StyleKeyBackend} from './styleKeyBackend.js';
 import {migrateStyleGroups} from './styleGroups.js';
 import {migrateStyleParts} from './stylePartMigration.js';
@@ -185,7 +186,7 @@ class RoutedSettings {
         const copy = new RoutedSettings(main, routes, this._styleKeys);
         copy.delay();
         try {
-            write(copy);
+            write(appliedInParts(copy));
         } finally {
             copy.apply();
             releaseSettings(main);

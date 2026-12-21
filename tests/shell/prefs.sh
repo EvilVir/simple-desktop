@@ -118,3 +118,112 @@ style_set_sizes() {
     check 'delete global.setSizes; return true;'
     toggle DisableExtension 2
 }
+
+# Every setting a set carries and every field of every style of the set
+# come back at once: on Apply of a user set after all of them changed, and
+# on Restore Original of an edited built-in set. The values are those of
+# tests/shell/js/style_set_values.js. The Shell has to show them too: the
+# icon size, the bar thickness and the border colour of the bar.
+style_set_round_trip() {
+    test "Check that a style set gives back every setting and style it saved"
+    toggle EnableExtension 1
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        const load = path => import(extension.dir.get_child(path).get_uri());
+        const [styles, state, options, groups] = await Promise.all(["src/shared/styles.js",
+            "src/shared/styleSetState.js", "src/shared/styleOptions.js", "src/shared/styleGroups.js"].map(load));
+        const values = await import("file://'"$PWD"'/tests/shell/js/style_set_values.js");
+        const context = values.prepare(ext._settings, {styles, state, options, groups});
+        // The look the Shell draws, read live. The bar style draws its
+        // border on the panel (its fill is under the blur surface).
+        const live = () => ({iconSize: ext._core.iconSizer.maximumIconSize, panelHeight: Main.panel.height,
+            bar: Main.panel.get_theme_node().get_border_color(imports.gi.St.Side.TOP).to_string()});
+        global.roundTrip = {values, context, live, problems: []};
+        global.roundTrip.saved = values.addFullSet(context, ext._settings, "Saved", 1);
+        const set = values.setOf(context, ext._settings, global.roundTrip.saved);
+        styles.applySet(ext._settings, global.roundTrip.saved, set);
+        return true;'
+    sleep 1  # settle
+    check 'const {values, context} = global.roundTrip;
+        values.writeKeys(context, ext._settings, 1);
+        return true;'
+    sleep 2  # settle: the corrections, then the capture into the set in use
+    check 'const {values, context, live, saved} = global.roundTrip;
+        const set = values.setOf(context, ext._settings, saved);
+        global.roundTrip.problems.push(...values.unsaved(context, ext._settings, set), ...values.unsavedStyles(context, set, 1));
+        global.roundTrip.changed = values.changedByShell(context, ext._settings, 1);
+        global.roundTrip.wanted = values.expected(context, ext._settings, set);
+        global.roundTrip.savedLook = live();
+        return true;'
+    # The keys the Shell changed after they were written: the autohide and
+    # window dodging switches exclude each other, and each enable moves the
+    # retired colour, badge and highlight keys into the styles
+    # (stylePartMigration.js, styleOptionMigration.js). The set saves what
+    # is stored.
+    shell_eval 'global.roundTrip.changed.join(" ")' | sed 's/^/Changed by the Shell after writing: /'
+    # All of them change: another set with the other styles, then the
+    # other value of every key.
+    check 'const {values, context} = global.roundTrip;
+        global.roundTrip.other = values.addFullSet(context, ext._settings, "Other", 2);
+        context.modules.styles.applySet(ext._settings, global.roundTrip.other,
+            values.setOf(context, ext._settings, global.roundTrip.other));
+        return true;'
+    sleep 1  # settle
+    check 'const {values, context} = global.roundTrip;
+        values.writeKeys(context, ext._settings, 2);
+        return true;'
+    sleep 2  # settle
+    check 'const {values, context, live, saved, savedLook} = global.roundTrip;
+        const other = live();
+        // The live readings tell the two looks apart, so the checks after
+        // Apply mean something.
+        if (["iconSize", "bar"].some(name => other[name] === savedLook[name]))
+            return `The other values left the look as saved: ${JSON.stringify([savedLook, other])}`;
+        context.modules.state.dropPreview(ext._settings);
+        context.modules.styles.applySet(ext._settings, saved, values.setOf(context, ext._settings, saved));
+        return true;'
+    sleep 2  # settle
+    check 'const {values, context, live, saved, savedLook, wanted, problems} = global.roundTrip;
+        problems.push(...values.differences(context, ext._settings, saved, wanted).map(text => `Apply: ${text}`));
+        const look = live();
+        for (const name of ["iconSize", "panelHeight", "bar"]) {
+            if (look[name] !== savedLook[name])
+                problems.push(`Apply: the Shell shows ${name} ${look[name]} (saved ${savedLook[name]})`);
+        }
+        return true;'
+    # An edited built-in set: every style and key changed while it is in
+    # use, then Restore Original. The sizes the original leaves out stay
+    # as shown (styles.js:keepSizes).
+    check 'const {values, context, live} = global.roundTrip;
+        const midnight = context.modules.styles.builtinSetRef("midnight");
+        global.roundTrip.midnight = midnight;
+        context.modules.styles.applySet(ext._settings, midnight, values.setOf(context, ext._settings, midnight));
+        return true;'
+    sleep 1  # settle
+    check 'const {values, context, live, midnight} = global.roundTrip;
+        global.roundTrip.originalLook = live();
+        values.giveStyles(context, ext._settings, midnight, 2);
+        values.writeKeys(context, ext._settings, 2);
+        return true;'
+    sleep 2  # settle
+    check 'const {values, context, midnight} = global.roundTrip;
+        const {styles, state} = context.modules;
+        global.roundTrip.kept = styles.shownSizes(ext._settings);
+        state.restoreOriginalSet(ext._settings, midnight);
+        return true;'
+    sleep 2  # settle
+    check 'const {values, context, live, midnight, kept, originalLook, problems} = global.roundTrip;
+        const {styles} = context.modules;
+        const original = styles.librarySet(styles.parseLibrary(""), midnight);
+        const wanted = values.expected(context, ext._settings, original, kept);
+        problems.push(...values.differences(context, ext._settings, midnight, wanted).map(text => `Restore: ${text}`));
+        const look = live();
+        if (look.bar !== originalLook.bar)
+            problems.push(`Restore: the Shell shows bar ${look.bar} (original ${originalLook.bar})`);
+        if (look.iconSize !== kept["icon-size"])
+            problems.push(`Restore: the Shell shows iconSize ${look.iconSize} (kept ${kept["icon-size"]})`);
+        return true;'
+    check 'const {problems} = global.roundTrip;
+        delete global.roundTrip;
+        return problems.length === 0 || `${problems.length} differences: ${problems.join(" | ")}`;'
+    toggle DisableExtension 2
+}

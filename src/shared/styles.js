@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS} from './builtinStyleSets.js';
 import {newSettings, releaseSettings} from './settingsRegistry.js';
+import {appliedInParts} from './settingsUtils.js';
 import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
 import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
 import {
@@ -1137,7 +1138,7 @@ function batched(settings, write) {
     }
     copy.delay();
     try {
-        write(copy);
+        write(appliedInParts(copy));
     } finally {
         copy.apply();
         releaseSettings(copy);
