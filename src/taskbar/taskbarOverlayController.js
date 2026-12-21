@@ -379,8 +379,7 @@ export class TaskbarOverlayController {
             PROGRESS_BAR_MINIMUM_BOTTOM_GAP,
             Math.round(iconSize * scale * PROGRESS_BAR_BOTTOM_GAP_RATIO)
         ) / scale;
-        const sideGap = Math.round(iconSize * scale * PROGRESS_BAR_SIDE_GAP_RATIO) / scale;
-        const width = Math.max(1, iconSize - sideGap * 2);
+        const {width, x} = this._progressBarSpan(iconSize, scale);
         const borderWidth = Math.max(0, Math.min(trackBorderWidth,
             (width - 1) / 2, (iconSize - bottomGap - 1) / 2));
         const minimumFillHeight = fillBorder && requestedFillBorder > LEGACY_PROGRESS_FILL_BORDER_WIDTH
@@ -401,9 +400,11 @@ export class TaskbarOverlayController {
         const trackBorderColor = this._settings.get_string(keys.trackBorderColor);
         const trackBorder = overlayColor(trackBorderColor || (trackTransparency ? 'rgba(0,0,0,0.85)' : ''),
             1 - trackTransparency / 100);
+        // The offset moves the bar by screen pixels, as in the popup, which
+        // scales the whole button.
         item._taskbarProgressBarTrack.set_position(
-            sideGap,
-            iconSize - height - bottomGap
+            x,
+            iconSize - height - bottomGap + this._settings.get_int(keys.offsetY) / folderScale
         );
         item._taskbarProgressBarTrack.set_scale(
             1 / renderScale,
@@ -436,6 +437,20 @@ export class TaskbarOverlayController {
             (fillBorder && fillBorderWidth > 0
                 ? `border: ${fillBorderWidth * renderScale}px solid ${fillBorder};` : '')
         );
+    }
+
+    // The width of the bar and where it starts: centered, a percentage of
+    // the icon width, or without a length a fifth of the icon short of each
+    // side. Both are whole pixels of the scaled icon.
+    _progressBarSpan(iconSize, scale) {
+        const length = this._settings.get_int(this._progressBarKeys.length);
+        if (!length) {
+            const sideGap = Math.round(iconSize * scale * PROGRESS_BAR_SIDE_GAP_RATIO) / scale;
+            return {width: Math.max(1, iconSize - sideGap * 2), x: sideGap};
+        }
+
+        const width = Math.max(1, Math.round(iconSize * scale * length / 100)) / scale;
+        return {width, x: Math.round((iconSize - width) * scale / 2) / scale};
     }
 
     _progressBarFillHeight(item, iconSize, folderScale) {

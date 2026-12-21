@@ -704,3 +704,58 @@ badge_and_icon_shadows() {
         return true;'
     sleep 0.5  # settle
 }
+
+# progress_shot <name> '<settings statements>': applies the statements (with
+# `settings`), takes a shot and puts the icon and track boxes of the launcher
+# (0-7) and the folder member (8-15) in `boxes`.
+progress_shot() {
+    check "const settings = ext._settings; $2 return true;"
+    sleep 0.3  # frames
+    screenshot "$1" >/dev/null
+    read -ra boxes < <(shell_eval 'global.progressBoxes()' | sed -E "s/^\(true, '\"(.*)\"'\)$/\1/")
+}
+
+# progress_box <shot> <item> <x> <y> <width> <height>: the bar of the item
+# (0 launcher, 8 member) in the shot changed exactly that box against the
+# shot without bars.
+progress_box() {
+    local icon=("${boxes[@]:$2:4}")
+    python3 -I tests/shell/screenshots.py progress-bar "$OUT_DIR/progress-none.png" "$OUT_DIR/$1.png" \
+        $((icon[0] - 4)) $((icon[1] - 12)) $((icon[2] + 8)) $((icon[3] + 24)) "${@:3}" || exit 1
+}
+
+progress_geometry() {
+    # Length and Vertical position move the track of a progress bar, on the
+    # taskbar and in the folder popup: the pixels a bar changes against a
+    # shot without the bars.
+    test "Check the progress bar length and vertical position on the taskbar and in the folder popup"
+    toggle EnableExtension 1
+    check_async "$(js progress_geometry_1)" 15
+    progress_shot progress-none ''
+    progress_shot progress-default 'settings.set_boolean("show-progress-bars", true);'
+    local default=("${boxes[@]}") item track
+    for item in 0 8; do
+        progress_box progress-default "$item" "${default[@]:item+4:4}"
+    done
+    # A length of 100 % spans the icon; the height and the place stay.
+    progress_shot progress-length 'settings.set_int("progress-bar-length", 100);'
+    for item in 0 8; do
+        track=("${default[@]:item+4:4}")
+        progress_box progress-length "$item" "${default[item]}" "${track[1]}" "${default[item+2]}" "${track[3]}"
+    done
+    progress_shot progress-offset 'settings.reset("progress-bar-length"); settings.set_int("progress-bar-offset-y", -6);'
+    for item in 0 8; do
+        track=("${default[@]:item+4:4}")
+        progress_box progress-offset "$item" "${track[0]}" $((track[1] - 6)) "${track[2]}" "${track[3]}"
+    done
+    check 'ext._core.taskbarController._appFolderPopupController.close(false); return true;'
+    # The closed popup goes away in an idle, before its folder may.
+    sleep 0.3  # settle
+    check 'ext._core.taskbarController.getAppFolderModel().removeFolder(global.progressFolder);
+        ext._overlayModel._removeLauncherSender("progress-test");
+        for (const name of ["progressFolder", "progressItems", "progressBoxes"])
+            delete global[name];
+        return true;'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

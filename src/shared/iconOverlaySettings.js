@@ -18,6 +18,8 @@ export const PROGRESS_BAR_SETTINGS = Object.freeze({
     thickness: 'progress-bar-thickness',
     folderThickness: 'progress-bar-folder-thickness',
     folderAutomaticThickness: 'progress-bar-folder-automatic-thickness',
+    length: 'progress-bar-length',
+    offsetY: 'progress-bar-offset-y',
 });
 
 export const PROGRESS_BAR_SETTING_KEYS = Object.freeze(

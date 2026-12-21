@@ -562,6 +562,18 @@
       <summary>Progress bar thickness in folder popups</summary>
       <description>Custom fill thickness in pixels, or 0 to inherit the taskbar thickness</description>
     </key>
+    <key name="progress-bar-length" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Progress bar length</summary>
+      <description>Length in percent of the icon width, or 0 for the automatic length</description>
+    </key>
+    <key name="progress-bar-offset-y" type="i">
+      <range min="-32" max="32"/>
+      <default>0</default>
+      <summary>Progress bar vertical offset</summary>
+      <description>Pixels the progress bar moves down from its place; negative values move it up</description>
+    </key>
     <key name="window-attention-action" type="s">
       <choices>
         <choice value="notify"/>

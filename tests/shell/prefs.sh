@@ -20,4 +20,8 @@ preferences() {
     test "Check the Window Attention repeat and interval sliders"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/attentionPrefs.js
+
+    test "Check the rows of the progress bar style"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/progressPrefs.js
 }

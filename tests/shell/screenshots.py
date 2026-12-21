@@ -265,6 +265,23 @@ def folder_shadow(out, *entries):
         sys.exit(f'Folder icons without their shadow: {", ".join(failed)}')
 
 
+def progress_bar(none_path, bar_path, *numbers):
+    """The box of the pixels a progress bar changed within a region, against
+    the box expected there: region x y width height, then the box."""
+    region_x, region_y, region_width, region_height, *expected = (round(float(number)) for number in numbers)
+    box = (region_x, region_y, region_x + region_width, region_y + region_height)
+    difference = ImageChops.difference(rgb(none_path).crop(box), rgb(bar_path).crop(box))
+    changed = ImageChops.lighter(ImageChops.lighter(*difference.split()[:2]), difference.split()[2])
+    bounds = changed.point(lambda value: 255 if value > 8 else 0).getbbox()
+    if not bounds:
+        sys.exit(f'No progress bar pixels in {box}')
+    left, top, right, bottom = bounds
+    measured = [region_x + left, region_y + top, right - left, bottom - top]
+    print(f'Progress bar at {measured}, expected {expected}')
+    if any(abs(a - b) > 1 for a, b in zip(measured, expected)):
+        sys.exit(f'The progress bar is at {measured}, not {expected}')
+
+
 CASES = {
     'glass-close-rim': glass_close_rim,
     'glass-chroma': glass_chroma,
@@ -280,6 +297,7 @@ CASES = {
     'aurora': aurora,
     'sharp-shadow': sharp_shadow,
     'folder-shadow': folder_shadow,
+    'progress-bar': progress_bar,
 }
 
 if __name__ == '__main__':

@@ -78,6 +78,7 @@
       <mirror of="progress-bar-fill-border-width"><summary>Progress bar fill border width</summary></mirror>
       <mirror of="progress-bar-fill-border-transparency"><summary>Progress bar fill border transparency</summary></mirror>
       progress-bar-corner-radius progress-bar-automatic-thickness progress-bar-thickness
+      progress-bar-length progress-bar-offset-y
       progress-bar-folder-automatic-thickness progress-bar-folder-thickness application-overflow-enabled
       application-overflow-style
       <mirror of="shift-click-action"><summary>Action when Shift-clicking a running application</summary></mirror>

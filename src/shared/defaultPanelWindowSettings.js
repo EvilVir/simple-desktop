@@ -84,6 +84,8 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'progress-bar-fill-border-transparency',
     'progress-bar-automatic-thickness',
     'progress-bar-thickness',
+    'progress-bar-length',
+    'progress-bar-offset-y',
     'application-overflow-enabled',
     'application-overflow-style',
     'isolate-monitors',

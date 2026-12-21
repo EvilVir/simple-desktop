@@ -220,15 +220,22 @@ export const PAGES = {
                     subtitle: N_('Display file transfer and install progress on application icons'),
                     kind: 'switch', children: [
                         // The leftmost position of the slider is the
-                        // automatic thickness.
+                        // automatic height (progress-bar-thickness).
                         sliderOption({key: 'progress-bar-thickness', followKey: 'progress-bar-automatic-thickness',
-                            kind: 'progress-thickness', title: N_('Thickness on the taskbar'),
-                            subtitle: N_('Automatic scales the thickness with the icon size'),
+                            kind: 'progress-thickness', title: N_('Height on the taskbar'),
+                            subtitle: N_('Automatic scales the height with the icon size'),
                             lower: 1, upper: 16}),
-                        // 0 is the thickness of the taskbar.
-                        {key: 'progress-bar-folder-thickness', title: N_('Thickness in the folder popup'),
-                            subtitle: N_('Default uses the thickness of the taskbar'),
+                        // 0 is the height of the taskbar.
+                        {key: 'progress-bar-folder-thickness', title: N_('Height in the folder popup'),
+                            subtitle: N_('Default uses the height of the taskbar'),
                             kind: 'auto-int', auto: 0, lower: 1, upper: 16, unit: 'px'},
+                        // 0 is the automatic length, a fifth of the icon
+                        // short of each side.
+                        {key: 'progress-bar-length', title: N_('Length'),
+                            subtitle: N_('Percentage of the icon width'),
+                            kind: 'auto-int', auto: 0, lower: 10, upper: 100, step: 5, unit: '%'},
+                        sliderOption({key: 'progress-bar-offset-y', title: N_('Vertical position'),
+                            subtitle: N_('Negative values move the bar up'), lower: -32, upper: 32}),
                     ]},
             ]},
         ]},
