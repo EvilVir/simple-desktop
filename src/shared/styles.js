@@ -4,8 +4,10 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {BUILTIN_SETS} from './builtinStyleSets.js';
+import {BUILTIN_SETS as GENERATED_SETS} from './builtinStyleSets.js';
+import {ORIGINAL_SETS} from './builtinOriginalSets.js';
 import {newSettings, releaseSettings} from './settingsRegistry.js';
+import {appliedInParts} from './settingsUtils.js';
 import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
 import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
 import {
@@ -37,6 +39,9 @@ import {
     directionAngle,
     normalizeAngle,
 } from './gradientAngle.js';
+
+// The built-in sets: the generated ones and the measured Original ones.
+const BUILTIN_SETS = Object.freeze({...GENERATED_SETS, ...ORIGINAL_SETS});
 
 // Style sets. A set holds named styles, the style each element uses and the
 // settings of the whole extension, so applying a set gives a complete look.
@@ -1160,17 +1165,57 @@ function batched(settings, write) {
     }
     copy.delay();
     try {
-        write(copy);
+        write(appliedInParts(copy));
     } finally {
         copy.apply();
         releaseSettings(copy);
     }
 }
 
+// The icon sizes are options of the styles (styleOptions.js), and the
+// stored setting draws wherever the styles in use leave one out. A set
+// that never recorded a size keeps the one the desktop shows, not a stored
+// value nobody saw for a while: before a set takes over, the stored
+// settings take the shown sizes (keepSizes). Before this, Restore Original
+// of an edited built-in set brought back a 30 px icon size.
+const KEPT_SIZE_KEYS = Object.freeze([
+    'icon-size',
+    'dock-min-icon-size',
+    'app-folder-popup-icon-size',
+    'tray-overflow-menu-icon-size',
+    'window-preview-icon-size',
+    'grid-alt-tab-icon-size',
+]);
+
+// The sizes the desktop shows, with their default panel window twins.
+export function shownSizes(settings) {
+    return Object.fromEntries(KEPT_SIZE_KEYS
+        .flatMap(key => [key, `${WINDOW_TWIN_PREFIX}${key}`])
+        .filter(key => settings.settings_schema.has_key(key))
+        .map(key => [key, settings.get_int(key)]));
+}
+
+// Stores the shown sizes. Nothing changes on the desktop: a style that
+// holds a size hides the stored one, and where none does, the stored size
+// is the shown one already.
+export function keepSizes(settings, sizes) {
+    for (const [key, size] of Object.entries(sizes)) {
+        if (size === settings.get_default_value(key).deepUnpack()) {
+            if (settings.get_user_value(key))
+                settings.reset(key);
+        } else if (settings.get_user_value(key)?.deepUnpack() !== size) {
+            settings.set_int(key, size);
+        }
+    }
+}
+
 // Gives every carried key the value of the set, or its default when the
-// set leaves it out, and the elements the styles of the set.
-export function applySet(settings, setRef, set) {
+// set leaves it out, and the elements the styles of the set. The sizes the
+// set leaves out stay as shown: pass the sizes read before the set changed
+// when it already has (Restore Original).
+export function applySet(settings, setRef, set, sizes = shownSizes(settings)) {
     batched(settings, target => {
+        keepSizes(target, sizes);
         for (const key of new Set(carriedKeys(target))) {
             const text = set.settings[key];
             let value = null;

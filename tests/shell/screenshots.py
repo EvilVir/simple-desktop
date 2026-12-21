@@ -356,6 +356,47 @@ def progress_fill(shot_path, x, y, width, height, *colors):
         sys.exit(f'The progress bar fill is wrong: {", ".join(failed)}')
 
 
+def same_look(*args):
+    """Pairs of screenshots, fresh install then set, alike to the pixel in a box."""
+    *paths, x, y, width, height = args
+    box = (int(x), int(y), int(x) + int(width), int(y) + int(height))
+    worst = []
+    for fresh_path, set_path in zip(paths[::2], paths[1::2]):
+        diff = box_diff(rgb(fresh_path), rgb(set_path), box)
+        print(f'{set_path}: largest difference {diff}')
+        if diff:
+            worst.append(f'{set_path} by {diff}')
+    if worst:
+        sys.exit(f'Not drawn like a fresh install: {", ".join(worst)}')
+
+
+def state_look(case, path, *points):
+    """A state draws its own look, not the look of the state below it: an
+    own fill, border and round corners show (case `*-own`: red, blue), a
+    Normal look shows its green fill and yellow border (`*-normal`), and an
+    own Background and Border off show neither (any other case)."""
+    image = rgb(path)
+    fill, edge, corner = (image.getpixel((int(x), int(y))) for x, y in zip(points[::2], points[1::2]))
+    print(f'{case}: fill {fill}, edge {edge}, corner {corner}')
+    green, yellow, red, blue = (20, 160, 20), (230, 230, 20), (220, 20, 20), (20, 20, 220)
+    near = lambda pixel, color: channel_diff(pixel, color) < 40
+    wrong = []
+    if case.endswith('-own'):
+        wrong += [] if near(fill, red) else ['the fill is not the Attention red']
+        wrong += [] if near(edge, blue) else ['the border is not the Attention blue']
+        wrong += [f'the round corner shows {name}' for name, color in
+                  [('red', red), ('blue', blue), ('the state green', green), ('the state yellow', yellow)]
+                  if near(corner, color)]
+    elif case.endswith('-normal'):
+        wrong += [] if near(fill, green) else ['the fill is not the Normal green']
+        wrong += [] if near(edge, yellow) else ['the border is not the Normal yellow']
+    else:
+        wrong += [f'the {name} of the state below shows at the {point}' for point, pixel in [('fill', fill), ('border', edge)]
+                  for name, color in [('green fill', green), ('yellow border', yellow)] if near(pixel, color)]
+    if wrong:
+        sys.exit(f'{case}: {", ".join(wrong)}')
+
+
 def background_off(out, *entries):
     """Each entry is name:x,y,w,h[/x,y,w,h...], the box of a surface and the
     boxes of its icons and window copies. Outside those, a surface whose
@@ -408,6 +449,8 @@ CASES = {
     'folder-shadow': folder_shadow,
     'progress-bar': progress_bar,
     'progress-fill': progress_fill,
+    'same-look': same_look,
+    'state-look': state_look,
     'background-off': background_off,
 }
 

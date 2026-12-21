@@ -6,7 +6,7 @@
 # runs the units with a matching test title (tests/shell/lib.sh:run_unit).
 set -eEuo pipefail
 source tests/shell/lib.sh
-for area in lifecycle panel edge tray integration startMenu taskbar folders previews alttab effects idle prefs; do
+for area in lifecycle panel edge tray integration startMenu taskbar folders previews alttab effects originalSets idle prefs; do
     source "tests/shell/$area.sh"
 done
 # Let the freshly started Shell settle before the first measurement.
@@ -33,10 +33,13 @@ run_unit folder_popup_animations
 run_unit attention_animations
 run_unit attention_timing
 run_unit attention_style
+run_unit attention_look
+run_unit state_off_look
 run_unit attention_spark_dominant
 run_unit folder_item_attention
 run_unit folder_member_neighbour
 run_unit hover_animation_menu
+run_unit folder_popup_magnify
 run_unit grid_folder_spin
 run_unit folder_popup_names
 run_unit show_desktop_border
@@ -45,6 +48,7 @@ run_unit show_desktop_padding
 run_unit show_desktop_floating
 run_unit show_desktop_corner
 run_unit highlight_restyle
+run_unit original_sets
 run_unit preferences_icon_overlays
 run_unit progress_geometry
 run_unit tooltip_and_start_menu_styles
@@ -61,6 +65,8 @@ run_unit badge_and_icon_shadows preview_volume
 run_unit still_stage
 run_unit preview_heading
 run_unit undrawn_windows
+run_unit style_set_sizes
+run_unit style_set_round_trip
 run_unit preferences
 # Last, and outside a unit: it leaves the extension enabled for the Shell
 # shutdown that ends the session.

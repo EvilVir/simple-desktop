@@ -33,6 +33,65 @@ attention_style() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+attention_look() {
+    # While its mark shows, an item at rest draws the look of the Attention
+    # style in place of the look of its state: an own fill, border and round
+    # corners, and nothing of the state for an own Background or Border off
+    # (also with the surface effect of Dark Acrylic turned off). Application
+    # buttons, folder icons on the bar and folder popup items alike.
+    test "Check that a marked app button, folder icon and folder item draw the Attention look in place of their state"
+    toggle EnableExtension 1
+    check_async "$(js attention_look_1)"
+    local name points
+    for name in button-own button-off folder-off member-own member-off acrylic-off; do
+        check_async "return await global.testAttentionLook.show(\"$name\");" 15
+        points=$(shell_eval 'global.testAttentionLook.points.fill.concat(global.testAttentionLook.points.edge,
+            global.testAttentionLook.points.corner).join(" ")')
+        [[ $points =~ ^\(true,\ \'\"([0-9\ ]+)\"\'\)$ ]] || { echo "No points: $points" >&2; exit 1; }
+        points=${BASH_REMATCH[1]}
+        sleep 0.3  # frames
+        screenshot "attention-look-$name" >/dev/null
+        [[ $name == acrylic-off ]] ||
+            python3 -I tests/shell/screenshots.py state-look "$name" "$OUT_DIR/attention-look-$name.png" \
+                $points || exit 1
+        # The state layer below the mark, and the surface effect on it, draw
+        # nothing.
+        check 'const layer = global.testAttentionLook.layer();
+            return layer.paint === 0 || JSON.stringify(layer);'
+    done
+    check_async 'return await global.testAttentionLook.finish();'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+state_off_look() {
+    # A state whose own Background and Border are off draws neither: the
+    # Normal look below it does not show through, as if the state inherited
+    # it. Hover and Running of application buttons and folder popup items
+    # (whose Normal look is also the cell below each item) and Hover of the
+    # other buttons. Each case first reads the green fill and yellow border
+    # of Normal at the same points.
+    test "Check that a state whose own Background and Border are off draws neither over the Normal look"
+    toggle EnableExtension 1
+    check_async "$(js state_off_look_1)"
+    local name entered points shot
+    for name in app-hover app-running other-hover member-hover member-running; do
+        for entered in false true; do
+            check_async "return await global.testStateOff.show(\"$name\", $entered);" 15
+            points=$(shell_eval 'global.testStateOff.points.fill.concat(global.testStateOff.points.edge, [0, 0]).join(" ")')
+            [[ $points =~ ^\(true,\ \'\"([0-9\ ]+)\"\'\)$ ]] || { echo "No points: $points" >&2; exit 1; }
+            points=${BASH_REMATCH[1]}
+            shot="$name-$([[ $entered == true ]] && echo off || echo normal)"
+            sleep 0.3  # frames
+            screenshot "state-look-$shot" >/dev/null
+            python3 -I tests/shell/screenshots.py state-look "$shot" "$OUT_DIR/state-look-$shot.png" $points || exit 1
+        done
+    done
+    check_async 'return await global.testStateOff.finish();'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 attention_spark_dominant() {
     # The spark takes the dominant color of the icon (and follows the icon theme),
     # the color the style sets, or else the color of the border.

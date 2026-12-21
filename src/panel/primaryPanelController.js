@@ -720,6 +720,12 @@ export class PrimaryPanelController {
             Object.getPrototypeOf(Main.panel),
             'vfunc_allocate',
             originalAllocate => function (box) {
+                // Torn down: the rest of destroy can still lay the panel
+                // out before the injections go.
+                if (!controller._magnifyController) {
+                    originalAllocate.call(this, box);
+                    return;
+                }
                 const vertical = panelIsVertical(controller._settings);
                 if (dynamicTaskbarEnabled(controller._settings)) {
                     allocateDynamicPanel(this, box, this._leftBox, this._centerBox,

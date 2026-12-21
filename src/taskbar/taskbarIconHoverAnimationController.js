@@ -80,6 +80,7 @@ export class TaskbarIconHoverAnimationController {
         this._lastPointerX = null;
         this._lastPointerY = null;
         this._popupLock = null;
+        this._restPopupItem = null;
         this._previewLock = null;
         this._menuLock = null;
         this._lockPoint = null;
@@ -362,7 +363,28 @@ export class TaskbarIconHoverAnimationController {
         this._cloneController.setPopup(popup, item);
     }
 
+    // A popup opened while the pointer is off the bar and its enlarged
+    // icons has nothing to hold: Magnify there is on its way out, and a hold
+    // would keep the zoom for as long as the pointer rests on the popup. It
+    // ends now, and the popup stands from the folder icon at rest.
+    releaseForPopup(item) {
+        this._restPopupItem = null;
+        if (!this._viewport || this._menuLock ||
+            this._settingsController.getAnimationType() !== APP_ICON_HOVER_ANIMATION.MAGNIFY)
+            return;
+
+        const [pointerX, pointerY] = global.get_pointer();
+        if (this._isPointerInMagnifyZone(pointerX, pointerY))
+            return;
+
+        this._restPopupItem = item;
+        this._lockPoint = null;
+        this._magnifyUpdatePending = false;
+        this._animator.dropAnimations();
+    }
+
     clearPopupLock() {
+        this._restPopupItem = null;
         if (!this._popupLock)
             return;
 
@@ -452,6 +474,14 @@ export class TaskbarIconHoverAnimationController {
             this._trackPointer(pointerX, pointerY);
     }
 
+    // Magnify holds only while it is on: once it ended, its clones still
+    // easing back have nothing to hold.
+    _holdsAnimation() {
+        return this._settingsController.getAnimationType() === APP_ICON_HOVER_ANIMATION.MAGNIFY
+            ? this._animator.isMagnifyActive()
+            : this._cloneController.hasClones();
+    }
+
     _pointerOnBar(pointerX, pointerY) {
         return this._pointerOnActor(this._viewport, pointerX, pointerY);
     }
@@ -470,8 +500,7 @@ export class TaskbarIconHoverAnimationController {
         if (lock && this._viewport &&
             (lock === this._menuLock || !this._pointerOnBar(pointerX, pointerY))) {
             if (!this._lockPoint) {
-                if (!this._animator.isMagnifyActive() &&
-                    !this._cloneController.hasClones())
+                if (!this._holdsAnimation())
                     return null;
 
                 const extents = lock.item.get_transformed_extents();
@@ -535,6 +564,9 @@ export class TaskbarIconHoverAnimationController {
     }
 
     getIconRect(item) {
+        if (item === this._restPopupItem && !this._animator.isMagnifyActive())
+            return null;
+
         const rect = this._cloneController.getVisualRect(item, false);
         return rect && {
             x: rect.x1,

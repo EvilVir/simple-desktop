@@ -39,6 +39,17 @@ folder_member_neighbour() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+folder_popup_magnify() {
+    # The popup of a folder opened while the bar's Magnify still fades after the
+    # pointer left it used to hold the zoom for as long as the pointer rested on
+    # the popup, and stood at the magnified folder.
+    test "Check that opening a folder popup after the pointer left the bar ends the bar's Magnify"
+    toggle EnableExtension 1
+    check_async "$(js folder_popup_magnify_1)" 30
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 grid_folder_spin() {
     test "Check that a grid folder spins on hover and offers every icon arrangement"
     toggle EnableExtension 1

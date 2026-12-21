@@ -15,6 +15,7 @@ python3 tools/generate-schemas.py schemas
 glib-compile-schemas --strict schemas
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/migration.js
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/builtinSets.js
+GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/originalSets.js
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 GI_TYPELIB_PATH="$shell_lib/girepository-1.0" LD_LIBRARY_PATH="$shell_lib" gjs -m tests/preview.js
 for catalog in po/*.po; do
@@ -32,8 +33,9 @@ for i in $(seq -w 1 40); do
 done
 log="$HOME/shell.log"
 # Keep one session for Shell and the GTK preferences tests at the end.
-# The full run takes about nine minutes on the headless harness.
-if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-720} bash "$session" bash tests/shell.sh 2>"$log"; then
+# The full run takes about twelve minutes on the headless harness (the
+# original-look comparisons and the full style set round trip added three).
+if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-1200} bash "$session" bash tests/shell.sh 2>"$log"; then
     # What Shell logs while it stops after a failure can push the failure
     # itself out of the tail.
     grep -E '^(Failed|FAILED|Error)' "$log" >&2 || :
