@@ -9,6 +9,15 @@ import {newSettings, releaseSettings} from './settingsRegistry.js';
 import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
 import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
 import {
+    DEFAULT_ICON_SIZE,
+    ICON_SIZE_NORMAL_STYLE,
+    ICON_SIZE_STATE_STYLES,
+    MAX_ICON_SIZE,
+    MIN_ICON_SIZE,
+    RETIRED_ICON_SIZE_KEY,
+    retiredIconSize,
+} from './styleIconSize.js';
+import {
     RETIRED_HIGHLIGHT_KEYS,
     isOptionKey,
     normalizeOptions,
@@ -113,6 +122,8 @@ const UNCARRIED_KEYS = new Set([
     ...RETIRED_HIGHLIGHT_KEYS,
     // Read only to move them into the styles (legacyHighlightEffect.js).
     ...LEGACY_EFFECT_SETTING_KEYS,
+    // Read only to move it into the styles (moveRetiredIconSize).
+    RETIRED_ICON_SIZE_KEY,
 ]);
 const UNCARRIED_PATTERN = /(-saved|-initialized|-mode-settings|-(horizontal|vertical|layout)-settings)$/;
 
@@ -161,6 +172,9 @@ export function newStyle(name = '') {
         // The margins of each side in pixels; null keeps the margins of the
         // place.
         margin: null,
+        // The size of the icons in pixels (styleIconSize.js); the default
+        // keeps the size each icon has of its own.
+        iconSize: DEFAULT_ICON_SIZE,
         // The options of the part (styleOptions.js), {key: value}.
         options: {},
         // The shadows of the style (see styleEffects.js), null for none.
@@ -179,7 +193,7 @@ export function newStyle(name = '') {
 // (styleInheritance.js), one per row of the editor; an option key is one
 // too. A style lists those it takes in inherit, and holds the rest itself.
 export const INHERIT_FIELDS = Object.freeze(['background', 'blur', 'border', 'text', 'font', 'textAlign',
-    'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect']);
+    'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect']);
 const FIELD_PROPERTIES = Object.freeze({textAlign: ['textHalign', 'textValign']});
 
 // The value of an inherit field of a style: its properties, or an option.
@@ -288,6 +302,7 @@ export function normalizeStyle(raw) {
     };
     style.padding = sides(raw.padding, MAX_PADDING);
     style.margin = sides(raw.margin, MAX_MARGIN);
+    style.iconSize = integer(raw.iconSize, MIN_ICON_SIZE, MAX_ICON_SIZE, DEFAULT_ICON_SIZE);
     style.options = normalizeOptions(raw.options);
     style.font = {
         family: typeof font.family === 'string' && font.family.trim() ? font.family.trim() : null,
@@ -488,6 +503,7 @@ export function giveStatesEffect(styles, effect, ids = LEGACY_EFFECT_STATES) {
 // the states that drew it.
 function moveLegacyEffect(raw, styles) {
     const older = INHERIT_FIELDS.filter(field => field !== 'highlightEffect');
+    // (inheritIconSize has given such a style the icon size.)
     for (const style of Object.values(styles)) {
         if (style.inherit && older.every(field => style.inherit.includes(field)) &&
             !style.inherit.includes('highlightEffect'))
@@ -770,6 +786,30 @@ function relocateOptions(styles) {
     }
 }
 
+// The icon size was one setting of the other buttons (RETIRED_ICON_SIZE_KEY,
+// 0 for the theme's size); it is the size of their Normal state now. Their
+// other states stored before the field inherit it, so they keep drawing the
+// Normal size, and so does any style stored inheriting every field there was,
+// so it stays empty (isEmptyStyle).
+const FIELDS_BEFORE_ICON_SIZE = INHERIT_FIELDS.filter(field => !['iconSize', 'highlightEffect'].includes(field));
+
+function inheritIconSize(id, rawStyle, style) {
+    if ('iconSize' in rawStyle)
+        return;
+    if (ICON_SIZE_STATE_STYLES.includes(id) && !style.inherit)
+        style.inherit = ['iconSize'];
+    else if (ICON_SIZE_STATE_STYLES.includes(id) || FIELDS_BEFORE_ICON_SIZE.every(field => style.inherit?.includes(field)))
+        style.inherit = [...INHERIT_FIELDS.filter(field => field === 'iconSize' || style.inherit.includes(field)),
+            ...style.inherit.filter(name => !INHERIT_FIELDS.includes(name))];
+}
+
+function moveRetiredIconSize(raw, styles) {
+    const value = legacySetValue(raw, RETIRED_ICON_SIZE_KEY);
+    if (!Number.isInteger(value) || value <= 0)
+        return;
+    styles[ICON_SIZE_NORMAL_STYLE] = {...styles[ICON_SIZE_NORMAL_STYLE] ?? newStyle(''), iconSize: retiredIconSize(value)};
+}
+
 export function normalizeSet(raw, {groups = true} = {}) {
     raw = object(raw);
     const styles = {};
@@ -778,6 +818,7 @@ export function normalizeSet(raw, {groups = true} = {}) {
             continue;
 
         styles[id] = normalizeStyle(value);
+        inheritIconSize(id, object(value), styles[id]);
     }
     const revision = Number.isInteger(raw.partsRevision) ? raw.partsRevision : 0;
     const rawElements = {...object(raw.elements)};
@@ -795,6 +836,7 @@ export function normalizeSet(raw, {groups = true} = {}) {
             hideFolderHighlights(styles);
         retireStyles(styles);
         relocateOptions(styles);
+        moveRetiredIconSize(raw, styles);
         if (revision < TOUCHING_SWITCH_REVISION)
             retireTouchingSwitch(raw, styles, rawElements);
         if (revision < SURFACE_EFFECT_REVISION)

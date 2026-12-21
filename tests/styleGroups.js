@@ -1140,6 +1140,46 @@ revertOf(lookRow('Border')).emit('clicked');
 await wait(400);
 if (!lookRow('Border')?._styleInherit.inherited() || storedHover())
     throw new Error(`Restore Default did not inherit the border again: ${JSON.stringify(storedHover())}`);
+// The icon size of the other buttons is a row of the Look of each state:
+// Normal always has a size (16 px, GNOME's), the other states inherit it
+// until edited. The Items options of before have no Icon size any more, and
+// the Show desktop button, which has no icon, has no row.
+navigation.pop();
+await wait(100);
+activate('Taskbar other buttons');
+await wait(100);
+const iconRow = () => find(navigation.visible_page, widget => widget._styleRowCopyPaste && widget.title === 'Icon size');
+const storedOther = state => librarySet(library(), added.ref).styles[`otherButtons-buttons-${state}`];
+const otherStates = () => find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
+    widget.active_name && ['normal', 'hover', 'pressed', 'active'].includes(widget.active_name));
+if (!iconRow() || iconRow()._styleInherit || iconRow().get_value() !== 16 ||
+    partOptionPages('otherButtons', 'buttons').some(page => page.groups.some(group =>
+        group.options.some(option => optionKeys(option).includes('other-button-icon-size')))))
+    throw new Error(`The Normal icon size row is wrong: ${iconRow()?.get_value()}`);
+iconRow().set_value(20);
+await wait(400);
+const iconSizes = [storedOther('normal')?.iconSize];
+for (const state of ['hover', 'pressed', 'active']) {
+    otherStates().active_name = state;
+    await wait(100);
+    iconSizes.push([state, iconRow()?._styleInherit?.inherited(), iconRow()?.get_value()].join(' '));
+}
+otherStates().active_name = 'hover';
+await wait(100);
+iconRow().set_value(28);
+await wait(400);
+iconSizes.push(storedOther('hover')?.iconSize, storedOther('hover')?.inherit?.includes('iconSize'),
+    iconRow()._styleInherit.inherited());
+iconRow()._styleInherit.reset();
+await wait(100);
+iconSizes.push(iconRow()._styleInherit.inherited(), storedOther('hover') ?? null, iconRow().get_value());
+if (JSON.stringify(iconSizes) !== JSON.stringify([20, 'hover true 20', 'pressed true 20', 'active true 20',
+    28, false, false, true, null, 20]))
+    throw new Error(`The icon size rows of the states are wrong: ${JSON.stringify(iconSizes)}`);
+selectPart('buttons', 'showDesktop');
+await wait(100);
+if (iconRow())
+    throw new Error('The Show desktop button shows an Icon size row');
 // In every group, part and state, the inherit and revert buttons sit right
 // of the controls of their row: after one, a row shows only more of them
 // and the unfolding arrow.

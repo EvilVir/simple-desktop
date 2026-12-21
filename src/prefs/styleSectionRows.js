@@ -25,6 +25,7 @@ import {
     MIN_FONT_SIZE,
 } from '../shared/styles.js';
 import {MAX_MARGIN, MAX_PADDING} from '../shared/stylePadding.js';
+import {MAX_ICON_SIZE, MIN_ICON_SIZE} from '../shared/styleIconSize.js';
 import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, MAX_SHADOW_SPREAD, normalizeEffect} from '../shared/styleEffects.js';
 import {
     colorButton,
@@ -233,6 +234,9 @@ function getCompatibleClipboard(fieldNames) {
 function mergeStyleField(style, field, value) {
     if (field === 'radius') {
         style.radius = Number.isInteger(value) || value === null ? value : style.radius;
+    } else if (field === 'iconSize') {
+        style.iconSize = Number.isInteger(value) ? Math.min(Math.max(value, MIN_ICON_SIZE), MAX_ICON_SIZE)
+            : style.iconSize;
     } else if (field === 'padding' || field === 'margin') {
         if (value === null) {
             style[field] = null;
@@ -424,6 +428,27 @@ function createStyleEditing(sink, {connectSettings, style, original, fields, onC
     const addGroup = (title, options) => sink.group(title, options);
     return {connectSettings, style, fields, sources, flush, queueSave, revert, edit, forcePaste, markInherit,
         colorOptions, addGroup};
+}
+
+// The size of the status, tray and other symbolic icons of the state;
+// Normal always has one, and the other states inherit it until they get
+// their own.
+function addIconSizeSection({connectSettings, style, queueSave, revert, forcePaste, markInherit, addGroup}) {
+    const row = revertSlider(revert, sliderRow(_('Icon size'), style.iconSize, size => {
+        style.iconSize = size;
+        queueSave();
+    }, connectSettings, {lower: MIN_ICON_SIZE, upper: MAX_ICON_SIZE, unit: 'px'}),
+    () => style.iconSize, before => before.iconSize);
+    if (forcePaste) {
+        withCopyPaste(row,
+            () => ({iconSize: style.iconSize}),
+            ['iconSize'],
+            clipFields => forcePaste(() => {
+                if ('iconSize' in clipFields) mergeStyleField(style, 'iconSize', clipFields.iconSize);
+            }));
+    }
+    markInherit(row, 'iconSize');
+    addGroup(null).add(row);
 }
 
 function addSurfaceEffectSection({connectSettings, style, queueSave, revert, forcePaste, markInherit, addGroup}) {
@@ -678,6 +703,8 @@ export function addStyleSections(sink, {connectSettings, style, original, fields
         addBlurSection(editing);
     if (draws(fields, 'radius', 'padding', 'margin'))
         addShapeSections(editing, {want, inherited, radiusShown, marginShown, paddingSides});
+    if (want('iconSize') && draws(fields, 'iconSize'))
+        addIconSizeSection(editing);
     if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign'))
         addTextSection(editing, {lookTitles, fontSizeShown, textAxes});
     return {flush};

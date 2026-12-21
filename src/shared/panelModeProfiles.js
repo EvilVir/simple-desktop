@@ -29,6 +29,7 @@ import {
 } from './themedKeys.js';
 import {RETIRED_HIGHLIGHT_KEYS} from './styleOptions.js';
 import {LEGACY_EFFECT_SETTING_KEYS} from './legacyHighlightEffect.js';
+import {RETIRED_ICON_SIZE_KEY} from './styleIconSize.js';
 import {RETIRED_ATTENTION_SETTINGS, WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
 
 export const PANEL_MODE_TASKBAR = 'taskbar';
@@ -194,6 +195,7 @@ const MODE_SETTING_KEYS = new Set([
     ...RETIRED_HIGHLIGHT_KEYS,
     // Read only to move them into the styles.
     ...LEGACY_EFFECT_SETTING_KEYS,
+    RETIRED_ICON_SIZE_KEY,
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',

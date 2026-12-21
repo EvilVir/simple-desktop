@@ -197,6 +197,7 @@ const LOOK_PAGES = [
     {id: 'cornerRadius', inline: true, sections: ['cornerRadius'], fields: ['radius']},
     {id: 'padding', inline: true, sections: ['padding'], fields: ['padding']},
     {id: 'margin', inline: true, sections: ['margin'], fields: ['margin']},
+    {id: 'iconSize', inline: true, sections: ['iconSize'], fields: ['iconSize']},
     {id: 'text', title: N_('Text'), sections: ['text'],
         fields: ['text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign']},
     {id: 'effects', title: N_('Effects'), sections: ['shadows', 'blur'],

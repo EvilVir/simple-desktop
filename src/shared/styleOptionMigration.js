@@ -11,6 +11,7 @@ import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {SETTING_OVERRIDE_LOCKS} from './stylePlaces.js';
 import {setInUse} from './stylePartMigration.js';
 import {RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
+import {ICON_SIZE_NORMAL_STYLE, RETIRED_ICON_SIZE_KEY, retiredIconSize} from './styleIconSize.js';
 import {LEGACY_EFFECT_KEYS, LEGACY_EFFECT_SETTING_KEYS, legacyHighlightEffect} from './legacyHighlightEffect.js';
 import {
     OPTION_KEYS,
@@ -28,6 +29,7 @@ import {
     hideFolderHighlights,
     librarySet,
     migrateAttentionValues,
+    newStyle,
     parseLibrary,
     putSet,
     serializeLibrary,
@@ -54,6 +56,7 @@ export function migrateStyleOptions(settings) {
     const done = new Set(settings.get_strv(STYLE_OPTIONS_MIGRATED_KEY));
     migrateRetiredEffect(settings, done);
     migrateRetiredAttention(settings);
+    migrateRetiredIconSize(settings);
     // Under the Windows XP and macOS Dock themes their settings are the
     // theme's; they move once the theme is off.
     const locked = SETTING_OVERRIDE_LOCKS.some(key => settings.get_boolean(key));
@@ -156,4 +159,21 @@ function migrateRetiredAttention(settings) {
         editSetInUse(settings, styles => migrateAttentionValues(styles, key => values[key]));
     for (const key of keys)
         settings.reset(key);
+}
+
+// A desktop that kept the icon size of the other buttons as a setting gets
+// it as the Normal icon size of the set in use (styleIconSize.js); 0, the
+// theme's size, is the default there.
+function migrateRetiredIconSize(settings) {
+    const value = settings.get_user_value(RETIRED_ICON_SIZE_KEY);
+    if (!value)
+        return;
+    const size = value.deepUnpack();
+    if (size > 0) {
+        editSetInUse(settings, styles => {
+            styles[ICON_SIZE_NORMAL_STYLE] = {...styles[ICON_SIZE_NORMAL_STYLE] ?? newStyle(''),
+                iconSize: retiredIconSize(size)};
+        });
+    }
+    settings.reset(RETIRED_ICON_SIZE_KEY);
 }

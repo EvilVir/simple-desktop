@@ -7,7 +7,6 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {MINIMUM_HOVER_INSET, panelButtonHoverInset, taskbarHeightFollowsIcons} from '../shared/panelSizing.js';
-import {GeneratedStylesheet} from '../shared/generatedStylesheet.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {barPadding, barSides} from '../shared/barShape.js';
@@ -23,7 +22,9 @@ import {connectElementStyles} from '../shared/elementStyle.js';
 import {
     MENU_BUTTON_ELEMENT_PLACES,
     PLAIN_BUTTON_ELEMENT_PLACES,
+    panelButtonShapeState,
 } from './panelButtonStateStyle.js';
+import {PanelIconSizeController} from './panelIconSizeController.js';
 import {
     dynamicTaskbarEnabled,
     panelButtonPaddingKey,
@@ -48,7 +49,6 @@ const OTHER_BUTTON_PLACES = {
     pressed: 'menuButtonPressed',
     active: 'menuButtonOpenRest',
 };
-const OTHER_BUTTON_ICON_SIZE_KEY = 'other-button-icon-size';
 let paddingStylesheetId = 0;
 
 function shapePaddingKey(sp) {
@@ -133,7 +133,7 @@ export class PanelButtonPaddingController {
         this._shapeClass = `simple-taskbar-other-button-padding-${++paddingStylesheetId}`;
         this._shapes = new Map();
         this._shapeActors = new Map();
-        this._iconSizeStylesheet = new GeneratedStylesheet('panel-button-icon-size.css');
+        this._iconSizes = new PanelIconSizeController(settings, panelBoxes);
     }
 
     enable() {
@@ -142,7 +142,6 @@ export class PanelButtonPaddingController {
         for (const key of paddingKeysOf(OTHER_BUTTON_PADDING_KEY))
             this._settings.connectObject(`changed::${key}`, () => this.sync(), this);
         this._settings.connectObject(
-            `changed::${OTHER_BUTTON_ICON_SIZE_KEY}`, () => this._syncIconSizeStylesheet(),
             'changed::panel-button-padding', () => this.sync(),
             'changed::taskbar-dynamic-panel-button-padding', () => this.sync(),
             'changed::taskbar-side-padding', () => this.syncEdgePadding(),
@@ -181,7 +180,7 @@ export class PanelButtonPaddingController {
         this._syncHoverInset();
         this._cornerRadiusController.enable();
         this.sync();
-        this._syncIconSizeStylesheet();
+        this._iconSizes.enable();
     }
 
     destroy() {
@@ -208,7 +207,8 @@ export class PanelButtonPaddingController {
         this._restoreAll();
         for (const actor of this._shapeActors.keys())
             this._forgetShapeActor(actor);
-        this._iconSizeStylesheet.unload();
+        this._iconSizes.destroy();
+        this._iconSizes = null;
         for (const [box, style] of this._edgeBoxStyles)
             box.set_style(style);
         this._edgeBoxStyles.clear();
@@ -329,13 +329,6 @@ export class PanelButtonPaddingController {
                 this._forgetShapeActor(actor);
     }
 
-    _syncIconSizeStylesheet() {
-        const size = this._settings.get_int(OTHER_BUTTON_ICON_SIZE_KEY);
-        this._iconSizeStylesheet.update(size > 0
-            ? `#panel .panel-button .${STATUS_ICON_CLASS} { icon-size: ${size}px !important; }\n`
-            : '');
-    }
-
     _trackShapeActor(actor) {
         if (!this._shapes.size)
             return;
@@ -352,11 +345,7 @@ export class PanelButtonPaddingController {
     }
 
     _syncShapeActor(actor) {
-        const open = actor.has_style_pseudo_class('checked') || actor.has_style_pseudo_class('active');
-        const hovered = actor.has_style_pseudo_class('hover') || actor.has_style_pseudo_class('focus');
-        const pressed = actor instanceof St.Button && actor.pressed;
-        const state = pressed ? 'pressed' : open ? 'active' : hovered ? 'hover' : 'normal';
-        const styleClass = this._shapes.get(state) ?? null;
+        const styleClass = this._shapes.get(panelButtonShapeState(actor)) ?? null;
         const previous = this._shapeActors.get(actor);
         if (styleClass === previous)
             return;
