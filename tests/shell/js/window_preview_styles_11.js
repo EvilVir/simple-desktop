@@ -43,8 +43,10 @@ ext => {
         result.push(padding(card), card.height === cardBox.height || [cardBox.height, card.height], color());
         const hoverEffect = card.get_effect("simple-taskbar-style-effects");
         const [iconShadow] = card._icon.get_theme_node().lookup_shadow("icon-shadow", false);
+        // The Hover title has a style of its own without a text shadow, so
+        // the text shadow of the Hover card does not reach it.
         result.push(Boolean(hoverEffect?._shadow && hoverEffect?._glow), iconShadow,
-            card._title.get_style().includes("text-shadow:"));
+            !card._title.get_style().includes("text-shadow:"));
         result.push(card._window.get_last_child().get_theme_node().get_border_width(imports.gi.St.Side.TOP) === 4,
             padding(card._miniature) === 6);
         card.pointerPressed = true;

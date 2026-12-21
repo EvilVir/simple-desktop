@@ -21,6 +21,7 @@ run_unit window_scans
 run_unit volume_actions
 run_unit command_deadlines
 run_unit alt_tab_shortcuts
+run_unit alt_tab_title_inherit
 run_unit start_menu_footer
 run_unit start_menu_footer_widened
 run_unit style_shadows_disable
