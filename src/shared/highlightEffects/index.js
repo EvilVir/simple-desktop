@@ -39,7 +39,8 @@
 //   metrics({side, blurRadius, options})
 //             optional; framebuffer pixels from the smaller side of the
 //             shape. Its margin is how far past the shape the backdrop is
-//             copied (0 without one)
+//             copied (0 without one); its wallpaperBlur how far the
+//             wallpaper (needs.wallpaper) is blurred (0 by default)
 //   uniforms({metrics, scale, options, blurRadius})
 //             optional; the effect's own uniform values
 

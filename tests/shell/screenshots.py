@@ -225,6 +225,41 @@ def mica_wallpaper(*paths):
         sys.exit(f'Mica tintStrength=100 did not strengthen the wallpaper tint: default={default_px} strong={strong_px}')
 
 
+def mica_blur(*paths):
+    # The layer is at 140,126, 240 by 100, over a wallpaper of black and white
+    # stripes 32 px wide (white where x // 32 is odd): its middle row, clear
+    # of the rounded corners.
+    sharp, soft, softer, default, none = map(rgb, paths)
+    xs = range(160, 360)
+
+    def row(image):
+        return [0.2126 * r + 0.7152 * g + 0.0722 * b for r, g, b in (image.getpixel((x, 176)) for x in xs)]
+
+    def measure(image):
+        lum = row(image)
+        steps = max(abs(a - b) for a, b in zip(lum, lum[1:]))
+        # Stripe centres: how much brighter the white stripes are.
+        white = statistics.mean(v for x, v in zip(xs, lum) if (x // 32) % 2 and x % 32 == 16)
+        black = statistics.mean(v for x, v in zip(xs, lum) if not (x // 32) % 2 and x % 32 == 16)
+        return round(max(lum) - min(lum), 1), round(steps, 1), round(white - black, 1)
+
+    measured = {name: measure(image) for name, image in
+                (('blur 0', sharp), ('blur 24', soft), ('blur 48', softer), ('default', default), ('none', none))}
+    print('Mica over stripes (range, largest step, white - black):', measured)
+    (range0, step0, follow0), (range24, step24, follow24), (range48, step48, follow48) = (
+        measured['blur 0'], measured['blur 24'], measured['blur 48'])
+    if measured['none'][0] > 2:
+        sys.exit(f'The cover without Mica was not flat: {measured["none"]}')
+    if range0 < 150 or step0 < 100 or follow0 < 150:
+        sys.exit(f'Mica at blur 0 did not show the sharp wallpaper: {measured["blur 0"]}')
+    if not (range24 >= 40 and follow24 >= 40 and step24 <= 12):
+        sys.exit(f'Mica at blur 24 did not show the wallpaper smoothly blurred: {measured["blur 24"]}')
+    if not (range48 < range24 - 20 and step48 <= step24 and follow48 >= 0):
+        sys.exit(f'Mica at blur 48 was not smoother than at 24: {measured}')
+    if measured['default'][0] < 20 or measured['default'][2] < 20:
+        sys.exit(f'The tint covered the wallpaper at the default options: {measured["default"]}')
+
+
 def aurora(*paths):
     # Backdrop sits at 80,80 (240x140); layer sits at 130,110 (140x80).
     t1, t2, glow0 = map(rgb, paths)
@@ -301,6 +336,7 @@ CASES = {
     'effect-none': effect_none,
     'frosted-edge': frosted_edge,
     'mica-wallpaper': mica_wallpaper,
+    'mica-blur': mica_blur,
     'aurora': aurora,
     'sharp-shadow': sharp_shadow,
     'folder-shadow': folder_shadow,
