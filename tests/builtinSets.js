@@ -21,6 +21,7 @@ import {
     generateFromDconfText,
     mirrorLightness,
 } from '../tools/generate-builtin-sets.js';
+import {assertNoFolderTile} from './folderIconTile.js';
 
 function assert(condition, message) {
     if (!condition)
@@ -261,5 +262,11 @@ for (const styleId of ['tooltips-tooltips-normal', 'appButtons-buttons-normal', 
     assert(checked.has(styleId), `The contrast check did not reach ${styleId}`);
 // Dark Acrylic leaves the Start menu to its own light or dark theme.
 assert(!dark.order.some(id => id.startsWith('startMenu-')), 'Dark Acrylic styles the Start menu; check its text');
+
+// 6. The folder icon draws no tile, only its member icons: Background and
+// Border are off in both sets whatever the user's set held (user decision
+// 2026-12-21, builtinSetUpgrade.js:BUILTIN_OFF_FIELDS).
+for (const id of ['darkAcrylic', 'lightAcrylic'])
+    assertNoFolderTile(id);
 
 globalThis.print('PASS builtinSets');

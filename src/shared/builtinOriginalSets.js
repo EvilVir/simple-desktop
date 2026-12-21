@@ -23,6 +23,8 @@
 // the Start menu buttons and footer, and progress bars (off by default).
 // Original Light leaves the running indicators unstyled too: the light theme
 // draws them darker on the panel than in the folder popup.
+// The folder icon differs from a fresh install on purpose: it draws no tile
+// behind its member icons (user decision 2026-12-21).
 // The sets carry no settings, so applying one returns every carried setting
 // to its default.
 
@@ -422,19 +424,22 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
     },
+    // No tile behind the member icons (user decision 2026-12-21), unlike
+    // a fresh install: Background and Border are switched off, keeping the
+    // stock colours as the editor does, so switching them on again gives the
+    // stock tile.
     'appButtons-folderIcons-normal': {
         background: {
-            source: 'custom',
+            source: 'theme',
             color: 'rgba(255,255,255,0.1177)',
             transparency: 0,
         },
         border: {
-            source: 'custom',
+            source: 'theme',
             color: 'rgba(255,255,255,0.1804)',
             width: 1,
             transparency: 0,
         },
-        radius: 7,
     },
     'appPopups-popups-normal': {
         background: {
@@ -739,19 +744,22 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
     },
+    // No tile behind the member icons (user decision 2026-12-21), unlike
+    // a fresh install: Background and Border are switched off, keeping the
+    // stock colours as the editor does, so switching them on again gives the
+    // stock tile.
     'appButtons-folderIcons-normal': {
         background: {
-            source: 'custom',
+            source: 'theme',
             color: 'rgba(255,255,255,0.1177)',
             transparency: 0,
         },
         border: {
-            source: 'custom',
+            source: 'theme',
             color: 'rgba(255,255,255,0.1804)',
             width: 1,
             transparency: 0,
         },
-        radius: 7,
     },
     'otherButtons-showDesktop-normal': {
         background: {

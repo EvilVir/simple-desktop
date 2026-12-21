@@ -3,12 +3,13 @@
 
 // Generates src/shared/builtinStyleSets.js from a dconf dump of
 // /org/gnome/shell/extensions/simple-taskbar/. Takes the user's set in use
-// as stored, resets fields that are off (and drops children of off
-// switches), turns every surface effect into Acrylic without grain
-// (builtinSetUpgrade.js:withAcrylicEffects) for Dark Acrylic, and mirrors the
-// HSL lightness of every colour but the shadows' for Light Acrylic, then gives
-// text over those backgrounds a colour reaching WCAG 4.5:1. Stores minimal
-// diffs from newStyle().
+// as stored, switches off the fields every built-in set has off
+// (builtinSetUpgrade.js:BUILTIN_OFF_FIELDS), resets fields that are
+// off (and drops children of off switches), turns every surface effect into
+// Acrylic without grain (builtinSetUpgrade.js:withAcrylicEffects) for Dark
+// Acrylic, and mirrors the HSL lightness of every colour but the shadows' for
+// Light Acrylic, then gives text over those backgrounds a colour reaching
+// WCAG 4.5:1. Stores minimal diffs from newStyle().
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -22,7 +23,7 @@ import {
     sameValue,
     splitStyleRef,
 } from '../src/shared/styles.js';
-import {resetOffFields, withAcrylicEffects} from '../src/shared/builtinSetUpgrade.js';
+import {resetOffFields, switchBuiltinOffFields, withAcrylicEffects} from '../src/shared/builtinSetUpgrade.js';
 import {effectiveStyle} from '../src/shared/styleInheritance.js';
 import {GROUP_STYLES, STYLE_GROUPS} from '../src/shared/styleGroupData.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
@@ -251,7 +252,7 @@ export function cleanSourceSet(set) {
     const normalized = normalizeSet(set);
     const styles = {};
     for (const id of normalized.order)
-        styles[id] = cleanStyleOffFields(normalized.styles[id]);
+        styles[id] = cleanStyleOffFields(switchBuiltinOffFields(id, normalized.styles[id]));
     return normalizeSet({
         ...normalized,
         styles,
