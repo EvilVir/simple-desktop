@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Check that Midnight Glass leaves the stage still while nothing changes
+// Check that Dark Acrylic with Glass leaves the stage still while nothing changes
 ext => {
     const {GLib} = imports.gi;
     const state = global.testStill;

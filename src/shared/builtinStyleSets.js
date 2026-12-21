@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-// The sets that come with the extension: Midnight Glass and Midnight Glass
-// Boxes in the dark panel theme and Midday Glass in the light one. Each is
-// plain data, read through normalizeSet() of styles.js like a set of the
-// user. Midnight Glass is the user's own tuned set; Midday Glass is derived
-// from it by perceptual OKLCH light-mode conversion. Regenerate them with
+// The sets that come with the extension: Dark Acrylic in the dark panel
+// theme and Light Acrylic in the light one. Each is plain data, read
+// through normalizeSet() of styles.js like a set of the user. Dark Acrylic
+// is the user's own tuned set with every surface effect turned into
+// Acrylic without grain; Light Acrylic is Dark Acrylic with the HSL
+// lightness of every colour mirrored. Regenerate them with
 // tools/generate-builtin-sets.js instead of editing the values by hand.
 // Fields a style leaves out take the values of a new style.
 
@@ -17,7 +18,7 @@ const PARTS_REVISION = 9;
 
 // The settings the sets carry besides their styles, as printed GVariants.
 // Keys left out return to their defaults when a set is applied.
-const GLASS_SETTINGS = Object.freeze({
+const ACRYLIC_SETTINGS = Object.freeze({
     'animate-appicon-hover-animation-travel': "{'simple': 0.29999999999999999, 'ripple': 0.40000000000000002, 'magnify': 0.40000000000000002}",
     'animate-appicon-hover-animation-type': "'magnify'",
     'animate-appicon-hover-animation-zoom': "{'simple': 1.0, 'ripple': 1.25, 'magnify': 2.25}",
@@ -31,6 +32,7 @@ const GLASS_SETTINGS = Object.freeze({
     'app-folder-popup-appicon-hover-animation-type': "'magnify'",
     'app-folder-popup-appicon-hover-animation-zoom': "{'simple': 2.0, 'ripple': 1.25, 'magnify': 2.25}",
     'app-grid-close-on-empty-click': 'true',
+    'app-grid-horizontal-scroll': 'true',
     'app-grid-pinned-apps-mode': "'folders'",
     'app-menu-app-details-enabled': 'false',
     'app-menu-kill-process-enabled': 'true',
@@ -78,7 +80,7 @@ const GLASS_SETTINGS = Object.freeze({
     'windows-start-menu-enabled': 'false',
 });
 
-const MIDNIGHT_STYLES = {
+const DARK_STYLES = {
     'taskbar-bar-normal': {
         name: N_('Panel'),
         background: {
@@ -146,14 +148,27 @@ const MIDNIGHT_STYLES = {
             'dock-min-icon-size': 24,
             'icon-spacing': 8,
             'show-start-button-separator': true,
+            'app-alignment': 'center',
+            'icon-size': 34,
         },
     },
-    'appButtons-buttons-hover': {
-        name: N_('Hovered Highlight'),
-        background: {
+    'appButtons-buttons-running': {
+        border: {
             source: 'custom',
             transparency: 85,
         },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 100,
+                grain: 0,
+            },
+        },
+        inherit: ['background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+    },
+    'appButtons-buttons-hover': {
+        name: N_('Hovered Highlight'),
         blur: {
             enabled: true,
             mode: 'dynamic',
@@ -162,26 +177,14 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 85,
         },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
+        inherit: ['background', 'highlightEffect'],
     },
     'appButtons-buttons-pressed': {
         background: {
             source: 'custom',
             transparency: 70,
         },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
+        inherit: ['border', 'highlightEffect'],
     },
     'appButtons-buttons-active': {
         name: N_('Highlight'),
@@ -198,35 +201,17 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 95,
         },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
+        inherit: ['highlightEffect'],
     },
     'appButtons-buttons-attention': {
         name: N_('Attention'),
-        background: {
-            source: 'dominant',
-            color: 'rgb(255,255,255)',
-            transparency: 70,
-        },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
-        border: {
-            source: 'dominant',
-            transparency: 80,
-        },
         options: {
-            'window-attention-spark-color': '',
+            'window-attention-spark-color': 'rgb(255,255,255)',
             'app-attention-animation': 'hop',
             'window-attention-spark-enabled': true,
+            'window-attention-spark-trail': 100,
         },
-        inherit: ['glow'],
+        inherit: ['background', 'blur', 'border', 'glow'],
     },
     'appButtons-folderIcons-normal': {
         name: N_('Clear'),
@@ -294,6 +279,8 @@ const MIDNIGHT_STYLES = {
         options: {
             'show-progress-bars': true,
             'progress-bar-fill-border-color': '',
+            'progress-bar-track-color': '',
+            'progress-bar-corner-radius': -1,
         },
     },
     'otherButtons-buttons-normal': {
@@ -312,13 +299,14 @@ const MIDNIGHT_STYLES = {
             transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
-        inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
+        inherit: ['radius', 'padding', 'iconSize', 'shadow', 'glow', 'iconShadow'],
     },
     'otherButtons-buttons-pressed': {
         name: N_('Hovered Highlight'),
@@ -326,21 +314,7 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 19,
         },
-        blur: {
-            enabled: true,
-        },
-        border: {
-            source: 'custom',
-            transparency: 85,
-        },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
-        inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
+        inherit: ['blur', 'border', 'font', 'textAlign', 'radius', 'padding', 'iconSize', 'shadow', 'glow', 'iconShadow', 'highlightEffect'],
     },
     'otherButtons-buttons-active': {
         background: {
@@ -348,18 +322,7 @@ const MIDNIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 90,
         },
-        border: {
-            source: 'custom',
-            transparency: 85,
-        },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
-        inherit: ['blur', 'radius', 'padding', 'shadow', 'glow', 'iconShadow'],
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'otherButtons-showDesktop-normal': {
         name: N_('Clear'),
@@ -397,19 +360,23 @@ const MIDNIGHT_STYLES = {
             source: 'custom',
             transparency: 65,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             transparency: 85,
         },
         options: {
             'app-folder-popup-columns': 3,
-            'app-folder-popup-gap': 31,
+            'app-folder-popup-gap': -14,
             'app-folder-popup-show-app-names': false,
             'app-folder-popup-show-folder-name': false,
+        },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
         },
     },
     'appPopups-items-hover': {
@@ -427,10 +394,11 @@ const MIDNIGHT_STYLES = {
             transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
         inherit: ['radius', 'shadow', 'glow', 'iconShadow'],
@@ -446,10 +414,11 @@ const MIDNIGHT_STYLES = {
             transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
         inherit: ['blur', 'radius'],
@@ -470,10 +439,11 @@ const MIDNIGHT_STYLES = {
             transparency: 95,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
     },
@@ -577,22 +547,24 @@ const MIDNIGHT_STYLES = {
             transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
     },
     'windowPopups-cards-pressed': {
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
-        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'altTab-popups-normal': {
         name: N_('Popup'),
@@ -634,23 +606,25 @@ const MIDNIGHT_STYLES = {
             transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
         inherit: ['blur'],
     },
     'altTab-cards-pressed': {
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
-        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'tooltips-tooltips-normal': {
         name: N_('Popup'),
@@ -670,13 +644,13 @@ const MIDNIGHT_STYLES = {
     },
 };
 
-const MIDDAY_STYLES = {
+const LIGHT_STYLES = {
     'taskbar-bar-normal': {
         name: N_('Panel'),
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 20,
+            transparency: 25,
         },
         blur: {
             enabled: true,
@@ -685,7 +659,7 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         radius: 12,
         padding: {
@@ -707,8 +681,8 @@ const MIDDAY_STYLES = {
             'panel-theme': 'light',
         },
         shadow: {
-            color: 'rgb(0,0,0)',
-            transparency: 81,
+            color: 'rgb(255,255,255)',
+            transparency: 65,
             size: 0,
             spread: 16,
             offset: 0,
@@ -720,7 +694,7 @@ const MIDDAY_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 20,
+            transparency: 25,
         },
         blur: {
             enabled: true,
@@ -746,15 +720,28 @@ const MIDDAY_STYLES = {
             'dock-min-icon-size': 24,
             'icon-spacing': 8,
             'show-start-button-separator': true,
+            'app-alignment': 'center',
+            'icon-size': 34,
         },
+    },
+    'appButtons-buttons-running': {
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 100,
+                grain: 0,
+            },
+        },
+        inherit: ['background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'appButtons-buttons-hover': {
         name: N_('Hovered Highlight'),
-        background: {
-            source: 'custom',
-            color: 'rgb(255,255,255)',
-            transparency: 77,
-        },
         blur: {
             enabled: true,
             mode: 'dynamic',
@@ -762,35 +749,23 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
+        inherit: ['background', 'highlightEffect'],
     },
     'appButtons-buttons-pressed': {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 61,
+            transparency: 70,
         },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
+        inherit: ['border', 'highlightEffect'],
     },
     'appButtons-buttons-active': {
         name: N_('Highlight'),
         background: {
             source: 'custom',
-            transparency: 86,
+            transparency: 90,
         },
         blur: {
             enabled: true,
@@ -799,37 +774,19 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 92,
+            transparency: 95,
         },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
+        inherit: ['highlightEffect'],
     },
     'appButtons-buttons-attention': {
         name: N_('Attention'),
-        background: {
-            source: 'dominant',
-            transparency: 65,
-        },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
-        border: {
-            source: 'dominant',
-            color: 'rgb(0,0,0)',
-            transparency: 75,
-        },
         options: {
-            'window-attention-spark-color': '',
+            'window-attention-spark-color': 'rgb(0,0,0)',
             'app-attention-animation': 'hop',
             'window-attention-spark-enabled': true,
+            'window-attention-spark-trail': 100,
         },
-        inherit: ['glow'],
+        inherit: ['background', 'blur', 'border', 'glow'],
     },
     'appButtons-folderIcons-normal': {
         name: N_('Clear'),
@@ -871,15 +828,15 @@ const MIDDAY_STYLES = {
         name: N_('Badge'),
         background: {
             source: 'custom',
-            color: 'rgb(149,0,14)',
+            color: 'rgb(228,31,40)',
             gradient: {
                 enabled: true,
-                color: 'rgb(213,97,92)',
+                color: 'rgb(255,133,149)',
             },
         },
         border: {
             source: 'custom',
-            color: 'rgb(51,50,48)',
+            color: 'rgb(105,104,101)',
         },
         font: {
             family: 'Sans',
@@ -895,6 +852,8 @@ const MIDDAY_STYLES = {
         options: {
             'show-progress-bars': true,
             'progress-bar-fill-border-color': '',
+            'progress-bar-track-color': '',
+            'progress-bar-corner-radius': -1,
         },
     },
     'otherButtons-buttons-normal': {
@@ -907,64 +866,38 @@ const MIDDAY_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 77,
+            transparency: 85,
         },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
-        inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
+        inherit: ['radius', 'padding', 'iconSize', 'shadow', 'glow', 'iconShadow'],
     },
     'otherButtons-buttons-pressed': {
         name: N_('Hovered Highlight'),
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 15,
+            transparency: 19,
         },
-        blur: {
-            enabled: true,
-        },
-        border: {
-            source: 'custom',
-            color: 'rgb(0,0,0)',
-            transparency: 80,
-        },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
-        inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
+        inherit: ['blur', 'border', 'font', 'textAlign', 'radius', 'padding', 'iconSize', 'shadow', 'glow', 'iconShadow', 'highlightEffect'],
     },
     'otherButtons-buttons-active': {
         background: {
             source: 'custom',
-            transparency: 86,
+            transparency: 90,
         },
-        border: {
-            source: 'custom',
-            color: 'rgb(0,0,0)',
-            transparency: 80,
-        },
-        highlightEffect: {
-            id: 'liquid-glass',
-            options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
-            },
-        },
-        inherit: ['blur', 'radius', 'padding', 'shadow', 'glow', 'iconShadow'],
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'otherButtons-showDesktop-normal': {
         name: N_('Clear'),
@@ -980,13 +913,13 @@ const MIDDAY_STYLES = {
     'otherButtons-showDesktop-hover': {
         background: {
             source: 'custom',
-            transparency: 86,
+            transparency: 90,
         },
     },
     'otherButtons-showDesktop-pressed': {
         background: {
             source: 'custom',
-            transparency: 80,
+            transparency: 85,
         },
     },
     'otherButtons-showDesktop-active': {
@@ -1001,22 +934,26 @@ const MIDDAY_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 56,
-        },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
+            transparency: 65,
         },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         options: {
             'app-folder-popup-columns': 3,
-            'app-folder-popup-gap': 31,
+            'app-folder-popup-gap': -14,
             'app-folder-popup-show-app-names': false,
             'app-folder-popup-show-folder-name': false,
+        },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
         },
     },
     'appPopups-items-hover': {
@@ -1024,7 +961,7 @@ const MIDDAY_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 77,
+            transparency: 85,
         },
         blur: {
             enabled: true,
@@ -1033,13 +970,14 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
         inherit: ['radius', 'shadow', 'glow', 'iconShadow'],
@@ -1049,18 +987,19 @@ const MIDDAY_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 77,
+            transparency: 85,
         },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
         inherit: ['blur', 'radius'],
@@ -1069,7 +1008,7 @@ const MIDDAY_STYLES = {
         name: N_('Highlight'),
         background: {
             source: 'custom',
-            transparency: 86,
+            transparency: 90,
         },
         blur: {
             enabled: true,
@@ -1078,13 +1017,14 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 92,
+            transparency: 95,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
     },
@@ -1093,7 +1033,7 @@ const MIDDAY_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 56,
+            transparency: 65,
         },
         blur: {
             enabled: true,
@@ -1102,7 +1042,7 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         options: {
             'tray-overflow-menu-icon-size': 20,
@@ -1122,36 +1062,36 @@ const MIDDAY_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 66,
+            transparency: 75,
         },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         inherit: ['shadow', 'glow', 'iconShadow'],
     },
     'trayPopups-trayItems-pressed': {
         background: {
             source: 'custom',
-            transparency: 69,
+            transparency: 75,
         },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
     'trayPopups-trayItems-active': {
         background: {
             source: 'custom',
-            transparency: 69,
+            transparency: 75,
         },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
@@ -1160,7 +1100,7 @@ const MIDDAY_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 56,
+            transparency: 65,
         },
         blur: {
             enabled: true,
@@ -1169,7 +1109,7 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         options: {
             'window-preview-enhanced-style': true,
@@ -1182,7 +1122,7 @@ const MIDDAY_STYLES = {
         name: N_('Highlight'),
         background: {
             source: 'custom',
-            transparency: 86,
+            transparency: 90,
         },
         blur: {
             enabled: true,
@@ -1191,32 +1131,34 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
     },
     'windowPopups-cards-pressed': {
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
-        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'altTab-popups-normal': {
         name: N_('Popup'),
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 56,
+            transparency: 65,
         },
         blur: {
             enabled: true,
@@ -1225,7 +1167,7 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
     },
     'altTab-miniatures-normal': {
@@ -1245,38 +1187,40 @@ const MIDDAY_STYLES = {
         name: N_('Highlight'),
         background: {
             source: 'custom',
-            transparency: 86,
+            transparency: 90,
         },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
         inherit: ['blur'],
     },
     'altTab-cards-pressed': {
         highlightEffect: {
-            id: 'liquid-glass',
+            id: 'acrylic',
             options: {
-                refractionWidth: 28,
-                chromaticAberration: 50,
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
             },
         },
-        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'tooltips-tooltips-normal': {
         name: N_('Popup'),
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 56,
+            transparency: 65,
         },
         blur: {
             enabled: true,
@@ -1285,33 +1229,27 @@ const MIDDAY_STYLES = {
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 80,
+            transparency: 85,
         },
         radius: 12,
     },
 };
 
-const MIDNIGHT = {
-    name: N_('Midnight Glass'),
+const DARK_ACRYLIC = {
+    name: N_('Dark Acrylic'),
     partsRevision: PARTS_REVISION,
-    styles: MIDNIGHT_STYLES,
-    settings: GLASS_SETTINGS,
+    styles: DARK_STYLES,
+    settings: ACRYLIC_SETTINGS,
 };
 
-const MIDNIGHT_BOXES = {
-    ...MIDNIGHT,
-    name: N_('Midnight Glass Boxes'),
-};
-
-const MIDDAY = {
-    name: N_('Midday Glass'),
+const LIGHT_ACRYLIC = {
+    name: N_('Light Acrylic'),
     partsRevision: PARTS_REVISION,
-    styles: MIDDAY_STYLES,
-    settings: GLASS_SETTINGS,
+    styles: LIGHT_STYLES,
+    settings: ACRYLIC_SETTINGS,
 };
 
 export const BUILTIN_SETS = Object.freeze({
-    midnight: MIDNIGHT,
-    midnightBoxes: MIDNIGHT_BOXES,
-    midday: MIDDAY,
+    darkAcrylic: DARK_ACRYLIC,
+    lightAcrylic: LIGHT_ACRYLIC,
 });

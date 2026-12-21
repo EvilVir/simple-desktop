@@ -148,8 +148,8 @@ shutdown_enabled() {
     # the extension's queued idles, laters and Magnify frames: they reached
     # the disposed panel, tooltip and taskbar and logged Gjs-CRITICAL, and a
     # window preview closed by its destroyed button destroyed its anchor
-    # again. This runs last and leaves the extension enabled with Midnight
-    # Glass, a tooltip and a window preview shown, so the shutdown that ends
+    # again. This runs last and leaves the extension enabled with Dark
+    # Acrylic, a tooltip and a window preview shown, so the shutdown that ends
     # the session goes through that teardown; tests/run.sh fails on any
     # CRITICAL it logs. The editor goes with the session.
     test "Check that Shell shutting down with the extension enabled leaves it nothing queued on destroyed actors"
