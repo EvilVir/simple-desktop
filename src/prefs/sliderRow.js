@@ -342,15 +342,19 @@ export function addSliderRow(group, settings, {
     addRow = row => group.add(row),
     getBounds = null,
     boundsChangedKeys = [],
+    endValue = null,
 }, connectSettings) {
     // invertFrom: the key stores an opacity out of this maximum while the slider shows 100% - it (transparency).
     // scale: the slider shows the stored value times this factor; lower, upper and step are slider values.
+    // endValue: a stored value outside lower..upper, like 0 for Until focused, at the right end one step past
+    // upper (not with invertFrom or scale).
     const flip = value => invertFrom === null ? value : invertFrom - value;
+    const endPosition = endValue === null ? null : upper + step;
     const row = createSliderRow({
         title,
         subtitle,
         lower: flip(invertFrom === null ? lower : upper),
-        upper: flip(invertFrom === null ? upper : lower),
+        upper: endPosition ?? flip(invertFrom === null ? upper : lower),
         step,
         digits,
         unit,
@@ -358,12 +362,13 @@ export function addSliderRow(group, settings, {
         curve,
     }, connectSettings);
     const stored = () => digits > 0 ? settings.get_double(key) : settings.get_int(key);
-    const read = () => flip(stored()) * scale;
+    const read = () => endPosition !== null && stored() === endValue ? endPosition : flip(stored()) * scale;
     let syncing = false;
     row.set_value(read());
     row.get_adjustment().connect('value-changed', () => {
         const shown = row.get_value() / scale;
-        const value = flip(digits > 0 ? shown : Math.round(shown));
+        const value = endPosition !== null && shown > upper ? endValue
+            : flip(digits > 0 ? shown : Math.round(shown));
         if (syncing || stored() === value)
             return;
 

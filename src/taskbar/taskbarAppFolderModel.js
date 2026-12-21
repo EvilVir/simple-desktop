@@ -8,6 +8,7 @@ import {EventEmitter} from 'resource:///org/gnome/shell/misc/signals.js';
 import {
     decodePinnedFolder,
     encodePinnedFolder,
+    folderPopupShows,
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
@@ -260,6 +261,26 @@ export class TaskbarAppFolderModel extends EventEmitter {
             folder.layout = layout;
         else
             delete folder.layout;
+        this._writeFolders(folders);
+        return true;
+    }
+
+    folderPopupShows(folderId, field) {
+        return folderPopupShows(this.getFolder(folderId), field, this._settings);
+    }
+
+    // shown true or false overrides the setting for this folder, null
+    // follows it again.
+    setFolderPopupShows(folderId, field, shown) {
+        const folders = this.getFolders().map(folder => ({...folder}));
+        const folder = folders.find(candidate => candidate.id === folderId);
+        if (!folder || (folder[field] ?? null) === shown)
+            return false;
+
+        if (shown === null)
+            delete folder[field];
+        else
+            folder[field] = shown;
         this._writeFolders(folders);
         return true;
     }

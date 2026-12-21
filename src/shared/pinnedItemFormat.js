@@ -26,6 +26,20 @@ export function knownFolderLayout(layout) {
     return APP_FOLDER_POPUP_LAYOUTS.includes(layout) ? layout : '';
 }
 
+// The names a folder popup can show, by the optional folder field that
+// overrides the setting of the style for that folder.
+export const FOLDER_POPUP_NAME_KEYS = Object.freeze({
+    showAppNames: 'app-folder-popup-show-app-names',
+    showFolderName: 'app-folder-popup-show-folder-name',
+});
+
+// Whether the popup of a folder shows the names of a field. A folder without
+// a boolean in the field, or with any other value, follows the setting.
+export function folderPopupShows(folder, field, settings) {
+    const own = folder?.[field];
+    return typeof own === 'boolean' ? own : settings.get_boolean(FOLDER_POPUP_NAME_KEYS[field]);
+}
+
 // Mirrors the layouts of taskbarAppFolderIcon.js whose icons overlap.
 export function appFolderStyleOverlaps(style) {
     return ['stack', 'fan', 'fan-pair', 'duo', 'center',

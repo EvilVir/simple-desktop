@@ -12,7 +12,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {dispatchItemButtonPress} from '../inputUtils.js';
-import {knownFolderLayout} from '../shared/pinnedItemFormat.js';
+import {folderPopupShows, knownFolderLayout} from '../shared/pinnedItemFormat.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
@@ -41,9 +41,9 @@ const LIST_MIN_WIDTH = 220;
 
 export function buildSurface(controller, surface) {
     const folderApp = surface.folderApp;
-    // A folder can have its own layout, which overrides the setting.
-    const layout = knownFolderLayout(controller._taskbarController.getAppFolderModel()
-        .getFolder(folderApp.folderId)?.layout) ||
+    // A folder can have its own layout and names, which override the settings.
+    const folder = controller._taskbarController.getAppFolderModel().getFolder(folderApp.folderId);
+    const layout = knownFolderLayout(folder?.layout) ||
         controller._settings.get_string('app-folder-popup-layout');
     surface.layout = layout;
     surface.hoverType = controller._settings.get_string(FOLDER_HOVER_ANIMATION_TYPE_KEY);
@@ -51,9 +51,7 @@ export function buildSurface(controller, surface) {
         FOLDER_HOVER_ANIMATION_SETTINGS, surface.hoverType);
     surface.iconScale =
         controller._settings.get_int('app-folder-popup-icon-size') / 100;
-    surface.showAppNames = controller._settings.get_boolean(
-        'app-folder-popup-show-app-names'
-    );
+    surface.showAppNames = folderPopupShows(folder, 'showAppNames', controller._settings);
     surface.wrapper = new St.Widget({
         style_class: 'simple-taskbar-app-folder-popup',
         layout_manager: new Clutter.BinLayout(),
@@ -72,7 +70,7 @@ export function buildSurface(controller, surface) {
             'simple-taskbar-app-folder-popup-names-hidden'
         );
     }
-    if (controller._settings.get_boolean('app-folder-popup-show-folder-name')) {
+    if (folderPopupShows(folder, 'showFolderName', controller._settings)) {
         const header = new St.Label({
             style_class: 'simple-taskbar-app-folder-popup-header',
             text: folderApp.get_name(),
