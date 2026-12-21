@@ -54,6 +54,22 @@ app_grid_layout_redisplay() {
         ext._queueRebuild();
         return (view === "[0,true,false]" && applied === "[2,false,true]") || `off ${view}, on ${applied}`;'
     wait_until 'return Boolean(ext._appGridLayout) && ext._appGridLayout !== global.testLayoutGrid.prevController;'
+    # The session mode change the lock screen makes: Shell disables the
+    # extension on the lock screen and enables it again on unlock, and neither
+    # redisplays the sorted grid. The headless session has no screen shield
+    # (it needs logind and GDM, `Main.screenShield` is null), so this pushes
+    # and pops the same 'unlock-dialog' mode as ScreenShield.activate and
+    # _continueDeactivate.
+    check 'return Main.screenShield === null || "the headless session has a screen shield now: lock it for real";'
+    check 'Main.sessionMode.pushMode("unlock-dialog"); return true;'
+    wait_until "return Main.sessionMode.isLocked && Main.extensionManager.lookup('$UUID').state === 2;"
+    check 'const view = JSON.stringify(global.testLayoutGrid.view());
+        return view === "[2,false,true]" || `locked ${view}`;'
+    check 'Main.sessionMode.popMode("unlock-dialog"); return true;'
+    wait_until "return !Main.sessionMode.isLocked && Main.extensionManager.lookup('$UUID').state === 1;"
+    check 'const view = JSON.stringify(global.testLayoutGrid.view());
+        return view === "[2,false,true]" || `unlocked ${view}`;'
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
     check 'const view = JSON.stringify(global.testLayoutGrid.view());
         Main.sessionMode.isLocked = true;
         return view === "[2,false,true]" || `rebuilt ${view}`;'
