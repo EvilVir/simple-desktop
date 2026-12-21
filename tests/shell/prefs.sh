@@ -58,49 +58,54 @@ style_set_sizes() {
         for (const [key, size] of Object.entries(saved))
             (sizeChanges[owners[key]] ??= {options: {}}).options[key] = size;
         global.setSizes = {styles, state, saved, library, edit, sizeChanges,
-            midnight: styles.builtinSetRef("midnight"), midday: styles.builtinSetRef("midday"),
+            dark: styles.builtinSetRef("darkAcrylic"),
             apply: (settings, ref) => styles.applySet(settings, ref, styles.librarySet(library(settings), ref)),
             shown: (settings, expected) => {
                 const wrong = Object.entries(expected).filter(([key, size]) => settings.get_int(key) !== size)
                     .map(([key, size]) => `${key} ${settings.get_int(key)} (expected ${size})`);
                 return wrong.length === 0 || wrong.join(", ");
             }};
-        global.setSizes.apply(ext._settings, global.setSizes.midnight);
+        global.setSizes.apply(ext._settings, global.setSizes.dark);
         return true;'
     sleep 1  # settle
-    # Saved in the edited Midnight Glass. A size stored long ago (30 px, as
+    # Saved in the edited Dark Acrylic. A size stored long ago (30 px, as
     # a user had) stays hidden while the set holds its own.
-    check 'const {edit, midnight, sizeChanges, saved, shown} = global.setSizes;
+    check 'const {edit, dark, sizeChanges, saved, shown} = global.setSizes;
         ext._settings.set_int("icon-size", 30);
-        edit(ext._settings, midnight, sizeChanges);
+        edit(ext._settings, dark, sizeChanges);
         return shown(ext._settings, {...saved, "other-button-style-icon-size": 24});'
     sleep 1  # settle
-    # Restore Original gives the sizes the original holds (minimum and tray
-    # popup icons) and keeps the others as shown.
-    check 'const {state, midnight, saved, shown} = global.setSizes;
-        state.restoreOriginalSet(ext._settings, midnight);
-        return shown(ext._settings, {...saved, "dock-min-icon-size": 24, "tray-overflow-menu-icon-size": 20});'
+    # Restore Original gives the sizes the original holds (taskbar, minimum
+    # and tray popup icons) and keeps the others as shown.
+    check 'const {state, dark, saved, shown} = global.setSizes;
+        state.restoreOriginalSet(ext._settings, dark);
+        return shown(ext._settings, {...saved, "icon-size": 34, "dock-min-icon-size": 24,
+            "tray-overflow-menu-icon-size": 20});'
     sleep 1  # settle
     # Apply: a set that records the sizes gives them back, one that leaves
     # them out keeps them as shown, and its preview shows what Apply gives.
-    check_async 'const {styles, state, edit, apply, midnight, midday, sizeChanges, saved, shown, library} = global.setSizes;
+    # Plain holds no sizes, only a bar that follows the icon size: under the
+    # default bar (51 px, not following) the Shell shrinks the icons to fit.
+    check_async 'const {styles, state, edit, apply, dark, sizeChanges, saved, shown, library} = global.setSizes;
         const created = styles.addSet(library(ext._settings), {name: "Big"});
-        ext._settings.set_string("style-library", styles.serializeLibrary(created.library));
+        const plain = styles.addSet(created.library, {name: "Plain"});
+        ext._settings.set_string("style-library", styles.serializeLibrary(plain.library));
         global.setSizes.big = created.ref;
         edit(ext._settings, created.ref, {...sizeChanges, "taskbar-bar-normal": {options: {"panel-height": 64,
             "panel-height-follow-icon-size": false}}});
-        apply(ext._settings, midnight);
+        edit(ext._settings, plain.ref, {"taskbar-bar-normal": {options: {"panel-height-follow-icon-size": true}}});
+        apply(ext._settings, dark);
         ext._settings.set_int("icon-size", 30);
         apply(ext._settings, created.ref);
         const big = {...saved, "other-button-style-icon-size": 24};
         const results = [shown(ext._settings, big)];
         ext._settings.set_int("icon-size", 30);
-        state.startPreview(ext._settings, midday, styles.librarySet(library(ext._settings), midday));
-        results.push(shown(ext._settings, {"icon-size": 48}));
+        state.startPreview(ext._settings, plain.ref, styles.librarySet(library(ext._settings), plain.ref));
+        results.push(shown(ext._settings, {"icon-size": 48, "window-preview-icon-size": 36}));
         state.endPreview(ext._settings);
         results.push(shown(ext._settings, big));
         ext._settings.set_int("icon-size", 30);
-        apply(ext._settings, midday);
+        apply(ext._settings, plain.ref);
         results.push(shown(ext._settings, {"icon-size": 48, "window-preview-icon-size": 36}));
         apply(ext._settings, created.ref);
         results.push(shown(ext._settings, big));
@@ -194,37 +199,38 @@ style_set_round_trip() {
                 problems.push(`Apply: the Shell shows ${name} ${look[name]} (saved ${savedLook[name]})`);
         }
         return true;'
-    # An edited built-in set: every style and key changed while it is in
-    # use, then Restore Original. The sizes the original leaves out stay
-    # as shown (styles.js:keepSizes).
+    # An edited built-in set (Dark Acrylic): every style and key changed
+    # while it is in use, then Restore Original. The sizes the original
+    # leaves out stay as shown (styles.js:keepSizes); its own icon size
+    # comes back.
     check 'const {values, context, live} = global.roundTrip;
-        const midnight = context.modules.styles.builtinSetRef("midnight");
-        global.roundTrip.midnight = midnight;
-        context.modules.styles.applySet(ext._settings, midnight, values.setOf(context, ext._settings, midnight));
+        const dark = context.modules.styles.builtinSetRef("darkAcrylic");
+        global.roundTrip.dark = dark;
+        context.modules.styles.applySet(ext._settings, dark, values.setOf(context, ext._settings, dark));
         return true;'
     sleep 1  # settle
-    check 'const {values, context, live, midnight} = global.roundTrip;
+    check 'const {values, context, live, dark} = global.roundTrip;
         global.roundTrip.originalLook = live();
-        values.giveStyles(context, ext._settings, midnight, 2);
+        values.giveStyles(context, ext._settings, dark, 2);
         values.writeKeys(context, ext._settings, 2);
         return true;'
     sleep 2  # settle
-    check 'const {values, context, midnight} = global.roundTrip;
+    check 'const {values, context, dark} = global.roundTrip;
         const {styles, state} = context.modules;
         global.roundTrip.kept = styles.shownSizes(ext._settings);
-        state.restoreOriginalSet(ext._settings, midnight);
+        state.restoreOriginalSet(ext._settings, dark);
         return true;'
     sleep 2  # settle
-    check 'const {values, context, live, midnight, kept, originalLook, problems} = global.roundTrip;
+    check 'const {values, context, live, dark, kept, originalLook, problems} = global.roundTrip;
         const {styles} = context.modules;
-        const original = styles.librarySet(styles.parseLibrary(""), midnight);
+        const original = styles.librarySet(styles.parseLibrary(""), dark);
         const wanted = values.expected(context, ext._settings, original, kept);
-        problems.push(...values.differences(context, ext._settings, midnight, wanted).map(text => `Restore: ${text}`));
+        problems.push(...values.differences(context, ext._settings, dark, wanted).map(text => `Restore: ${text}`));
         const look = live();
         if (look.bar !== originalLook.bar)
             problems.push(`Restore: the Shell shows bar ${look.bar} (original ${originalLook.bar})`);
-        if (look.iconSize !== kept["icon-size"])
-            problems.push(`Restore: the Shell shows iconSize ${look.iconSize} (kept ${kept["icon-size"]})`);
+        if (look.iconSize !== wanted.options["icon-size"])
+            problems.push(`Restore: the Shell shows iconSize ${look.iconSize} (expected ${wanted.options["icon-size"]})`);
         return true;'
     check 'const {problems} = global.roundTrip;
         delete global.roundTrip;

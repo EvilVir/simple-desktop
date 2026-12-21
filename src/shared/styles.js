@@ -1150,7 +1150,7 @@ function batched(settings, write) {
 // that never recorded a size keeps the one the desktop shows, not a stored
 // value nobody saw for a while: before a set takes over, the stored
 // settings take the shown sizes (keepSizes). Before this, Restore Original
-// of an edited Midnight Glass brought back a 30 px icon size.
+// of an edited built-in set brought back a 30 px icon size.
 const KEPT_SIZE_KEYS = Object.freeze([
     'icon-size',
     'dock-min-icon-size',
