@@ -177,3 +177,16 @@ tooltip_and_start_menu_styles() {
         return outlines === 0 || outlines;'
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+popup_styler_policies() {
+    # The folder popup, the tooltips, the Start menu and the grid Alt+Tab
+    # resolve their style through menuPopupStyler.js:popupSurfaceStyle with
+    # their own policies: the built-in look without a style, a padding
+    # fallback, the theme background, and their blur and CSS priority while
+    # Blur My Shell blurs the popups.
+    test "Check that the shared popup styler applies the policy each popup passes"
+    toggle EnableExtension 1
+    check_async "$(js popup_styler_policies_1)"
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

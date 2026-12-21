@@ -13,11 +13,10 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {blurMyShellStylesPopups} from '../integration/blurMyShellRuntime.js';
 import {popupSurfaceStyle} from '../panel/menuPopupStyler.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {HighlightBlur} from '../panel/highlightBlur.js';
-import {popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {popupPadding} from '../panel/popupSurfaceStyle.js';
 import {ALT_TAB_GRID_SPACING, gridSpacing, spacingStyle} from '../shared/popupSpacing.js';
 import {
     ALT_TAB_CARD_RADIUS_KEY,
@@ -461,10 +460,7 @@ function listGeometry(windows, monitor, maxPreviewHeight, settings, light) {
         )
     );
     // Reserve room when the popup style uses a wider border.
-    const popupStyle = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, {
-        important: blurMyShellStylesPopups(),
-    });
-    const surface = popupStyle.surface;
+    const {surface} = popupSurfaceStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, null);
     const borderRoom = surface?.border && surface.borderWidth > LIST_BORDER_WIDTH
         ? 2 * (surface.borderWidth - LIST_BORDER_WIDTH)
         : 0;

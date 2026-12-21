@@ -56,8 +56,8 @@ import {
     shellMenusUseLightTheme,
 } from '../themeUtils.js';
 import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
-import {MenuPopupBlur} from '../panel/menuPopupStyler.js';
-import {popupEffects, popupPadding, resolvePopupStyle, syncPopupSurfaceEffect} from '../panel/popupSurfaceStyle.js';
+import {MenuPopupBlur, popupSurfaceStyle} from '../panel/menuPopupStyler.js';
+import {popupEffects, popupPadding, syncPopupSurfaceEffect} from '../panel/popupSurfaceStyle.js';
 import {SURFACE_EFFECT_KEYS} from '../shared/surfaceEffectPlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
@@ -656,10 +656,10 @@ export class StartMenuController {
         const box = this._menu.box;
         const light = this._usesLightTheme();
         const thirdPartyBlur = this._blurMyShellOwnsTransparency();
-        const popupStyle = resolvePopupStyle(this._settings, POPUP_STYLE_SCOPES.startMenu, light, {
-            actor: spotlight || thirdPartyBlur ? null : box,
-            keepThemeBackground: true,
-        });
+        // The blur is dropped only while Blur My Shell blurs the popups, and
+        // then Blur My Shell owns the background below anyway.
+        const popupStyle = popupSurfaceStyle(this._settings, POPUP_STYLE_SCOPES.startMenu, light,
+            spotlight || thirdPartyBlur ? null : box, {important: false, keepThemeBackground: true});
         const text = (spotlight ?? popupStyle.surface)?.text;
         this._itemStyles.setPopupText(text);
         this._popupTextCss = text ? surfaceTextCss({text}) : '';

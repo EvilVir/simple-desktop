@@ -6,14 +6,15 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {PopupBlurSurface} from './popupBlurSurface.js';
-import {resolvePopupStyle} from './popupSurfaceStyle.js';
+import {popupSurfaceStyle} from './menuPopupStyler.js';
 
 // The look of a tooltip: its own style, or else the style of the other menus
-// and popups, and the blur that style asks for. A null style keeps the look
-// of the theme.
+// and popups, and the blur that style asks for, which Blur My Shell does not
+// replace. A null style keeps the look of the theme.
 export function tooltipLook(settings, light, actor) {
-    const {style, blur, shape} = resolvePopupStyle(settings, POPUP_STYLE_SCOPES.tooltip, light, {actor});
-    return {style: style || shape ? (style ?? '') + shape : null, blur};
+    const {css, blur} = popupSurfaceStyle(settings, POPUP_STYLE_SCOPES.tooltip, light, actor,
+        {important: false, keepBlur: true});
+    return {style: css || null, blur};
 }
 
 export function connectTooltipStyles(settings, callback, owner) {
