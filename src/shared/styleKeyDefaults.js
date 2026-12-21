@@ -15,6 +15,7 @@ import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementStyleKeyDefaults} from './
 import {APP_HIGHLIGHT_ELEMENT_PLACES, ATTENTION_PLACE, STYLE_PLACES} from './stylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {MARGIN_KEYS, PADDING_KEYS} from './stylePadding.js';
+import {ICON_SIZE_KEYS} from './styleIconSize.js';
 import {STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {ALL_SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
 
@@ -669,6 +670,7 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ...Object.values(CORNER_RADIUS_KEYS).map(key => [key, ['i', -1]]),
     ...Object.values(PADDING_KEYS).map(key => [key, ['s', '']]),
     ...Object.values(MARGIN_KEYS).map(key => [key, ['s', '']]),
+    ...Object.values(ICON_SIZE_KEYS).map(key => [key, ['i', 0]]),
     ...Object.values(STYLE_EFFECT_KEYS).flatMap(keys => Object.values(keys)).map(key => [key, ['s', '']]),
     ...ALL_SURFACE_EFFECT_KEYS.map(key => [key, ['s', '']]),
     // Where the colors of a highlight come from.

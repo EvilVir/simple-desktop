@@ -7,7 +7,7 @@ function scaleFactor() {
     return St.ThemeContext.get_for_stage(global.stage).scale_factor;
 }
 
-function iconsOf(actor) {
+export function iconsOf(actor) {
     const icons = [];
     const walk = child => {
         if (child instanceof St.Icon)
@@ -21,13 +21,13 @@ function iconsOf(actor) {
 
 // An icon of AppIndicator: it loads its image at its own size and sets that
 // size again when it reloads the image.
-function isAppIndicatorIcon(icon) {
+export function isAppIndicatorIcon(icon) {
     return typeof icon._iconSize === 'number' && typeof icon._invalidateIcon === 'function';
 }
 
 // The legacy tray icon of AppIndicator, an embedded window sized by the
 // indicator.
-function isLegacyTrayIcon(indicator) {
+export function isLegacyTrayIcon(indicator) {
     return indicator.constructor.name === 'IndicatorTrayIcon' &&
         indicator._icon && typeof indicator._updateIconSize === 'function';
 }
@@ -71,8 +71,10 @@ export class TrayIconSizer {
     }
 
     _track(icon) {
+        // The height the indicator fixed, not the one the icon is allocated
+        // (a panel stretches it); -1 for none.
         this._icons.set(icon, isAppIndicatorIcon(icon)
-            ? {iconSize: icon._iconSize, height: icon.height}
+            ? {iconSize: icon._iconSize, height: icon.natural_height_set ? icon.natural_height : -1}
             : {iconSize: icon.icon_size});
         icon.connectObject(
             'notify::icon-size', () => this._sizeIcon(icon),

@@ -180,13 +180,13 @@ other_buttons() {
     check 'const settings = ext._settings;
         const library = JSON.parse(settings.get_string("style-library"));
         library.sets.t.styles["otherButtons-buttons-normal"].padding = {top: 0, right: 30, bottom: 0, left: 10};
+        library.sets.t.styles["otherButtons-buttons-normal"].iconSize = 24;
         settings.set_string("style-library", JSON.stringify(library));
-        settings.set_int("other-button-icon-size", 24);
         return true;'
     wait_until 'const qs = Main.panel.statusArea.quickSettings;
         const style = qs.get_style() ?? "";
         return style.includes("natural-hpadding: 20px") || style;'
-    # The icon size comes in a stylesheet of its own.
+    # The Normal icon size comes in a stylesheet of its own.
     wait_until 'const icons = [];
         const walk = actor => {
             if (actor.is_mapped() && actor.has_style_class_name?.("system-status-icon"))
@@ -196,10 +196,97 @@ other_buttons() {
         walk(Main.panel);
         const sizes = icons.map(icon => icon.get_theme_node().get_length("icon-size"));
         return (sizes.length > 0 && sizes.every(size => size === 24)) || JSON.stringify(sizes);'
-    check 'for (const key of ["panel-buttons-follow-app-highlight", "style-library", "style-assignments", "other-button-icon-size"])
+    check 'for (const key of ["panel-buttons-follow-app-highlight", "style-library", "style-assignments"])
             ext._settings.reset(key);
         return true;'
     toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+other_button_icon_sizes() {
+    # The icon size of the other buttons is a field of the style of each
+    # state (styleIconSize.js): Normal lays the icons out at its size, another
+    # state scales them over their button (panelIconSizeController.js).
+    test "Check per-state icon sizes of status, AppIndicator and legacy tray icons"
+    toggle EnableExtension 1
+    check_async "$(js other_button_icon_sizes_1)"
+    check "$(js other_button_icon_sizes_2)"
+    wait_until "$(js other_button_icon_sizes_3)"
+    check 'const {plain, app, legacy} = global.testIconSizes;
+        [plain, app, legacy].forEach(button => button.set_hover(true));
+        return true;'
+    wait_until "$(js other_button_icon_sizes_4)"
+    # Pressed has no style of its own: it draws the Hover size. With GNOME
+    # animations off a state takes its size at once.
+    check 'const {Clutter, GLib} = imports.gi;
+        const {plain, plainIcon, app, legacy} = global.testIconSizes;
+        [plain, app, legacy].forEach(button => button.set_hover(false));
+        const rest = plainIcon.scale_x === 1 && !plainIcon.get_transition("scale-x");
+        const pointer = global.testIconSizes.pointer = global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        const [x, y] = plain.get_transformed_position();
+        for (let step = 0; step < 3; step++)
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + plain.width / 2, y + plain.height / 2);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        return rest;'
+    wait_until 'const {plain, plainIcon} = global.testIconSizes;
+        return (plain.pressed && plainIcon.scale_x.toFixed(2) === "1.40") || [plain.pressed, plainIcon.scale_x];'
+    # Active inherits the icon size from Pressed, which draws Hover.
+    check 'const {Clutter, GLib} = imports.gi;
+        const {pointer, app, appIcon} = global.testIconSizes;
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), global.stage.width / 2, global.stage.height / 2);
+        app.add_style_pseudo_class("checked");
+        return (appIcon.scale_x.toFixed(2) === "1.40" && !appIcon.get_transition("scale-x")) || appIcon.scale_x;'
+    # Pressed with a size of its own: Active, which inherits it, follows.
+    check 'const {GLib} = imports.gi;
+        const {styles} = global.testIconSizes;
+        const library = JSON.parse(ext._settings.get_string("style-library"));
+        library.sets.icons.styles["otherButtons-buttons-pressed"] = {iconSize: 32,
+            inherit: styles.INHERIT_FIELDS.filter(field => field !== "iconSize")};
+        const set = styles.normalizeSet(library.sets.icons);
+        ext._settings.set_string("style-library", JSON.stringify({version: 2, sets: {icons: set}}));
+        ext._settings.set_value("style-assignments",
+            new GLib.Variant("a{ss}", styles.setAssignments("user:icons", set)));
+        return true;'
+    wait_until 'const {plain, plainIcon, appIcon} = global.testIconSizes;
+        return (!plain.hover && plainIcon.scale_x === 1 && appIcon.scale_x.toFixed(2) === "1.60") ||
+            [plain.hover, plainIcon.scale_x, appIcon.scale_x];'
+    check 'const {Clutter, GLib} = imports.gi;
+        const {pointer, plain} = global.testIconSizes;
+        const [x, y] = plain.get_transformed_position();
+        for (let step = 0; step < 3; step++)
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + plain.width / 2, y + plain.height / 2);
+        pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
+        return true;'
+    wait_until 'const {plain, plainIcon} = global.testIconSizes;
+        return (plain.pressed && plainIcon.scale_x.toFixed(2) === "1.60") || [plain.pressed, plainIcon.scale_x];'
+    # With animations on, a state change eases over the highlight transition.
+    check 'const {Clutter, GLib, St} = imports.gi;
+        const state = global.testIconSizes;
+        state.pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.RELEASED);
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), global.stage.width / 2, global.stage.height / 2);
+        state.inhibited = !St.Settings.get().enable_animations;
+        if (state.inhibited)
+            St.Settings.get().uninhibit_animations();
+        state.app.remove_style_pseudo_class("checked");
+        const transition = state.appIcon.get_transition("scale-x");
+        const duration = transition?.get_duration();
+        return (duration === state.fade.HIGHLIGHT_FADE_DURATION && duration > 0 && state.appIcon.scale_x > 1) ||
+            [duration, state.appIcon.scale_x];'
+    wait_until 'const {appIcon} = global.testIconSizes;
+        return (appIcon.scale_x === 1 && !appIcon.get_transition("scale-x")) || appIcon.scale_x;'
+    check 'const {St} = imports.gi;
+        if (global.testIconSizes.inhibited)
+            St.Settings.get().inhibit_animations();
+        return true;'
+    toggle DisableExtension 2
+    check "$(js other_button_icon_sizes_5)"
+    check 'const {plain, app, legacy, pointer} = global.testIconSizes;
+        [plain, app, legacy].forEach(button => button.destroy());
+        pointer.run_dispose?.();
+        delete global.testIconSizes;
+        return true;'
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 

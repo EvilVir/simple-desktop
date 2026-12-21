@@ -11,6 +11,7 @@ import {parseColor} from './surfaceStyle.js';
 import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {MARGIN_KEYS, PADDING_KEYS, paddingText} from './stylePadding.js';
+import {DEFAULT_ICON_SIZE, ICON_SIZE_KEYS} from './styleIconSize.js';
 import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
@@ -262,6 +263,8 @@ function place(id, title, entries,
         entries = [...entries, [PADDING_KEYS[id], id === 'taskbar' ? 'barPadding' : 'padding']];
     if (MARGIN_KEYS[id])
         entries = [...entries, [MARGIN_KEYS[id], 'margin']];
+    if (ICON_SIZE_KEYS[id])
+        entries = [...entries, [ICON_SIZE_KEYS[id], 'iconSize']];
     if (STYLE_EFFECT_KEYS[id])
         entries = [...entries, ...Object.entries(STYLE_EFFECT_KEYS[id]).map(([field, key]) => [key, field])];
     if (SURFACE_EFFECT_KEYS[id])
@@ -575,14 +578,14 @@ export function drawnPlaceStyle(placeId, style) {
 // to the place. A missing style draws every key at its default. A place with
 // a direction key gets the nearest of its two directions, with the colors
 // swapped for a gradient that runs from the bottom or the right.
-// A style that only gives its place corners, padding, margins, shadows, a
-// surface effect or options leaves the place its look otherwise, as if it
+// A style that only gives its place corners, padding, margins, an icon size,
+// shadows, a surface effect or options leaves the place its look otherwise, as if it
 // had no style.
 export function isShapeOnlyStyle(style) {
     const {background, border, text, blur, font, radius, padding, margin, options, textHalign, textValign} = style;
     if ((radius === null || radius === undefined) && !padding && !margin &&
         !EFFECT_FIELDS.some(field => style[field]) && !Object.keys(options ?? {}).length &&
-        !style.highlightEffect)
+        !style.highlightEffect && (style.iconSize ?? DEFAULT_ICON_SIZE) === DEFAULT_ICON_SIZE)
         return false;
 
     return background.source === 'theme' && !background.transparency &&
@@ -712,6 +715,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return style.padding ? paddingText(style.padding) : fallback;
     case 'margin':
         return style.margin ? paddingText(style.margin) : fallback;
+    case 'iconSize':
+        return style.iconSize ?? fallback;
     case 'shadow':
     case 'glow':
     case 'iconShadow':

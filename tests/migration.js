@@ -1724,3 +1724,72 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     if (offenders.length)
         throw new Error(`Settings made outside the registry: ${offenders.join(', ')}`);
 }
+
+// The icon size of the other buttons is a field of the style of each state
+// (styleIconSize.js). Normal defaults to the 16 px GNOME gives a panel status
+// icon. The retired setting of a set (0 for the theme's size) becomes the
+// Normal size, the other states stored before the field inherit it, and a
+// value stored on the desktop moves into the set in use. Only the Buttons
+// part of the other buttons has the field.
+{
+    const normalId = 'otherButtons-buttons-normal';
+    const old = normalizeSet({name: 'Old', partsRevision: SET_PARTS_REVISION, styles: {
+        [normalId]: {options: {'other-button-icon-size': 24}},
+        'otherButtons-buttons-hover': {background: {source: 'custom', color: 'rgb(1,2,3)'}},
+        'otherButtons-buttons-pressed': {inherit: ['padding'], radius: 2},
+    }});
+    const theme = normalizeSet({name: 'Theme', styles: {[normalId]: {options: {'other-button-icon-size': 0}}}});
+    const carried = normalizeSet({name: 'Carried', settings: {'other-button-icon-size': '30'}});
+    const own = normalizeSet({name: 'Own', styles: {'otherButtons-buttons-hover': {iconSize: 16, radius: 1}}});
+    const sizeOf = (set, id) => effectiveStyle(set.styles, id)?.iconSize ?? newStyle('').iconSize;
+    const migrated = [newStyle('').iconSize, ...['normal', 'hover', 'pressed', 'active']
+        .map(state => sizeOf(old, `otherButtons-buttons-${state}`)),
+    'other-button-icon-size' in old.styles[normalId].options, sizeOf(theme, normalId), sizeOf(carried, normalId),
+    old.styles['otherButtons-buttons-pressed'].inherit.join(), 'other-button-icon-size' in carried.settings,
+    own.styles['otherButtons-buttons-hover'].inherit ?? null,
+    JSON.stringify(normalizeSet(old)) === JSON.stringify(old)];
+    if (JSON.stringify(migrated) !== JSON.stringify([16, 24, 24, 24, 24, false, 16, 30, 'padding,iconSize', false, null,
+        true]))
+        throw new Error(`The icon size of the other buttons did not move into their styles: ${JSON.stringify(migrated)}`);
+
+    // The slider runs from 8 to 128 px, the ends of the setting of before.
+    const clamped = [200, 2, 'x', 128].map(iconSize => normalizeStyle({iconSize}).iconSize);
+    if (JSON.stringify(clamped) !== JSON.stringify([128, 8, 16, 128]))
+        throw new Error(`An icon size was not kept within the slider: ${clamped}`);
+    const fields = ['otherButtons-buttons-normal', 'otherButtons-buttons-active', 'otherButtons-showDesktop-normal',
+        'trayPopups-trayItems-normal', 'appButtons-buttons-normal'].map(id => groupStyleFields(id).has('iconSize'));
+    if (JSON.stringify(fields) !== JSON.stringify([true, true, false, false, false]))
+        throw new Error(`The icon size row shows on the wrong parts: ${fields}`);
+    // An icon size alone leaves the look of the place to the theme.
+    if (styleFieldValue(normalizeStyle({iconSize: 24}), 'assigned', null) !== false)
+        throw new Error('A style with only an icon size took the look of its place');
+
+    // Each state feeds its key; a state without a style of its own feeds the
+    // size it inherits.
+    const sized = normalizeSet({name: 'Sized', partsRevision: SET_PARTS_REVISION, styles: {
+        [normalId]: {iconSize: 128},
+        'otherButtons-buttons-hover': {iconSize: 40, inherit: INHERIT_FIELDS.filter(field => field !== 'iconSize')},
+    }});
+    main.set_string('style-library', JSON.stringify({version: 2, sets: {sized}}));
+    main.set_value('style-assignments', new GLib.Variant('a{ss}', setAssignments('user:sized', sized)));
+    const sizedKeys = createRoutedSettings(main, legacy);
+    const fed = ['', '-hover', '-pressed', '-active'].map(state => sizedKeys.get_int(`other-button-style-icon-size${state}`));
+    sizedKeys.destroy();
+    for (const key of ['style-library', 'style-assignments', 'style-options-migrated'])
+        main.reset(key);
+    if (JSON.stringify(fed) !== JSON.stringify([128, 40, 40, 40]))
+        throw new Error(`The icon size keys were fed ${fed}`);
+
+    // A desktop value of before moves into the set in use; 0 only resets.
+    const desktop = [];
+    for (const value of [22, 0]) {
+        main.set_int('other-button-icon-size', value);
+        createRoutedSettings(main, legacy).destroy();
+        const sets = Object.values(JSON.parse(main.get_string('style-library')).sets ?? {});
+        desktop.push(sets.map(set => set.styles[normalId]?.iconSize ?? null).join(), main.get_user_value('other-button-icon-size'));
+        for (const key of ['style-library', 'style-assignments', 'style-options-migrated'])
+            main.reset(key);
+    }
+    if (JSON.stringify(desktop) !== JSON.stringify(['22', null, '', null]))
+        throw new Error(`The desktop icon size of before did not move into the set in use: ${JSON.stringify(desktop)}`);
+}

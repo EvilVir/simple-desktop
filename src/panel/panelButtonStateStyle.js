@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import St from 'gi://St';
 
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {cssRgba} from '../shared/surfaceStyle.js';
@@ -27,6 +28,18 @@ export const MENU_BUTTON_ELEMENT_PLACES = [
 export function panelButtonsFollowAppHighlight(settings) {
     return !settings.get_boolean('default-gnome-panel') &&
         !settings.get_boolean('windows-xp-theme-enabled');
+}
+
+// The style state a panel button is in for its shape (padding, icon size):
+// held down, with its menu open, under the pointer or focused, or at rest.
+export function panelButtonShapeState(actor) {
+    if (actor instanceof St.Button && actor.pressed)
+        return 'pressed';
+    if (actor.has_style_pseudo_class('checked') || actor.has_style_pseudo_class('active'))
+        return 'active';
+    if (actor.has_style_pseudo_class('hover') || actor.has_style_pseudo_class('focus'))
+        return 'hover';
+    return 'normal';
 }
 
 export function pointerState(pressed, hovered) {

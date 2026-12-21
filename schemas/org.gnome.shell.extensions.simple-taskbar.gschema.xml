@@ -1874,8 +1874,8 @@
     <key name="other-button-icon-size" type="i">
       <range min="0" max="128"/>
       <default>0</default>
-      <summary>Size of icons in other panel buttons</summary>
-      <description>Size in pixels of system status icons, tray icons, the tray overflow arrow and other symbolic icons in panel buttons; 0 uses the theme size</description>
+      <summary>Retired: size of icons in other panel buttons</summary>
+      <description>Read once to move it into the Normal icon size of the other buttons' styles (0 is the theme size); the styles size these icons per state now</description>
     </key>
     <key name="subtle-screen-indicators" type="b">
       <default>true</default>
