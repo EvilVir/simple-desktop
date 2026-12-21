@@ -216,15 +216,6 @@ const DARK_STYLES = {
     },
     'appButtons-folderIcons-normal': {
         name: N_('Clear'),
-        background: {
-            source: 'custom',
-            color: 'rgb(255,255,255)',
-            transparency: 100,
-        },
-        border: {
-            source: 'custom',
-            transparency: 100,
-        },
         options: {
             'app-folder-icon-cutout': true,
             'app-folder-icon-cutout-width': 1,
@@ -819,15 +810,6 @@ const LIGHT_STYLES = {
     },
     'appButtons-folderIcons-normal': {
         name: N_('Clear'),
-        background: {
-            source: 'custom',
-            transparency: 100,
-        },
-        border: {
-            source: 'custom',
-            color: 'rgb(0,0,0)',
-            transparency: 100,
-        },
         options: {
             'app-folder-icon-cutout': true,
             'app-folder-icon-cutout-width': 1,

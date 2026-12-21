@@ -19,6 +19,7 @@ import {
     sameValue,
     serializeLibrary,
 } from '../src/shared/styles.js';
+import {assertNoFolderTile} from './folderIconTile.js';
 
 function assert(condition, message) {
     if (!condition)
@@ -75,5 +76,10 @@ for (const id of Object.keys(ORIGINAL_SETS)) {
         'otherButtons-buttons-open', 'appPopups-items-focusedHover'])
         assert(styles[styleId], `${id} has no ${styleId}`);
 }
+
+// Unlike a fresh install, the folder icon draws no tile behind its member
+// icons (user decision 2026-12-21): Background and Border are off.
+for (const id of Object.keys(ORIGINAL_SETS))
+    assertNoFolderTile(id);
 
 globalThis.print('PASS originalSets');

@@ -42,6 +42,27 @@ function clone(value) {
     return JSON.parse(JSON.stringify(value));
 }
 
+// Fields switched off in every built-in set made of a set of the user,
+// whatever that set held: the folder icon draws no tile, only its member
+// icons (user decision 2026-12-21). Off is what the editor stores for a
+// switch turned off, the colour source Theme.
+export const BUILTIN_OFF_FIELDS = Object.freeze({
+    'appButtons-folderIcons-normal': Object.freeze(['background', 'border']),
+});
+
+// The style id of a set, with its fields of BUILTIN_OFF_FIELDS switched off.
+export function switchBuiltinOffFields(id, style) {
+    const fields = BUILTIN_OFF_FIELDS[id] ?? [];
+    if (!fields.length)
+        return style;
+    const next = clone(style);
+    for (const field of fields)
+        next[field].source = COLOR_SOURCE.THEME;
+    if (Array.isArray(next.inherit))
+        next.inherit = next.inherit.filter(field => !fields.includes(field));
+    return next;
+}
+
 // A style whose fields that draw nothing (a colour switched off, blur off)
 // hold the values of a new style, so two styles that look the same compare
 // equal.
@@ -94,10 +115,11 @@ export function withAcrylicEffects(set) {
 }
 
 // Whether a changed removed set, converted to Acrylic, is the set that
-// replaced it: then it holds nothing the new set lacks.
+// replaced it: then it holds nothing the new set lacks. The fields every
+// built-in set has off do not count.
 function sameAsReplacement(set, replacement) {
     const styles = Object.fromEntries(Object.entries(set.styles)
-        .map(([id, style]) => [id, resetOffFields(style)]));
+        .map(([id, style]) => [id, resetOffFields(switchBuiltinOffFields(id, style))]));
     const converted = normalizeSet({...withAcrylicEffects({...set, styles}), name: ''});
     return sameValue(converted, {...replacement, name: ''});
 }
