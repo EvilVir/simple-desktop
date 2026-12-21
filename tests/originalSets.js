@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+// Original Dark and Original Light, the built-in sets that look like a
+// fresh install (src/shared/builtinOriginalSets.js): they load, survive
+// normalisation unchanged, are listed with the built-in sets and carry no
+// settings, so applying one returns the carried settings to their defaults.
+// tests/shell/originalSets.sh checks their look against a fresh install.
+
+import {ORIGINAL_SETS} from '../src/shared/builtinOriginalSets.js';
+import {GROUP_STYLES} from '../src/shared/styleGroupData.js';
+import {
+    builtinSetRef,
+    librarySet,
+    listSets,
+    newStyle,
+    normalizeSet,
+    parseLibrary,
+    sameValue,
+    serializeLibrary,
+} from '../src/shared/styles.js';
+
+function assert(condition, message) {
+    if (!condition)
+        throw new Error(message);
+}
+
+const STYLE_IDS = new Set(GROUP_STYLES.map(entry => entry.id));
+const EXPECTED = {originalDark: 'Original Dark', originalLight: 'Original Light'};
+
+assert(sameValue(Object.keys(ORIGINAL_SETS).sort(), Object.keys(EXPECTED).sort()),
+    `Original sets are ${Object.keys(ORIGINAL_SETS)}`);
+
+const library = parseLibrary(serializeLibrary({sets: {}, builtinSets: {}}));
+const listed = listSets(library);
+
+for (const [id, name] of Object.entries(EXPECTED)) {
+    const raw = ORIGINAL_SETS[id];
+    assert(raw.name === name, `${id} is named ${raw.name}`);
+    assert(sameValue(raw.settings, {}), `${id} carries settings: ${JSON.stringify(raw.settings)}`);
+
+    // Every style is a state of a part and draws something: normalisation
+    // drops a style equal to a new one, so none may go missing.
+    const normalized = normalizeSet(raw);
+    for (const styleId of Object.keys(raw.styles)) {
+        assert(STYLE_IDS.has(styleId), `${id} styles an unknown state ${styleId}`);
+        assert(styleId in normalized.styles, `${id} loses ${styleId} when normalised`);
+        assert(!sameValue(normalized.styles[styleId], newStyle()), `${id} ${styleId} draws nothing`);
+    }
+    assert(sameValue(Object.keys(normalized.styles).sort(), Object.keys(raw.styles).sort()),
+        `${id} normalises to other states: ${Object.keys(normalized.styles)}`);
+    assert(sameValue(normalizeSet(normalized), normalized), `${id} changes when normalised again`);
+
+    // The set list shows it as an unchanged built-in set, and the library
+    // gives it as shipped.
+    const ref = builtinSetRef(id);
+    const entry = listed.find(item => item.ref === ref);
+    assert(entry, `${id} is not in the set list`);
+    assert(entry.builtin && !entry.changed && entry.name === name,
+        `${id} is listed as ${JSON.stringify({builtin: entry.builtin, changed: entry.changed, name: entry.name})}`);
+    assert(sameValue(librarySet(library, ref), normalized), `${id} differs in the library`);
+}
+
+// Each variant keeps the colours of its own theme: the hover highlight of the
+// application buttons is white on the dark panel and black on the light one.
+const hoverColor = id => normalizeSet(ORIGINAL_SETS[id]).styles['appButtons-buttons-hover'].background.color;
+assert(hoverColor('originalDark').startsWith('rgba(255,255,255,'), `Dark hover is ${hoverColor('originalDark')}`);
+assert(hoverColor('originalLight').startsWith('rgba(0,0,0,'), `Light hover is ${hoverColor('originalLight')}`);
+
+globalThis.print('PASS originalSets');

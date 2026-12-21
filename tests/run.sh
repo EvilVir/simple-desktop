@@ -15,6 +15,7 @@ python3 tools/generate-schemas.py schemas
 glib-compile-schemas --strict schemas
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/migration.js
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/builtinSets.js
+GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/originalSets.js
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 GI_TYPELIB_PATH="$shell_lib/girepository-1.0" LD_LIBRARY_PATH="$shell_lib" gjs -m tests/preview.js
 for catalog in po/*.po; do

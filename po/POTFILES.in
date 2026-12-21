@@ -95,6 +95,7 @@ src/prefs/symbolicIconChooser.js
 src/prefs/systemMenuControlsGroups.js
 src/prefs/systemMenuOptionRows.js
 src/prefs/windowAttentionRows.js
+src/shared/builtinOriginalSets.js
 src/shared/builtinStyleSets.js
 src/shared/stylePlaces.js
 src/shared/styleGroups.js
