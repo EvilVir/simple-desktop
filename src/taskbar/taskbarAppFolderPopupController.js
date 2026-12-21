@@ -151,6 +151,7 @@ export class TaskbarAppFolderPopupController {
     }
 
     open(item, interactionItem = item, fromHover = false) {
+        this._taskbarController.releaseHoverAnimationForPopup(item);
         const anchor = pinnedPopupSource(
             interactionItem?.get_stage() ? interactionItem : item
         );

@@ -1210,6 +1210,10 @@ export class TaskbarController {
             controller.clearPreviewLock();
     }
 
+    releaseHoverAnimationForPopup(item) {
+        this._iconHoverAnimationController.releaseForPopup(item);
+    }
+
     clearHoverAnimationPopupLock() {
         this._iconHoverAnimationController.clearPopupLock();
     }
