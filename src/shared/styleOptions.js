@@ -13,16 +13,19 @@
 // The options of a part are on pages, one subpage of the style editor each,
 // listed by '<group>-<part>' in the files of styleOptionPages/. A page is
 //   {id, title, state = 'normal', bars = false, lead = false,
-//    groups: [{title, options}]}
+//    alwaysExpander = false, groups: [{title, options}]}
 // and its options live in the style of that state of the part, whichever
 // state the editor shows. With bars, the editor has a Taskbar | Dock switch
 // and an option's dock field names the keys the dock uses instead. A lead
-// page shows first, and only, while its state is edited.
+// page shows first, and only, while its state is edited. A page of one
+// option shows that option in place of a section, unless alwaysExpander.
 //
 // Each option: its setting key, a title, an optional subtitle, and a kind:
 // - choice: one of choices, each [value, label];
 // - int: an integer from lower to upper;
 // - color: '' for the automatic color, else a color;
+// - plain-color: a color;
+// - source-color: a color, used while the boolean option followKey is off;
 // - color-source: like color, with the choices of the source of the color
 //   in the setting of its first relatedKeys entry (the Spark color);
 // - auto-int: automatic (the value of auto) or an integer from lower to
@@ -192,6 +195,9 @@ function validOption(option, value) {
     case 'color':
     case 'color-source':
         return value === '' || (typeof value === 'string' && COLOR_PATTERN.test(value));
+    case 'plain-color':
+    case 'source-color':
+        return typeof value === 'string' && COLOR_PATTERN.test(value);
     case 'theme':
         return value === 'light' || value === 'dark';
     default:

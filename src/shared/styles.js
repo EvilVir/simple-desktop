@@ -29,7 +29,7 @@ import {
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {normalizeHighlightEffect} from './highlightEffects/index.js';
 import {LEGACY_EFFECT_SETTING_KEYS, LEGACY_EFFECT_STATES, legacyHighlightEffect} from './legacyHighlightEffect.js';
-import {STYLE_PLACE_IDS, isShapeOnlyStyle} from './stylePlaces.js';
+import {STYLE_PLACE_IDS, accentColor, isShapeOnlyStyle, withTransparency} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {TEXT_HALIGNS, TEXT_VALIGNS} from './textAlign.js';
 import {ATTENTION_PLACE_KEYS, RETIRED_ANIMATION_MOTIONS, RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
@@ -449,6 +449,28 @@ function moveShowDesktopStyle(styles) {
     };
 }
 
+// The Progress part filled its bars with the color of its background (Icon
+// Dominant: that of the running indicators) and drew no other look than
+// effects. The fill color is an option now (styleOptionPages/appButtons.js):
+// the background becomes the options the style lacks, and the look goes. An
+// Accent color takes the default accent, as no desktop is known here.
+const PROGRESS_STYLE_ID = 'appButtons-progress-normal';
+
+function moveProgressLook(styles) {
+    const style = styles[PROGRESS_STYLE_ID];
+    if (!style)
+        return;
+    const {source, color, transparency} = style.background;
+    styles[PROGRESS_STYLE_ID] = {...newStyle(style.name), options: style.options};
+    if (source === COLOR_SOURCE.THEME)
+        return;
+    giveOption(styles, 'progress-bar-follow-indicator-colors', source === COLOR_SOURCE.DOMINANT);
+    if (source !== COLOR_SOURCE.DOMINANT) {
+        giveOption(styles, 'progress-bar-color',
+            withTransparency(source === COLOR_SOURCE.ACCENT ? accentColor('blue') : color, transparency));
+    }
+}
+
 // The parts of a set as they are now. A set read with an older revision
 // gives each part split off another since (styleGroupData.js:SPLIT_PARTS) a
 // copy of the styles of that part, so it draws as before; the set then
@@ -842,6 +864,7 @@ export function normalizeSet(raw, {groups = true} = {}) {
         retireStyles(styles);
         relocateOptions(styles);
         moveRetiredIconSize(raw, styles);
+        moveProgressLook(styles);
         if (revision < TOUCHING_SWITCH_REVISION)
             retireTouchingSwitch(raw, styles, rawElements);
         if (revision < SURFACE_EFFECT_REVISION)

@@ -214,39 +214,64 @@ export const PAGES = {
         ]},
     ],
     'appButtons-progress': [
-        {id: 'bars', title: N_('Progress bars'), groups: [
+        // Each page of the part is a section, so the four look alike.
+        {id: 'bars', title: N_('Progress bars'), alwaysExpander: true, groups: [
             {title: N_('Progress bars'), options: [
                 {key: 'show-progress-bars', title: N_('Show Progress Bars'),
                     subtitle: N_('Display file transfer and install progress on application icons'),
                     kind: 'switch', children: [
                         // The leftmost position of the slider is the
-                        // automatic thickness.
+                        // automatic height (progress-bar-thickness).
                         sliderOption({key: 'progress-bar-thickness', followKey: 'progress-bar-automatic-thickness',
-                            kind: 'progress-thickness', title: N_('Thickness on the taskbar'),
-                            subtitle: N_('Automatic scales the thickness with the icon size'),
+                            kind: 'progress-thickness', title: N_('Height on the taskbar'),
+                            subtitle: N_('Automatic scales the height with the icon size'),
                             lower: 1, upper: 16}),
-                        // 0 is the thickness of the taskbar.
-                        {key: 'progress-bar-folder-thickness', title: N_('Thickness in the folder popup'),
-                            subtitle: N_('Default uses the thickness of the taskbar'),
+                        // 0 is the height of the taskbar.
+                        {key: 'progress-bar-folder-thickness', title: N_('Height in the folder popup'),
+                            subtitle: N_('Default uses the height of the taskbar'),
                             kind: 'auto-int', auto: 0, lower: 1, upper: 16, unit: 'px'},
+                        // 0 is the automatic length, a fifth of the icon
+                        // short of each side.
+                        {key: 'progress-bar-length', title: N_('Length'),
+                            subtitle: N_('Percentage of the icon width'),
+                            kind: 'auto-int', auto: 0, lower: 10, upper: 100, step: 5, unit: '%'},
+                        sliderOption({key: 'progress-bar-offset-y', title: N_('Vertical position'),
+                            subtitle: N_('Negative values move the bar up'), lower: -32, upper: 32}),
                     ]},
             ]},
         ]},
-        {id: 'track', title: N_('Track and borders'), groups: [
-            {title: N_('Track and borders'), options: [
+        {id: 'track', title: N_('Track'), alwaysExpander: true, groups: [
+            {title: N_('Track'), options: [
                 {key: 'progress-bar-track-color', title: N_('Track color'), kind: 'color'},
+            ]},
+        ]},
+        {id: 'border', title: N_('Border'), groups: [
+            {title: N_('Border'), options: [
                 {key: 'progress-bar-track-border-color', title: N_('Track border color'), kind: 'color'},
                 sliderOption({key: 'progress-bar-track-border-width', title: N_('Track border width'),
                     lower: 0, upper: 16}),
                 sliderOption({key: 'progress-bar-track-border-transparency', title: N_('Track border transparency'),
                     lower: 0, upper: 100, unit: '%'}),
+                {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
+                    upper: 40, unit: 'px'},
+            ]},
+        ]},
+        // Icon Dominant fills with the color of the running indicators.
+        // The gradient runs along the fill, from the fill color at its start.
+        {id: 'fill', title: N_('Fill'), groups: [
+            {title: N_('Fill'), options: [
+                {key: 'progress-bar-color', followKey: 'progress-bar-follow-indicator-colors',
+                    title: N_('Fill color'), kind: 'source-color'},
+                {key: 'progress-bar-gradient-enabled', title: N_('Gradient'), kind: 'switch', children: [
+                    {key: 'progress-bar-gradient-color', title: N_('Second color'), kind: 'plain-color'},
+                    sliderOption({key: 'progress-bar-gradient-midpoint', title: N_('Mid point'),
+                        lower: 1, upper: 99, unit: '%'}),
+                ]},
                 {key: 'progress-bar-fill-border-color', title: N_('Fill border color'), kind: 'color'},
                 sliderOption({key: 'progress-bar-fill-border-width', title: N_('Fill border width'),
                     lower: 0, upper: 16}),
                 sliderOption({key: 'progress-bar-fill-border-transparency', title: N_('Fill border transparency'),
                     lower: 0, upper: 100, unit: '%'}),
-                {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
-                    upper: 40, unit: 'px'},
             ]},
         ]},
     ],

@@ -931,7 +931,13 @@ const PAINTERS = {
         paintElement(cr, track, {...look, radius, border: trackLook,
             fill: cairoColor(option('track-color'), [...look.text.slice(0, 3), 0.25])});
         const fill = box(track.x + inset, track.y + inset, (track.width - inset * 2) * 0.6, track.height - inset * 2);
-        paintElement(cr, fill, {...look, radius: Math.max(0, radius - inset),
+        // Icon Dominant fills with the color of the indicators, which the
+        // theme look stands in for; a gradient runs along the fill.
+        const start = option('follow-indicator-colors') ? look.fill : cairoColor(option('color'), look.fill);
+        const fillPaint = option('gradient-enabled')
+            ? {start, end: cairoColor(option('gradient-color'), start), angle: 90, midpoint: option('gradient-midpoint')}
+            : start;
+        paintElement(cr, fill, {...look, fill: fillPaint, radius: Math.max(0, radius - inset),
             shadow: null, glow: null, border: border('fill', fill)});
     },
     button(cr, {rect, content, text}, look) {

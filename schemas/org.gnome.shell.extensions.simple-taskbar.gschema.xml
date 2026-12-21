@@ -499,6 +499,21 @@
       <summary>Progress bar color</summary>
       <description>Custom fill color used when progress bars do not follow the running indicator colors</description>
     </key>
+    <key name="progress-bar-gradient-enabled" type="b">
+      <default>false</default>
+      <summary>Use a progress bar fill gradient</summary>
+      <description>Blend the fill color into a second color along the bar</description>
+    </key>
+    <key name="progress-bar-gradient-color" type="s">
+      <default>'#1a5fb4'</default>
+      <summary>Progress bar fill gradient color</summary>
+      <description>Second color of the progress bar fill gradient, at the end of the fill</description>
+    </key>
+    <key name="progress-bar-gradient-midpoint" type="i">
+      <range min="1" max="99"/>
+      <default>50</default>
+      <summary>Progress bar fill gradient mid point</summary>
+    </key>
     <key name="progress-bar-track-color" type="s">
       <default>''</default>
       <summary>Progress bar track color</summary>
@@ -561,6 +576,18 @@
       <default>0</default>
       <summary>Progress bar thickness in folder popups</summary>
       <description>Custom fill thickness in pixels, or 0 to inherit the taskbar thickness</description>
+    </key>
+    <key name="progress-bar-length" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Progress bar length</summary>
+      <description>Length in percent of the icon width, or 0 for the automatic length</description>
+    </key>
+    <key name="progress-bar-offset-y" type="i">
+      <range min="-32" max="32"/>
+      <default>0</default>
+      <summary>Progress bar vertical offset</summary>
+      <description>Pixels the progress bar moves down from its place; negative values move it up</description>
     </key>
     <key name="window-attention-action" type="s">
       <choices>

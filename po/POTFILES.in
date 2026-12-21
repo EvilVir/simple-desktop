@@ -137,4 +137,5 @@ src/shared/highlightEffects/aurora.js
 src/shared/highlightEffects/iridescent.js
 src/shared/styleOptionPages/windowPopups.js
 src/prefs/styleOptionKinds/bars.js
+src/prefs/styleOptionKinds/colors.js
 src/prefs/styleOptionKinds/popups.js

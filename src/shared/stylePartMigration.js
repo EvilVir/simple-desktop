@@ -23,10 +23,11 @@ import {
 } from './styles.js';
 import {parseColor} from './surfaceStyle.js';
 
-// The running indicator, badge and progress bar colors were settings of
-// their own. They are parts of the style sets now, and the stored keys,
-// which have no control left, draw their default (see styleKeyBackend.js).
-// This moves the colors a desktop or a set still stores into part styles.
+// The running indicator and badge colors were settings of their own. They
+// are parts of the style sets now, and the stored keys, which have no
+// control left, draw their default (see styleKeyBackend.js). This moves the
+// colors a desktop or a set still stores into part styles. The progress bar
+// colors are options again, which styleOptionMigration.js moves.
 
 const twins = key => [...new Set([key, defaultPanelWindowSettingKey(key)])];
 const overridePlaces = STYLE_PLACES.filter(place => place.overrides.length);
@@ -108,12 +109,6 @@ function partStyles(value, stored, light) {
             font: badgeFont(badge('custom-font-enabled') ? badge('font') : null,
                 badge('custom-font-size-enabled') ? badge('font-size') : null),
         };
-    }
-
-    if (!value('progress-bar-follow-indicator-colors')) {
-        const color = solid(value('progress-bar-color'));
-        if (color)
-            styles['appButtons-progress-normal'] = {background: color};
     }
     return styles;
 }

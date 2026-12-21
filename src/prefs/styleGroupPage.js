@@ -632,10 +632,11 @@ export class GroupPage {
             looks.some(look => look.id === page.look);
         const lookPages = where => pages.filter(page => page.look === where && lookShown(page));
         const editPage = page => sink => this._editStyle(sink, page.state, {optionPage: page, bar: this._bar});
-        // A page of one option shows that option in place of a section.
+        // A page of one option shows that option in place of a section,
+        // unless it is always a section (alwaysExpander).
         const addPage = (list, page) => {
             const shown = page.groups.flatMap(group => group.options).filter(option => barShows(option, this._bar));
-            if (shown.length === 1) {
+            if (shown.length === 1 && !page.alwaysExpander) {
                 editPage(page)({group: () => {
                     const rows = [];
                     return {rows, add: row => {

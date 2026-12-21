@@ -437,11 +437,8 @@ export const STYLE_PLACES = Object.freeze([
     place('notificationBadges', N_('Notification badges'), [
         ['notification-badge-theme-text-transparency', 'themeTextTransparency'],
     ], {overrides: badgeOverrides()}),
-    // Icon Dominant leaves the progress bars the color of the indicators.
-    place('progressBars', N_('Progress bars'), [], {overrides: [
-        ['progress-bar-follow-indicator-colors', 'dominantSource', 'hasBg'],
-        ['progress-bar-color', 'bgAlpha', 'customSource'],
-    ]}),
+    // The progress bars draw only their options (styleOptionPages/appButtons.js).
+    place('progressBars', N_('Progress bars'), []),
 ]);
 
 export const STYLE_PLACE_IDS = Object.freeze(STYLE_PLACES.map(entry => entry.id));
@@ -534,7 +531,7 @@ function sourceColor(source, value, accent) {
     return source === 'accent' ? accent : value;
 }
 
-function withTransparency(text, transparency) {
+export function withTransparency(text, transparency) {
     const color = parseColor(text);
     if (!color)
         return text;
@@ -576,12 +573,12 @@ export function placeHasDirection(place) {
 }
 
 // Places whose Background off keeps the theme surface: content whose
-// background is the element itself (indicators, badges, progress bars,
-// folder tiles, the system menu sliders and the Shell menu widgets), and
+// background is the element itself (indicators, badges, folder tiles,
+// the system menu sliders and the Shell menu widgets), and
 // titles and window miniatures, which draw no theme background, so a style
 // there would only lose the text and shadow they take from their card
 // (windowThumbnailStyle.js:syncTitleStyle).
-const THEME_SURFACE_PLACES = /Title(?:Hover|Pressed|Attention)?$|^(preview|altTab)Miniature|^indicator|^notificationBadges$|^progressBars$|^folderIcon$|^(systemButtons|systemSliders|clockWidgets|clockNotifications)$/;
+const THEME_SURFACE_PLACES = /Title(?:Hover|Pressed|Attention)?$|^(preview|altTab)Miniature|^indicator|^notificationBadges$|^folderIcon$|^(systemButtons|systemSliders|clockWidgets|clockNotifications)$/;
 
 // The style a place draws. In a state the user styled, Background off draws
 // no background rather than the theme's, so the theme look shows only in a

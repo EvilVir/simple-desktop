@@ -77,8 +77,17 @@ function candidates(settings, key, hotkeys) {
 // the key has three values; `valid` limits them (an option's own check).
 export function keyValues(settings, key, hotkeys, valid = () => true) {
     const type = settings.get_default_value(key).get_type_string();
-    const values = unique(candidates(settings, key, hotkeys).filter(valid),
+    let values = unique(candidates(settings, key, hotkeys).filter(valid),
         (a, b) => JSON.stringify(a) === JSON.stringify(b));
+    // A number whose valid values lie away from its default (an automatic
+    // 0 and then 10 to 100: progress-bar-length) takes the top, middle and
+    // bottom of its range.
+    const [kind, range] = settings.settings_schema.get_key(key).get_range().recursiveUnpack();
+    if (!values.length && kind === 'range' && ['i', 'u'].includes(type)) {
+        const [lower, upper] = range;
+        values = unique([upper, Math.round((lower + upper) / 2), lower], (a, b) => a === b)
+            .filter(number => number !== settings.get_default_value(key).recursiveUnpack() && valid(number));
+    }
     if (!values.length)
         throw new Error(`No valid value for ${key}`);
     const fallback = settings.get_default_value(key).recursiveUnpack();
@@ -138,9 +147,14 @@ export function prepare(settings, modules) {
     const optionValues = Object.fromEntries(options.OPTION_KEYS.map(key => [key,
         keyValues(settings, key, [], value => options.validOptionValue(key, value))
             .map(value => value.recursiveUnpack())]));
-    const styleOf = (id, variant) => styles.normalizeStyle(fullStyle(variant, Object.fromEntries(
-        options.OPTION_KEYS.filter(key => options.optionStyleId(key) === id)
-            .map(key => [key, optionValues[key][variant - 1]]))));
+    // A style that holds only options (the Progress part has no look:
+    // styles.js:moveProgressLook) gets its options alone.
+    const styleOf = (id, variant) => {
+        const own = Object.fromEntries(options.OPTION_KEYS.filter(key => options.optionStyleId(key) === id)
+            .map(key => [key, optionValues[key][variant - 1]]));
+        const onlyOptions = [...groups.groupStyleFields(id)].join() === 'options';
+        return styles.normalizeStyle(onlyOptions ? {name: `Full ${variant}`, options: own} : fullStyle(variant, own));
+    };
     const styleIds = groups.GROUP_STYLES.map(entry => entry.id);
     return {modules, keys, carried, optionValues, styleIds, styleOf};
 }

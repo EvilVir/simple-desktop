@@ -14,7 +14,7 @@ import {
     hoverRenderScale,
     iconRenderScale,
 } from '../shared/applicationAnimations.js';
-import {BADGE_EFFECT_KEYS, PROGRESS_EFFECT_KEYS, readEffect} from '../shared/styleEffects.js';
+import {BADGE_EFFECT_KEYS, readEffect} from '../shared/styleEffects.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {
     INHERIT_NOTIFICATION_BADGE_SIZE,
@@ -51,6 +51,8 @@ const LEGACY_PROGRESS_FILL_BORDER_WIDTH = 1;
 const PROGRESS_BAR_BOTTOM_GAP_RATIO = 0.08;
 const PROGRESS_BAR_MINIMUM_BOTTOM_GAP = 1;
 const PROGRESS_BAR_SIDE_GAP_RATIO = 0.2;
+// The fill of stylesheet.css:.simple-taskbar-progress-bar-fill.
+const PROGRESS_BAR_STYLESHEET_FILL = '#3584e4';
 
 function badgeFontStyle(description) {
     const font = Pango.FontDescription.from_string(description);
@@ -209,12 +211,6 @@ export class TaskbarOverlayController {
                     this.syncNotificationBadgeGeometry(item);
             }, this);
         }
-        for (const key of Object.values(PROGRESS_EFFECT_KEYS)) {
-            this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._items())
-                    this.syncProgressBarGeometry(item);
-            }, this);
-        }
         for (const key of ['notification-badge-theme-text-transparency', ...Object.values(BADGE_EFFECT_KEYS)]) {
             this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._items())
@@ -228,7 +224,7 @@ export class TaskbarOverlayController {
             this._removeRaisedBadge(item);
         for (const item of this._items()) {
             syncStyleEffects(item._taskbarNotificationBadge, {});
-            syncStyleEffects(item._taskbarProgressBarTrack, {});
+            syncSurfaceGradient(item._taskbarProgressBarFill, null);
         }
         this._overlayModel.disconnectObject(this);
         this._attentionModel.disconnectObject(this);
@@ -379,8 +375,7 @@ export class TaskbarOverlayController {
             PROGRESS_BAR_MINIMUM_BOTTOM_GAP,
             Math.round(iconSize * scale * PROGRESS_BAR_BOTTOM_GAP_RATIO)
         ) / scale;
-        const sideGap = Math.round(iconSize * scale * PROGRESS_BAR_SIDE_GAP_RATIO) / scale;
-        const width = Math.max(1, iconSize - sideGap * 2);
+        const {width, x} = this._progressBarSpan(iconSize, scale);
         const borderWidth = Math.max(0, Math.min(trackBorderWidth,
             (width - 1) / 2, (iconSize - bottomGap - 1) / 2));
         const minimumFillHeight = fillBorder && requestedFillBorder > LEGACY_PROGRESS_FILL_BORDER_WIDTH
@@ -401,9 +396,11 @@ export class TaskbarOverlayController {
         const trackBorderColor = this._settings.get_string(keys.trackBorderColor);
         const trackBorder = overlayColor(trackBorderColor || (trackTransparency ? 'rgba(0,0,0,0.85)' : ''),
             1 - trackTransparency / 100);
+        // The offset moves the bar by screen pixels, as in the popup, which
+        // scales the whole button.
         item._taskbarProgressBarTrack.set_position(
-            sideGap,
-            iconSize - height - bottomGap
+            x,
+            iconSize - height - bottomGap + this._settings.get_int(keys.offsetY) / folderScale
         );
         item._taskbarProgressBarTrack.set_scale(
             1 / renderScale,
@@ -419,10 +416,6 @@ export class TaskbarOverlayController {
             (trackColor ? `background-color: ${trackColor};` : '') +
             (trackBorder ? `border-color: ${trackBorder};` : '')
         );
-        syncStyleEffects(
-            item._taskbarProgressBarTrack,
-            readScaledEffects(this._settings, PROGRESS_EFFECT_KEYS, renderScale)
-        );
         const innerWidth = width - borderWidth * 2;
         const fillWidth = Math.min(innerWidth, Math.round(item._taskbarProgress * innerWidth * scale) / scale);
         const fillBorderWidth = Math.min(requestedFillBorder / scale, fillWidth / 2, fillHeight / 2);
@@ -432,10 +425,46 @@ export class TaskbarOverlayController {
         );
         item._taskbarProgressBarFill.set_style(
             `border-radius: ${fillRadius * renderScale}px;` +
-            (color ? `background-color: ${color};` : '') +
+            this._progressBarFillBackground(item, color) +
             (fillBorder && fillBorderWidth > 0
                 ? `border: ${fillBorderWidth * renderScale}px solid ${fillBorder};` : '')
         );
+    }
+
+    // The background of the fill: its color, or with a gradient that color
+    // running into the second one along the fill. Without a color of its own
+    // the fill is the stylesheet's, where the gradient starts.
+    _progressBarFillBackground(item, color) {
+        const keys = this._progressBarKeys;
+        const fill = item._taskbarProgressBarFill;
+        const end = this._settings.get_boolean(keys.gradientEnabled)
+            ? overlayColor(this._settings.get_string(keys.gradientColor)) : '';
+        if (!end) {
+            syncSurfaceGradient(fill, null);
+            return color ? `background-color: ${color};` : '';
+        }
+
+        const start = overlayColor(color) || overlayColor(PROGRESS_BAR_STYLESHEET_FILL);
+        const painted = syncSurfaceGradient(fill, {
+            start: parseColor(start), end: parseColor(end),
+            gradient: {angle: 90, midpoint: this._settings.get_int(keys.gradientMidpoint)},
+        });
+        return painted ? 'background-color: transparent; background-gradient-direction: none;'
+            : gradientBackgroundStyle('horizontal', start, end);
+    }
+
+    // The width of the bar and where it starts: centered, a percentage of
+    // the icon width, or without a length a fifth of the icon short of each
+    // side. Both are whole pixels of the scaled icon.
+    _progressBarSpan(iconSize, scale) {
+        const length = this._settings.get_int(this._progressBarKeys.length);
+        if (!length) {
+            const sideGap = Math.round(iconSize * scale * PROGRESS_BAR_SIDE_GAP_RATIO) / scale;
+            return {width: Math.max(1, iconSize - sideGap * 2), x: sideGap};
+        }
+
+        const width = Math.max(1, Math.round(iconSize * scale * length / 100)) / scale;
+        return {width, x: Math.round((iconSize - width) * scale / 2) / scale};
     }
 
     _progressBarFillHeight(item, iconSize, folderScale) {

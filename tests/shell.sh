@@ -50,6 +50,7 @@ run_unit show_desktop_corner
 run_unit highlight_restyle
 run_unit original_sets
 run_unit preferences_icon_overlays
+run_unit progress_geometry
 run_unit tooltip_and_start_menu_styles
 run_unit popup_styler_policies
 run_unit background_off_surfaces
