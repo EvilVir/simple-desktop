@@ -9,10 +9,16 @@ import {ATTENTION_ANIMATION_CHOICES, ATTENTION_PLACE_KEYS} from '../windowAttent
 
 const N_ = text => text;
 
+// The sources of the spark color, as the style colors name them
+// (styleSectionRows.js:COLOR_SOURCES).
+const SPARK_COLOR_SOURCES = [['custom', N_('Custom')], ['dominant', N_('Icon Dominant')]];
+
 function sparkOption(keys) {
     return {key: keys.spark, title: N_('Spark'),
         subtitle: N_('A spark runs around the border each time the animation plays'), kind: 'switch', children: [
-            {key: keys.sparkColor, title: N_('Spark color'), kind: 'color'},
+            {key: keys.sparkColor, title: N_('Spark color'), kind: 'color-source', choices: SPARK_COLOR_SOURCES,
+                relatedKeys: [{key: keys.sparkColorSource,
+                    valid: value => SPARK_COLOR_SOURCES.some(([source]) => source === value)}]},
             {key: keys.sparkSize, title: N_('Spark size'), kind: 'int', lower: 1, upper: 40, unit: 'px'},
             {key: keys.sparkTrail, title: N_('Trail length'), kind: 'int', lower: 0, upper: 200, unit: '%'},
             {key: keys.sparkGlow, title: N_('Spark glow'), kind: 'int', lower: 0, upper: 100, unit: '%'},
