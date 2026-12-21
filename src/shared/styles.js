@@ -4,7 +4,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {BUILTIN_SETS} from './builtinStyleSets.js';
+import {BUILTIN_SETS as GENERATED_SETS} from './builtinStyleSets.js';
+import {ORIGINAL_SETS} from './builtinOriginalSets.js';
 import {newSettings, releaseSettings} from './settingsRegistry.js';
 import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
 import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
@@ -37,6 +38,9 @@ import {
     directionAngle,
     normalizeAngle,
 } from './gradientAngle.js';
+
+// The built-in sets: the generated ones and the measured Original ones.
+const BUILTIN_SETS = Object.freeze({...GENERATED_SETS, ...ORIGINAL_SETS});
 
 // Style sets. A set holds named styles, the style each element uses and the
 // settings of the whole extension, so applying a set gives a complete look.

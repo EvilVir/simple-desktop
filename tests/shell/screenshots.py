@@ -265,6 +265,20 @@ def folder_shadow(out, *entries):
         sys.exit(f'Folder icons without their shadow: {", ".join(failed)}')
 
 
+def same_look(*args):
+    """Pairs of screenshots, fresh install then set, alike to the pixel in a box."""
+    *paths, x, y, width, height = args
+    box = (int(x), int(y), int(x) + int(width), int(y) + int(height))
+    worst = []
+    for fresh_path, set_path in zip(paths[::2], paths[1::2]):
+        diff = box_diff(rgb(fresh_path), rgb(set_path), box)
+        print(f'{set_path}: largest difference {diff}')
+        if diff:
+            worst.append(f'{set_path} by {diff}')
+    if worst:
+        sys.exit(f'Not drawn like a fresh install: {", ".join(worst)}')
+
+
 CASES = {
     'glass-close-rim': glass_close_rim,
     'glass-chroma': glass_chroma,
@@ -280,6 +294,7 @@ CASES = {
     'aurora': aurora,
     'sharp-shadow': sharp_shadow,
     'folder-shadow': folder_shadow,
+    'same-look': same_look,
 }
 
 if __name__ == '__main__':
