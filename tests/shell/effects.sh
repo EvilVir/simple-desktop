@@ -377,6 +377,7 @@ surface_effects() {
     # actor in its margin above the layer) leaves the rest of the framebuffer
     # from the frame before, so it is followed by one redraw of all of it, and
     # then the stage stays still: the frame of that repair is not repaired again.
+    # The effect starts on a drawn layer, as a hover starts one on a button.
     test "Check that a partial redraw over the Glass backdrop is repaired once"
     check "$(js surface_effects_5)"
     sleep 1  # settle

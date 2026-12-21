@@ -184,6 +184,8 @@ class HighlightEffect extends Clutter.Effect {
         this._timeline = null;
         this._clock = null;
         this._scale = 1;
+        // The margin the last paint volume Clutter asked for was grown by.
+        this._volumeMargin = 0;
         this._texture = null;
         this._wallpaper = null;
         this._usesWallpaper = false;
@@ -214,6 +216,7 @@ class HighlightEffect extends Clutter.Effect {
         if (radius === this._blurRadius)
             return;
         this._blurRadius = radius;
+        this._syncPaintVolume();
         this.queue_repaint();
     }
 
@@ -221,6 +224,7 @@ class HighlightEffect extends Clutter.Effect {
         if (Object.keys(options).every(name => this.options[name] === options[name]))
             return;
         this.options = {...options};
+        this._syncPaintVolume();
         this.queue_repaint();
     }
 
@@ -234,6 +238,7 @@ class HighlightEffect extends Clutter.Effect {
         const actor = this.get_actor();
         if (!fade || !actor?.mapped || !St.Settings.get().enable_animations || !HIGHLIGHT_FADE_DURATION) {
             this.strength = target;
+            this._syncPaintVolume();
             this.queue_repaint();
             this.changed?.();
             return;
@@ -250,10 +255,12 @@ class HighlightEffect extends Clutter.Effect {
                 return;
             this._timeline = null;
             this.strength = target;
+            this._syncPaintVolume();
             this.queue_repaint();
             this.changed?.();
         });
         this._timeline = timeline;
+        this._syncPaintVolume();
         this.changed?.();
         timeline.start();
     }
@@ -281,8 +288,10 @@ class HighlightEffect extends Clutter.Effect {
     syncSources(actor, shown) {
         if (this.needs.pointer)
             followPointer(this, Boolean(actor?.mapped) && (shown || this.reach > 0));
-        if (!shown && this.near)
+        if (!shown && this.near) {
             this.near = false;
+            this._syncPaintVolume();
+        }
         // A hidden effect lets its backdrop copy go, also from the pipelines
         // that drew it.
         if (!shown) {
@@ -315,6 +324,7 @@ class HighlightEffect extends Clutter.Effect {
             const near = actor.mapped && pointerDistance(actor) <= this.reach;
             if (near !== this.near) {
                 this.near = near;
+                this._syncPaintVolume();
                 this.changed?.();
                 this.queue_repaint();
                 return;
@@ -330,13 +340,31 @@ class HighlightEffect extends Clutter.Effect {
             {margin: 0};
     }
 
+    // How far the copy reaches past the shape while the effect paints, in
+    // layer pixels.
+    _paintMargin() {
+        const actor = this.get_actor();
+        if (!actor || !this.painting)
+            return 0;
+        const [width, height] = actor.get_size();
+        return this._metrics(Math.min(width, height) * this._scale).margin / this._scale;
+    }
+
+    // Clutter keeps an actor's paint volume until the actor is laid out
+    // again, so a change of the margin is passed on: otherwise damage in the
+    // margin of an effect that started on a drawn layer does not redraw the
+    // layer, and its partial redraw is never repaired.
+    _syncPaintVolume() {
+        if (this._paintMargin() !== this._volumeMargin)
+            this.get_actor()?.invalidate_paint_volume?.();
+    }
+
     // The copy reaches past the shape by the margin, so damage there
     // redraws the layer.
     vfunc_modify_paint_volume(volume) {
-        if (!this.painting)
+        const margin = this._volumeMargin = this._paintMargin();
+        if (!margin)
             return true;
-        const [width, height] = this.get_actor().get_size();
-        const margin = this._metrics(Math.min(width, height) * this._scale).margin / this._scale;
         const origin = volume.get_origin();
         origin.x -= margin;
         origin.y -= margin;

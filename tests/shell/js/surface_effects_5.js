@@ -11,8 +11,16 @@ ext => {
     state.backdrop.add_child(state.layer);
     state.backdrop.add_child(state.spot);
     Main.layoutManager.uiGroup.add_child(state.backdrop);
-    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
+    // The effect starts on a layer that is drawn already: Clutter keeps the
+    // paint volume of that frame, from before the effect grew it.
+    const drawn = new Promise(resolve => {
+        const paintId = global.stage.connect("after-paint", () => {
+            global.stage.disconnect(paintId);
+            resolve();
+        });
+    });
+    Promise.all([drawn, ...["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))]).then(([, module, effects]) => {
         state.module = module;
         module.syncHighlightEffect(state.layer, {definition: effects.highlightEffect("liquid-glass")}, {active: true});
     }).catch(error => {
