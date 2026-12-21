@@ -171,11 +171,14 @@ function syncMiniatureBorder(settings, thumbnail, placeId, radius, dominant) {
         thumbnail._miniatureBorder.set_style(style);
 }
 
-// Styles a title label from the style of its own place. Without one it
-// keeps the text the card or popup around it gives, and its text shadow.
-// With shapePlace, a title with states takes the corners and padding of
-// that place's state (placeRadiusCss) instead of the two keys. A minHeight
-// gives a vertically aligned title room to move in.
+// Styles a title label from the style of its own place. Without a look
+// there (no style, or one of only shape or shadows) it keeps the text the
+// card or popup around it gives, and the card's text shadow unless it has
+// one; with a look, its own state's or the one it inherits, it draws only
+// the text shadow of that style, as an app label does. With shapePlace, a
+// title with states takes the corners and padding of that place's state
+// (placeRadiusCss) instead of the two keys. A minHeight gives a vertically
+// aligned title room to move in.
 export function syncTitleStyle(settings, label, placeId,
     {radiusKey, paddingKey, shapePlace = null, fallbackText = '', fallbackEffects = NO_EFFECTS, minHeight = 0}) {
     const surface = elementSurface(settings, placeId);
@@ -188,7 +191,7 @@ export function syncTitleStyle(settings, label, placeId,
         ? placeRadiusCss(settings, shapePlace) + placePaddingCss(settings, shapePlace)
         : radiusCss(settings, radiusKey) + stylePaddingCss(settings, paddingKey);
     const style = look + shape +
-        textShadowCss(effects.textShadow ?? fallbackEffects.textShadow) +
+        textShadowCss(effects.textShadow ?? (surface ? null : fallbackEffects.textShadow)) +
         (minHeight > 0 ? `min-height: ${minHeight}px; ` : '');
     if ((label.get_style() || null) !== (style || null))
         label.set_style(style || null);

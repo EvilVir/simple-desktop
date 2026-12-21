@@ -20,3 +20,42 @@ alt_tab_close() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+alt_tab_title_inherit() {
+    # Each Alt-Tab title state draws the style of its own place: a state
+    # without a style that of Normal, a style its own fields and those it
+    # lists in inherit. Only an unstyled title draws the text shadow of its
+    # card. Under no look, Midnight Glass and the Windows XP look.
+    test "Check that Alt-Tab titles inherit their style state by state"
+    toggle EnableExtension 1
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_for_drawn_window
+    check "$(js alt_tab_title_inherit_1)"
+    title_matrix() {
+        check_async "const differences = await globalThis.altTabTitleMatrix(\"$1\", ext);
+            return differences.length === 0 || differences.join(\"; \");" 60
+    }
+    title_matrix defaults
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        const styles = await import(extension.dir.get_child("src/shared/styles.js").get_uri());
+        const ref = styles.builtinSetRef("midnight");
+        const library = styles.parseLibrary(ext._settings.get_string("style-library"));
+        styles.applySet(ext._settings, ref, styles.librarySet(library, ref));
+        return true;'
+    title_matrix midnight
+    check 'ext._settings.reset("style-library");
+        ext._settings.reset("style-assignments");
+        ext._settings.set_boolean("windows-xp-theme-enabled", true);
+        return true;'
+    sleep 2  # settle
+    title_matrix xp
+    check 'ext._settings.set_boolean("windows-xp-theme-enabled", false);
+        delete globalThis.altTabTitleMatrix;
+        return true;'
+    sleep 1  # settle
+    kill "$editor"
+    wait "$editor" 2>/dev/null || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
