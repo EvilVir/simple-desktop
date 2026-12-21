@@ -51,10 +51,10 @@ async () => {
         highlightEffect: null, inherit: ["radius", "padding", "margin", "iconSize", "text", "font"]};
     const userSet = (part, attention) => styles.normalizeSet({name: "Att", partsRevision: styles.SET_PARTS_REVISION,
         styles: {[`${part}-normal`]: normal, [`${part}-attention`]: attention}});
-    // The set of the user: Midnight Glass with its Attention background and
+    // The set of the user: Dark Acrylic with its Attention background and
     // surface effect turned off.
-    const midnight = () => {
-        const raw = JSON.parse(JSON.stringify(builtin.BUILTIN_SETS.midnight));
+    const acrylic = () => {
+        const raw = JSON.parse(JSON.stringify(builtin.BUILTIN_SETS.darkAcrylic));
         const attention = raw.styles["appButtons-buttons-attention"];
         attention.background = {...attention.background, source: "theme"};
         attention.highlightEffect = null;
@@ -67,7 +67,7 @@ async () => {
         "folder-off": {set: () => userSet("appButtons-buttons", off), item: "folder"},
         "member-own": {set: () => userSet("appPopups-items", own), item: "member"},
         "member-off": {set: () => userSet("appPopups-items", off), item: "member"},
-        "midnight-off": {set: midnight, item: "button"},
+        "acrylic-off": {set: acrylic, item: "button"},
     };
 
     let folderId = null;

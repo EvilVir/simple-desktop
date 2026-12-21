@@ -37,13 +37,13 @@ attention_look() {
     # While its mark shows, an item at rest draws the look of the Attention
     # style in place of the look of its state: an own fill, border and round
     # corners, and nothing of the state for an own Background or Border off
-    # (also with the surface effect of Midnight Glass turned off). Application
+    # (also with the surface effect of Dark Acrylic turned off). Application
     # buttons, folder icons on the bar and folder popup items alike.
     test "Check that a marked app button, folder icon and folder item draw the Attention look in place of their state"
     toggle EnableExtension 1
     check_async "$(js attention_look_1)"
     local name points
-    for name in button-own button-off folder-off member-own member-off midnight-off; do
+    for name in button-own button-off folder-off member-own member-off acrylic-off; do
         check_async "return await global.testAttentionLook.show(\"$name\");" 15
         points=$(shell_eval 'global.testAttentionLook.points.fill.concat(global.testAttentionLook.points.edge,
             global.testAttentionLook.points.corner).join(" ")')
@@ -51,7 +51,7 @@ attention_look() {
         points=${BASH_REMATCH[1]}
         sleep 0.3  # frames
         screenshot "attention-look-$name" >/dev/null
-        [[ $name == midnight-off ]] ||
+        [[ $name == acrylic-off ]] ||
             python3 -I tests/shell/screenshots.py state-look "$name" "$OUT_DIR/attention-look-$name.png" \
                 $points || exit 1
         # The state layer below the mark, and the surface effect on it, draw
@@ -706,7 +706,7 @@ badge_and_icon_shadows() {
     sleep 0.5  # settle
 
     # A folder icon shows the icon shadow of its state like an app icon, in
-    # every arrangement. With overlapping icons outlined (Midnight Glass: Fan),
+    # every arrangement. With overlapping icons outlined (Dark Acrylic: Fan),
     # the folder hides its icons and draws them as one picture on a drawing
     # area, which no icon-shadow rule reaches; the layer takes the shadow
     # around the whole picture (taskbarAppFolderIcon.js:setIconShadow).

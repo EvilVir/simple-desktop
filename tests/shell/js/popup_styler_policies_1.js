@@ -61,10 +61,11 @@ async ext => {
     const look = withPopupBlur(() => tooltipLook(settings, false, null));
     const styledPadded = popupSurfaceStyle(settings, folder, false, null,
         {important: false, fallbackToDefault: true, paddingFallback: fallbackPadding});
-    const themeBackground = popupSurfaceStyle(settings, start, false, null,
-        {important: false, keepThemeBackground: true});
-    const resolvedThemeBackground = resolvePopupStyle(settings, start, false, {keepThemeBackground: true});
-    const ownBackground = popupSurfaceStyle(settings, start, false, null, {important: false});
+    // The Start menu style gives a border and shows its Background off: the
+    // popup draws a transparent background, not that of the theme
+    // (stylePlaces.js:drawnPlaceStyle; it kept the theme background before
+    // the user asked on 2026-12-21 that Background off be transparent).
+    const offBackground = popupSurfaceStyle(settings, start, false, null, {important: false});
 
     settings.reset("style-library");
     settings.reset("style-assignments");
@@ -78,9 +79,9 @@ async ext => {
         keepsBlur: JSON.stringify(keeping.blur) === JSON.stringify(ownBlur) && !keeping.css.includes("!important"),
         tooltipKeepsBlur: JSON.stringify(look.blur) === JSON.stringify(ownBlur) && look.style === keeping.css,
         stylePaddingWins: !styledPadded.css.includes(fallbackPadding) && styledPadded.css.includes("padding"),
-        themeBackground: themeBackground.style === resolvedThemeBackground.style &&
-            themeBackground.style !== ownBackground.style,
+        offBackground: Boolean(offBackground.surface?.custom) && offBackground.surface.start[3] === 0 &&
+            offBackground.blur === null && offBackground.css.includes("background-color: rgba(0, 0, 0, 0.000)"),
     };
     return Object.values(summary).every(Boolean) || JSON.stringify({summary, themed, fallback, padded, menuLike,
-        keeping, look, styledPadded, themeBackground: themeBackground.style, ownBackground: ownBackground.style});
+        keeping, look, styledPadded, offBackground: offBackground.css});
 };

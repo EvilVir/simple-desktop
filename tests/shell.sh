@@ -50,6 +50,7 @@ run_unit highlight_restyle
 run_unit preferences_icon_overlays
 run_unit tooltip_and_start_menu_styles
 run_unit popup_styler_policies
+run_unit background_off_surfaces
 run_unit window_preview_styles surface_effects alt_tab_close
 run_unit app_grid_empty_click
 run_unit app_grid_scroll

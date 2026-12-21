@@ -14,12 +14,12 @@ import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
 import {WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
 import {effectDefaults} from './highlightEffects/index.js';
 import {
-    addWallpaperNodes,
     clearSources,
     followPointer,
     pointerDistance,
     pointerIn,
     useWallpaper,
+    wallpaperTexture,
 } from './highlightEffectSources.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 import {isOwnFrame, joinRepairs, leaveRepairs, repairAll} from './partialRedrawRepair.js';
@@ -128,16 +128,6 @@ function newOffscreen(width, height) {
     return {texture, framebuffer, width, height};
 }
 
-// A texture to draw into, kept while its size stays.
-function offscreen(current, width, height, projected = false) {
-    if (current?.width === width && current?.height === height)
-        return current;
-    const target = newOffscreen(width, height);
-    if (projected)
-        target.framebuffer.orthographic(0, 0, width, height, -1, 100);
-    return target;
-}
-
 // The backdrop copy changes size in every frame of a zoom, so its texture
 // grows in steps with room to spare and is kept while the copy fits; the
 // copy takes its top left corner (effect_texture_bounds).
@@ -187,7 +177,6 @@ class HighlightEffect extends Clutter.Effect {
         // The margin the last paint volume Clutter asked for was grown by.
         this._volumeMargin = 0;
         this._texture = null;
-        this._wallpaper = null;
         this._usesWallpaper = false;
         this._repairId = 0;
         this._extents = new Mtk.Rectangle();
@@ -302,8 +291,6 @@ class HighlightEffect extends Clutter.Effect {
         if (wallpaper !== this._usesWallpaper) {
             this._usesWallpaper = wallpaper;
             useWallpaper(this, wallpaper);
-            if (!wallpaper)
-                this._wallpaper = null;
         }
         const clock = Boolean(this.needs.clock) && shown && Boolean(actor?.mapped);
         if (clock && !this._clock) {
@@ -443,25 +430,25 @@ class HighlightEffect extends Clutter.Effect {
         return copy.texture;
     }
 
-    // Draws the desktop background below the layer and the margin into a
+    // The desktop background below the layer (highlightEffectSources.js),
+    // blurred by metrics().wallpaperBlur framebuffer pixels:
+    // effect_wallpaper_map takes a point of the layer to the monitor's
     // texture.
-    _addWallpaper(node, actor, width, height, margin, scale, values) {
-        const corners = [[-margin, -margin], [width + margin, height + margin]].map(([x, y]) =>
+    _addWallpaper(node, actor, width, height, scale, blur, values) {
+        const corners = [[0, 0], [width, height]].map(([x, y]) =>
             actor.apply_transform_to_point(new Graphene.Point3D({x, y, z: 0})));
         const rect = [corners[0].x, corners[0].y, corners[1].x - corners[0].x, corners[1].y - corners[0].y];
         if (!(rect[2] > 0) || !(rect[3] > 0))
             return null;
-        const target = this._wallpaper = offscreen(this._wallpaper,
-            Math.max(Math.ceil((width + 2 * margin) * scale), 1),
-            Math.max(Math.ceil((height + 2 * margin) * scale), 1), true);
-        target.framebuffer.clear4f(Cogl.BufferBit.COLOR, 0, 0, 0, 0);
-        const layer = Clutter.LayerNode.new_to_framebuffer(target.framebuffer, framebufferPipeline());
-        if (!addWallpaperNodes(layer, target.framebuffer, rect, target.width, target.height))
+        // Framebuffer pixels per stage pixel: the monitor scale, whatever
+        // the zoom of the layer.
+        const wallpaper = wallpaperTexture(node, rect, scale * width / rect[2], blur);
+        if (!wallpaper)
             return null;
-        node.add_child(layer);
-        values.effect_wallpaper_map = [1 / (width + 2 * margin), 1 / (height + 2 * margin),
-            margin / (width + 2 * margin), margin / (height + 2 * margin)];
-        return target.texture;
+        const [x, y, monitorWidth, monitorHeight] = wallpaper.geometry;
+        values.effect_wallpaper_map = [rect[2] / width / monitorWidth, rect[3] / height / monitorHeight,
+            (rect[0] - x) / monitorWidth, (rect[1] - y) / monitorHeight];
+        return wallpaper.texture;
     }
 
     vfunc_paint_node(node, paintContext, flags) {
@@ -501,7 +488,7 @@ class HighlightEffect extends Clutter.Effect {
             values.effect_time = [GLib.get_monotonic_time() / 1e6 % 3600];
         const rimTextures = [];
         if (needs.wallpaper) {
-            const wallpaper = this._addWallpaper(node, actor, width, height, margin / scale, scale, values);
+            const wallpaper = this._addWallpaper(node, actor, width, height, scale, metrics.wallpaperBlur ?? 0, values);
             if (wallpaper) {
                 textures.push([WALLPAPER_LAYER, wallpaper]);
                 rimTextures.push([WALLPAPER_LAYER, wallpaper]);

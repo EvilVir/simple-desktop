@@ -12,15 +12,14 @@ import {
     sameValue,
 } from '../src/shared/styles.js';
 import {effectiveStyle} from '../src/shared/styleInheritance.js';
+import {GROUP_STYLES} from '../src/shared/styleGroupData.js';
+import {groupStyleFields} from '../src/shared/styleGroups.js';
+import {EFFECT_FIELDS} from '../src/shared/styleEffects.js';
 import {parseColor} from '../src/shared/surfaceStyle.js';
 import {
-    blendOver,
-    effectiveBackgroundSwatches,
+    cleanSourceSet,
     generateFromDconfText,
-    invertColorOklch,
-    rgbToOklch,
-    toMiddaySet,
-    wcagContrast,
+    mirrorLightness,
 } from '../tools/generate-builtin-sets.js';
 
 function assert(condition, message) {
@@ -28,158 +27,239 @@ function assert(condition, message) {
         throw new Error(message);
 }
 
-// 1. Built-in Midnight and Midday match the generator output for the committed
-// minimal anonymised fixture.
-const [, fixtureBytes] = GLib.file_get_contents('tests/fixtures/midnight-glass-dconf.ini');
-const fixtureText = new TextDecoder().decode(fixtureBytes);
-const generated = generateFromDconfText(fixtureText);
+// 1. The shipped sets are the generator output for the committed copy of the
+// user's set (style library and assignments only).
+const [, fixtureBytes] = GLib.file_get_contents('tests/fixtures/dark-acrylic-dconf.ini');
+const generated = generateFromDconfText(new TextDecoder().decode(fixtureBytes));
 
-const shippedMidnight = normalizeSet(BUILTIN_SETS.midnight);
-const shippedMidday = normalizeSet(BUILTIN_SETS.midday);
-const shippedBoxes = normalizeSet(BUILTIN_SETS.midnightBoxes);
+assert(sameValue(Object.keys(BUILTIN_SETS), ['darkAcrylic', 'lightAcrylic']),
+    `The built-in sets are ${Object.keys(BUILTIN_SETS)}, expected darkAcrylic and lightAcrylic`);
+assert(BUILTIN_SETS.darkAcrylic.name === 'Dark Acrylic' && BUILTIN_SETS.lightAcrylic.name === 'Light Acrylic',
+    'The built-in sets are not named Dark Acrylic and Light Acrylic');
+const dark = normalizeSet(BUILTIN_SETS.darkAcrylic);
+const light = normalizeSet(BUILTIN_SETS.lightAcrylic);
+assert(sameValue(dark, generated.darkSet),
+    'BUILTIN_SETS.darkAcrylic does not match the generator output for tests/fixtures/dark-acrylic-dconf.ini');
+assert(sameValue(light, generated.lightSet),
+    'BUILTIN_SETS.lightAcrylic does not match the generator output for tests/fixtures/dark-acrylic-dconf.ini');
 
-assert(sameValue(shippedMidnight, generated.midnightSet),
-    'BUILTIN_SETS.midnight does not match generator output for tests/fixtures/midnight-glass-dconf.ini');
-assert(sameValue(shippedMidday, generated.middaySet),
-    'BUILTIN_SETS.midday does not match generator output for tests/fixtures/midnight-glass-dconf.ini');
-assert(sameValue(shippedBoxes.styles, shippedMidnight.styles) && BUILTIN_SETS.midnightBoxes.name === 'Midnight Glass Boxes',
-    'BUILTIN_SETS.midnightBoxes must remain a copy of Midnight Glass');
-
-// 2. Both sets load through normalizeSet without changes (current revision,
-// no styles dropped/added/mutated, idempotent, no stray off-field colors).
+// 2. Both sets load through normalizeSet without changes and keep no values
+// in fields that are off.
 const fresh = newStyle('');
 for (const [id, rawSet, normalized] of [
-    ['midnight', BUILTIN_SETS.midnight, shippedMidnight],
-    ['midday', BUILTIN_SETS.midday, shippedMidday],
+    ['darkAcrylic', BUILTIN_SETS.darkAcrylic, dark],
+    ['lightAcrylic', BUILTIN_SETS.lightAcrylic, light],
 ]) {
     assert(rawSet.partsRevision === SET_PARTS_REVISION,
         `${id} partsRevision is ${rawSet.partsRevision}, expected ${SET_PARTS_REVISION}`);
     assert(sameValue(normalizeSet(normalized), normalized),
         `${id} changed when passed through normalizeSet a second time`);
-    const rawIds = Object.keys(rawSet.styles).sort();
-    const normIds = Object.keys(normalized.styles).sort();
-    assert(sameValue(rawIds, normIds),
-        `${id} style IDs changed through normalizeSet: raw=${rawIds.length}, norm=${normIds.length}`);
-
+    assert(sameValue(Object.keys(rawSet.styles).sort(), Object.keys(normalized.styles).sort()),
+        `${id} style ids changed through normalizeSet`);
     for (const [styleId, style] of Object.entries(normalized.styles)) {
         assert(style.background.source !== COLOR_SOURCE.THEME || sameValue(style.background, fresh.background),
-            `${id}/${styleId} kept non-default background fields while background is off`);
+            `${id}/${styleId} kept background fields while the background is off`);
         assert(style.background.gradient.enabled || sameValue(style.background.gradient, fresh.background.gradient),
-            `${id}/${styleId} kept non-default gradient fields while gradient is off`);
+            `${id}/${styleId} kept gradient fields while the gradient is off`);
         assert(style.blur.enabled || sameValue(style.blur, fresh.blur),
-            `${id}/${styleId} kept non-default blur fields while blur is off`);
+            `${id}/${styleId} kept blur fields while blur is off`);
         assert(style.border.source !== COLOR_SOURCE.THEME || sameValue(style.border, fresh.border),
-            `${id}/${styleId} kept non-default border fields while border is off`);
-        assert(style.text.source !== COLOR_SOURCE.THEME || style.text.color === fresh.text.color,
-            `${id}/${styleId} kept stray text color ${style.text.color} while text color is off`);
+            `${id}/${styleId} kept border fields while the border is off`);
     }
 }
 
-// Off-switch carried settings (e.g. taskbar-floating-snap-to-edge while
-// taskbar-floating is off) are dropped from the generated built-in sets.
-assert(!('taskbar-floating-snap-to-edge' in shippedMidnight.settings),
-    'taskbar-floating-snap-to-edge should be dropped while taskbar-floating is off');
+// 3. Dark Acrylic is the user's set with Acrylic without grain exactly where
+// it had a surface effect (own or inherited) and None elsewhere. Acrylic
+// keeps its blur strength and luminosity; Glass takes Acrylic's defaults.
+// Nothing else changed.
+const source = generated.sourceSet;
+const cleaned = cleanSourceSet(source);
+let converted = 0;
+for (const styleId of source.order) {
+    const before = effectiveStyle(source.styles, styleId).highlightEffect;
+    const after = effectiveStyle(dark.styles, styleId).highlightEffect;
+    if (!before) {
+        assert(after === null, `Dark Acrylic ${styleId} has ${JSON.stringify(after)} where the user's set had None`);
+        continue;
+    }
+    converted++;
+    const options = before.id === 'acrylic'
+        ? {blurStrength: before.options.blurStrength, luminosity: before.options.luminosity, grain: 0}
+        : {blurStrength: 60, luminosity: 60, grain: 0};
+    assert(sameValue(after, {id: 'acrylic', options}),
+        `Dark Acrylic ${styleId} has ${JSON.stringify(after)} for the user's ${JSON.stringify(before)}`);
+    const own = source.styles[styleId].highlightEffect !== null;
+    assert(own === (dark.styles[styleId].highlightEffect !== null),
+        `Dark Acrylic ${styleId} changed whether it has an effect of its own`);
+}
+assert(converted === 15, `Dark Acrylic converted ${converted} states, the user's set has 15 with an effect`);
+const withoutEffects = set => Object.fromEntries(set.order.map(id => [id, {...set.styles[id], highlightEffect: null}]));
+assert(sameValue(withoutEffects(dark), withoutEffects(cleaned)) && sameValue(dark.settings, cleaned.settings) &&
+    sameValue(dark.elements, cleaned.elements),
+'Dark Acrylic differs from the user\'s set in more than its surface effects');
 
-// 3. Light-mode invariants on Midday Glass: light panel themes, preserved
-// geometry/blur/non-color options, darker-but-softer shadows, and adjusted
-// translucent glass.
-assert(shippedMidday.styles['taskbar-bar-normal'].options['panel-theme'] === 'light' &&
-    shippedMidday.styles['taskbar-bar-normal'].options['panel-theme-follow-system'] === false,
-'Midday taskbar must use explicit light panel theme');
-assert(shippedMidday.styles['dock-bar-normal'].options['dock-panel-theme'] === 'light' &&
-    shippedMidday.styles['dock-bar-normal'].options['dock-panel-theme-follow-system'] === false,
-'Midday dock must use explicit light panel theme');
-
-const midnightShadow = shippedMidnight.styles['taskbar-bar-normal'].shadow;
-const middayShadow = shippedMidday.styles['taskbar-bar-normal'].shadow;
-assert(midnightShadow && middayShadow, 'Both sets must preserve taskbar drop shadow');
-assert(rgbToOklch(parseColor(middayShadow.color).slice(0, 3))[0] <= 0.25,
-    `Midday taskbar shadow must stay dark, got ${middayShadow.color}`);
-assert(middayShadow.transparency > midnightShadow.transparency &&
-    middayShadow.spread === midnightShadow.spread &&
-    middayShadow.size === midnightShadow.size &&
-    middayShadow.offset === midnightShadow.offset &&
-    middayShadow.angle === midnightShadow.angle,
-`Midday shadow must be softer with unchanged geometry: ${JSON.stringify(middayShadow)}`);
-
-for (const styleId of shippedMidnight.order) {
-    const dark = shippedMidnight.styles[styleId];
-    const light = shippedMidday.styles[styleId];
-    assert(sameValue(light.blur, dark.blur), `Midday ${styleId} altered blur`);
-    assert(sameValue(light.font, dark.font), `Midday ${styleId} altered font`);
-    assert(light.radius === dark.radius, `Midday ${styleId} altered radius`);
-    assert(sameValue(light.padding, dark.padding), `Midday ${styleId} altered padding`);
-    assert(sameValue(light.margin, dark.margin), `Midday ${styleId} altered margin`);
-    assert(light.textHalign === dark.textHalign && light.textValign === dark.textValign,
-        `Midday ${styleId} altered text alignment`);
-    assert(sameValue(light.inherit ?? [], dark.inherit ?? []), `Midday ${styleId} altered inherit list`);
+// 4. Light Acrylic is Dark Acrylic with the HSL lightness of every colour
+// but the shadows' mirrored (hue, saturation and alpha kept), the light panel
+// theme, and text colours of its own where needed (checked in 5.).
+function hsl([red, green, blue]) {
+    const [r, g, b] = [red, green, blue].map(channel => channel / 255);
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const lightness = (max + min) / 2;
+    const chroma = max - min;
+    if (chroma === 0)
+        return [0, 0, lightness];
+    const saturation = chroma / (1 - Math.abs(2 * lightness - 1));
+    let hue;
+    if (max === r)
+        hue = ((g - b) / chroma + 6) % 6;
+    else if (max === g)
+        hue = (b - r) / chroma + 2;
+    else
+        hue = (r - g) / chroma + 4;
+    return [hue * 60, saturation, lightness];
 }
 
-// 4. Perceptual OKLCH color inversion preserves hue and chroma, and Midday
-// text/background pairs meet WCAG AA (>= 4.5:1) both on built-in styles and on
-// synthetic styles where both text and background are custom (including
-// gradients, translucent glass, inherited backgrounds, and white glows).
-function assertTextContrastAA(set, label) {
-    for (const styleId of set.order) {
-        const eff = effectiveStyle(set.styles, styleId);
-        if (eff.text.source !== COLOR_SOURCE.CUSTOM || eff.background.source !== COLOR_SOURCE.CUSTOM)
-            continue;
-        const textRgba = parseColor(eff.text.color);
-        assert(textRgba, `${label}/${styleId} has invalid text color ${eff.text.color}`);
-        const textAlpha = textRgba[3] * (1 - eff.text.transparency / 100);
-        const swatches = effectiveBackgroundSwatches(eff, {light: true});
-        for (const bg of swatches) {
-            const ratio = wcagContrast(blendOver(textRgba.slice(0, 3), bg, textAlpha), bg);
-            assert(ratio >= 4.5,
-                `${label}/${styleId} text ${eff.text.color} (t=${eff.text.transparency}) failed WCAG AA: ${ratio.toFixed(2)}:1`);
+function assertMirrored(darkColor, lightColor, where) {
+    const a = parseColor(darkColor);
+    const b = parseColor(lightColor);
+    const [h1, s1, l1] = hsl(a);
+    const [h2, s2, l2] = hsl(b);
+    assert(Math.abs(l1 + l2 - 1) < 1e-9 && Math.abs(s1 - s2) < 1e-9 && Math.abs(h1 - h2) < 1e-9 && a[3] === b[3],
+        `${where}: ${lightColor} is not ${darkColor} with its lightness mirrored`);
+}
+
+assert(mirrorLightness('rgb(0,0,0)') === 'rgb(255,255,255)' &&
+    mirrorLightness('rgb(255,255,255)') === 'rgb(0,0,0)' &&
+    mirrorLightness('rgba(36,36,40,0.5)') === 'rgba(215,215,219,0.5)',
+'mirrorLightness does not swap black and white or keep alpha');
+assertMirrored('rgb(224,27,36)', mirrorLightness('rgb(224,27,36)'), 'red');
+
+let mirrored = 0;
+let textsGiven = 0;
+for (const styleId of dark.order) {
+    const d = dark.styles[styleId];
+    const l = light.styles[styleId];
+    const expected = JSON.parse(JSON.stringify(d));
+    const inherits = field => d.inherit?.includes(field) ?? false;
+    const check = (darkColor, lightColor, where) => {
+        assertMirrored(darkColor, lightColor, `Light Acrylic ${styleId} ${where}`);
+        mirrored++;
+    };
+    const own = field => !inherits(field) && !['theme', 'accent'].includes(d[field].source);
+    if (own('background')) {
+        check(d.background.color, l.background.color, 'background');
+        expected.background.color = l.background.color;
+        if (d.background.gradient.enabled && d.background.gradient.source !== 'accent') {
+            check(d.background.gradient.color, l.background.gradient.color, 'gradient');
+            expected.background.gradient.color = l.background.gradient.color;
         }
     }
+    if (own('border')) {
+        check(d.border.color, l.border.color, 'border');
+        expected.border.color = l.border.color;
+    }
+    if (own('text') && l.text.color === mirrorLightness(d.text.color)) {
+        check(d.text.color, l.text.color, 'text');
+        expected.text.color = l.text.color;
+    } else if (!sameValue(l.text, d.text)) {
+        // A text colour the contrast check of 5. asked for.
+        assert(l.text.source === 'custom', `Light Acrylic ${styleId} changed its text to ${JSON.stringify(l.text)}`);
+        expected.text = l.text;
+        if (expected.inherit)
+            expected.inherit = expected.inherit.filter(field => field !== 'text');
+        textsGiven++;
+    }
+    for (const field of EFFECT_FIELDS) {
+        if (d[field] && !inherits(field) && field === 'glow') {
+            check(d[field].color, l[field].color, field);
+            expected[field].color = l[field].color;
+        }
+    }
+    for (const [key, value] of Object.entries(d.options)) {
+        if (typeof value === 'string' && parseColor(value)) {
+            check(value, l.options[key], key);
+            expected.options[key] = l.options[key];
+        }
+    }
+    if (styleId === 'taskbar-bar-normal')
+        Object.assign(expected.options, {'panel-theme': 'light', 'panel-theme-follow-system': false});
+    if (styleId === 'dock-bar-normal')
+        Object.assign(expected.options, {'dock-panel-theme': 'light', 'dock-panel-theme-follow-system': false});
+    assert(sameValue(l, expected), `Light Acrylic ${styleId} differs from Dark Acrylic in more than its colours`);
 }
+assert(mirrored > 20, `Light Acrylic mirrored only ${mirrored} colours`);
+assert(textsGiven > 0, 'Light Acrylic gave no text a colour of its own');
+// Shadows stay as in Dark Acrylic: dark on the light desktop.
+assert(sameValue(light.styles['taskbar-bar-normal'].shadow, dark.styles['taskbar-bar-normal'].shadow),
+    'Light Acrylic mirrored the bar shadow');
+assert(sameValue(light.settings, dark.settings) && sameValue(light.elements, dark.elements),
+    'Light Acrylic carries other settings or styles other places than Dark Acrylic');
 
-assertTextContrastAA(shippedMidday, 'builtin:midday');
-
-// Verify chromatic hue preservation (red stays red, blue stays blue).
-const [origRedL, origRedC, origRedH] = rgbToOklch([224, 27, 36]);
-const [invRedL, invRedC, invRedH] = rgbToOklch(parseColor(invertColorOklch('rgb(224,27,36)')).slice(0, 3));
-assert(Math.abs(invRedL - (1 - origRedL)) < 0.04 && invRedC > 0.12 && Math.abs(invRedH - origRedH) < 0.15,
-    `OKLCH inversion did not preserve red hue/chroma: L=${invRedL}, C=${invRedC}, h=${invRedH} (orig C=${origRedC}, h=${origRedH})`);
-
-const syntheticDark = normalizeSet({
-    name: 'Midnight Glass',
-    partsRevision: SET_PARTS_REVISION,
-    styles: {
-        'taskbar-bar-normal': {
-            background: {source: 'custom', color: 'rgb(16,24,48)', transparency: 30},
-            text: {source: 'custom', color: 'rgb(180,200,255)', transparency: 0},
-            border: {source: 'custom', color: 'rgb(255,255,255)', transparency: 85, width: 1},
-            shadow: {color: 'rgb(0,0,0)', transparency: 50, size: 0, spread: 14, offset: 2, angle: 180},
-            glow: {color: 'rgb(255,255,255)', transparency: 40, size: 1, spread: 12, offset: 0, angle: 180},
-        },
-        'tooltips-tooltips-normal': {
-            background: {
-                source: 'custom',
-                color: 'rgb(40,40,48)',
-                transparency: 20,
-                gradient: {enabled: true, source: 'custom', color: 'rgb(95,95,110)', angle: 180, midpoint: 50},
-            },
-            text: {source: 'custom', color: 'rgb(175,180,195)', transparency: 15},
-        },
-        'altTab-titles-normal': {
-            background: {source: 'custom', color: 'rgb(20,25,35)', transparency: 10},
-            text: {source: 'custom', color: 'rgb(140,180,240)', transparency: 0},
-        },
-        'altTab-titles-hover': {
-            inherit: ['background'],
-            text: {source: 'custom', color: 'rgb(120,160,210)', transparency: 0},
-        },
-    },
-});
-const syntheticMidday = toMiddaySet(syntheticDark);
-assertTextContrastAA(syntheticMidday, 'synthetic-midday');
-
-const synthGlow = syntheticMidday.styles['taskbar-bar-normal'].glow;
-assert(synthGlow && rgbToOklch(parseColor(synthGlow.color).slice(0, 3))[0] <= 0.3 &&
-    synthGlow.transparency >= 70 && synthGlow.spread === 12 && synthGlow.size === 1,
-`White glow was not converted to subtle dark glow: ${JSON.stringify(synthGlow)}`);
+// 5. Every text of Light Acrylic drawn over a background of the set reaches
+// WCAG 4.5:1, composited over the light theme. A place draws its style's text
+// colour, or without a style the one of its card or popup (theme text over a
+// background of the set fails). Each place is checked on every background it
+// can sit on: buttons on the taskbar and the dock, popup content on its
+// popup, titles and close buttons on their card and popup.
+function containers(styleId) {
+    const [group, part, state] = styleId.split('-');
+    if (group === 'appButtons' || group === 'otherButtons')
+        return [['taskbar-bar-normal'], ['dock-bar-normal']];
+    if (part === 'popups' || !['appPopups', 'trayPopups', 'startMenu', 'windowPopups', 'altTab'].includes(group))
+        return [[]];
+    if (part === 'cards' || !['windowPopups', 'altTab'].includes(group))
+        return [[`${group}-popups-normal`]];
+    const card = ['normal', 'hover'].includes(state) ? state : 'pressed';
+    return [[`${group}-popups-normal`, `${group}-cards-${card}`]];
+}
+const luminance = rgb => rgb.map(channel => channel / 255)
+    .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (high + 0.05) / (low + 0.05);
+};
+const over = (fg, bg, alpha) => fg.map((c, i) => c * alpha + bg[i] * (1 - alpha));
+const lightTheme = [[249, 250, 253], [230, 234, 242]];
+const checked = new Set();
+for (const {id: styleId} of GROUP_STYLES) {
+    if (!groupStyleFields(styleId).has('text'))
+        continue;
+    for (const stack of containers(styleId)) {
+        let swatches = lightTheme;
+        let custom = false;
+        for (const layerId of [...stack, styleId]) {
+            const bg = effectiveStyle(light.styles, layerId)?.background;
+            if (bg?.source !== 'custom')
+                continue;
+            custom = true;
+            const colors = [bg.color, ...bg.gradient.enabled && bg.gradient.source === 'custom' ? [bg.gradient.color] : []];
+            swatches = swatches.flatMap(under => colors.map(color => {
+                const [r, g, b, a] = parseColor(color);
+                return over([r, g, b], under, a * (1 - bg.transparency / 100));
+            }));
+        }
+        if (!custom)
+            continue;
+        const own = effectiveStyle(light.styles, styleId);
+        const text = own ? own.text.source === 'custom' && own.text
+            : [...stack].reverse().map(id => effectiveStyle(light.styles, id)?.text)
+                .find(candidate => candidate?.source === 'custom');
+        assert(text, `Light Acrylic ${styleId} draws theme text over ${stack.join(', ') || 'its own'} background`);
+        const [r, g, b, a] = parseColor(text.color);
+        const alpha = a * (1 - text.transparency / 100);
+        const worst = Math.min(...swatches.map(bg => ratio(over([r, g, b], bg, alpha), bg)));
+        assert(worst >= 4.5, `Light Acrylic ${styleId} text ${text.color} reaches only ${worst.toFixed(2)}:1`);
+        checked.add(styleId);
+    }
+}
+for (const styleId of ['tooltips-tooltips-normal', 'appButtons-buttons-normal', 'appButtons-buttons-hover',
+    'otherButtons-buttons-normal', 'appPopups-popups-normal', 'appPopups-items-normal', 'appPopups-titles-normal',
+    'trayPopups-popups-normal', 'trayPopups-trayItems-normal', 'windowPopups-titles-normal', 'altTab-titles-normal',
+    'altTab-titles-hover', 'altTab-popups-normal'])
+    assert(checked.has(styleId), `The contrast check did not reach ${styleId}`);
+// Dark Acrylic leaves the Start menu to its own light or dark theme.
+assert(!dark.order.some(id => id.startsWith('startMenu-')), 'Dark Acrylic styles the Start menu; check its text');
 
 globalThis.print('PASS builtinSets');

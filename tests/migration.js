@@ -542,7 +542,7 @@ indicators = indicatorKeys();
 if (indicators.custom || indicators.match !== main.get_boolean('match-icon-color') || indicators.focused !== '#60aef7')
     throw new Error(`Without a style the stored indicator colors must stay: ${JSON.stringify(indicators)}`);
 
-// The badge part of Midnight Glass (with its border) draws the badges, here
+// The badge part of Dark Acrylic (with its border) draws the badges, here
 // and on the GNOME top panel, and a progress bar style replaces the
 // indicator color.
 main.set_string('style-library', JSON.stringify({version: 2, sets: {bar: {
@@ -550,7 +550,7 @@ main.set_string('style-library', JSON.stringify({version: 2, sets: {bar: {
     styles: {'appButtons-progress-normal': {background: {source: 'custom', color: 'rgb(1,2,3)', transparency: 50}}},
 }}}));
 main.set_value('style-assignments', new GLib.Variant('a{ss}', {
-    notificationBadges: 'builtin:midnight/appButtons-badges-normal',
+    notificationBadges: 'builtin:darkAcrylic/appButtons-badges-normal',
     progressBars: 'user:bar/appButtons-progress-normal',
 }));
 const overlay = createRoutedSettings(main, legacy);
@@ -716,10 +716,10 @@ rounded.destroy();
 if (radii[0] !== 3 || radii[1] !== -1)
     throw new Error(`Corner radius keys gave ${radii}`);
 
-// A style that only gives corners leaves a popup unstyled otherwise, so it
-// keeps the look of its stylesheet. A button state with such a style is
-// styled: its Background off draws no background (stylePlaces.js:
-// drawnPlaceStyle).
+// A style that only gives corners still shows its Background off, so the
+// popup and the button state alike draw no background (stylePlaces.js:
+// drawnPlaceStyle; the user asked on 2026-12-21 that Background off be
+// transparent on popups too, where it kept the stylesheet look before).
 main.set_string('style-library', JSON.stringify({version: 2, sets: {round: {
     name: 'Round',
     styles: {'appPopups-popups-normal': {radius: 5}, 'appButtons-buttons-normal': {radius: 4}},
@@ -738,7 +738,7 @@ const popupLook = [
 cornered.destroy();
 main.reset('style-library');
 main.reset('style-assignments');
-if (JSON.stringify(popupLook) !== JSON.stringify([false, 5, true, 4]))
+if (JSON.stringify(popupLook) !== JSON.stringify([true, 5, true, 4]))
     throw new Error(`A style of corners only gave ${popupLook}`);
 
 // Padding works the same way, with the four sides in one key.
@@ -841,8 +841,10 @@ if (JSON.stringify(wideKeyLook) !== JSON.stringify([15, 70, '60 61 62 63', 60, 1
     throw new Error(`A wide style fed the keys ${wideKeyLook}`);
 
 // Shadows work the same way: a popup takes them from keys of its own, an
-// element from its element keys. A button state with shadows only is styled
-// (stylePlaces.js:drawnPlaceStyle), the tooltip popup is not.
+// element from its element keys. A button state and the tooltip popup with
+// shadows only are styled, so their Background off draws no background
+// (stylePlaces.js:drawnPlaceStyle; before 2026-12-21 the popup kept its
+// stylesheet look).
 if (Object.keys(POPUP_EFFECT_KEYS).some(id => !stylePlace(id)))
     throw new Error('Every popup shadow key needs a place');
 const shadow = {color: 'rgb(1,2,3)', transparency: 20, size: 6, offset: 2};
@@ -868,11 +870,12 @@ const shadedLook = [
     elementEffects(shaded, 'iconRestIdle').glow?.color.join(),
     elementEffects(shaded, 'iconRestIdle').iconShadow?.offset,
     elementEffects(shaded, 'iconRestIdle').shadow,
+    shaded.get_boolean('tooltip-style-override'),
 ];
 shaded.destroy();
 main.reset('style-library');
 main.reset('style-assignments');
-if (JSON.stringify(shadedLook) !== JSON.stringify([false, 0, 6, '', true, '1,2,3,0.8', 2, null]))
+if (JSON.stringify(shadedLook) !== JSON.stringify([false, 0, 6, '', true, '1,2,3,0.8', 2, null, true]))
     throw new Error(`A style of shadows only gave ${shadedLook}`);
 
 // A shadow has a solid outline (size) and a blur (spread); icons and text
@@ -939,28 +942,104 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         throw new Error(`${id} lost its blur`);
 }
 
-// The built-in sets: Midnight Glass Boxes is a copy of Midnight Glass, and
-// Midday Glass draws the same places with pure black and white swapped.
-// Their styles keep no colour in a field that is off.
+// The built-in sets: Light Acrylic draws the same places as Dark Acrylic
+// with black and white swapped. Their styles keep no colour in a field that
+// is off.
 {
-    const midnightSet = normalizeSet(BUILTIN_SETS.midnight);
+    const darkSet = normalizeSet(BUILTIN_SETS.darkAcrylic);
     const places = ref => JSON.stringify(Object.keys(setAssignments(ref, normalizeSet(BUILTIN_SETS[ref.split(':')[1]]))).sort());
-    const midnightBar = midnightSet.styles['taskbar-bar-normal'];
-    const middayBar = normalizeSet(BUILTIN_SETS.midday).styles['taskbar-bar-normal'];
+    const darkBar = darkSet.styles['taskbar-bar-normal'];
+    const lightBar = normalizeSet(BUILTIN_SETS.lightAcrylic).styles['taskbar-bar-normal'];
     const fresh = newStyle('');
-    const offColours = Object.values(midnightSet.styles).filter(style =>
+    const offColours = Object.values(darkSet.styles).filter(style =>
         (style.background.source === 'theme' && style.background.color !== fresh.background.color) ||
         (style.border.source === 'theme' && style.border.color !== fresh.border.color) ||
         (style.text.source === 'theme' && style.text.color !== fresh.text.color));
     const built = [
-        JSON.stringify(BUILTIN_SETS.midnightBoxes.styles) === JSON.stringify(BUILTIN_SETS.midnight.styles),
-        BUILTIN_SETS.midnightBoxes.name, places('builtin:midday') === places('builtin:midnight'),
-        midnightBar.background.color, middayBar.background.color, middayBar.options['panel-theme'],
+        Object.keys(BUILTIN_SETS).join(), places('builtin:lightAcrylic') === places('builtin:darkAcrylic'),
+        darkBar.background.color, lightBar.background.color, lightBar.options['panel-theme'],
         offColours.length,
     ];
-    if (JSON.stringify(built) !== JSON.stringify([true, 'Midnight Glass Boxes', true, 'rgb(0,0,0)',
+    if (JSON.stringify(built) !== JSON.stringify(['darkAcrylic,lightAcrylic', true, 'rgb(0,0,0)',
         'rgb(255,255,255)', 'light', 0]))
         throw new Error(`The built-in sets gave ${JSON.stringify(built)}`);
+}
+
+// The removed built-in sets (Midnight Glass, Midnight Glass Boxes, Midday
+// Glass): a desktop that used one uses the Acrylic set that replaced it. A
+// changed removed set becomes a set of the user, unless converted to
+// Acrylic it is the replacing set (the user's set Dark Acrylic was made of).
+{
+    const {parseDconfDump} = await import('../tools/generate-builtin-sets.js');
+    const {librarySet, parseLibrary} = await import('../src/shared/styles.js');
+    const [, bytes] = GLib.file_get_contents('tests/fixtures/dark-acrylic-dconf.ini');
+    const root = parseDconfDump(new TextDecoder().decode(bytes))['/'];
+    const unpack = text => GLib.Variant.parse(null, text, null, null).deepUnpack();
+    const userLibrary = JSON.parse(unpack(root['style-library']));
+    const userAssignments = unpack(root['style-assignments']);
+    const renamed = (assignments, from, to) => Object.fromEntries(Object.entries(assignments)
+        .map(([placeId, ref]) => [placeId, ref.replace(`builtin:${from}/`, `builtin:${to}/`)]));
+    const migrate = (library, assignments, preview = '') => {
+        main.set_string('style-library', JSON.stringify(library));
+        main.set_value('style-assignments', new GLib.Variant('a{ss}', assignments));
+        main.set_string('style-preview', preview);
+        createRoutedSettings(main, legacy).destroy();
+        const stored = JSON.parse(main.get_string('style-library'));
+        const result = {
+            sets: Object.values(stored.sets ?? {}),
+            changed: Object.keys(stored.builtinSets ?? {}),
+            assignments: main.get_value('style-assignments').deepUnpack(),
+            preview: main.get_string('style-preview'),
+        };
+        for (const key of ['style-library', 'style-assignments', 'style-preview', 'style-options-migrated'])
+            main.reset(key);
+        return result;
+    };
+    const inUse = (ref, assignments) =>
+        isSetInUse(ref, librarySet(parseLibrary(''), ref), assignments);
+
+    // The user's own changed Midnight Glass: on plain Dark Acrylic, no copy.
+    const own = migrate(userLibrary, userAssignments);
+    if (own.sets.length || own.changed.length || !inUse('builtin:darkAcrylic', own.assignments))
+        throw new Error(`The user's Midnight Glass gave ${JSON.stringify([own.sets.map(set => set.name), own.changed])}`);
+
+    // Unchanged Midnight Glass, Midnight Glass Boxes and Midday Glass.
+    for (const [from, to] of [['midnight', 'darkAcrylic'], ['midnightBoxes', 'darkAcrylic'], ['midday', 'lightAcrylic']]) {
+        const plain = migrate({version: 2, sets: {}, builtinSets: {}}, renamed(userAssignments, 'midnight', from));
+        if (plain.sets.length || plain.changed.length || !inUse(`builtin:${to}`, plain.assignments))
+            throw new Error(`An unchanged ${from} did not end on ${to}: ${JSON.stringify(plain)}`);
+    }
+
+    // A changed Midnight Glass that differs keeps its changes as a set of
+    // the user named like it, the Glass included; the desktop uses Dark
+    // Acrylic.
+    const edited = JSON.parse(JSON.stringify(userLibrary));
+    edited.builtinSets.midnight.styles['taskbar-bar-normal'].background.color = 'rgb(10,20,30)';
+    const kept = migrate(edited, userAssignments);
+    const copy = kept.sets[0];
+    if (kept.sets.length !== 1 || copy.name !== 'Midnight Glass' || kept.changed.length ||
+        copy.styles['taskbar-bar-normal'].background.color !== 'rgb(10,20,30)' ||
+        copy.styles['altTab-cards-hover'].highlightEffect?.id !== 'liquid-glass' ||
+        !inUse('builtin:darkAcrylic', kept.assignments))
+        throw new Error(`A changed Midnight Glass gave ${JSON.stringify([kept.sets.length, copy?.name, kept.changed])}`);
+
+    // A single style of a removed set becomes the same style of its
+    // replacement; the styles of other sets stay.
+    const mixed = migrate({version: 2, sets: {}, builtinSets: {}}, {
+        taskbar: 'builtin:midday/taskbar-bar-normal',
+        tooltipPopup: 'user:gone/tooltips-tooltips-normal',
+    });
+    // (Later migrations may give the set more places, see migrateStyleParts.)
+    if (mixed.assignments.taskbar !== 'builtin:lightAcrylic/taskbar-bar-normal' ||
+        mixed.assignments.tooltipPopup !== 'user:gone/tooltips-tooltips-normal')
+        throw new Error(`Single styles of a removed set gave ${JSON.stringify(mixed.assignments)}`);
+
+    // A preview left behind names the replacing sets.
+    const previewed = migrate({version: 2, sets: {}, builtinSets: {}}, renamed(userAssignments, 'midnight', 'midday'),
+        JSON.stringify({ref: 'builtin:midday', restore: userAssignments}));
+    const preview = JSON.parse(previewed.preview || '{}');
+    if (preview.ref !== 'builtin:lightAcrylic' || !inUse('builtin:darkAcrylic', preview.restore))
+        throw new Error(`A preview of a removed set gave ${previewed.preview}`);
 }
 
 // The set in use keeps every setting the desktop gets, also while another
@@ -969,18 +1048,18 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     const {StyleSetCapture, startPreview, endPreview} = await import('../src/shared/styleSetState.js');
     const {applySet, librarySet, parseLibrary} = await import('../src/shared/styles.js');
     const library = () => parseLibrary(main.get_string('style-library'));
-    applySet(main, 'builtin:midnight', librarySet(library(), 'builtin:midnight'));
+    applySet(main, 'builtin:darkAcrylic', librarySet(library(), 'builtin:darkAcrylic'));
     const inUse = JSON.stringify(main.get_value('style-assignments').deepUnpack());
-    startPreview(main, 'builtin:midday', librarySet(library(), 'builtin:midday'));
+    startPreview(main, 'builtin:lightAcrylic', librarySet(library(), 'builtin:lightAcrylic'));
     // A carried setting that is not an option of a style.
     const key = 'highlight-transition-duration';
-    const middayDuration = librarySet(library(), 'builtin:midday').settings[key];
+    const lightDuration = librarySet(library(), 'builtin:lightAcrylic').settings[key];
     const capture = new StyleSetCapture(main);
     main.set_int(key, 300);
     capture.capture();
     capture.destroy();
-    if (librarySet(library(), 'builtin:midnight').settings[key] !== '300' ||
-        librarySet(library(), 'builtin:midday').settings[key] !== middayDuration)
+    if (librarySet(library(), 'builtin:darkAcrylic').settings[key] !== '300' ||
+        librarySet(library(), 'builtin:lightAcrylic').settings[key] !== lightDuration)
         throw new Error('The change was not kept in the set in use');
     endPreview(main);
     if (JSON.stringify(main.get_value('style-assignments').deepUnpack()) !== inUse || main.get_string('style-preview'))

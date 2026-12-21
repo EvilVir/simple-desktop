@@ -22,7 +22,8 @@
 // needs.clock: effect_time, seconds (wraps every hour); the base redraws
 //   each frame while the effect shows and stops when it does not.
 // needs.wallpaper: effect_wallpaper(point), the desktop background (not
-//   the windows) under a point of the layer, up to the margin past it.
+//   the windows) under a point of the layer, also past its shape, blurred
+//   by metrics().wallpaperBlur framebuffer pixels.
 
 const BASE = `
     uniform vec2 effect_size;

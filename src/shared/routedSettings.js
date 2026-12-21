@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {migrateRemovedBuiltinSets} from './builtinSetUpgrade.js';
 import {migrateNotificationBadgeGradient} from './iconOverlaySettings.js';
 import {childSettings, newSettings, releaseSettings} from './settingsRegistry.js';
 import {StyleKeyBackend} from './styleKeyBackend.js';
@@ -36,6 +37,7 @@ export function createRoutedSettings(mainSettings, legacySettings) {
     const routedSettings = new RoutedSettings(mainSettings, routes, styleKeys);
     styleKeys.attach(routedSettings);
     moveLegacyValues(legacySettings, routedSettings);
+    migrateRemovedBuiltinSets(routedSettings);
     migrateThemedValues(routedSettings);
     migrateNotificationBadgeGradient(routedSettings);
     migrateStyleGroups(routedSettings);
