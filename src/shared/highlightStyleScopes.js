@@ -33,12 +33,16 @@ export const HIGHLIGHT_STYLE_FIELDS = Object.freeze({
     'highlight-gradient-color-source': 'gradient-color-source',
 });
 
-// A highlight can have a style of its own while its element is hovered and
-// while it is pressed. Each state has these keys, without a light sibling,
-// after the prefix of its highlight: highlight- for the application icons,
-// default-panel-window-highlight- for the default panel and the scope
-// followed by - for a scope.
-export const HIGHLIGHT_STATES = Object.freeze(['hover', 'pressed']);
+// A highlight can have a style of its own while its element is hovered,
+// pressed, focused and hovered, and open (its menu shown). Each state has
+// these keys, without a light sibling, after the prefix of its highlight:
+// highlight- for the application icons, default-panel-window-highlight- for
+// the default panel and the scope followed by - for a scope. Every
+// highlight has the keys of every state, as a scope reads those of the
+// application icons while it has no style of its own
+// (highlightScopeSettings.js); stylePlaces.js:HIGHLIGHT_PLACE_STATES gives
+// a place only to the states a highlight shows.
+export const HIGHLIGHT_STATES = Object.freeze(['hover', 'pressed', 'focus-hover', 'open']);
 
 export const HIGHLIGHT_STATE_FIELDS = Object.freeze([
     'style-override',

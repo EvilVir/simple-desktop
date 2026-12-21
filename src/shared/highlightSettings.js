@@ -179,12 +179,23 @@ function stateStyleAssigned(settings, state) {
     return settings.get_boolean(highlightStateKey('highlight-', state, 'style-override'));
 }
 
-// The style of a hovered or pressed highlight, or null while the state is
-// drawn from the highlight style. A pressed highlight without a style of
-// its own takes the hover style. The surface is null for a style that
-// keeps the theme background.
-function stateHighlight(settings, state, light, dominant) {
-    const states = state === 'pressed' ? ['pressed', 'hover'] : [state];
+// The states whose style a state without one of its own takes, in order:
+// the look each drew before it had a style of its own. An open highlight
+// then takes the style of the state its caller opens on (openState).
+const STATE_FALLBACKS = Object.freeze({
+    'hover': [],
+    'pressed': ['hover'],
+    'focus-hover': ['hover'],
+});
+
+// The style of a highlight in a state, or null while the state is drawn
+// from the highlight style. A state without a style of its own takes the
+// style of its fallbacks. The surface is null for a style that keeps the
+// theme background.
+function stateHighlight(settings, state, light, dominant, openState) {
+    const states = state === 'open'
+        ? ['open', openState, ...STATE_FALLBACKS[openState]]
+        : [state, ...STATE_FALLBACKS[state]];
     const assigned = states.find(candidate => stateStyleAssigned(settings, candidate));
     return assigned
         ? {surface: resolveHighlightSurface(settings, STATE_SURFACE_KEYS[assigned],
@@ -401,9 +412,10 @@ function customHighlightStyle(surface, state, panelButton, renderScale) {
 }
 
 // The inline style of a highlight layer, whether the custom color
-// fills the layer opaquely, and whether a hover or pressed style draws it as
-// it is, at full layer opacity. Pressing takes the pressed style, hovering
-// the hover style, and an open panel button the style of its open state,
+// fills the layer opaquely, and whether a state style draws it as it is, at
+// full layer opacity. Pressing takes the pressed style, hovering the hover
+// style, hovering a focused button the focused hover style, and an open
+// panel button the open style, or while it has none that of openState:
 // hover unless the caller asks for pressed.
 export function customHighlightLook(settings, options, tint = null) {
     return withFade(settings, options, highlightLook(settings, options, tint));
@@ -421,10 +433,11 @@ function highlightLook(
 
     const state = pressed ? 'pressed' : focused ? (hovered ? 'focusHover' : 'focus') : 'hover';
     const light = customColorsLight(theme);
-    const visualState = pressed && !open ? 'pressed' : open ? openState : hovered ? 'hover' : null;
+    const visualState = pressed && !open ? 'pressed'
+        : open ? 'open' : hovered ? (focused ? 'focus-hover' : 'hover') : null;
     const custom = useCustom && !tint;
     const own = (custom || dominant) && visualState
-        ? stateHighlight(settings, visualState, light, dominant) : null;
+        ? stateHighlight(settings, visualState, light, dominant, openState) : null;
     if (own?.surface && (custom || own.surface.dominant))
         return {...customHighlightStyle(own.surface, 'hover', false, renderScale), exact: true};
 

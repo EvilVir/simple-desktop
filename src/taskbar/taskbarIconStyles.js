@@ -47,8 +47,11 @@ export function iconStylePlace(item, settings) {
     const pointer = pressed ? 'Pressed' : hovered ? 'Hover' : 'Rest';
     const focused = item._taskbarFocused;
     const run = item._taskbarIconStyleRunning ? 'Running' : 'Idle';
+    // A focused button under the pointer, or a folder with its popup open,
+    // draws the focused hover state.
+    const focusedState = pointer === 'Hover' ? 'focus-hover' : pointer.toLowerCase();
     const place = focused
-        ? pointer === 'Rest' ? highlight : highlightStatePlaceId(highlight, pointer.toLowerCase())
+        ? pointer === 'Rest' ? highlight : highlightStatePlaceId(highlight, focusedState)
         : `${prefix}${pointer}${run}`;
     return {place, focused, rest: pointer === 'Rest'};
 }

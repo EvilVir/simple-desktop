@@ -67,4 +67,13 @@ const hoverColor = id => normalizeSet(ORIGINAL_SETS[id]).styles['appButtons-butt
 assert(hoverColor('originalDark').startsWith('rgba(255,255,255,'), `Dark hover is ${hoverColor('originalDark')}`);
 assert(hoverColor('originalLight').startsWith('rgba(0,0,0,'), `Light hover is ${hoverColor('originalLight')}`);
 
+// The focused hover and open looks of the stylesheet have styles of their
+// own, as a focused button under the pointer and an open menu draw them.
+for (const id of Object.keys(ORIGINAL_SETS)) {
+    const styles = normalizeSet(ORIGINAL_SETS[id]).styles;
+    for (const styleId of ['appButtons-buttons-focusedHover', 'appButtons-buttons-open',
+        'otherButtons-buttons-open', 'appPopups-items-focusedHover'])
+        assert(styles[styleId], `${id} has no ${styleId}`);
+}
+
 globalThis.print('PASS originalSets');

@@ -48,6 +48,8 @@ export const STYLE_STATES = Object.freeze({
     hover: N_('Hover'),
     pressed: N_('Pressed'),
     active: N_('Active'),
+    focusedHover: N_('Focused hover'),
+    open: N_('Open'),
     attention: N_('Attention'),
     touched: N_('Window touching'),
 });
@@ -60,6 +62,12 @@ export function stateTitle(part, state) {
 
 // The active state of an application is its focus.
 const FOCUSED_APP = Object.freeze({active: N_('Focused app')});
+
+// An open button keeps the shape of the state it was in: the Open style
+// draws only its highlight (startButtonController.js:_elementPlace,
+// panelButtonHighlightLayer.js:_elementPlace), so the shape rows the first
+// place of each state gets (styleStateKeys.js) are hidden there.
+const OPEN_SHAPELESS = Object.freeze({open: ['radius', 'padding', 'margin', 'iconSize']});
 
 const appStates = (...prefixes) => ({
     normal: prefixes.map(prefix => `${prefix}RestIdle`),
@@ -75,11 +83,12 @@ const pointerStates = (...prefixes) => ({
 });
 
 // The highlight of a panel button with a menu. Its own look shows under the
-// pointer while the hover state has no style; an open menu shows the pressed
-// look.
+// pointer while the hover state has no style; an open menu shows the open
+// look, which follows the pressed one.
 const scopeHighlightStates = (...scopes) => ({
     hover: scopes.flatMap(scope => [`${scope}HighlightHover`, `${scope}Highlight`]),
     pressed: scopes.map(scope => `${scope}HighlightPressed`),
+    open: scopes.map(scope => `${scope}HighlightOpen`),
 });
 
 const openStates = prefix => ['Rest', 'Hover', 'Pressed'].map(pointer => `${prefix}Open${pointer}`);
@@ -144,8 +153,13 @@ export const STYLE_GROUPS = Object.freeze([
                 // The open Start button keeps the look of its highlight, as
                 // the original extension drew it.
                 active: ['highlight', 'defaultPanelHighlight'],
+                // A focused button under the pointer, and a folder with its
+                // popup open.
+                focusedHover: ['highlightFocusHover', 'defaultPanelHighlightFocusHover'],
+                // The highlight of the Start button while its menu is open.
+                open: ['startButtonHighlightOpen'],
                 attention: ['attention'],
-            })},
+            }), stateHiddenFields: OPEN_SHAPELESS},
         {id: 'folderIcons', title: N_('Folder icons'), states: {normal: ['folderIcon']}},
         {id: 'indicators', title: N_('Indicators'), stateTitles: FOCUSED_APP, states: {
             running: ['indicatorRunning'],
@@ -160,7 +174,7 @@ export const STYLE_GROUPS = Object.freeze([
         {id: 'buttons', title: N_('Buttons'), textAlignAxes: 'across', states: joinStates(
             pointerStates('menuButton', 'plainButton'),
             {active: openStates('menuButton')},
-            scopeHighlightStates('clock', 'system', 'tray', 'folderMenu'))},
+            scopeHighlightStates('clock', 'system', 'tray', 'folderMenu')), stateHiddenFields: OPEN_SHAPELESS},
         // The line beside the button is its border; the active state shows
         // while the desktop is shown.
         {id: 'showDesktop', title: N_('Show desktop button'), stateTitles: {active: N_('Desktop shown')},
@@ -188,6 +202,7 @@ export const STYLE_GROUPS = Object.freeze([
                 hover: ['folderPopupHighlightHover'],
                 pressed: ['folderPopupHighlightPressed'],
                 active: ['folderPopupHighlight'],
+                focusedHover: ['folderPopupHighlightFocusHover'],
                 attention: ['folderItemAttention'],
             })},
     ]},
@@ -275,23 +290,27 @@ export function groupStyle(id) {
 }
 
 // The state each state of a part inherits from: the pointer states follow
-// one another, and the lasting states branch off Running or Normal.
+// one another, and the lasting states branch off Running or Normal. A
+// focused button under the pointer and an open menu drew the hover look
+// before they had states of their own, so they follow Hover.
 const STATE_PARENTS = Object.freeze({
     running: 'normal',
     hover: 'running',
     pressed: 'hover',
     active: 'running',
+    focusedHover: 'hover',
+    open: 'hover',
     attention: 'running',
     touched: 'normal',
 });
 
 // The nearest state of a part the state inherits from, or null. In a part
-// without Running, such as menu buttons, Active is a menu held open, so it
-// follows Pressed.
+// without Running, such as menu buttons, Active and Open are a menu held
+// open, which drew the pressed look, so they follow Pressed.
 export function parentState({states, inheritFromNormal}, state) {
     if (inheritFromNormal)
         return state === 'normal' ? null : 'normal';
-    if (state === 'active' && !('running' in states) && 'pressed' in states)
+    if ((state === 'active' || state === 'open') && !('running' in states) && 'pressed' in states)
         return 'pressed';
     for (let parent = STATE_PARENTS[state]; parent; parent = STATE_PARENTS[parent]) {
         if (parent in states)

@@ -1,7 +1,26 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # Original Dark and Original Light (src/shared/builtinOriginalSets.js) draw
-# the panel like a fresh install under their system theme: at rest and with
-# an application button hovered, the screenshots match to the pixel.
+# the panel like a fresh install under their system theme: at rest, with an
+# application button hovered, with the focused one hovered (Focused hover)
+# and with the clock menu open under the pointer (Open), the screenshots
+# match to the pixel.
+
+# original_shots <variant> <kind>: the panel in each state.
+original_shots() {
+    check 'global.testOriginal.rest(); return true;'
+    sleep 1.0  # settle
+    screenshot "original-$1-$2-rest" >/dev/null
+    check 'return global.testOriginal.hover(ext, false);'
+    sleep 1.2  # settle
+    screenshot "original-$1-$2-hover" >/dev/null
+    check 'return global.testOriginal.hover(ext, true);'
+    sleep 1.2  # settle
+    screenshot "original-$1-$2-focused" >/dev/null
+    check 'return global.testOriginal.openClock();'
+    sleep 1.2  # settle
+    screenshot "original-$1-$2-open" >/dev/null
+    check 'return global.testOriginal.closeClock();'
+}
 
 # original_look <variant> <set id> <color scheme>: screenshots of the panel
 # without a style and with the set, compared inside the panel.
@@ -9,19 +28,10 @@ original_look() {
     gsettings set org.gnome.desktop.interface color-scheme "$3"
     sleep 1.5  # settle
     check 'return global.testOriginal.themeIs(ext, "'"$3"'");'
-    clock_still 20
-    check 'global.testOriginal.rest(); return true;'
-    sleep 1.0  # settle
-    screenshot "original-$1-fresh-rest" >/dev/null
-    check 'return global.testOriginal.hover(ext);'
-    sleep 1.2  # settle
-    screenshot "original-$1-fresh-hover" >/dev/null
+    clock_still 30
+    original_shots "$1" fresh
     check 'global.testOriginal.rest(); return global.testOriginal.apply(ext, "'"$2"'");'
-    sleep 1.0  # settle
-    screenshot "original-$1-set-rest" >/dev/null
-    check 'return global.testOriginal.hover(ext);'
-    sleep 1.2  # settle
-    screenshot "original-$1-set-hover" >/dev/null
+    original_shots "$1" set
     local box
     box=$(shell_eval 'global.testOriginal.panelBox()')
     [[ $box =~ ([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+) ]] || { echo "No panel box: $box" >&2; exit 1; }
@@ -30,14 +40,20 @@ original_look() {
             ext._settings.reset(key);
         return true;'
     sleep 1.0  # settle
-    python3 -I tests/shell/screenshots.py same-look \
-        "$OUT_DIR/original-$1-fresh-rest.png" "$OUT_DIR/original-$1-set-rest.png" \
-        "$OUT_DIR/original-$1-fresh-hover.png" "$OUT_DIR/original-$1-set-hover.png" ${BASH_REMATCH[1]} || exit 1
+    local pairs=() state
+    for state in rest hover focused open; do
+        pairs+=("$OUT_DIR/original-$1-fresh-$state.png" "$OUT_DIR/original-$1-set-$state.png")
+    done
+    python3 -I tests/shell/screenshots.py same-look "${pairs[@]}" ${BASH_REMATCH[1]} || exit 1
 }
 
 original_sets() {
     test "Check that Original Dark and Original Light draw the panel like a fresh install"
     toggle EnableExtension 1
+    # A window, so an application button is focused.
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_for_drawn_window
     check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
         const styles = await import(extension.dir.get_child("src/shared/styles.js").get_uri());
         const {Clutter, GLib} = imports.gi;
@@ -60,13 +76,27 @@ original_sets() {
                 return light === (scheme === "prefer-light") || `light panel: ${light}`;
             },
             rest: () => move(Math.round(global.stage.width / 2), Math.round(global.stage.height / 3)),
-            hover: state => {
-                const item = state._core.taskbarController.getOrderedApplicationItems().find(app => app.mapped);
+            hover: (state, focused) => {
+                const item = state._core.taskbarController.getOrderedApplicationItems()
+                    .find(app => app.mapped && Boolean(app._taskbarFocused) === focused);
                 if (!item)
-                    return "no application button";
+                    return `no application button with focus ${focused}`;
                 const [x, y] = item.get_transformed_position();
                 const [width, height] = item.get_transformed_size();
                 move(Math.round(x + width / 2), Math.round(y + height / 2));
+                return true;
+            },
+            // The clock under the pointer with its menu open.
+            openClock: () => {
+                const clock = Main.panel.statusArea.dateMenu;
+                const [x, y] = clock.get_transformed_position();
+                const [width, height] = clock.get_transformed_size();
+                move(Math.round(x + width / 2), Math.round(y + height / 2));
+                clock.menu.open(false);
+                return clock.menu.isOpen;
+            },
+            closeClock: () => {
+                Main.panel.statusArea.dateMenu.menu.close(false);
                 return true;
             },
             apply: (state, id) => {
@@ -84,10 +114,14 @@ original_sets() {
             },
         };
         return Boolean(panel()) || "no application button";'
+    wait_until 'return ext._core.taskbarController.getOrderedApplicationItems()
+        .some(app => app.mapped && app._taskbarFocused);'
     original_look dark originalDark prefer-dark
     original_look light originalLight prefer-light
     gsettings reset org.gnome.desktop.interface color-scheme
     check 'global.testOriginal.restore(); delete global.testOriginal; return true;'
+    kill "$editor"
+    wait "$editor" 2>/dev/null || :
     sleep 0.5  # settle
     toggle DisableExtension 2
 }

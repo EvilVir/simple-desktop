@@ -61,7 +61,8 @@ const APPS = [
     PREVIEW_APP_ICONS.editor, PREVIEW_APP_ICONS.files, PREVIEW_APP_ICONS.mail, PREVIEW_APP_ICONS.settings,
     PREVIEW_APP_ICONS.browser, PREVIEW_APP_ICONS.calculator, PREVIEW_APP_ICONS.software, EXTRA_APP_ICONS.music,
 ];
-const STATE_TINT = {normal: 0, running: 0.05, hover: 0.12, pressed: 0.2, active: 0.15, attention: 0.08, touched: 0};
+const STATE_TINT = {normal: 0, running: 0.05, hover: 0.12, pressed: 0.2, active: 0.15, focusedHover: 0.25,
+    open: 0.2, attention: 0.08, touched: 0};
 const ATTENTION = [1, 0.62, 0.16, 1];
 const BADGE = [0.88, 0.2, 0.22, 1];
 // The look of the bar in use: that of the Taskbar or of the Dock group.
@@ -206,15 +207,16 @@ const SCENES = {
     },
 
     appButtons(width, height, ctx) {
-        const states = ['normal', 'running', 'hover', 'pressed', 'active'];
+        const states = ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover', 'open'];
         const sizes = [...states.map(state => appButtonSize(ctx, state)),
             appButtonSize(ctx, 'normal'), appButtonSize(ctx, 'running')];
         const {bar, rects} = barWith(width, height, sizes, ctx, {gap: 6, bottom: 40});
         const buttons = states.map((state, index) =>
-            element('appButton', 'buttons', state, rects[index], {app: APPS[index]}));
-        const folder = element('folder', 'folderIcons', 'normal', rects[5]);
-        const attentionBase = element('appButton', null, null, rects[6], {look: ['appButtons', 'buttons', 'running'], app: APPS[5]});
-        const attention = element('attention', 'buttons', 'attention', rects[6]);
+            element('appButton', 'buttons', state, rects[index], {app: APPS[index % APPS.length]}));
+        const folder = element('folder', 'folderIcons', 'normal', rects[states.length]);
+        const attentionRect = rects[states.length + 1];
+        const attentionBase = element('appButton', null, null, attentionRect, {look: ['appButtons', 'buttons', 'running'], app: APPS[5]});
+        const attention = element('attention', 'buttons', 'attention', attentionRect);
         const indicators = ['running', 'active'].map(state => {
             const rect = indicatorRect(rects[states.indexOf(state)], ctx, state);
             return element('indicator', 'indicators', state, rect, {hit: grow(rect, 4), count: state === 'running' ? 2 : 1});
@@ -237,7 +239,8 @@ const SCENES = {
     },
 
     otherButtons(width, height, ctx) {
-        const items = [['tray', 'normal', 44], ['clock', 'hover', 46], ['system', 'pressed', 44], ['menu', 'active', 60]];
+        const items = [['tray', 'normal', 44], ['clock', 'hover', 46], ['system', 'pressed', 44], ['menu', 'active', 60],
+            ['system', 'open', 44]];
         const sizes = items.map(([, state, contentWidth]) => {
             const {padding} = ctx.shape('otherButtons', 'buttons', state);
             return {width: contentWidth + horizontal(padding), height: 18 + vertical(padding)};
@@ -263,10 +266,10 @@ const SCENES = {
     },
 
     appPopups(width, height, ctx) {
-        const states = ['normal', 'running', 'hover', 'pressed', 'active', 'attention'];
+        const states = ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover', 'attention'];
         const {padding} = ctx.shape('appPopups', 'popups', 'normal');
         const cell = 50;
-        const popup = box(INSET, INSET, Math.min(width * 0.62, 3 * cell + 8 + horizontal(padding) + 12) , height - 2 * INSET);
+        const popup = box(INSET, INSET, Math.min(width * 0.62, 4 * cell + 12 + horizontal(padding) + 12) , height - 2 * INSET);
         const content = insetRect(popup, padding);
         const title = element('title', 'titles', 'normal', box(content.x, content.y, content.width, 20), {text: _('Office')});
         const columns = Math.max(Math.floor((content.width + 4) / (cell + 4)), 1);

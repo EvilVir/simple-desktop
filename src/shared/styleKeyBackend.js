@@ -148,7 +148,11 @@ export class StyleKeyBackend {
     }
 
     _resolve() {
-        const values = new Map();
+        // A key no place draws with keeps its default, such as a state of
+        // a highlight its element never shows (stylePlaces.js:
+        // HIGHLIGHT_PLACE_STATES), which the highlight still reads as one
+        // without a style.
+        const values = new Map([...STYLE_KEY_DEFAULTS].map(([key, [, value]]) => [key, value]));
         const settings = this._settings;
         const library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
         const assignments = parseAssignments(library,

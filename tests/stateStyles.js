@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Copyright (C) 2026 sultech
+
+// The Focused hover and Open states: a focused application button under the
+// pointer (and a folder with its popup open) draws the Focused hover style,
+// and a Start button or panel button with its menu open the Open style.
+// While a set leaves them unstyled they inherit the look each drew before:
+// Hover, and Pressed for a panel button, which opens its menu on press.
+
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
+import {createRoutedSettings} from '../src/shared/routedSettings.js';
+import {customHighlightLook} from '../src/shared/highlightSettings.js';
+import {HighlightScopeSettings} from '../src/shared/highlightScopeSettings.js';
+import {HIGHLIGHT_STATE_PREFIXES, HIGHLIGHT_STYLE_SCOPES, highlightStateKeys} from '../src/shared/highlightStyleScopes.js';
+import {GROUP_STYLES, STYLE_STATES} from '../src/shared/styleGroupData.js';
+import {parentStyleId} from '../src/shared/styleInheritance.js';
+import {STYLE_PLACES} from '../src/shared/stylePlaces.js';
+import {SURFACE_EFFECT_KEYS} from '../src/shared/surfaceEffectPlaces.js';
+import {
+    COLOR_SOURCE,
+    STYLE_LIBRARY_KEY,
+    addSet,
+    applySet,
+    librarySet,
+    normalizeStyle,
+    parseLibrary,
+    serializeLibrary,
+} from '../src/shared/styles.js';
+
+function assert(condition, message) {
+    if (!condition)
+        throw new Error(message);
+}
+
+// 1. The states exist, with their titles, and inherit the look each drew
+// before: Hover, and Pressed in a part without Running (the panel buttons).
+assert(STYLE_STATES.focusedHover === 'Focused hover' && STYLE_STATES.open === 'Open',
+    `The new states are titled ${STYLE_STATES.focusedHover} and ${STYLE_STATES.open}`);
+const stateIds = state => GROUP_STYLES.filter(entry => entry.state === state).map(entry => entry.id);
+assert(stateIds('focusedHover').join() === 'appButtons-buttons-focusedHover,appPopups-items-focusedHover',
+    `Focused hover is a state of ${stateIds('focusedHover')}`);
+assert(stateIds('open').join() === 'appButtons-buttons-open,otherButtons-buttons-open',
+    `Open is a state of ${stateIds('open')}`);
+const parents = Object.fromEntries([...stateIds('focusedHover'), ...stateIds('open')]
+    .map(id => [id, parentStyleId(id)]));
+assert(JSON.stringify(parents) === JSON.stringify({
+    'appButtons-buttons-focusedHover': 'appButtons-buttons-hover',
+    'appPopups-items-focusedHover': 'appPopups-items-hover',
+    'appButtons-buttons-open': 'appButtons-buttons-hover',
+    'otherButtons-buttons-open': 'otherButtons-buttons-pressed',
+}), `The new states inherit from ${JSON.stringify(parents)}`);
+
+// 2. Each new place has the fields of its Hover sibling, the surface effect
+// included, so the state draws everything the hover look draws. The shape
+// fields (radius, padding) go with the first place of each state
+// (styleStateKeys.js), so they are left out.
+const SHAPE_FIELDS = ['radius', 'padding', 'margin', 'iconSize'];
+const placeFields = id => {
+    const place = STYLE_PLACES.find(entry => entry.id === id);
+    assert(place, `No place ${id}`);
+    return [...new Set(place.entries.map(([, field]) => field))]
+        .filter(field => !SHAPE_FIELDS.includes(field)).sort().join();
+};
+for (const [id, hover] of [
+    ['highlightFocusHover', 'highlightHover'],
+    ['defaultPanelHighlightFocusHover', 'defaultPanelHighlightHover'],
+    ['folderPopupHighlightFocusHover', 'folderPopupHighlightHover'],
+    ...['startButton', 'clock', 'system', 'tray', 'folderMenu'].map(scope =>
+        [`${scope}HighlightOpen`, `${scope}HighlightHover`]),
+]) {
+    assert(placeFields(id) === placeFields(hover), `${id} has the fields ${placeFields(id)}, ` +
+        `${hover} ${placeFields(hover)}`);
+    assert(Boolean(SURFACE_EFFECT_KEYS[id]) === Boolean(SURFACE_EFFECT_KEYS[hover]),
+        `${id} and ${hover} differ in having a surface effect`);
+}
+
+// 3. A set styling the new states draws them, and while it leaves them
+// unstyled they draw the style of the state they inherit from.
+const schema = 'org.gnome.shell.extensions.simple-taskbar';
+const settings = createRoutedSettings(new Gio.Settings({schema_id: schema}),
+    new Gio.Settings({schema_id: `${schema}.legacy`}));
+const flush = () => {
+    const context = GLib.MainContext.default();
+    while (context.pending())
+        context.iteration(false);
+};
+const fill = red => normalizeStyle({
+    background: {source: COLOR_SOURCE.CUSTOM, color: `rgb(${red},0,0)`, transparency: 50},
+});
+function apply(styles) {
+    const set = {name: 'States', styles};
+    const {library, ref} = addSet(parseLibrary(settings.get_string(STYLE_LIBRARY_KEY)), set);
+    settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
+    applySet(settings, ref, librarySet(library, ref));
+    flush();
+}
+// The red channel of the style a look draws, or null for none of its own.
+const drawnRed = look => look.exact ? Number(/rgba?\((\d+),/.exec(look.style)?.[1]) : null;
+const scoped = scope => new HighlightScopeSettings(settings, HIGHLIGHT_STYLE_SCOPES[scope]);
+const looks = () => ({
+    hover: drawnRed(customHighlightLook(settings, {hovered: true, focused: false})),
+    focusedHover: drawnRed(customHighlightLook(settings, {hovered: true, focused: true})),
+    focusedPressed: drawnRed(customHighlightLook(settings, {hovered: true, focused: true, pressed: true})),
+    folderItem: drawnRed(customHighlightLook(scoped('folderPopup'), {hovered: true, focused: true})),
+    startOpen: drawnRed(customHighlightLook(scoped('startButton'),
+        {hovered: true, focused: false, panelButton: true, open: true})),
+    ...Object.fromEntries(['clock', 'system', 'tray', 'folderMenu'].map(scope => [`${scope}Open`,
+        drawnRed(customHighlightLook(scoped(scope),
+            {hovered: false, focused: true, panelButton: true, openState: 'pressed'}))])),
+});
+const expectLooks = (expected, what) => {
+    const drawn = looks();
+    assert(JSON.stringify(drawn) === JSON.stringify(expected),
+        `${what}: drawn ${JSON.stringify(drawn)}, expected ${JSON.stringify(expected)}`);
+};
+
+apply({
+    'appButtons-buttons-hover': fill(10),
+    'appButtons-buttons-pressed': fill(15),
+    'appButtons-buttons-focusedHover': fill(20),
+    'appButtons-buttons-open': fill(30),
+    'otherButtons-buttons-hover': fill(35),
+    'otherButtons-buttons-pressed': fill(40),
+    'otherButtons-buttons-open': fill(50),
+    'appPopups-items-hover': fill(60),
+    'appPopups-items-focusedHover': fill(70),
+});
+expectLooks({hover: 10, focusedHover: 20, focusedPressed: 15, folderItem: 70, startOpen: 30,
+    clockOpen: 50, systemOpen: 50, trayOpen: 50, folderMenuOpen: 50}, 'A set styling the new states');
+
+apply({
+    'appButtons-buttons-hover': fill(10),
+    'appButtons-buttons-pressed': fill(15),
+    'otherButtons-buttons-hover': fill(35),
+    'otherButtons-buttons-pressed': fill(40),
+    'appPopups-items-hover': fill(60),
+});
+expectLooks({hover: 10, focusedHover: 10, focusedPressed: 15, folderItem: 60, startOpen: 10,
+    clockOpen: 40, systemOpen: 40, trayOpen: 40, folderMenuOpen: 40}, 'A set leaving them unstyled');
+
+// 4. Every highlight answers the keys of every state, also of one it never
+// shows: a highlight reads them all (highlightSettings.js:highlightFades),
+// and a scope the keys of the application icons.
+for (const key of HIGHLIGHT_STATE_PREFIXES.flatMap(highlightStateKeys)) {
+    try {
+        settings.get_value(key);
+    } catch (error) {
+        throw new Error(`The state key ${key} cannot be read: ${error.message}`);
+    }
+}
+
+settings.destroy();
+globalThis.print('PASS stateStyles');
