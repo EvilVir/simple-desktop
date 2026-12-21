@@ -7,9 +7,24 @@ import {
 } from '../shared/panelModeProfiles.js';
 import {fitIconSizeToPanelHeight, fitPanelHeightToIconSize} from '../shared/panelSizing.js';
 
+// The settings the size corrections write through. A write to a setting a
+// style sets is dropped: its stored value does not show, so the correction
+// would only store a size that came back later, under a set that leaves
+// the size out (styles.js:keepSizes).
+function unstyledWrites(settings) {
+    return new Proxy(settings, {
+        get(target, name, receiver) {
+            if (name === 'set_int')
+                return (key, value) => !target.styled?.(key) && target.set_int(key, value);
+            return Reflect.get(target, name, receiver);
+        },
+    });
+}
+
 export class PanelModeController {
     constructor(settings, windowsXpThemeController, {onDefaultPanelChanged, onWindowsXpModeChanged}) {
         this._settings = settings;
+        this._sizingSettings = unstyledWrites(settings);
         this._windowsXpThemeController = windowsXpThemeController;
         this._onDefaultPanelChanged = onDefaultPanelChanged;
         this._onWindowsXpModeChanged = onWindowsXpModeChanged;
@@ -52,6 +67,7 @@ export class PanelModeController {
         this._onDefaultPanelChanged = null;
         this._onWindowsXpModeChanged = null;
         this._windowsXpThemeController = null;
+        this._sizingSettings = null;
         this._settings = null;
     }
 
@@ -73,7 +89,7 @@ export class PanelModeController {
     _fitPanelHeightToIconSize() {
         if (!this._settings.get_boolean('default-gnome-panel') &&
             !this._settings.get_boolean('panel-height-follow-icon-size'))
-            fitPanelHeightToIconSize(this._settings);
+            fitPanelHeightToIconSize(this._sizingSettings);
     }
 
     _correctIconSize() {
@@ -114,7 +130,7 @@ export class PanelModeController {
             return false;
 
         const panelHeight = this._settings.get_int('panel-height');
-        fitIconSizeToPanelHeight(this._settings);
+        fitIconSizeToPanelHeight(this._sizingSettings);
         return this._settings.get_int('panel-height') !== panelHeight;
     }
 }

@@ -64,6 +64,8 @@ run_unit badge_and_icon_shadows preview_volume
 run_unit still_stage
 run_unit preview_heading
 run_unit undrawn_windows
+run_unit style_set_sizes
+run_unit style_set_round_trip
 run_unit preferences
 # Last, and outside a unit: it leaves the extension enabled for the Shell
 # shutdown that ends the session.

@@ -29,7 +29,6 @@ import {
     librarySet,
     listSets,
     newSet,
-    restoreSet,
     setElementStyle,
     splitStyleRef,
 } from '../shared/styles.js';
@@ -39,6 +38,7 @@ import {
     endPreview,
     inUseAssignments,
     readPreview,
+    restoreOriginalSet,
 } from '../shared/styleSetState.js';
 import {GROUP_STYLES, STYLE_GROUPS, groupShown} from '../shared/styleGroups.js';
 import {readLibrary, setName} from './styleNames.js';
@@ -315,13 +315,7 @@ class SetPage {
 
     // A set in use gives the desktop its original settings again too.
     _restore() {
-        const library = readLibrary(this._settings);
-        const inUse = isSetInUse(this._setRef, librarySet(library, this._setRef),
-            inUseAssignments(this._settings, library));
-        const next = restoreSet(library, this._setRef);
-        writeLibrary(this._settings, next);
-        if (inUse)
-            applySet(this._settings, this._setRef, librarySet(next, this._setRef));
+        restoreOriginalSet(this._settings, this._setRef);
     }
 
     _duplicate() {
