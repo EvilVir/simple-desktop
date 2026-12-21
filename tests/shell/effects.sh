@@ -362,6 +362,29 @@ surface_effects() {
         return true;'
     python3 -I tests/shell/screenshots.py glass-chroma "$OUT_DIR/glass-chroma-default.png" "$OUT_DIR/glass-chroma-none.png" || exit 1
 
+    # A wide refraction band bends what is behind across the band, not only at
+    # its outer edge: on a surface as large as a folder popup, Refraction width
+    # 96 shifts the stripes behind it halfway into the band by several pixels.
+    # The bend stopped at 18 framebuffer px whatever the width, so the backdrop
+    # 48 px in moved about 2 px and showed straight through.
+    test "Check that a wide Glass refraction band bends what is behind across the band"
+    check "$(js surface_effects_15)"
+    sleep 0.5  # settle
+    check 'const state = global.testGlassBand;
+        const effect = state.layer.get_effect("simple-taskbar-glass-material");
+        return (!state.error && effect?.strength === 1 && effect.options.refractionWidth === 96) ||
+            JSON.stringify([state.error, effect?.strength, effect?.options]);'
+    screenshot glass-band-bent >/dev/null
+    check 'const state = global.testGlassBand;
+        state.module.syncHighlightEffect(state.layer, null);
+        return true;'
+    sleep 0.4  # frames
+    screenshot glass-band-plain >/dev/null
+    check 'global.testGlassBand.backdrop.destroy();
+        delete global.testGlassBand;
+        return true;'
+    python3 -I tests/shell/screenshots.py glass-band "$OUT_DIR/glass-band-bent.png" "$OUT_DIR/glass-band-plain.png" || exit 1
+
     # A flat, opaque surface makes the inner bevel and its reversal measurable.
     test "Check that Emboss reverses its inner lighting for the pressed look"
     check "$(js surface_effects_4)"
