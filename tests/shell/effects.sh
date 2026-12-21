@@ -1035,6 +1035,49 @@ surface_effects() {
         return true;'
     python3 -I tests/shell/screenshots.py mica-wallpaper "$OUT_DIR/mica-wallpaper-none.png" "$OUT_DIR/mica-wallpaper-default.png" "$OUT_DIR/mica-wallpaper-strong.png" || exit 1
 
+    # Mica shows the wallpaper behind it, stripes here, and not a flat colour:
+    # sharp at Wallpaper blur 0, smooth at 24 and smoother at 48, and still
+    # there under the tint at the default options. The blurred wallpaper is
+    # drawn once, not in every paint.
+    test "Check that Mica shows the wallpaper behind it, blurred by its Wallpaper blur"
+    check "$(js surface_effects_15)"
+    wait_until 'const manager = Main.layoutManager._bgManagers[0];
+        const file = manager.backgroundActor.content.background._file;
+        return Boolean(global.testMicaBlur.show) && !manager._newBackgroundActor &&
+            file?.get_path() === global.testMicaBlur.path;'
+    for blur in 0 24 48; do
+        check "global.testMicaBlur.show({tintStrength: 100, wallpaperBlur: $blur}); return true;"
+        sleep 0.4  # frames
+        screenshot mica-blur-$blur >/dev/null
+    done
+    check 'global.testMicaBlur.show({}); return true;'
+    sleep 0.4  # frames
+    screenshot mica-blur-default >/dev/null
+    check 'global.testMicaBlur.show(null); return true;'
+    sleep 0.4  # frames
+    screenshot mica-blur-none >/dev/null
+    python3 -I tests/shell/screenshots.py mica-blur "$OUT_DIR"/mica-blur-{0,24,48,default,none}.png || exit 1
+    check 'const state = global.testMicaBlur;
+        state.show({});
+        state.draws = state.sources.wallpaperDrawCount();
+        return true;'
+    sleep 0.4  # frames
+    check 'const state = global.testMicaBlur;
+        state.paints = state.layer.get_effect("simple-taskbar-mica-material").paints;
+        state.layer.queue_redraw();
+        return true;'
+    sleep 0.4  # frames
+    check 'const state = global.testMicaBlur;
+        const draws = state.sources.wallpaperDrawCount() - state.draws;
+        const paints = state.layer.get_effect("simple-taskbar-mica-material").paints - state.paints;
+        state.show(null);
+        state.cover.destroy();
+        for (const [key, value] of state.background)
+            state.backgroundSettings.set_value(key, value);
+        imports.gi.Gio.File.new_for_path(state.path).delete(null);
+        delete global.testMicaBlur;
+        return (draws === 1 && paints > 0) || JSON.stringify([draws, paints]);'
+
     # Aurora rotates a conic colour gradient around the border using the base
     # clock, adds a soft inner glow controlled by Glow, and stops scheduling
     # frames once no Aurora layer is visible.
