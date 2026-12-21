@@ -13,7 +13,7 @@ const window = openPreferences();
 await wait(100);
 const settings = window._settings;
 const library = () => parseLibrary(settings.get_string('style-library'));
-applySet(settings, 'builtin:midnight', librarySet(library(), 'builtin:midnight'));
+applySet(settings, 'builtin:darkAcrylic', librarySet(library(), 'builtin:darkAcrylic'));
 const navigation = window._stylesNavigation;
 window._preferencesLayout.showPage(navigation);
 await wait(100);
@@ -30,7 +30,7 @@ const unfold = (parent, title) => {
     row.expanded = true;
     return row;
 };
-const styleOptions = id => library().builtinSets.midnight?.styles[id]?.options ?? {};
+const styleOptions = id => library().builtinSets.darkAcrylic?.styles[id]?.options ?? {};
 
 // Each place with a spark: its group, its part, the style that holds the
 // options and the keys of its spark.
@@ -40,7 +40,7 @@ const places = [
     {group: 'Folder popups', part: 'popups', next: 'items', state: 'normal',
         style: 'appPopups-items-attention', prefix: 'folder-item-attention-'},
 ];
-activate('Midnight Glass');
+activate('Dark Acrylic');
 await wait(100);
 for (const place of places) {
     activate(place.group);
