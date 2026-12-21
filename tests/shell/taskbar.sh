@@ -52,7 +52,7 @@ attention_look() {
         sleep 0.3  # frames
         screenshot "attention-look-$name" >/dev/null
         [[ $name == midnight-off ]] ||
-            python3 -I tests/shell/screenshots.py attention-look "$name" "$OUT_DIR/attention-look-$name.png" \
+            python3 -I tests/shell/screenshots.py state-look "$name" "$OUT_DIR/attention-look-$name.png" \
                 $points || exit 1
         # The state layer below the mark, and the surface effect on it, draw
         # nothing.
@@ -60,6 +60,34 @@ attention_look() {
             return layer.paint === 0 || JSON.stringify(layer);'
     done
     check_async 'return await global.testAttentionLook.finish();'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+state_off_look() {
+    # A state whose own Background and Border are off draws neither: the
+    # Normal look below it does not show through, as if the state inherited
+    # it. Hover and Running of application buttons and folder popup items
+    # (whose Normal look is also the cell below each item) and Hover of the
+    # other buttons. Each case first reads the green fill and yellow border
+    # of Normal at the same points.
+    test "Check that a state whose own Background and Border are off draws neither over the Normal look"
+    toggle EnableExtension 1
+    check_async "$(js state_off_look_1)"
+    local name entered points shot
+    for name in app-hover app-running other-hover member-hover member-running; do
+        for entered in false true; do
+            check_async "return await global.testStateOff.show(\"$name\", $entered);" 15
+            points=$(shell_eval 'global.testStateOff.points.fill.concat(global.testStateOff.points.edge, [0, 0]).join(" ")')
+            [[ $points =~ ^\(true,\ \'\"([0-9\ ]+)\"\'\)$ ]] || { echo "No points: $points" >&2; exit 1; }
+            points=${BASH_REMATCH[1]}
+            shot="$name-$([[ $entered == true ]] && echo off || echo normal)"
+            sleep 0.3  # frames
+            screenshot "state-look-$shot" >/dev/null
+            python3 -I tests/shell/screenshots.py state-look "$shot" "$OUT_DIR/state-look-$shot.png" $points || exit 1
+        done
+    done
+    check_async 'return await global.testStateOff.finish();'
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }

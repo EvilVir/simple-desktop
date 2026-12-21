@@ -265,11 +265,11 @@ def folder_shadow(out, *entries):
         sys.exit(f'Folder icons without their shadow: {", ".join(failed)}')
 
 
-def attention_look(case, path, *points):
-    """A marked item at rest draws the Attention look, not the look of its
-    state below it: an own fill, border and round corners show, and an own
-    Background or Border off shows neither the green fill nor the yellow
-    border of the state."""
+def state_look(case, path, *points):
+    """A state draws its own look, not the look of the state below it: an
+    own fill, border and round corners show (case `*-own`: red, blue), a
+    Normal look shows its green fill and yellow border (`*-normal`), and an
+    own Background and Border off show neither (any other case)."""
     image = rgb(path)
     fill, edge, corner = (image.getpixel((int(x), int(y))) for x, y in zip(points[::2], points[1::2]))
     print(f'{case}: fill {fill}, edge {edge}, corner {corner}')
@@ -282,9 +282,12 @@ def attention_look(case, path, *points):
         wrong += [f'the round corner shows {name}' for name, color in
                   [('red', red), ('blue', blue), ('the state green', green), ('the state yellow', yellow)]
                   if near(corner, color)]
+    elif case.endswith('-normal'):
+        wrong += [] if near(fill, green) else ['the fill is not the Normal green']
+        wrong += [] if near(edge, yellow) else ['the border is not the Normal yellow']
     else:
-        wrong += ['the state green fill shows'] if near(fill, green) else []
-        wrong += ['the state yellow border shows'] if near(edge, yellow) else []
+        wrong += [f'the {name} of the state below shows at the {point}' for point, pixel in [('fill', fill), ('border', edge)]
+                  for name, color in [('green fill', green), ('yellow border', yellow)] if near(pixel, color)]
     if wrong:
         sys.exit(f'{case}: {", ".join(wrong)}')
 
@@ -304,7 +307,7 @@ CASES = {
     'aurora': aurora,
     'sharp-shadow': sharp_shadow,
     'folder-shadow': folder_shadow,
-    'attention-look': attention_look,
+    'state-look': state_look,
 }
 
 if __name__ == '__main__':

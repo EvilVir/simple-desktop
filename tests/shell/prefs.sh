@@ -9,6 +9,10 @@ preferences() {
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/styleGroups.js
 
+    test "Check that a field a state switches off stays its own and off in every style group"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/stateOffPrefs.js
+
     test "Check the animation folds of the folder popup and the taskbar"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/animationPrefs.js

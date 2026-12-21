@@ -34,6 +34,7 @@ run_unit attention_animations
 run_unit attention_timing
 run_unit attention_style
 run_unit attention_look
+run_unit state_off_look
 run_unit folder_item_attention
 run_unit folder_member_neighbour
 run_unit hover_animation_menu

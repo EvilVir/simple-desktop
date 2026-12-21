@@ -593,8 +593,12 @@ export class TaskbarAppearanceController {
         const stateFadeDuration = iconStateStylesAssigned(item, this._settings) ? HIGHLIGHT_FADE_DURATION : 0;
         const surface = item._taskbarApp?._simpleTaskbarLocation || attention
             ? null : this.iconStateSurface(item, state.place);
+        // The cell of a folder popup item draws the Normal look, so it shows
+        // only while the item is in that state: any other state draws its own
+        // look, which takes from Normal only what it inherits.
+        const normal = state.rest && !state.focused && !item._taskbarIconStyleRunning && !attention;
         const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration, state.place,
-            attention);
+            {attention, normal});
         // The focused look comes from the highlight settings, which have no
         // blur mode, so the blur of its style is that of its layers.
         const focusedBlur = state.focused ? surface?.blur ?? null : null;
@@ -627,7 +631,7 @@ export class TaskbarAppearanceController {
             item._taskbarIcon.setIconShadow(effects.iconShadow);
     }
 
-    _syncHighlightLayers(item, surface, stateFadeDuration, place, attention = false) {
+    _syncHighlightLayers(item, surface, stateFadeDuration, place, {attention = false, normal = true} = {}) {
         const windowsXpTheme = this._settings.get_boolean(
             'windows-xp-theme-enabled'
         );
@@ -635,11 +639,11 @@ export class TaskbarAppearanceController {
         const settings = item._taskbarHighlightSettings ?? this._settings;
         const fade = highlightFades(settings, theme, stateFadeDuration);
         item._taskbarHighlightTheme = theme;
-        // The look behind each application of a folder popup, below its
-        // highlight; a styled attention mark draws its own.
+        // The look behind each application of a folder popup in its Normal
+        // state, below its highlight.
         if (item._taskbarAppFolderId) {
             const host = item._taskbarHighlightHost;
-            const cell = attention ? null : folderPopupCellSurface(this._settings);
+            const cell = normal ? folderPopupCellSurface(this._settings) : null;
             const painted = syncSurfaceGradient(host, cell);
             host.set_style(folderPopupCellStyle(cell, this.highlightCornerRadius(item), painted));
         }
