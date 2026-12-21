@@ -16,7 +16,7 @@ import {knownFolderLayout} from '../shared/pinnedItemFormat.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
-import {defaultPopupStyle, popupPadding, resolvePopupStyle} from '../panel/popupSurfaceStyle.js';
+import {popupSurfaceStyle} from '../panel/menuPopupStyler.js';
 import {FOLDER_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {FOLDER_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
 import {syncTitleStyle} from '../windowSwitching/windowThumbnailStyle.js';
@@ -27,7 +27,6 @@ import {
     popupLengthStyle,
     spacingStyle,
 } from '../shared/popupSpacing.js';
-import {appendStyle} from '../shared/styleUtils.js';
 import {
     FOLDER_HOVER_ANIMATION_SETTINGS,
     FOLDER_HOVER_ANIMATION_TYPE_KEY,
@@ -322,18 +321,26 @@ export function arrangeGrid(controller, surface, columns) {
 export function syncStyle(controller, surface) {
     const light = panelUsesLightTheme(controller._settings);
     const scope = POPUP_STYLE_SCOPES.folderPopup;
-    let resolved = resolvePopupStyle(controller._settings, scope, light, {actor: surface.content});
-    if (!resolved.style)
-        resolved = defaultPopupStyle(controller._settings, scope, light, {actor: surface.content});
-    syncTheme(controller, surface, light, (resolved.style ?? '') + resolved.shape);
-    syncBlur(controller, surface, resolved.blur);
+    // Blur My Shell does not reach the folder popup, which keeps its own
+    // blur and, without a style, the built-in look. Without a custom border
+    // colour the stylesheet keeps the theme border. The padding of a style
+    // part wins over that of the folder popup.
+    const {css, blur} = popupSurfaceStyle(controller._settings, scope, light, surface.content, {
+        important: false,
+        keepBlur: true,
+        fallbackToDefault: true,
+        paddingFallback: popupLengthStyle(controller._settings, POPUP_SPACING_KEYS.folderPopup.padding, 'padding'),
+    });
+    syncTheme(surface, light);
+    surface.content.set_style(css);
+    syncBlur(controller, surface, blur);
     if (surface.header) {
         syncTitleStyle(controller._settings, surface.header, FOLDER_TITLE_PLACE,
             {radiusKey: FOLDER_TITLE_RADIUS_KEY, paddingKey: FOLDER_TITLE_PADDING_KEY});
     }
 }
 
-function syncTheme(controller, surface, light, css) {
+function syncTheme(surface, light) {
     surface.wrapper.remove_style_class_name(
         light
             ? 'simple-taskbar-app-folder-popup-dark'
@@ -344,12 +351,6 @@ function syncTheme(controller, surface, light, css) {
             ? 'simple-taskbar-app-folder-popup-light'
             : 'simple-taskbar-app-folder-popup-dark'
     );
-    // Without a custom border colour the stylesheet keeps the theme border.
-    // The padding of a style part, already in the CSS, wins.
-    const padding = popupPadding(controller._settings, POPUP_STYLE_SCOPES.folderPopup)
-        ? ''
-        : popupLengthStyle(controller._settings, POPUP_SPACING_KEYS.folderPopup.padding, 'padding');
-    surface.content.set_style(padding ? appendStyle(css, padding) : css);
 }
 
 function syncBlur(controller, surface, blur) {

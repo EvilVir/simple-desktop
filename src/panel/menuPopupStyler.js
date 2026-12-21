@@ -17,17 +17,32 @@ import {
 import {appendStyle} from '../shared/styleUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {MenuBlurSurface} from './menuBlurSurface.js';
-import {resolvePopupStyle} from './popupSurfaceStyle.js';
+import {defaultPopupStyle, popupPadding, resolvePopupStyle} from './popupSurfaceStyle.js';
 
-// The style of a popup scope for the actor that draws it: the CSS of its
-// surface and shape, and the blur it asks for unless Blur My Shell blurs
-// the popups.
-export function popupSurfaceStyle(settings, scope, light, actor, {important = blurMyShellStylesPopups()} = {}) {
-    const resolved = resolvePopupStyle(settings, scope, light, {actor, important});
+// The style of a popup scope for the actor that draws it (or null, to
+// resolve without touching an actor): the CSS of its surface and shape, and
+// the blur it asks for. By default the CSS is important while Blur My Shell
+// styles the popups, and the blur is dropped while it blurs them; a popup
+// Blur My Shell does not reach passes important false and keepBlur. Without
+// a style a popup keeps its theme look, or takes the built-in look of its
+// scope keys with fallbackToDefault. keepThemeBackground is that of
+// resolvePopupStyle. paddingFallback is CSS appended while no style part
+// sets the padding.
+export function popupSurfaceStyle(settings, scope, light, actor, {
+    important = blurMyShellStylesPopups(),
+    keepBlur = false,
+    fallbackToDefault = false,
+    keepThemeBackground = false,
+    paddingFallback = '',
+} = {}) {
+    let resolved = resolvePopupStyle(settings, scope, light, {actor, important, keepThemeBackground});
+    if (fallbackToDefault && !resolved.style)
+        resolved = defaultPopupStyle(settings, scope, light, {actor, important});
+    const css = (resolved.style ?? '') + resolved.shape;
     return {
         ...resolved,
-        css: (resolved.style ?? '') + resolved.shape,
-        blur: resolved.blur && !getPopupBlur() ? resolved.blur : null,
+        css: paddingFallback && !popupPadding(settings, scope) ? appendStyle(css, paddingFallback) : css,
+        blur: resolved.blur && (keepBlur || !getPopupBlur()) ? resolved.blur : null,
     };
 }
 
