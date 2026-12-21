@@ -6,8 +6,9 @@
 // as stored, resets fields that are off (and drops children of off
 // switches), turns every surface effect into Acrylic without grain
 // (builtinSetUpgrade.js:withAcrylicEffects) for Dark Acrylic, and mirrors the
-// HSL lightness of every colour for Light Acrylic. Stores minimal diffs from
-// newStyle().
+// HSL lightness of every colour but the shadows' for Light Acrylic, then gives
+// text over those backgrounds a colour reaching WCAG 4.5:1. Stores minimal
+// diffs from newStyle().
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
@@ -22,10 +23,12 @@ import {
     splitStyleRef,
 } from '../src/shared/styles.js';
 import {resetOffFields, withAcrylicEffects} from '../src/shared/builtinSetUpgrade.js';
-import {STYLE_GROUPS} from '../src/shared/styleGroupData.js';
+import {effectiveStyle} from '../src/shared/styleInheritance.js';
+import {GROUP_STYLES, STYLE_GROUPS} from '../src/shared/styleGroupData.js';
+import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {barOption, optionKeys, partOptionPages} from '../src/shared/styleOptions.js';
 import {EFFECT_FIELDS} from '../src/shared/styleEffects.js';
-import {parseColor} from '../src/shared/surfaceStyle.js';
+import {THEME_SURFACE, parseColor} from '../src/shared/surfaceStyle.js';
 
 const REPO_ROOT = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_path();
 const DEFAULT_OUTPUT_PATH = GLib.build_filenamev([REPO_ROOT, 'src', 'shared', 'builtinStyleSets.js']);
@@ -35,6 +38,8 @@ const SCHEMA_XML_PATH = GLib.build_filenamev([
 
 export const DARK_NAME = 'Dark Acrylic';
 export const LIGHT_NAME = 'Light Acrylic';
+// Shadows keep their colour in Light Acrylic.
+export const SHADOW_FIELDS = Object.freeze(['shadow', 'iconShadow', 'textShadow']);
 
 // --- Colours ---
 
@@ -281,8 +286,10 @@ function mirrorStyle(id, style) {
         next.border.color = mirrorLightness(style.border.color);
     if (ownColor(style, 'text'))
         next.text.color = mirrorLightness(style.text.color);
+    // Shadows stay dark on a light desktop; only a glow, a light of its
+    // own, turns with the theme.
     for (const field of EFFECT_FIELDS) {
-        if (!isFieldInherited(style, field) && style[field])
+        if (!SHADOW_FIELDS.includes(field) && !isFieldInherited(style, field) && style[field])
             next[field] = {...style[field], color: mirrorLightness(style[field].color)};
     }
     for (const [key, value] of Object.entries(next.options)) {
@@ -303,9 +310,199 @@ function mirrorStyle(id, style) {
     return next;
 }
 
+// --- Text contrast over the mirrored backgrounds ---
+
+// The text a place draws sits on the backgrounds of what holds it: app and
+// other buttons on the bar (taskbar or dock), popup content on its popup,
+// window titles and close buttons on their card and its popup.
+export function textContainers(id) {
+    const [group, part, state] = id.split('-');
+    switch (group) {
+    case 'appButtons':
+    case 'otherButtons':
+        return [['taskbar-bar-normal'], ['dock-bar-normal']];
+    case 'appPopups':
+    case 'trayPopups':
+    case 'startMenu':
+        return part === 'popups' ? [[]] : [[`${group}-popups-normal`]];
+    case 'windowPopups':
+    case 'altTab':
+        if (part === 'popups')
+            return [[]];
+        if (part === 'cards')
+            return [[`${group}-popups-normal`]];
+        return [[`${group}-popups-normal`, `${group}-cards-${state === 'normal' || state === 'hover' ? state : 'pressed'}`]];
+    default:
+        return [[]];
+    }
+}
+
+function blend(fg, bg, alpha) {
+    return [0, 1, 2].map(i => fg[i] * alpha + bg[i] * (1 - alpha));
+}
+
+function channelLuminance(channel) {
+    const value = channel / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance([r, g, b]) {
+    return 0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
+}
+
+function contrast(a, b) {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (high + 0.05) / (low + 0.05);
+}
+
+// The light theme surface a translucent background is composited over.
+const LIGHT_SWATCHES = [THEME_SURFACE.light.start.slice(0, 3), THEME_SURFACE.light.end.slice(0, 3)];
+export const TEXT_CONTRAST = 4.5;
+// Near-black of the GNOME palette (Dark 4), for text that had the theme's.
+export const NEAR_BLACK = 'rgb(36,31,49)';
+const WHITE = 'rgb(255,255,255)';
+
+function backgroundLayer(style) {
+    if (style?.background.source !== COLOR_SOURCE.CUSTOM)
+        return null;
+    const alpha = 1 - style.background.transparency / 100;
+    const colors = [style.background.color,
+        ...style.background.gradient.enabled && style.background.gradient.source === COLOR_SOURCE.CUSTOM
+            ? [style.background.gradient.color] : []];
+    return colors.map(parseColor).filter(Boolean).map(([r, g, b, a]) => ({rgb: [r, g, b], alpha: a * alpha}));
+}
+
+// The backgrounds the text of a style is drawn on, composited over the
+// light theme: whether any of them is a colour of the set, and each colour
+// (gradient ends and bar alternatives give several).
+export function textBackgrounds(styles, id) {
+    let custom = false;
+    const swatches = [];
+    for (const containers of textContainers(id)) {
+        let stack = LIGHT_SWATCHES;
+        for (const layerId of [...containers, id]) {
+            const layer = backgroundLayer(effectiveStyle(styles, layerId));
+            if (!layer)
+                continue;
+            custom = true;
+            stack = stack.flatMap(bg => layer.map(({rgb, alpha}) => blend(rgb, bg, alpha)));
+        }
+        swatches.push(...stack);
+    }
+    return {custom, swatches};
+}
+
+// The text colour a style draws: its own, else the one its containers give
+// their content, else null for the theme's.
+export function drawnText(styles, id) {
+    const own = effectiveStyle(styles, id);
+    if (own?.text.source === COLOR_SOURCE.CUSTOM)
+        return own.text;
+    for (const containers of textContainers(id)) {
+        for (const layerId of [...containers].reverse()) {
+            const text = effectiveStyle(styles, layerId)?.text;
+            if (text?.source === COLOR_SOURCE.CUSTOM)
+                return text;
+        }
+    }
+    return null;
+}
+
+export function textContrast(text, swatches) {
+    const [r, g, b, a] = parseColor(text.color);
+    const alpha = a * (1 - text.transparency / 100);
+    return Math.min(...swatches.map(bg => contrast(blend([r, g, b], bg, alpha), bg)));
+}
+
+function hsl([r, g, b]) {
+    const [red, green, blue] = [r, g, b].map(channel => channel / 255);
+    const max = Math.max(red, green, blue);
+    const min = Math.min(red, green, blue);
+    const lightness = (max + min) / 2;
+    const chroma = max - min;
+    if (!chroma)
+        return [0, 0, lightness];
+    const saturation = chroma / (1 - Math.abs(2 * lightness - 1));
+    const hue = max === red ? ((green - blue) / chroma + 6) % 6
+        : max === green ? (blue - red) / chroma + 2 : (red - green) / chroma + 4;
+    return [hue, saturation, lightness];
+}
+
+function hslRgb([hue, saturation, lightness]) {
+    const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+    const x = chroma * (1 - Math.abs(hue % 2 - 1));
+    const m = lightness - chroma / 2;
+    const [r, g, b] = [[chroma, x, 0], [x, chroma, 0], [0, chroma, x], [0, x, chroma], [x, 0, chroma],
+        [chroma, 0, x]][Math.floor(hue) % 6];
+    return [r, g, b].map(channel => Math.round((channel + m) * 255));
+}
+
+// The colour nearest in HSL lightness (hue and saturation kept) whose text
+// reaches the contrast on every swatch: darker or lighter, whichever moves
+// less.
+function readableText(text, swatches) {
+    if (textContrast(text, swatches) >= TEXT_CONTRAST)
+        return text;
+    const [r, g, b, a] = parseColor(text.color);
+    const [hue, saturation, lightness] = hsl([r, g, b]);
+    const at = value => ({...text, color: formatRgb(hslRgb([hue, saturation, value]), a)});
+    const passes = value => textContrast(at(value), swatches) >= TEXT_CONTRAST;
+    const towards = end => {
+        if (!passes(end))
+            return null;
+        let [failing, passing] = [lightness, end];
+        for (let i = 0; i < 24; i++) {
+            const middle = (failing + passing) / 2;
+            [failing, passing] = passes(middle) ? [failing, middle] : [middle, passing];
+        }
+        return passing;
+    };
+    const found = [towards(0), towards(1)].filter(value => value !== null)
+        .sort((x, y) => Math.abs(x - lightness) - Math.abs(y - lightness));
+    if (found.length)
+        return at(found[0]);
+    const [black, white] = [at(0), at(1)];
+    return textContrast(black, swatches) >= textContrast(white, swatches) ? black : white;
+}
+
+function containerDepth(id) {
+    return Math.max(...textContainers(id).map(containers => containers.length));
+}
+
+// Every place with text over a background of the set draws a colour of its
+// own that reaches the contrast: one that keeps the theme's gets the
+// near-black or white, whichever reads better, one that fails moves its
+// lightness. Containers go first, so
+// their content can take the colour they give it.
+function readableTexts(styles) {
+    const ids = GROUP_STYLES.map(entry => entry.id).filter(id => groupStyleFields(id).has('text'))
+        .sort((a, b) => containerDepth(a) - containerDepth(b));
+    for (const id of ids) {
+        const {custom, swatches} = textBackgrounds(styles, id);
+        if (!custom)
+            continue;
+        // A style of the set draws a colour of its own; a state without a
+        // style may take the one its container gives.
+        const own = effectiveStyle(styles, id);
+        const drawn = own ? own.text.source === COLOR_SOURCE.CUSTOM && own.text : drawnText(styles, id);
+        if (drawn && textContrast(drawn, swatches) >= TEXT_CONTRAST)
+            continue;
+        const transparency = own?.text.transparency ?? 0;
+        const text = drawn ? readableText(drawn, swatches)
+            : [NEAR_BLACK, WHITE].map(color => readableText({color, transparency}, swatches))
+                .sort((a, b) => textContrast(b, swatches) - textContrast(a, swatches))[0];
+        const style = styles[id] ?? newStyle('');
+        style.text = {...style.text, source: COLOR_SOURCE.CUSTOM, color: text.color, transparency: text.transparency};
+        if (style.inherit)
+            style.inherit = style.inherit.filter(field => field !== 'text');
+        styles[id] = style;
+    }
+}
+
 export function toLightSet(darkSet) {
     const source = normalizeSet(darkSet);
     const styles = Object.fromEntries(source.order.map(id => [id, mirrorStyle(id, source.styles[id])]));
+    readableTexts(styles);
     return normalizeSet({...source, name: LIGHT_NAME, styles});
 }
 
@@ -429,7 +626,8 @@ export function formatBuiltinStyleSets({darkSet, lightSet}) {
         '// through normalizeSet() of styles.js like a set of the user. Dark Acrylic',
         '// is the user\'s own tuned set with every surface effect turned into',
         '// Acrylic without grain; Light Acrylic is Dark Acrylic with the HSL',
-        '// lightness of every colour mirrored. Regenerate them with',
+        '// lightness of every colour but the shadows\' mirrored and text that',
+        '// reaches WCAG 4.5:1 over its backgrounds. Regenerate them with',
         '// tools/generate-builtin-sets.js instead of editing the values by hand.',
         '// Fields a style leaves out take the values of a new style.',
         '',

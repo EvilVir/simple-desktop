@@ -138,6 +138,7 @@ A surface effect is one module; the base (`src/shared/highlightEffectPaint.js`) 
 - Icon copies keep no flags either: whether a copy is dragged comes from `src/taskbar/taskbarController.js:TaskbarController.isItemCloneDragging`, a copy whose preview closed mid-drag sits in `WindowPreviewController._draggedCopies` until `copyDragEnded`, consumed primary presses are `_consumedCopyPresses` WeakSets (taskbar and folder popup controllers), and `src/taskbar/taskbarHoverAnimationCloneController.js:TaskbarHoverAnimationCloneController._cloneItems` maps hover clones to items (`TaskbarController.hoverCloneItem`).
 - Drag sources are plain `_delegate` objects (`src/taskbar/taskbarDragController.js:TaskbarDragController.makeDraggable` declares their fields), shared with other drop targets through DND. `src/panel/nativeBlurSurface.js:fadeBlursWith` marks the actor whose opacity a blur follows with the unstyled class `simple-taskbar-blur-fade`.
 - `tests/shell/taskbar.sh` "Check that open previews, icon copies, app menus and overflow stand-ins keep their state off the actors" covers it.
+- Open issue (2026-12-21, not fixed): a folder popup opened while the bar's Magnify is still active (pointer just left an app button) freezes Magnify: `taskbar._iconHoverAnimationController._animator.isMagnifyActive()` stays true and the clones keep their zoom (Files x2.24, its neighbour x1.74) while the pointer rests on the popup, and the popup opens at the magnified folder position; closing the popup releases them. Seen in the acrylic-sets screenshot probe.
 
 ## Decisions
 

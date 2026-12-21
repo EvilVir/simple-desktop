@@ -6,7 +6,8 @@
 // through normalizeSet() of styles.js like a set of the user. Dark Acrylic
 // is the user's own tuned set with every surface effect turned into
 // Acrylic without grain; Light Acrylic is Dark Acrylic with the HSL
-// lightness of every colour mirrored. Regenerate them with
+// lightness of every colour but the shadows' mirrored and text that
+// reaches WCAG 4.5:1 over its backgrounds. Regenerate them with
 // tools/generate-builtin-sets.js instead of editing the values by hand.
 // Fields a style leaves out take the values of a new style.
 
@@ -661,6 +662,10 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 85,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         radius: 12,
         padding: {
             top: 4,
@@ -681,7 +686,7 @@ const LIGHT_STYLES = {
             'panel-theme': 'light',
         },
         shadow: {
-            color: 'rgb(255,255,255)',
+            color: 'rgb(0,0,0)',
             transparency: 65,
             size: 0,
             spread: 16,
@@ -704,12 +709,20 @@ const LIGHT_STYLES = {
             source: 'accent',
             width: 0,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         options: {
             'dock-panel-theme': 'light',
             'dock-panel-theme-follow-system': false,
         },
     },
     'appButtons-buttons-normal': {
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         padding: {
             top: 4,
             right: 4,
@@ -751,6 +764,10 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 85,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         inherit: ['background', 'highlightEffect'],
     },
     'appButtons-buttons-pressed': {
@@ -758,6 +775,10 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 70,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
         },
         inherit: ['border', 'highlightEffect'],
     },
@@ -776,10 +797,18 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 95,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         inherit: ['highlightEffect'],
     },
     'appButtons-buttons-attention': {
         name: N_('Attention'),
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         options: {
             'window-attention-spark-color': 'rgb(0,0,0)',
             'app-attention-animation': 'hop',
@@ -838,6 +867,10 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(105,104,101)',
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+        },
         font: {
             family: 'Sans',
             weight: 700,
@@ -857,6 +890,10 @@ const LIGHT_STYLES = {
         },
     },
     'otherButtons-buttons-normal': {
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         options: {
             'quick-settings-icon-spacing': -1,
         },
@@ -872,6 +909,10 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 85,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
         },
         highlightEffect: {
             id: 'acrylic',
@@ -889,6 +930,10 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 19,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
         },
         inherit: ['blur', 'border', 'font', 'textAlign', 'radius', 'padding', 'iconSize', 'shadow', 'glow', 'iconShadow', 'highlightEffect'],
     },
@@ -941,6 +986,10 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 85,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         options: {
             'app-folder-popup-columns': 3,
             'app-folder-popup-gap': -14,
@@ -972,6 +1021,10 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 85,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         highlightEffect: {
             id: 'acrylic',
             options: {
@@ -993,6 +1046,10 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 85,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
         },
         highlightEffect: {
             id: 'acrylic',
@@ -1019,6 +1076,10 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 95,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         highlightEffect: {
             id: 'acrylic',
             options: {
@@ -1044,6 +1105,10 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 85,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         options: {
             'tray-overflow-menu-icon-size': 20,
             'tray-overflow-menu-spacing': 2,
@@ -1051,6 +1116,10 @@ const LIGHT_STYLES = {
         },
     },
     'trayPopups-trayItems-normal': {
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         padding: {
             top: 12,
             right: 12,
@@ -1069,6 +1138,10 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 85,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         inherit: ['shadow', 'glow', 'iconShadow'],
     },
     'trayPopups-trayItems-pressed': {
@@ -1081,6 +1154,10 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 85,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
     'trayPopups-trayItems-active': {
@@ -1092,6 +1169,10 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 85,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
         },
         inherit: ['radius', 'padding', 'shadow', 'glow', 'iconShadow'],
     },
@@ -1110,6 +1191,10 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 85,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
         },
         options: {
             'window-preview-enhanced-style': true,
@@ -1143,6 +1228,10 @@ const LIGHT_STYLES = {
         },
     },
     'windowPopups-cards-pressed': {
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         highlightEffect: {
             id: 'acrylic',
             options: {
@@ -1151,7 +1240,7 @@ const LIGHT_STYLES = {
                 grain: 0,
             },
         },
-        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+        inherit: ['background', 'blur', 'border', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'altTab-popups-normal': {
         name: N_('Popup'),
@@ -1169,11 +1258,19 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 85,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
     },
     'altTab-miniatures-normal': {
         radius: 12,
     },
     'altTab-cards-normal': {
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         textHalign: 'center',
         textValign: 'center',
         padding: {
@@ -1205,6 +1302,10 @@ const LIGHT_STYLES = {
         inherit: ['blur'],
     },
     'altTab-cards-pressed': {
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
+        },
         highlightEffect: {
             id: 'acrylic',
             options: {
@@ -1213,7 +1314,7 @@ const LIGHT_STYLES = {
                 grain: 0,
             },
         },
-        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+        inherit: ['background', 'blur', 'border', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'tooltips-tooltips-normal': {
         name: N_('Popup'),
@@ -1230,6 +1331,10 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 85,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(36,31,49)',
         },
         radius: 12,
     },

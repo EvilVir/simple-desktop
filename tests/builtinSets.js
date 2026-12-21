@@ -12,6 +12,8 @@ import {
     sameValue,
 } from '../src/shared/styles.js';
 import {effectiveStyle} from '../src/shared/styleInheritance.js';
+import {GROUP_STYLES} from '../src/shared/styleGroupData.js';
+import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {EFFECT_FIELDS} from '../src/shared/styleEffects.js';
 import {parseColor} from '../src/shared/surfaceStyle.js';
 import {
@@ -97,7 +99,8 @@ assert(sameValue(withoutEffects(dark), withoutEffects(cleaned)) && sameValue(dar
 'Dark Acrylic differs from the user\'s set in more than its surface effects');
 
 // 4. Light Acrylic is Dark Acrylic with the HSL lightness of every colour
-// mirrored (hue, saturation and alpha kept) and the light panel theme.
+// but the shadows' mirrored (hue, saturation and alpha kept), the light panel
+// theme, and text colours of its own where needed (checked in 5.).
 function hsl([red, green, blue]) {
     const [r, g, b] = [red, green, blue].map(channel => channel / 255);
     const max = Math.max(r, g, b);
@@ -133,6 +136,7 @@ assert(mirrorLightness('rgb(0,0,0)') === 'rgb(255,255,255)' &&
 assertMirrored('rgb(224,27,36)', mirrorLightness('rgb(224,27,36)'), 'red');
 
 let mirrored = 0;
+let textsGiven = 0;
 for (const styleId of dark.order) {
     const d = dark.styles[styleId];
     const l = light.styles[styleId];
@@ -151,14 +155,23 @@ for (const styleId of dark.order) {
             expected.background.gradient.color = l.background.gradient.color;
         }
     }
-    for (const field of ['border', 'text']) {
-        if (own(field)) {
-            check(d[field].color, l[field].color, field);
-            expected[field].color = l[field].color;
-        }
+    if (own('border')) {
+        check(d.border.color, l.border.color, 'border');
+        expected.border.color = l.border.color;
+    }
+    if (own('text') && l.text.color === mirrorLightness(d.text.color)) {
+        check(d.text.color, l.text.color, 'text');
+        expected.text.color = l.text.color;
+    } else if (!sameValue(l.text, d.text)) {
+        // A text colour the contrast check of 5. asked for.
+        assert(l.text.source === 'custom', `Light Acrylic ${styleId} changed its text to ${JSON.stringify(l.text)}`);
+        expected.text = l.text;
+        if (expected.inherit)
+            expected.inherit = expected.inherit.filter(field => field !== 'text');
+        textsGiven++;
     }
     for (const field of EFFECT_FIELDS) {
-        if (d[field] && !inherits(field)) {
+        if (d[field] && !inherits(field) && field === 'glow') {
             check(d[field].color, l[field].color, field);
             expected[field].color = l[field].color;
         }
@@ -176,7 +189,77 @@ for (const styleId of dark.order) {
     assert(sameValue(l, expected), `Light Acrylic ${styleId} differs from Dark Acrylic in more than its colours`);
 }
 assert(mirrored > 20, `Light Acrylic mirrored only ${mirrored} colours`);
+assert(textsGiven > 0, 'Light Acrylic gave no text a colour of its own');
+// Shadows stay as in Dark Acrylic: dark on the light desktop.
+assert(sameValue(light.styles['taskbar-bar-normal'].shadow, dark.styles['taskbar-bar-normal'].shadow),
+    'Light Acrylic mirrored the bar shadow');
 assert(sameValue(light.settings, dark.settings) && sameValue(light.elements, dark.elements),
     'Light Acrylic carries other settings or styles other places than Dark Acrylic');
+
+// 5. Every text of Light Acrylic drawn over a background of the set reaches
+// WCAG 4.5:1, composited over the light theme. A place draws its style's text
+// colour, or without a style the one of its card or popup (theme text over a
+// background of the set fails). Each place is checked on every background it
+// can sit on: buttons on the taskbar and the dock, popup content on its
+// popup, titles and close buttons on their card and popup.
+function containers(styleId) {
+    const [group, part, state] = styleId.split('-');
+    if (group === 'appButtons' || group === 'otherButtons')
+        return [['taskbar-bar-normal'], ['dock-bar-normal']];
+    if (part === 'popups' || !['appPopups', 'trayPopups', 'startMenu', 'windowPopups', 'altTab'].includes(group))
+        return [[]];
+    if (part === 'cards' || !['windowPopups', 'altTab'].includes(group))
+        return [[`${group}-popups-normal`]];
+    const card = ['normal', 'hover'].includes(state) ? state : 'pressed';
+    return [[`${group}-popups-normal`, `${group}-cards-${card}`]];
+}
+const luminance = rgb => rgb.map(channel => channel / 255)
+    .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+const ratio = (a, b) => {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (high + 0.05) / (low + 0.05);
+};
+const over = (fg, bg, alpha) => fg.map((c, i) => c * alpha + bg[i] * (1 - alpha));
+const lightTheme = [[249, 250, 253], [230, 234, 242]];
+const checked = new Set();
+for (const {id: styleId} of GROUP_STYLES) {
+    if (!groupStyleFields(styleId).has('text'))
+        continue;
+    for (const stack of containers(styleId)) {
+        let swatches = lightTheme;
+        let custom = false;
+        for (const layerId of [...stack, styleId]) {
+            const bg = effectiveStyle(light.styles, layerId)?.background;
+            if (bg?.source !== 'custom')
+                continue;
+            custom = true;
+            const colors = [bg.color, ...bg.gradient.enabled && bg.gradient.source === 'custom' ? [bg.gradient.color] : []];
+            swatches = swatches.flatMap(under => colors.map(color => {
+                const [r, g, b, a] = parseColor(color);
+                return over([r, g, b], under, a * (1 - bg.transparency / 100));
+            }));
+        }
+        if (!custom)
+            continue;
+        const own = effectiveStyle(light.styles, styleId);
+        const text = own ? own.text.source === 'custom' && own.text
+            : [...stack].reverse().map(id => effectiveStyle(light.styles, id)?.text)
+                .find(candidate => candidate?.source === 'custom');
+        assert(text, `Light Acrylic ${styleId} draws theme text over ${stack.join(', ') || 'its own'} background`);
+        const [r, g, b, a] = parseColor(text.color);
+        const alpha = a * (1 - text.transparency / 100);
+        const worst = Math.min(...swatches.map(bg => ratio(over([r, g, b], bg, alpha), bg)));
+        assert(worst >= 4.5, `Light Acrylic ${styleId} text ${text.color} reaches only ${worst.toFixed(2)}:1`);
+        checked.add(styleId);
+    }
+}
+for (const styleId of ['tooltips-tooltips-normal', 'appButtons-buttons-normal', 'appButtons-buttons-hover',
+    'otherButtons-buttons-normal', 'appPopups-popups-normal', 'appPopups-items-normal', 'appPopups-titles-normal',
+    'trayPopups-popups-normal', 'trayPopups-trayItems-normal', 'windowPopups-titles-normal', 'altTab-titles-normal',
+    'altTab-titles-hover', 'altTab-popups-normal'])
+    assert(checked.has(styleId), `The contrast check did not reach ${styleId}`);
+// Dark Acrylic leaves the Start menu to its own light or dark theme.
+assert(!dark.order.some(id => id.startsWith('startMenu-')), 'Dark Acrylic styles the Start menu; check its text');
 
 globalThis.print('PASS builtinSets');
