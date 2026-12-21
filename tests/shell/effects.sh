@@ -380,6 +380,8 @@ surface_effects() {
     test "Check that a partial redraw over the Glass backdrop is repaired once"
     check "$(js surface_effects_5)"
     sleep 1  # settle
+    # The counted frames end in about 3 s, more under load.
+    clock_still 10
     check 'const state = global.testGlassRepair;
         const effect = state.layer.get_effect("simple-taskbar-glass-material");
         if (state.error || effect?.strength !== 1 || effect._metrics(48).margin < 20)

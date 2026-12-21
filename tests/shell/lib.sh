@@ -218,6 +218,17 @@ poll() {
     done
 }
 
+# clock_still <whole seconds>: waits until the panel clock keeps its minute for
+# the given time. The clock changes, and repaints the stage, at each new
+# minute, so a count of the frames a test causes would count that one too.
+clock_still() {
+    local into=$(( ${EPOCHREALTIME/./} / 1000 % 60000 )) pause
+    (( into + $1 * 1000 < 60000 )) && return
+    pause=$(( 60300 - into ))
+    printf -v pause '%d.%03d' $(( pause / 1000 )) $(( pause % 1000 ))
+    sleep "$pause"  # timers
+}
+
 # wait_until '<js body>' [whole seconds]: waits until the body (as for check) returns
 # true and prints the result as check does. A converted fixed sleep so waits
 # for its condition instead of a guess at how long it takes. Fails with the

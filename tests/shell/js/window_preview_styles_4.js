@@ -63,7 +63,6 @@ ext => {
         const monitor = Main.layoutManager.primaryMonitor;
         const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 300,
             {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
-        Main.uiGroup.add_child(popup);
         if (!popup._switcherList.get_parent())
             popup.add_child(popup._switcherList);
         popup.visible = true;

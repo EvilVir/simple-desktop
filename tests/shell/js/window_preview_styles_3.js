@@ -15,7 +15,6 @@ async ext => {
     const monitor = Main.layoutManager.primaryMonitor;
     const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 60,
         {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
-    Main.uiGroup.add_child(popup);
     popup.add_child(popup._switcherList);
     const find = (actor, css) => actor.has_style_class_name?.(css) ? actor :
         actor.get_children().map(child => find(child, css)).find(Boolean);
