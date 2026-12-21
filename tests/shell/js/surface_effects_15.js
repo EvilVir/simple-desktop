@@ -1,43 +1,30 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /* global Main */
-// Check that Mica shows the wallpaper behind it, blurred by its Wallpaper blur
+// Check that a wide Glass refraction band bends what is behind across the band
 ext => {
-    const {GdkPixbuf, Gio, GLib, St} = imports.gi;
+    const {St} = imports.gi;
     const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
-    const state = global.testMicaBlur = {};
-    // Black and white stripes 32 px wide, over the whole monitor.
-    const [width, height] = [1280, 720];
-    const row = new Uint8Array(width * 3);
-    for (let x = 0; x < width; x++)
-        row.fill(Math.floor(x / 32) % 2 ? 255 : 0, x * 3, x * 3 + 3);
-    const pixels = new Uint8Array(width * 3 * height);
-    for (let y = 0; y < height; y++)
-        pixels.set(row, y * width * 3);
-    state.path = GLib.build_filenamev([GLib.get_home_dir(), "mica-stripes.png"]);
-    GdkPixbuf.Pixbuf.new_from_bytes(new GLib.Bytes(pixels), GdkPixbuf.Colorspace.RGB, false, 8, width, height,
-        width * 3).savev(state.path, "png", [], []);
-    const background = state.backgroundSettings = new Gio.Settings({schema_id: "org.gnome.desktop.background"});
-    state.background = ["picture-uri", "picture-uri-dark", "picture-options"]
-        .map(key => [key, background.get_value(key)]);
-    const uri = Gio.File.new_for_path(state.path).get_uri();
-    background.set_string("picture-uri", uri);
-    background.set_string("picture-uri-dark", uri);
-    background.set_string("picture-options", "stretched");
-    // The layer is at 140,126, 240 by 100, on a red cover.
-    state.cover = new St.Widget({x: 80, y: 80, width: 400, height: 240, style: "background-color: rgb(255,0,0);"});
-    state.layer = new St.Widget({x: 60, y: 46, width: 240, height: 100, style: "border-radius: 12px;"});
-    state.cover.add_child(state.layer);
-    Main.layoutManager.uiGroup.add_child(state.cover);
-    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js",
-        "src/shared/highlightEffectSources.js"].map(path => import(extension.dir.get_child(path).get_uri())))
-        .then(([module, effects, sources]) => {
-            state.module = module;
-            state.sources = sources;
-            state.definition = effects.highlightEffect("mica");
-            state.show = options => module.syncHighlightEffect(state.layer,
-                options && {definition: state.definition, options}, {active: true});
-        }).catch(error => {
-            state.error = String(error);
-        });
+    const state = global.testGlassBand = {};
+    // White stripes of uneven widths on black, so a shift of the backdrop
+    // has one answer.
+    state.backdrop = new St.Widget({x: 40, y: 60, width: 520, height: 300, style: "background-color: #000000;"});
+    const widths = [3, 7, 4, 9, 5, 11, 6, 4, 8, 13, 5, 7, 10, 3, 6, 12];
+    for (let x = 0, i = 0; x < 520; x += widths[i % widths.length] + widths[(i + 5) % widths.length], i++) {
+        state.backdrop.add_child(new St.Widget({x, y: 0, width: widths[i % widths.length], height: 300,
+            style: "background-color: #ffffff;"}));
+    }
+    // A surface as large as a folder popup: the band of 96 px is far less
+    // than half its smaller side.
+    state.layer = new St.Widget({x: 60, y: 40, width: 400, height: 220, style: "border-radius: 12px;"});
+    state.backdrop.add_child(state.layer);
+    Main.layoutManager.uiGroup.add_child(state.backdrop);
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
+        state.module = module;
+        module.syncHighlightEffect(state.layer, {definition: effects.highlightEffect("liquid-glass"),
+            options: {refractionWidth: 96, chromaticAberration: 0}}, {active: true});
+    }).catch(error => {
+        state.error = String(error);
+    });
     return true;
 };

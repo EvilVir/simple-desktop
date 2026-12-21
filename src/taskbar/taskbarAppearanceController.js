@@ -685,10 +685,12 @@ export class TaskbarAppearanceController {
 
         return prefixes.some(prefix => settings.get_string(`${prefix}color-source`) === 'dominant' ||
             settings.get_string(`${prefix}gradient-color-source`) === 'dominant')
-            ? this._dominantColor(item) : null;
+            ? this.dominantColor(item) : null;
     }
 
-    _dominantColor(item) {
+    // The dominant color of the icon of an item, as [red, green, blue, alpha],
+    // or null while the icon has none.
+    dominantColor(item) {
         const color = this._iconColors.getColor(this._colorSourceApp(item));
         return color ? parseColor(color) : null;
     }
@@ -700,7 +702,7 @@ export class TaskbarAppearanceController {
 
         const dominant = ['bgSource', 'gradientSource', 'borderSource'].some(field =>
             settings.get_string(elementStyleKey(place, field)) === 'dominant')
-            ? this._dominantColor(item) : null;
+            ? this.dominantColor(item) : null;
         return elementSurface(settings, place, {dominant});
     }
 
