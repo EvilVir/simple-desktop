@@ -239,21 +239,39 @@ export const PAGES = {
                     ]},
             ]},
         ]},
-        {id: 'track', title: N_('Track and borders'), groups: [
-            {title: N_('Track and borders'), options: [
+        // A page of one option shows its row in place of a section.
+        {id: 'track', title: N_('Track'), groups: [
+            {title: N_('Track'), options: [
                 {key: 'progress-bar-track-color', title: N_('Track color'), kind: 'color'},
+            ]},
+        ]},
+        {id: 'border', title: N_('Border'), groups: [
+            {title: N_('Border'), options: [
                 {key: 'progress-bar-track-border-color', title: N_('Track border color'), kind: 'color'},
                 sliderOption({key: 'progress-bar-track-border-width', title: N_('Track border width'),
                     lower: 0, upper: 16}),
                 sliderOption({key: 'progress-bar-track-border-transparency', title: N_('Track border transparency'),
                     lower: 0, upper: 100, unit: '%'}),
+                {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
+                    upper: 40, unit: 'px'},
+            ]},
+        ]},
+        // Icon Dominant fills with the color of the running indicators.
+        // The gradient runs along the fill, from the fill color at its start.
+        {id: 'fill', title: N_('Fill'), groups: [
+            {title: N_('Fill'), options: [
+                {key: 'progress-bar-color', followKey: 'progress-bar-follow-indicator-colors',
+                    title: N_('Fill color'), kind: 'source-color'},
+                {key: 'progress-bar-gradient-enabled', title: N_('Gradient'), kind: 'switch', children: [
+                    {key: 'progress-bar-gradient-color', title: N_('Second color'), kind: 'plain-color'},
+                    sliderOption({key: 'progress-bar-gradient-midpoint', title: N_('Mid point'),
+                        lower: 1, upper: 99, unit: '%'}),
+                ]},
                 {key: 'progress-bar-fill-border-color', title: N_('Fill border color'), kind: 'color'},
                 sliderOption({key: 'progress-bar-fill-border-width', title: N_('Fill border width'),
                     lower: 0, upper: 16}),
                 sliderOption({key: 'progress-bar-fill-border-transparency', title: N_('Fill border transparency'),
                     lower: 0, upper: 100, unit: '%'}),
-                {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
-                    upper: 40, unit: 'px'},
             ]},
         ]},
     ],

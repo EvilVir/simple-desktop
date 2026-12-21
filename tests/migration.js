@@ -8,6 +8,7 @@ import {
     SET_PARTS_REVISION,
     captureSettings,
     isCarriedKey,
+    isEmptyStyle,
     isSetInUse,
     newStyle,
     normalizeSet,
@@ -133,6 +134,35 @@ if ('showDesktop-line-normal' in showDesktop.styles || showDesktopStyle?.border.
     styleFieldValue(showDesktopStyle, 'borderAlpha', '', {}) === '' ||
     showDesktop.elements.showDesktop !== 'otherButtons-showDesktop-normal')
     throw new Error(`The Show desktop line did not become a border: ${JSON.stringify(showDesktop)}`);
+// The Progress part has no look: the background that filled its bars
+// becomes the fill options the style lacks, and its look goes (its shadow
+// too). Icon Dominant followed the indicators, an Accent color takes the
+// default accent.
+const progressStyle = (source, options = {}) => normalizeSet({name: 'Progress', styles: {
+    'appButtons-progress-normal': {
+        background: {source, color: 'rgb(1,2,3)', transparency: 50,
+            gradient: {enabled: true, source: 'custom', color: 'rgb(9,9,9)', angle: 90, midpoint: 50}},
+        shadow: {color: 'rgb(0,0,0)', transparency: 0, size: 2, spread: 4, offset: 1, angle: 180},
+        options: {'progress-bar-thickness': 4, ...options},
+    },
+}}).styles['appButtons-progress-normal'];
+for (const [source, options, expected] of [
+    ['custom', {}, {'progress-bar-color': 'rgba(1,2,3,0.5)', 'progress-bar-follow-indicator-colors': false}],
+    ['accent', {}, {'progress-bar-color': 'rgba(53,132,228,0.5)', 'progress-bar-follow-indicator-colors': false}],
+    ['dominant', {}, {'progress-bar-follow-indicator-colors': true}],
+    ['theme', {}, {}],
+    ['custom', {'progress-bar-color': '#00ff00'}, {'progress-bar-color': '#00ff00', 'progress-bar-follow-indicator-colors': false}],
+]) {
+    const style = progressStyle(source, options);
+    const {'progress-bar-thickness': thickness, ...fill} = style.options;
+    const sorted = values => JSON.stringify(Object.entries(values).sort());
+    if (thickness !== 4 || sorted(fill) !== sorted(expected) ||
+        !isEmptyStyle({...style, options: {}}) ||
+        JSON.stringify(progressStyle(source, options)) !== JSON.stringify(normalizeSet({name: 'Again',
+            styles: {'appButtons-progress-normal': style}}).styles['appButtons-progress-normal']))
+        throw new Error(`A ${source} Progress background gave ${JSON.stringify(style)}`);
+}
+
 // Alt-Tab was split from the hover window previews into a group of its
 // own: a set stored before draws both kinds as it did, through styles of
 // their own, and the assignments follow.

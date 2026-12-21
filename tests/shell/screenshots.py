@@ -282,6 +282,22 @@ def progress_bar(none_path, bar_path, *numbers):
         sys.exit(f'The progress bar is at {measured}, not {expected}')
 
 
+def progress_fill(shot_path, x, y, width, height, *colors):
+    """The colors of a progress bar fill at its start, middle and end, on its
+    middle row: each 'red,green,blue' within 48 per channel, or '-'."""
+    image = rgb(shot_path)
+    x, y, width, height = (round(float(number)) for number in (x, y, width, height))
+    row = y + height // 2
+    failed = []
+    for name, column, expected in zip(['start', 'middle', 'end'], [x + 1, x + width // 2, x + width - 2], colors):
+        pixel = image.getpixel((column, row))
+        print(f'Fill {name} at {column},{row}: {pixel}, expected {expected}')
+        if expected != '-' and channel_diff(pixel, map(int, expected.split(','))) > 48:
+            failed.append(f'{name} {pixel} not {expected}')
+    if failed:
+        sys.exit(f'The progress bar fill is wrong: {", ".join(failed)}')
+
+
 CASES = {
     'glass-close-rim': glass_close_rim,
     'glass-chroma': glass_chroma,
@@ -298,6 +314,7 @@ CASES = {
     'sharp-shadow': sharp_shadow,
     'folder-shadow': folder_shadow,
     'progress-bar': progress_bar,
+    'progress-fill': progress_fill,
 }
 
 if __name__ == '__main__':

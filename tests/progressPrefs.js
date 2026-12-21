@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The rows of the Progress part of the app buttons in the style editor.
 import Adw from 'gi://Adw';
+import Gdk from 'gi://Gdk';
+import Gtk from 'gi://Gtk?version=4.0';
 import {find, findAll, openPreferences, wait} from './prefsWindow.js';
 
+const {groupStyleFields} = await import('../src/shared/styleGroups.js');
 const {librarySet, parseLibrary} = await import('../src/shared/styles.js');
 
 function check(condition, message) {
@@ -62,4 +65,55 @@ check(options()['progress-bar-length'] === 50 && options()['progress-bar-offset-
 length.set_value(5);
 await wait(800);
 check(options()['progress-bar-length'] === 0, `Default writes 0: ${JSON.stringify(options())}`);
+
+// The part has no Look: the track and fill colors are its options.
+const fields = [...groupStyleFields('appButtons-progress-normal')];
+check(JSON.stringify(fields) === '["options"]', `The Progress style draws ${JSON.stringify(fields)}`);
+check(!findAll(page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Look').length &&
+    !rowIn(page, 'Background') && !rowIn(page, 'Effects'), 'The Progress part shows a Look');
+
+// Progress bars and Track show their one row in place, then come Border and
+// Fill.
+const sections = ['Show Progress Bars', 'Track color', 'Border', 'Fill'];
+const order = [...new Set(findAll(page, widget => widget instanceof Adw.PreferencesRow &&
+    sections.includes(widget.title)).map(widget => widget.title))];
+check(JSON.stringify(order) === JSON.stringify(sections), `The sections are ${JSON.stringify(order)}`);
+// The rows inside a section, without the color row of a color switch.
+const titlesIn = row => [...new Set(findAll(row, widget => widget instanceof Adw.PreferencesRow &&
+    widget.title !== row.title && widget.title !== 'Color').map(widget => widget.title))];
+const border = rowIn(page, 'Border');
+const fill = rowIn(page, 'Fill');
+const borderRows = ['Track border color', 'Track border width', 'Track border transparency', 'Corner radius'];
+const fillRows = ['Fill color', 'Gradient', 'Second color', 'Mid point', 'Fill border color', 'Fill border width',
+    'Fill border transparency'];
+check(JSON.stringify(titlesIn(border)) === JSON.stringify(borderRows), `Border holds ${titlesIn(border)}`);
+check(JSON.stringify(titlesIn(fill)) === JSON.stringify(fillRows), `Fill holds ${titlesIn(fill)}`);
+
+// Fill color is Icon Dominant or a color of its own.
+const fillColor = rowIn(fill, 'Fill color');
+const choices = [0, 1].map(index => fillColor.model.get_string(index));
+check(JSON.stringify(choices) === '["Icon Dominant","Custom"]' && fillColor.selected === 0,
+    `Fill color offers ${choices}, shows ${fillColor.selected}`);
+const button = row => find(row, widget => widget instanceof Gtk.ColorDialogButton);
+const rgba = text => {
+    const color = new Gdk.RGBA();
+    color.parse(text);
+    return color;
+};
+check(!button(fillColor).visible, 'Icon Dominant shows no color');
+fillColor.selected = 1;
+button(fillColor).rgba = rgba('rgb(255,0,0)');
+const gradient = rowIn(fill, 'Gradient');
+gradient.enable_expansion = true;
+button(rowIn(fill, 'Second color')).rgba = rgba('rgb(0,0,255)');
+const midpoint = rowIn(fill, 'Mid point');
+check(JSON.stringify(range(midpoint)) === '[1,99]', `Mid point runs ${range(midpoint)}`);
+midpoint.set_value(25);
+await wait(800);
+const fillOptions = Object.fromEntries(['follow-indicator-colors', 'color', 'gradient-enabled', 'gradient-color',
+    'gradient-midpoint'].map(name => [name, options()[`progress-bar-${name}`]]));
+check(button(fillColor).visible && JSON.stringify(fillOptions) === JSON.stringify({
+    'follow-indicator-colors': false, 'color': 'rgb(255,0,0)', 'gradient-enabled': true,
+    'gradient-color': 'rgb(0,0,255)', 'gradient-midpoint': 25,
+}), `The Fill rows wrote ${JSON.stringify(fillOptions)}`);
 window.destroy();

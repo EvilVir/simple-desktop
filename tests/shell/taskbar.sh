@@ -724,6 +724,16 @@ progress_box() {
         $((icon[0] - 4)) $((icon[1] - 12)) $((icon[2] + 8)) $((icon[3] + 24)) "${@:3}" || exit 1
 }
 
+# progress_fill <shot> <start> <middle> <end>: the fills in `fills` (launcher,
+# then folder member) have those colors in the shot.
+progress_fill() {
+    local index
+    for index in 0 1; do
+        python3 -I tests/shell/screenshots.py progress-fill "$OUT_DIR/$1.png" "${fills[@]:index*4:4}" \
+            "${@:2}" || exit 1
+    done
+}
+
 progress_geometry() {
     # Length and Vertical position move the track of a progress bar, on the
     # taskbar and in the folder popup: the pixels a bar changes against a
@@ -748,12 +758,35 @@ progress_geometry() {
         track=("${default[@]:item+4:4}")
         progress_box progress-offset "$item" "${track[0]}" $((track[1] - 6)) "${track[2]}" "${track[3]}"
     done
+    test "Check the progress bar fill color, Icon Dominant and gradient on the taskbar and in the folder popup"
+    # A long, high bar: its fill is half of it.
+    progress_shot progress-dominant 'settings.reset("progress-bar-offset-y"); settings.set_int("progress-bar-length", 100);
+        settings.set_boolean("progress-bar-automatic-thickness", false); settings.set_int("progress-bar-thickness", 6);'
+    local fills dominant
+    read -ra fills < <(shell_eval 'global.progressFills()' | sed -E "s/^\(true, '\"(.*)\"'\)$/\1/")
+    read -ra dominant < <(shell_eval 'global.progressDominant()' | sed -E "s/^\(true, '\"(.*)\"'\)$/\1/")
+    for item in 0 1; do
+        python3 -I tests/shell/screenshots.py progress-fill "$OUT_DIR/progress-dominant.png" "${fills[@]:item*4:4}" \
+            "${dominant[item]}" "${dominant[item]}" "${dominant[item]}" || exit 1
+    done
+    progress_shot progress-custom 'settings.set_boolean("progress-bar-follow-indicator-colors", false);
+        settings.set_string("progress-bar-color", "#ff0000");'
+    progress_fill progress-custom 255,0,0 255,0,0 255,0,0
+    # The gradient runs from the fill color at the start to the second color
+    # at the end, half way at the mid point.
+    progress_shot progress-gradient 'settings.set_boolean("progress-bar-gradient-enabled", true);
+        settings.set_string("progress-bar-gradient-color", "#0000ff");'
+    progress_fill progress-gradient 255,0,0 128,0,128 0,0,255
+    # With the mid point at a quarter the middle is two thirds of the way;
+    # the start is already a fifth of it there.
+    progress_shot progress-midpoint 'settings.set_int("progress-bar-gradient-midpoint", 25);'
+    progress_fill progress-midpoint - 85,0,170 0,0,255
     check 'ext._core.taskbarController._appFolderPopupController.close(false); return true;'
     # The closed popup goes away in an idle, before its folder may.
     sleep 0.3  # settle
     check 'ext._core.taskbarController.getAppFolderModel().removeFolder(global.progressFolder);
         ext._overlayModel._removeLauncherSender("progress-test");
-        for (const name of ["progressFolder", "progressItems", "progressBoxes"])
+        for (const name of ["progressFolder", "progressItems", "progressBoxes", "progressFills", "progressDominant"])
             delete global[name];
         return true;'
     toggle DisableExtension 2

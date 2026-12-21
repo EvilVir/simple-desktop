@@ -14,6 +14,7 @@ import {addFolderIconChooser} from './folderIconChooser.js';
 import {barOption, barShows, optionKeys} from '../shared/styleOptions.js';
 import {colorButton, comboRow, defaultSliderRow, selectChoice, sliderRow, switchFoldRow} from './styleEditorRows.js';
 import {OPTION_ROW_KINDS as BAR_KINDS} from './styleOptionKinds/bars.js';
+import {OPTION_ROW_KINDS as COLOR_KINDS} from './styleOptionKinds/colors.js';
 import {OPTION_ROW_KINDS as POPUP_KINDS} from './styleOptionKinds/popups.js';
 
 const N_ = text => text;
@@ -26,7 +27,7 @@ const THEME_CHOICES = [['system', N_('System')], ['light', N_('Light')], ['dark'
 // parts lists the rows inside row with the keys each sets.
 // The context has title, shown(), shownOf(key), write(value),
 // writeAll({key: value}) and connectSettings.
-const CUSTOM_KINDS = {...BAR_KINDS, ...POPUP_KINDS};
+const CUSTOM_KINDS = {...BAR_KINDS, ...COLOR_KINDS, ...POPUP_KINDS};
 
 // The rows of the kinds every option page can use, with the shape of
 // CUSTOM_KINDS; their context also has bar and childRow(option), the row of

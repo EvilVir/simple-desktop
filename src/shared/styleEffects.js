@@ -54,7 +54,6 @@ export const BAR_TOUCHED_EFFECT_KEYS = Object.freeze({
     glow: 'bar-touched-style-glow',
 });
 export const BADGE_EFFECT_KEYS = Object.freeze({shadow: 'badge-style-shadow', glow: 'badge-style-glow'});
-export const PROGRESS_EFFECT_KEYS = Object.freeze({shadow: 'progress-style-shadow', glow: 'progress-style-glow'});
 
 // The effect keys of each place with keys of its own, by field.
 export const STYLE_EFFECT_KEYS = Object.freeze({
@@ -64,7 +63,6 @@ export const STYLE_EFFECT_KEYS = Object.freeze({
     taskbar: BAR_EFFECT_KEYS,
     taskbarTouched: BAR_TOUCHED_EFFECT_KEYS,
     notificationBadges: BADGE_EFFECT_KEYS,
-    progressBars: PROGRESS_EFFECT_KEYS,
 });
 
 const COLOR_PATTERN = /^rgba?\([\d\s.,]+\)$/;

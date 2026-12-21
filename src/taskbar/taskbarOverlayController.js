@@ -14,7 +14,7 @@ import {
     hoverRenderScale,
     iconRenderScale,
 } from '../shared/applicationAnimations.js';
-import {BADGE_EFFECT_KEYS, PROGRESS_EFFECT_KEYS, readEffect} from '../shared/styleEffects.js';
+import {BADGE_EFFECT_KEYS, readEffect} from '../shared/styleEffects.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {
     INHERIT_NOTIFICATION_BADGE_SIZE,
@@ -51,6 +51,8 @@ const LEGACY_PROGRESS_FILL_BORDER_WIDTH = 1;
 const PROGRESS_BAR_BOTTOM_GAP_RATIO = 0.08;
 const PROGRESS_BAR_MINIMUM_BOTTOM_GAP = 1;
 const PROGRESS_BAR_SIDE_GAP_RATIO = 0.2;
+// The fill of stylesheet.css:.simple-taskbar-progress-bar-fill.
+const PROGRESS_BAR_STYLESHEET_FILL = '#3584e4';
 
 function badgeFontStyle(description) {
     const font = Pango.FontDescription.from_string(description);
@@ -209,12 +211,6 @@ export class TaskbarOverlayController {
                     this.syncNotificationBadgeGeometry(item);
             }, this);
         }
-        for (const key of Object.values(PROGRESS_EFFECT_KEYS)) {
-            this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._items())
-                    this.syncProgressBarGeometry(item);
-            }, this);
-        }
         for (const key of ['notification-badge-theme-text-transparency', ...Object.values(BADGE_EFFECT_KEYS)]) {
             this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._items())
@@ -228,7 +224,7 @@ export class TaskbarOverlayController {
             this._removeRaisedBadge(item);
         for (const item of this._items()) {
             syncStyleEffects(item._taskbarNotificationBadge, {});
-            syncStyleEffects(item._taskbarProgressBarTrack, {});
+            syncSurfaceGradient(item._taskbarProgressBarFill, null);
         }
         this._overlayModel.disconnectObject(this);
         this._attentionModel.disconnectObject(this);
@@ -420,10 +416,6 @@ export class TaskbarOverlayController {
             (trackColor ? `background-color: ${trackColor};` : '') +
             (trackBorder ? `border-color: ${trackBorder};` : '')
         );
-        syncStyleEffects(
-            item._taskbarProgressBarTrack,
-            readScaledEffects(this._settings, PROGRESS_EFFECT_KEYS, renderScale)
-        );
         const innerWidth = width - borderWidth * 2;
         const fillWidth = Math.min(innerWidth, Math.round(item._taskbarProgress * innerWidth * scale) / scale);
         const fillBorderWidth = Math.min(requestedFillBorder / scale, fillWidth / 2, fillHeight / 2);
@@ -433,10 +425,32 @@ export class TaskbarOverlayController {
         );
         item._taskbarProgressBarFill.set_style(
             `border-radius: ${fillRadius * renderScale}px;` +
-            (color ? `background-color: ${color};` : '') +
+            this._progressBarFillBackground(item, color) +
             (fillBorder && fillBorderWidth > 0
                 ? `border: ${fillBorderWidth * renderScale}px solid ${fillBorder};` : '')
         );
+    }
+
+    // The background of the fill: its color, or with a gradient that color
+    // running into the second one along the fill. Without a color of its own
+    // the fill is the stylesheet's, where the gradient starts.
+    _progressBarFillBackground(item, color) {
+        const keys = this._progressBarKeys;
+        const fill = item._taskbarProgressBarFill;
+        const end = this._settings.get_boolean(keys.gradientEnabled)
+            ? overlayColor(this._settings.get_string(keys.gradientColor)) : '';
+        if (!end) {
+            syncSurfaceGradient(fill, null);
+            return color ? `background-color: ${color};` : '';
+        }
+
+        const start = overlayColor(color) || overlayColor(PROGRESS_BAR_STYLESHEET_FILL);
+        const painted = syncSurfaceGradient(fill, {
+            start: parseColor(start), end: parseColor(end),
+            gradient: {angle: 90, midpoint: this._settings.get_int(keys.gradientMidpoint)},
+        });
+        return painted ? 'background-color: transparent; background-gradient-direction: none;'
+            : gradientBackgroundStyle('horizontal', start, end);
     }
 
     // The width of the bar and where it starts: centered, a percentage of

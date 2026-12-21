@@ -23,6 +23,8 @@
 // - choice: one of choices, each [value, label];
 // - int: an integer from lower to upper;
 // - color: '' for the automatic color, else a color;
+// - plain-color: a color;
+// - source-color: a color, used while the boolean option followKey is off;
 // - auto-int: automatic (the value of auto) or an integer from lower to
 //   upper;
 // - bool: on or off;
@@ -189,6 +191,9 @@ function validOption(option, value) {
             (Number.isInteger(value) && value >= option.lower && value <= option.upper);
     case 'color':
         return value === '' || (typeof value === 'string' && COLOR_PATTERN.test(value));
+    case 'plain-color':
+    case 'source-color':
+        return typeof value === 'string' && COLOR_PATTERN.test(value);
     case 'theme':
         return value === 'light' || value === 'dark';
     default:

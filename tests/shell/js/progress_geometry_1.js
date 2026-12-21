@@ -2,9 +2,11 @@
 /* global Main */
 // Puts a progress bar on a taskbar launcher and on a member of an open
 // folder popup, with the bars hidden. global.progressBoxes() gives the
-// icon and the track of each, in screen pixels.
+// icon and the track of each, in screen pixels, global.progressFills() the
+// fill of each and global.progressDominant() the color Icon Dominant fills
+// each with.
 async () => {
-    const {GLib} = imports.gi;
+    const {Cogl, GLib} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
         resolve();
         return GLib.SOURCE_REMOVE;
@@ -41,5 +43,12 @@ async () => {
     };
     global.progressBoxes = () => global.progressItems
         .map(item => [...box(item._taskbarIconContainer), ...box(item._taskbarProgressBarTrack)].join(" ")).join(" ");
+    global.progressFills = () => global.progressItems.map(item => box(item._taskbarProgressBarFill).join(" ")).join(" ");
+    // The color of the running indicator, else the fill of the stylesheet.
+    const appearance = taskbar._appearanceController;
+    global.progressDominant = () => global.progressItems.map(item => {
+        const [, color] = Cogl.Color.from_string(appearance.indicatorColor(item) ?? "#3584e4");
+        return [color.red, color.green, color.blue].join(",");
+    }).join(" ");
     return Boolean(launcher && member) || `launcher ${Boolean(launcher)}, member ${Boolean(member)}`;
 };
