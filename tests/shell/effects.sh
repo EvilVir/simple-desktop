@@ -377,9 +377,12 @@ surface_effects() {
     # actor in its margin above the layer) leaves the rest of the framebuffer
     # from the frame before, so it is followed by one redraw of all of it, and
     # then the stage stays still: the frame of that repair is not repaired again.
+    # The effect starts on a drawn layer, as a hover starts one on a button.
     test "Check that a partial redraw over the Glass backdrop is repaired once"
     check "$(js surface_effects_5)"
     sleep 1  # settle
+    # The counted frames end in about 3 s, more under load.
+    clock_still 10
     check 'const state = global.testGlassRepair;
         const effect = state.layer.get_effect("simple-taskbar-glass-material");
         if (state.error || effect?.strength !== 1 || effect._metrics(48).margin < 20)

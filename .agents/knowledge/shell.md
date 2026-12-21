@@ -113,6 +113,8 @@ Last verified: 2026-12-13
   - Failures print the running title (`tests/shell/lib.sh` ERR and EXIT traps).
   - Screenshot pixel checks are cases of `tests/shell/screenshots.py`.
   - Wait for a state with `tests/shell/lib.sh:wait_until` and read a promise with `tests/shell/lib.sh:check_async`. A fixed sleep stays only where time must pass, tagged settle, frames or timers (legend in `tests/shell/lib.sh`).
+  - The panel clock repaints the stage once a minute, the only frame of an idle session. A check that counts stage frames (`after-paint`) first waits with `tests/shell/lib.sh:clock_still` until no minute change falls in its window: "Check that a partial redraw over the Glass backdrop is repaired once" expects 0 frames in its last 1.2 s and so failed whenever a minute changed in them (about 2 % of runs).
+  - `GridAltTabPopup` (a `SwitcherPopup`) adds itself to `Main.uiGroup` when it is made; a test that adds it again logs a `clutter_actor_add_child` Clutter-CRITICAL, which `tests/run.sh` does not catch.
   - Check bodies longer than about 15 lines live in `tests/shell/js/<group>_<n>.js` as functions of the extension, inlined by `tests/shell/lib.sh:js`.
 
 ## Decisions

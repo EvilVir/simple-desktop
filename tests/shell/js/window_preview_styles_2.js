@@ -21,7 +21,6 @@ async ext => {
     const monitor = Main.layoutManager.primaryMonitor;
     const popup = new module.GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 300,
         {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
-    Main.uiGroup.add_child(popup);
     popup.add_child(popup._switcherList);
     const card = popup._switcherList.cards[0];
     const corners = [card.get_theme_node().get_border_radius(0),

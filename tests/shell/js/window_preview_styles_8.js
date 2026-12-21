@@ -13,7 +13,6 @@ async () => {
     const assignments = settings.get_value("style-assignments");
     const popup = new GridAltTabPopup(grid._getSwitcherWindows(monitor), monitor, 200,
         {forward: new Set(), backward: new Set()}, true, grid._styleSettings);
-    Main.uiGroup.add_child(popup);
     popup.add_child(popup._switcherList);
     popup.visible = true;
     try {
