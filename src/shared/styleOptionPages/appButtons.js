@@ -214,7 +214,8 @@ export const PAGES = {
         ]},
     ],
     'appButtons-progress': [
-        {id: 'bars', title: N_('Progress bars'), groups: [
+        // Each page of the part is a section, so the four look alike.
+        {id: 'bars', title: N_('Progress bars'), alwaysExpander: true, groups: [
             {title: N_('Progress bars'), options: [
                 {key: 'show-progress-bars', title: N_('Show Progress Bars'),
                     subtitle: N_('Display file transfer and install progress on application icons'),
@@ -239,8 +240,7 @@ export const PAGES = {
                     ]},
             ]},
         ]},
-        // A page of one option shows its row in place of a section.
-        {id: 'track', title: N_('Track'), groups: [
+        {id: 'track', title: N_('Track'), alwaysExpander: true, groups: [
             {title: N_('Track'), options: [
                 {key: 'progress-bar-track-color', title: N_('Track color'), kind: 'color'},
             ]},

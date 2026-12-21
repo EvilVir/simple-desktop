@@ -72,16 +72,19 @@ check(JSON.stringify(fields) === '["options"]', `The Progress style draws ${JSON
 check(!findAll(page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Look').length &&
     !rowIn(page, 'Background') && !rowIn(page, 'Effects'), 'The Progress part shows a Look');
 
-// Progress bars and Track show their one row in place, then come Border and
-// Fill.
-const sections = ['Show Progress Bars', 'Track color', 'Border', 'Fill'];
-const order = [...new Set(findAll(page, widget => widget instanceof Adw.PreferencesRow &&
-    sections.includes(widget.title)).map(widget => widget.title))];
+// The four pages are fold-out sections alike, though Progress bars and
+// Track hold one option each.
+const sections = ['Progress bars', 'Track', 'Border', 'Fill'];
+const sectionRows = findAll(page, widget => widget instanceof Adw.ExpanderRow && !widget._enableSwitch &&
+    sections.includes(widget.title));
+const order = sectionRows.map(widget => widget.title);
 check(JSON.stringify(order) === JSON.stringify(sections), `The sections are ${JSON.stringify(order)}`);
 // The rows inside a section, without the color row of a color switch.
 const titlesIn = row => [...new Set(findAll(row, widget => widget instanceof Adw.PreferencesRow &&
     widget.title !== row.title && widget.title !== 'Color').map(widget => widget.title))];
-const border = rowIn(page, 'Border');
+const [bars, track, border] = sectionRows;
+check(rowIn(bars, 'Show Progress Bars') && JSON.stringify(titlesIn(track)) === '["Track color"]',
+    `Progress bars and Track hold ${titlesIn(bars)} and ${titlesIn(track)}`);
 const fill = rowIn(page, 'Fill');
 const borderRows = ['Track border color', 'Track border width', 'Track border transparency', 'Corner radius'];
 const fillRows = ['Fill color', 'Gradient', 'Second color', 'Mid point', 'Fill border color', 'Fill border width',
