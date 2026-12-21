@@ -412,7 +412,7 @@ function createStyleEditing(sink, {connectSettings, style, original, fields, onC
             return;
         const label = new Gtk.Label({label: _('Inherited'), css_classes: ['dim-label'], valign: Gtk.Align.CENTER});
         const reset = () => applyNow(() => inheritance.reset(field));
-        const button = iconButton('go-up-symbolic', _('Reset to inherited'), reset);
+        const button = iconButton('simple-taskbar-inherit-symbolic', _('Reset to inherited'), reset);
         row.add_suffix(label);
         row.add_suffix(button);
         const update = () => {
