@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {HIGHLIGHT_STATES, HIGHLIGHT_STYLE_SCOPES, highlightStateKey} from './highlightStyleScopes.js';
+import {HIGHLIGHT_STYLE_SCOPES, highlightStateKey} from './highlightStyleScopes.js';
 import {MENU_ITEM_STYLE_SCOPES} from './menuItemStyleScopes.js';
 import {TOUCHED_PREFIX} from './panelTouchedKeys.js';
 import {FOLDER_POPUP_CELL_PREFIX} from './folderPopupCellStyle.js';
@@ -315,14 +315,49 @@ function highlightPlaceId(scope) {
     return `${scope}Highlight`;
 }
 
-// The place of the hover or pressed style of a highlight place.
+const HIGHLIGHT_STATE_SUFFIXES = Object.freeze({
+    'hover': 'Hover',
+    'pressed': 'Pressed',
+    'focus-hover': 'FocusHover',
+    'open': 'Open',
+});
+
+// The place of a state style of a highlight place (highlightStyleScopes.js:
+// HIGHLIGHT_STATES).
 export function highlightStatePlaceId(placeId, state) {
-    return `${placeId}${state === 'hover' ? 'Hover' : 'Pressed'}`;
+    return `${placeId}${HIGHLIGHT_STATE_SUFFIXES[state]}`;
 }
 
-// A highlight place with its hover and pressed places.
+// The states each highlight place shows, with the title of each state
+// place. An application highlight is focused and hovered; a panel button
+// highlight is shown while its menu is open.
+const appStateTitles = (hover, pressed, focusHover) => ({'hover': hover, 'pressed': pressed,
+    'focus-hover': focusHover});
+const menuStateTitles = (hover, pressed, open) => ({'hover': hover, 'pressed': pressed, 'open': open});
+const HIGHLIGHT_PLACE_STATES = Object.freeze({
+    highlight: appStateTitles(N_('Application Icon Hover Highlight'), N_('Application Icon Pressed Highlight'),
+        N_('Application icon focused hover highlight')),
+    defaultPanelHighlight: appStateTitles(N_('GNOME top panel application hover highlight'),
+        N_('GNOME top panel application pressed highlight'),
+        N_('GNOME top panel application focused hover highlight')),
+    folderPopupHighlight: appStateTitles(N_('Folder Popup Icon Hover Highlight'),
+        N_('Folder Popup Icon Pressed Highlight'), N_('Folder popup icon focused hover highlight')),
+    startButtonHighlight: menuStateTitles(N_('Start Button Hover Highlight'),
+        N_('Start Button Pressed Highlight'), N_('Start button open highlight')),
+    clockHighlight: menuStateTitles(N_('Clock Hover Highlight'), N_('Clock Pressed Highlight'),
+        N_('Clock open highlight')),
+    systemHighlight: menuStateTitles(N_('System Menu Hover Highlight'), N_('System Menu Pressed Highlight'),
+        N_('System menu open highlight')),
+    trayHighlight: menuStateTitles(N_('Tray Icon Arrow Hover Highlight'),
+        N_('Tray Icon Arrow Pressed Highlight'), N_('Tray icon arrow open highlight')),
+    folderMenuHighlight: menuStateTitles(N_('Folder Menu Hover Highlight'), N_('Folder Menu Pressed Highlight'),
+        N_('Folder menu open highlight')),
+});
+
+// A highlight place with its state places.
 export function highlightPlaceIds(placeId) {
-    return [placeId, ...HIGHLIGHT_STATES.map(state => highlightStatePlaceId(placeId, state))];
+    return [placeId, ...Object.keys(HIGHLIGHT_PLACE_STATES[placeId])
+        .map(state => highlightStatePlaceId(placeId, state))];
 }
 
 export const APP_HIGHLIGHT_ELEMENT_PLACES = Object.freeze([
@@ -338,27 +373,13 @@ function highlightEntries(id, entries) {
         [key, `element:${field}`])];
 }
 
-const HIGHLIGHT_STATE_TITLES = {
-    highlight: [N_('Application Icon Hover Highlight'), N_('Application Icon Pressed Highlight')],
-    defaultPanelHighlight: [N_('GNOME top panel application hover highlight'),
-        N_('GNOME top panel application pressed highlight')],
-    folderPopupHighlight: [N_('Folder Popup Icon Hover Highlight'),
-        N_('Folder Popup Icon Pressed Highlight')],
-    startButtonHighlight: [N_('Start Button Hover Highlight'), N_('Start Button Pressed Highlight')],
-    clockHighlight: [N_('Clock Hover Highlight'), N_('Clock Pressed Highlight')],
-    systemHighlight: [N_('System Menu Hover Highlight'), N_('System Menu Pressed Highlight')],
-    trayHighlight: [N_('Tray Icon Arrow Hover Highlight'), N_('Tray Icon Arrow Pressed Highlight')],
-    folderMenuHighlight: [N_('Folder Menu Hover Highlight'), N_('Folder Menu Pressed Highlight')],
-};
-
-// The hover and pressed places of a highlight place whose keys start with
-// the prefix. While they have no style the state is drawn from the style of
-// the highlight.
+// The state places of a highlight place whose keys start with the prefix.
+// While they have no style the state is drawn from the style of the
+// highlight.
 function highlightStatePlaces(placeId, prefix) {
-    return HIGHLIGHT_STATES.map((state, index) => {
+    return Object.entries(HIGHLIGHT_PLACE_STATES[placeId]).map(([state, title]) => {
         const id = highlightStatePlaceId(placeId, state);
-        return place(id, HIGHLIGHT_STATE_TITLES[placeId][index],
-            highlightEntries(id, highlightStateEntries(prefix, state)),
+        return place(id, title, highlightEntries(id, highlightStateEntries(prefix, state)),
             {inherits: PLACE_DEFAULT.STATE});
     });
 }

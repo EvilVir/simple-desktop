@@ -63,7 +63,7 @@ export function groupStyleFields(id) {
     // can hide.
     if (fields.has('textAlign'))
         fields.add('textHalign').add('textValign');
-    for (const field of entry?.part.hiddenFields ?? [])
+    for (const field of [...entry?.part.hiddenFields ?? [], ...entry?.part.stateHiddenFields?.[entry.state] ?? []])
         fields.delete(field);
     return fields;
 }

@@ -12,9 +12,12 @@
 // written before the 1.75 times scale the custom highlight applies to the
 // focused state (highlightSettings.js:HIGHLIGHT_STATE_SCALE).
 //
+// Focused hover and Open draw as they are, unscaled.
+//
 // Parts a style cannot draw like the stock look stay unstyled and keep the
 // theme: the bars (any bar style switches on full-height highlights), the
-// other panel buttons (a style changes their borders), tooltips (one style
+// other panel buttons apart from their Open highlight (a style of their
+// other states changes their borders), tooltips (one style
 // for the taskbar and the Start menu tooltips, which differ), the Alt-Tab
 // cards (the style draws the accent border inside the card's own border),
 // the Start menu buttons and footer, and progress bars (off by default).
@@ -106,6 +109,43 @@ const ORIGINAL_DARK_STYLES = {
         },
         radius: 8,
     },
+    'appButtons-buttons-focusedHover': {
+        background: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.3412)',
+            transparency: 0,
+            gradient: {
+                enabled: true,
+                source: 'custom',
+                color: 'rgba(255,255,255,0.1804)',
+            },
+        },
+        border: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.2785)',
+            width: 1,
+            transparency: 0,
+        },
+        radius: 8,
+    },
+    'appButtons-buttons-open': {
+        background: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.2785)',
+            transparency: 0,
+            gradient: {
+                enabled: true,
+                source: 'custom',
+                color: 'rgba(255,255,255,0.1177)',
+            },
+        },
+        border: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.2197)',
+            width: 1,
+            transparency: 0,
+        },
+    },
     'appButtons-indicators-running': {
         background: {
             source: 'custom',
@@ -129,6 +169,24 @@ const ORIGINAL_DARK_STYLES = {
         text: {
             source: 'custom',
             color: 'rgb(255,255,255)',
+            transparency: 0,
+        },
+    },
+    'otherButtons-buttons-open': {
+        background: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.2785)',
+            transparency: 0,
+            gradient: {
+                enabled: true,
+                source: 'custom',
+                color: 'rgba(255,255,255,0.1177)',
+            },
+        },
+        border: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.2197)',
+            width: 1,
             transparency: 0,
         },
     },
@@ -479,6 +537,25 @@ const ORIGINAL_DARK_STYLES = {
         },
         radius: 8,
     },
+    'appPopups-items-focusedHover': {
+        background: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.3412)',
+            transparency: 0,
+            gradient: {
+                enabled: true,
+                source: 'custom',
+                color: 'rgba(255,255,255,0.1804)',
+            },
+        },
+        border: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.2785)',
+            width: 1,
+            transparency: 0,
+        },
+        radius: 8,
+    },
     'trayPopups-popups-normal': {
         background: {
             source: 'custom',
@@ -595,6 +672,43 @@ const ORIGINAL_LIGHT_STYLES = {
         },
         radius: 8,
     },
+    'appButtons-buttons-focusedHover': {
+        background: {
+            source: 'custom',
+            color: 'rgba(249,249,249,0.502)',
+            transparency: 0,
+            gradient: {
+                enabled: true,
+                source: 'custom',
+                color: 'rgba(249,249,249,0.502)',
+            },
+        },
+        border: {
+            source: 'custom',
+            color: 'rgba(249,249,249,0.502)',
+            width: 1,
+            transparency: 0,
+        },
+        radius: 8,
+    },
+    'appButtons-buttons-open': {
+        background: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.702)',
+            transparency: 0,
+            gradient: {
+                enabled: true,
+                source: 'custom',
+                color: 'rgba(255,255,255,0.702)',
+            },
+        },
+        border: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.702)',
+            width: 1,
+            transparency: 0,
+        },
+    },
     'appButtons-badges-normal': {
         background: {
             source: 'custom',
@@ -604,6 +718,24 @@ const ORIGINAL_LIGHT_STYLES = {
         text: {
             source: 'custom',
             color: 'rgb(255,255,255)',
+            transparency: 0,
+        },
+    },
+    'otherButtons-buttons-open': {
+        background: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.702)',
+            transparency: 0,
+            gradient: {
+                enabled: true,
+                source: 'custom',
+                color: 'rgba(255,255,255,0.702)',
+            },
+        },
+        border: {
+            source: 'custom',
+            color: 'rgba(255,255,255,0.702)',
+            width: 1,
             transparency: 0,
         },
     },
@@ -951,6 +1083,25 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgba(0,0,0,0.0725)',
             width: 1,
             transparency: 3,
+        },
+        radius: 8,
+    },
+    'appPopups-items-focusedHover': {
+        background: {
+            source: 'custom',
+            color: 'rgba(0,0,0,0.1373)',
+            transparency: 0,
+            gradient: {
+                enabled: true,
+                source: 'custom',
+                color: 'rgba(0,0,0,0.1373)',
+            },
+        },
+        border: {
+            source: 'custom',
+            color: 'rgba(0,0,0,0.1177)',
+            width: 1,
+            transparency: 0,
         },
         radius: 8,
     },
