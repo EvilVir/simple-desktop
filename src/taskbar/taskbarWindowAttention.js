@@ -150,12 +150,18 @@ export class TaskbarWindowAttentionController {
         St.Settings.get().connectObject(
             'notify::enable-animations', () => this._restart(), this
         );
+        // A new icon theme gives the icons, and so the spark of Icon
+        // Dominant, other colors.
+        St.TextureCache.get_default().connectObject(
+            'icon-theme-changed', () => this._syncHighlights(), this
+        );
     }
 
     destroy() {
         this._attentionModel.disconnectObject(this);
         this._settings.disconnectObject(this);
         St.Settings.get().disconnectObject(this);
+        St.TextureCache.get_default().disconnectObject(this);
         if (this._laidOutLaterId)
             global.compositor.get_laters().remove(this._laidOutLaterId);
         this._laidOut = null;
@@ -480,11 +486,19 @@ export class TaskbarWindowAttentionController {
             light: theme !== HIGHLIGHT_THEME.DARK,
             opacity,
             borderWidth: this._settings.get_int(keys.borderWidth),
-            sparkColor: parseColor(this._settings.get_string(keys.sparkColor)),
+            sparkColor: this._sparkColor(item, keys),
             sparkSize: this._settings.get_int(keys.sparkSize),
             sparkTrail: this._settings.get_int(keys.sparkTrail) / 100,
             sparkGlow: this._settings.get_int(keys.sparkGlow),
         });
+    }
+
+    // The color of the spark: the dominant color of the icon, or the color
+    // the style sets (none: the color of the border).
+    _sparkColor(item, keys) {
+        const dominant = this._settings.get_string(keys.sparkColorSource) === 'dominant'
+            ? this._appearanceController.dominantColor(item) : null;
+        return dominant ?? parseColor(this._settings.get_string(keys.sparkColor));
     }
 
     _startMotion(item, state) {

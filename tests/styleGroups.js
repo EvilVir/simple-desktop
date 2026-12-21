@@ -1128,6 +1128,13 @@ await wait(400);
 if (lookRow('Border')._styleInherit.inherited() || storedHover()?.inherit?.includes('border') ||
     !storedHover()?.inherit?.includes('background') || storedHover().border.source === 'theme')
     throw new Error(`Editing the Hover border did not make it its own: ${JSON.stringify(storedHover())}`);
+// The inherit button draws the extension's own stemmed up arrow: Adwaita's
+// go-up-symbolic is a chevron like the unfolding arrow beside it.
+const inheritButton = find(navigation.visible_page, widget => widget instanceof Gtk.Button &&
+    widget.tooltip_text === 'Reset to inherited' && widget.get_mapped());
+if (inheritButton?.icon_name !== 'simple-taskbar-inherit-symbolic' ||
+    !Gtk.IconTheme.get_for_display(inheritButton.get_display()).has_icon(inheritButton.icon_name))
+    throw new Error(`Reset to inherited shows ${inheritButton?.icon_name}, not the bundled inherit arrow`);
 lookRow('Border')._styleInherit.reset();
 await wait(100);
 if (!lookRow('Border')?._styleInherit.inherited() || storedHover())

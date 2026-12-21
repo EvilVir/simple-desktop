@@ -47,6 +47,29 @@ def glass_chroma(*paths):
         sys.exit(f'Chromatic aberration split the rim by {default} at the default and {none} at 0')
 
 
+def glass_band(bent_path, plain_path):
+    # The layer is at 100,100, 400 by 220; its band is flat from 196 to 404.
+    # Along a row of its middle, the stripe edges of both screenshots pair up
+    # in order from the middle outward (the bend keeps their order), so the
+    # pair nearest 48 px inside an edge gives how far the backdrop moved there.
+    bent, plain = rgb(bent_path), rgb(plain_path)
+    row = 210
+
+    def edges(image, columns):
+        white = [image.getpixel((x, row))[1] > 128 for x in columns]
+        return [columns[i] for i in range(len(columns) - 1) if white[i] != white[i + 1]]
+
+    def moved(columns, inside):
+        pairs = list(zip(edges(bent, columns), edges(plain, columns)))
+        bent_x, plain_x = min(pairs, key=lambda pair: abs(pair[0] - inside))
+        return abs(bent_x - plain_x)
+    left = moved(range(300, 110, -1), 148)
+    right = moved(range(300, 490), 452)
+    print(f'The backdrop moved {left} px at the left edge and {right} px at the right, 48 px inside')
+    if min(left, right) < 5:
+        sys.exit(f'A 96 px Glass band bent the backdrop 48 px inside its edges by only {left} and {right} px')
+
+
 def emboss(*paths):
     def samples(path):
         image = rgb(path)
@@ -295,6 +318,7 @@ def state_look(case, path, *points):
 CASES = {
     'glass-close-rim': glass_close_rim,
     'glass-chroma': glass_chroma,
+    'glass-band': glass_band,
     'emboss': emboss,
     'acrylic-grain': acrylic_grain,
     'effect-sources': effect_sources,
