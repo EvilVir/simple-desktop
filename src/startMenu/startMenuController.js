@@ -659,7 +659,7 @@ export class StartMenuController {
         // The blur is dropped only while Blur My Shell blurs the popups, and
         // then Blur My Shell owns the background below anyway.
         const popupStyle = popupSurfaceStyle(this._settings, POPUP_STYLE_SCOPES.startMenu, light,
-            spotlight || thirdPartyBlur ? null : box, {important: false, keepThemeBackground: true});
+            spotlight || thirdPartyBlur ? null : box, {important: false});
         const text = (spotlight ?? popupStyle.surface)?.text;
         this._itemStyles.setPopupText(text);
         this._popupTextCss = text ? surfaceTextCss({text}) : '';

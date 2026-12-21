@@ -9,7 +9,7 @@ import colorsys
 import statistics
 import sys
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw
 
 
 def rgb(path):
@@ -323,6 +323,39 @@ def folder_shadow(out, *entries):
         sys.exit(f'Folder icons without their shadow: {", ".join(failed)}')
 
 
+def background_off(out, *entries):
+    """Each entry is name:x,y,w,h[/x,y,w,h...], the box of a surface and the
+    boxes of its icons and window copies. Outside those, a surface whose
+    Background is off leaves most of the striped backdrop (4 px stripes,
+    magenta from x = 0, then yellow) as it was: only text and borders
+    change it."""
+    stripes = ((255, 0, 255), (255, 255, 0))
+    failed = []
+    for entry in entries:
+        name, boxes = entry.split(':')
+        (x, y, width, height), *skips = [tuple(map(int, b.split(','))) for b in boxes.split('/')]
+        image = rgb(f'{out}/background-off-{name}.png')
+        mask = Image.new('1', image.size, 0)
+        draw = ImageDraw.Draw(mask)
+        for sx, sy, sw, sh in skips:
+            draw.rectangle((sx, sy, sx + sw - 1, sy + sh - 1), fill=1)
+        # Inset by the corner radius and border of a theme surface.
+        inset = 6
+        kept = total = 0
+        for py in range(max(y + inset, 0), min(y + height - inset, image.height)):
+            for px in range(max(x + inset, 0), min(x + width - inset, image.width)):
+                if mask.getpixel((px, py)):
+                    continue
+                total += 1
+                kept += channel_diff(image.getpixel((px, py)), stripes[px // 4 % 2]) <= 6
+        share = kept / total if total else 0
+        print(f'{name}: {share:.0%} of {total} backdrop pixels unchanged')
+        if share < 0.6:
+            failed.append(f'{name} ({share:.0%})')
+    if failed:
+        sys.exit(f'Surfaces that draw a background with Background off: {", ".join(failed)}')
+
+
 CASES = {
     'glass-close-rim': glass_close_rim,
     'glass-chroma': glass_chroma,
@@ -340,6 +373,7 @@ CASES = {
     'aurora': aurora,
     'sharp-shadow': sharp_shadow,
     'folder-shadow': folder_shadow,
+    'background-off': background_off,
 }
 
 if __name__ == '__main__':

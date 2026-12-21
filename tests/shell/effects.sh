@@ -1139,3 +1139,36 @@ surface_effects() {
         return gone;'
     python3 -I tests/shell/screenshots.py aurora "$OUT_DIR/aurora-t1.png" "$OUT_DIR/aurora-t2.png" "$OUT_DIR/aurora-glow0.png" || exit 1
 }
+
+background_off_surfaces() {
+    # A style that switches Background off draws no background, neither its
+    # own nor the theme one, and no blur: every bar and popup shows the
+    # striped backdrop through, with only its text, icons and borders on it.
+    test "Check that every surface whose style switches Background off draws no background"
+    toggle EnableExtension 1
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    wait_until 'return ext._core.taskbarController.getOrderedApplicationItems()
+        .some(item => item.mapped && item._taskbarApp?.get_n_windows() > 0);' 20
+    check_async "$(js background_off_surfaces_1)"
+    local surface entries errors
+    for surface in bar startMenu spotlight folderPopup tray overflow preview tooltip altTab dock; do
+        check_async "return await global.testBgOff.surfaces.$surface.show();"
+        sleep 0.3  # frames
+        screenshot "background-off-$surface" >/dev/null
+        check "global.testBgOff.surfaces.$surface.hide(); return true;"
+        sleep 0.4  # settle
+    done
+    entries=$(shell_eval 'Object.entries(global.testBgOff.boxes).map(([name, boxes]) => `${name}:${boxes}`).join(" ")')
+    entries=${entries#"(true, '\""}
+    entries=${entries%"\"')"}
+    echo "Surface boxes: $entries"
+    check 'return global.testBgOff.cleanUp();'
+    kill "$calculator"
+    wait "$calculator" 2>/dev/null || :
+    toggle DisableExtension 2
+    errors=$(extension_call "$UUID" GetExtensionErrors)
+    [[ $errors == '(@as [],)' ]] || { echo "Extension errors: $errors" >&2; exit 1; }
+    # shellcheck disable=SC2086
+    python3 -I tests/shell/screenshots.py background-off "$OUT_DIR" $entries || exit 1
+}
