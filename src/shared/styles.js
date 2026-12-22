@@ -1224,11 +1224,13 @@ const SET_THEME_KEYS = Object.freeze({
     'dock-panel-theme-follow-system': () => false,
     'dock-panel-theme': theme => theme,
 });
+export const SET_THEME_KEY_NAMES = Object.freeze(Object.keys(SET_THEME_KEYS));
 
 // Stores the theme the set names, or the defaults for a set that names
 // none, so the theme of a set applied before does not stay. The Windows XP
-// and macOS Dock looks keep the theme they wrote.
-function applySetTheme(settings, theme) {
+// and macOS Dock looks keep the theme they wrote. A preview shows the theme
+// the same way (styleSetState.js:startPreview).
+export function applySetTheme(settings, theme) {
     if (SETTING_OVERRIDE_LOCKS.some(key => settings.get_boolean(key)))
         return;
     for (const [key, value] of Object.entries(SET_THEME_KEYS)) {

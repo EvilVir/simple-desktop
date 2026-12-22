@@ -13,10 +13,17 @@ import Gio from 'gi://Gio';
 
 import {ORIGINAL_SETS} from '../src/shared/builtinOriginalSets.js';
 import {GROUP_STYLES} from '../src/shared/styleGroupData.js';
+import {groupStyleFields} from '../src/shared/styleGroups.js';
+import {effectiveStyle, parentStyleId} from '../src/shared/styleInheritance.js';
+import {stylePlace} from '../src/shared/stylePlaces.js';
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
+import {parseColor} from '../src/shared/surfaceStyle.js';
+import {StyleSetCapture, dropPreview, endPreview, startPreview} from '../src/shared/styleSetState.js';
 import {
+    INHERIT_FIELDS,
     applySet,
     builtinSetRef,
+    inheritableValue,
     librarySet,
     listSets,
     newStyle,
@@ -88,6 +95,44 @@ for (const id of Object.keys(ORIGINAL_SETS)) {
 for (const id of Object.keys(ORIGINAL_SETS))
     assertNoFolderTile(id);
 
+// A state with a parent inherits every field it does not set itself, as the
+// editor stores a new state, so a change of Normal reaches it. The fields
+// kept own would change the look if inherited: an open application button
+// keeps its square corners under the Hover radius, and the Show desktop
+// hover draws no line and no margin of its own.
+const KEPT_OWN = {
+    'appButtons-buttons-open': ['radius'],
+    'otherButtons-showDesktop-hover': ['border', 'margin'],
+};
+const blank = newStyle('');
+for (const id of Object.keys(ORIGINAL_SETS)) {
+    const styles = normalizeSet(ORIGINAL_SETS[id]).styles;
+    for (const [styleId, style] of Object.entries(styles)) {
+        if (!parentStyleId(styleId))
+            continue;
+        const unset = INHERIT_FIELDS.filter(field => !(KEPT_OWN[styleId] ?? []).includes(field) &&
+            sameValue(inheritableValue(style, field), inheritableValue(blank, field)));
+        assert(sameValue(style.inherit ?? [], unset),
+            `${id} ${styleId} inherits ${style.inherit}, expected ${unset}`);
+    }
+    // A new text of Normal reaches Hover and Pressed of each part the set
+    // styles under the pointer; a hovered close button keeps its own icon
+    // colour, white on red.
+    const red = {source: 'custom', color: 'rgb(255,0,0)', transparency: 0};
+    const parts = [...new Set(Object.keys(styles).filter(styleId => /-(hover|pressed)$/.test(styleId))
+        .map(styleId => styleId.replace(/-[a-zA-Z]+$/, '')))];
+    assert(parts.length >= 5, `${id} styles the pointer states of ${parts}`);
+    for (const part of parts) {
+        if (!groupStyleFields(`${part}-normal`).has('text') || part.endsWith('-closeButtons'))
+            continue;
+        const edited = {...styles, [`${part}-normal`]: {...styles[`${part}-normal`] ?? newStyle(''), text: red}};
+        for (const state of ['hover', 'pressed']) {
+            const text = effectiveStyle(edited, `${part}-${state}`)?.text;
+            assert(sameValue(text, red), `${id} ${part}-${state} draws text ${JSON.stringify(text)}, not Normal's`);
+        }
+    }
+}
+
 // Applying a set gives the panel and the Dock the theme the set names, also
 // against the system theme, and a set that names none (Dark Acrylic, which
 // sets the theme in its bar style) the stored defaults back. Under the
@@ -112,6 +157,95 @@ apply('originalLight');
 assert(settings.get_string('panel-theme') === 'dark', 'Original Light changes the theme of the Windows XP look');
 settings.reset('windows-xp-theme-enabled');
 for (const key of THEME_KEYS)
+    settings.reset(key);
+
+// A preview shows the theme of the set as Apply does, and its end puts the
+// user's own theme settings back exactly, unset ones included. Before, a
+// previewed Original Light drew its light styles in the dark theme of the
+// set in use, with white text.
+const userValue = key => settings.get_user_value(key)?.deepUnpack() ?? null;
+const userThemes = () => THEME_KEYS.map(userValue);
+const preview = id => startPreview(settings, builtinSetRef(id), librarySet(parseLibrary(''), builtinSetRef(id)));
+const inUseSettings = () => librarySet(parseLibrary(settings.get_string('style-library')), builtinSetRef('darkAcrylic')).settings;
+apply('darkAcrylic');
+const assignments = JSON.stringify(settings.get_value('style-assignments').deepUnpack());
+// Follow system stored at its default, the Dock theme stored, the others
+// unset.
+settings.set_boolean('panel-theme-follow-system', true);
+settings.set_string('dock-panel-theme', 'dark');
+const own = [true, null, null, 'dark'];
+assert(sameValue(userThemes(), own), `The user's themes are ${userThemes()}`);
+preview('originalLight');
+assert(sameValue(themeValues(), [false, 'light', false, 'light']), `A preview of Original Light shows ${themeValues()}`);
+// A preview replacing another keeps the user's values to put back.
+preview('originalDark');
+assert(sameValue(themeValues(), [false, 'dark', false, 'dark']), `A preview of Original Dark shows ${themeValues()}`);
+// The set in use does not take the previewed themes: the theme settings
+// are options of the bar style, which sets do not carry.
+const capture = new StyleSetCapture(settings);
+capture.capture();
+capture.destroy();
+const captured = THEME_KEYS.map(key => inUseSettings()[key] ?? null);
+assert(sameValue(captured, [null, null, null, null]), `The set in use took the themes ${captured}`);
+// Preferences that were killed leave the marker; the next ones end it.
+const restarted = createRoutedSettings(new Gio.Settings({schema_id: schema}),
+    new Gio.Settings({schema_id: `${schema}.legacy`}));
+endPreview(restarted);
+restarted.destroy();
+assert(sameValue(userThemes(), own), `Ending the preview gave the themes ${userThemes()}`);
+assert(JSON.stringify(settings.get_value('style-assignments').deepUnpack()) === assignments &&
+    !settings.get_string('style-preview'), 'Ending the preview did not bring back the set in use');
+// A marker stored before previews showed the theme ends cleanly and leaves
+// the theme alone.
+settings.set_string('panel-theme', 'light');
+settings.set_string('style-preview', JSON.stringify({ref: builtinSetRef('originalLight'),
+    restore: settings.get_value('style-assignments').deepUnpack()}));
+endPreview(settings);
+assert(userValue('panel-theme') === 'light' && !settings.get_string('style-preview'),
+    `An old marker ended with panel theme ${userValue('panel-theme')}`);
+settings.reset('panel-theme');
+// Apply after a preview ends with the applied set's theme.
+preview('originalLight');
+dropPreview(settings);
+apply('originalDark');
+assert(sameValue(themeValues(), [false, 'dark', false, 'dark']), `Apply after a preview gave ${themeValues()}`);
+apply('darkAcrylic');
+// Under the Windows XP look the theme stays the look's.
+settings.set_boolean('windows-xp-theme-enabled', true);
+settings.set_string('panel-theme', 'dark');
+preview('originalLight');
+assert(settings.get_string('panel-theme') === 'dark', 'A preview changed the theme of the Windows XP look');
+endPreview(settings);
+assert(settings.get_string('panel-theme') === 'dark', 'Ending a preview changed the theme of the Windows XP look');
+settings.reset('windows-xp-theme-enabled');
+for (const key of THEME_KEYS)
+    settings.reset(key);
+
+// Original Light draws every text black, in every state (user decision
+// 2026-12-22), as the Shell reads it from the styles in use
+// (styleKeyBackend.js). The parts a style cannot draw like the stock look
+// stay unstyled and keep the theme's text: the bars, the other buttons, the
+// Start menu buttons and footer, the tooltips and the Alt-Tab cards. The
+// close buttons colour an icon, not text.
+const THEME_TEXT_PARTS = new Set(['taskbar-bar', 'dock-bar', 'otherButtons-buttons', 'startMenu-buttons',
+    'startMenu-footer', 'tooltips-tooltips', 'altTab-cards', 'windowPopups-closeButtons', 'altTab-closeButtons']);
+apply('originalLight');
+const notBlack = [];
+for (const entry of GROUP_STYLES) {
+    if (THEME_TEXT_PARTS.has(`${entry.group.id}-${entry.part.id}`) || !groupStyleFields(entry.id).has('text'))
+        continue;
+    for (const placeId of entry.places) {
+        for (const [key, field] of stylePlace(placeId).entries) {
+            const name = field.replace(/^(element|own):/, '');
+            const value = settings.get_value(key).deepUnpack();
+            if ((name === 'hasText' && value !== true) ||
+                (name === 'text' && !sameValue(parseColor(value), [0, 0, 0, 1])))
+                notBlack.push(`${entry.id} ${placeId} ${key}=${value}`);
+        }
+    }
+}
+assert(!notBlack.length, `Original Light draws text that is not black:\n${notBlack.join('\n')}`);
+for (const key of ['style-assignments', 'style-library', ...THEME_KEYS])
     settings.reset(key);
 settings.destroy();
 

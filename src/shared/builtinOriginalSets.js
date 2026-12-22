@@ -25,6 +25,15 @@
 // draws them darker on the panel than in the folder popup.
 // The folder icon differs from a fresh install on purpose: it draws no tile
 // behind its member icons (user decision 2026-12-21).
+// Original Light draws every text black (user decision 2026-12-22): each
+// part with text gives black at its root state, Normal (with a transparent
+// background where the stock look has none: app buttons, folder items, tray
+// items), and the other states inherit it. The unstyled parts keep the
+// theme's text, and close buttons colour an icon, not text.
+// Every state with a parent inherits each field it does not set itself, as
+// the editor stores a new state, so a change of Normal reaches it. Kept own,
+// as inheriting would change the look: the Open radius of application
+// buttons and the border and margin of the Show desktop Hover.
 // The sets carry no settings, so applying one returns every carried setting
 // to its default. Each names its theme (styles.js:applySetTheme), so the
 // panel, the Dock and the Start menu are drawn in it whatever the system
@@ -56,6 +65,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-pressed': {
         background: {
@@ -75,6 +85,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-attention': {
         background: {
@@ -94,6 +105,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-active': {
         background: {
@@ -113,6 +125,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-focusedHover': {
         background: {
@@ -132,6 +145,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-open': {
         background: {
@@ -150,6 +164,7 @@ const ORIGINAL_DARK_STYLES = {
             width: 1,
             transparency: 0,
         },
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-indicators-running': {
         background: {
@@ -164,6 +179,7 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgb(96,174,247)',
             transparency: 0,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-badges-normal': {
         background: {
@@ -194,6 +210,7 @@ const ORIGINAL_DARK_STYLES = {
             width: 1,
             transparency: 0,
         },
+        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'otherButtons-showDesktop-normal': {
         background: {
@@ -220,6 +237,7 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgba(255,255,255,0.2942)',
             transparency: 0,
         },
+        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'otherButtons-showDesktop-pressed': {
         background: {
@@ -227,6 +245,7 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgba(255,255,255,0.4197)',
             transparency: 0,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'otherButtons-showDesktop-active': {
         background: {
@@ -234,6 +253,7 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgba(192,223,252,0.4589)',
             transparency: 0,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'windowPopups-popups-normal': {
         background: {
@@ -267,6 +287,7 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgba(255,255,255,0.1177)',
             transparency: 0,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'windowPopups-cards-pressed': {
         background: {
@@ -274,6 +295,7 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgba(255,255,255,0.1177)',
             transparency: 0,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'windowPopups-closeButtons-normal': {
         background: {
@@ -300,6 +322,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 9,
+        inherit: ['blur', 'border', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'altTab-popups-normal': {
         background: {
@@ -358,6 +381,7 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 100,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-apps-active': {
         background: {
@@ -365,6 +389,7 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 100,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-apps-hover': {
         background: {
@@ -373,6 +398,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 7,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-apps-pressed': {
         background: {
@@ -381,6 +407,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 7,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-search-normal': {
         background: {
@@ -419,6 +446,7 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgb(246,246,246)',
             transparency: 0,
         },
+        inherit: ['blur', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-headings-normal': {
         text: {
@@ -487,6 +515,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appPopups-items-pressed': {
         background: {
@@ -506,6 +535,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appPopups-items-attention': {
         background: {
@@ -525,6 +555,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appPopups-items-active': {
         background: {
@@ -544,6 +575,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appPopups-items-focusedHover': {
         background: {
@@ -563,6 +595,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'trayPopups-popups-normal': {
         background: {
@@ -584,6 +617,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 6,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'trayPopups-trayItems-pressed': {
         background: {
@@ -592,6 +626,7 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 6,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'trayPopups-trayItems-active': {
         background: {
@@ -600,10 +635,23 @@ const ORIGINAL_DARK_STYLES = {
             transparency: 0,
         },
         radius: 6,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
 };
 
 const ORIGINAL_LIGHT_STYLES = {
+    'appButtons-buttons-normal': {
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 100,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
+        },
+    },
     'appButtons-buttons-hover': {
         background: {
             source: 'custom',
@@ -622,6 +670,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-pressed': {
         background: {
@@ -641,6 +690,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-attention': {
         background: {
@@ -660,6 +710,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-active': {
         background: {
@@ -679,6 +730,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-focusedHover': {
         background: {
@@ -698,6 +750,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-buttons-open': {
         background: {
@@ -716,6 +769,7 @@ const ORIGINAL_LIGHT_STYLES = {
             width: 1,
             transparency: 0,
         },
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-badges-normal': {
         background: {
@@ -725,7 +779,7 @@ const ORIGINAL_LIGHT_STYLES = {
         },
         text: {
             source: 'custom',
-            color: 'rgb(255,255,255)',
+            color: 'rgb(0,0,0)',
             transparency: 0,
         },
     },
@@ -746,6 +800,7 @@ const ORIGINAL_LIGHT_STYLES = {
             width: 1,
             transparency: 0,
         },
+        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     // No tile behind the member icons (user decision 2026-12-21), unlike
     // a fresh install: Background and Border are switched off, keeping the
@@ -789,6 +844,7 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgba(22,21,26,0.2353)',
             transparency: 0,
         },
+        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'otherButtons-showDesktop-pressed': {
         background: {
@@ -796,6 +852,7 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgba(28,30,36,0.3648)',
             transparency: 0,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'otherButtons-showDesktop-active': {
         background: {
@@ -803,6 +860,7 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgba(39,73,105,0.3922)',
             transparency: 0,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'windowPopups-popups-normal': {
         background: {
@@ -815,11 +873,16 @@ const ORIGINAL_LIGHT_STYLES = {
                 color: 'rgba(230,234,242,0.9804)',
             },
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
+        },
     },
     'windowPopups-titles-normal': {
         text: {
             source: 'custom',
-            color: 'rgb(32,33,36)',
+            color: 'rgb(0,0,0)',
             transparency: 0,
         },
     },
@@ -829,6 +892,11 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 100,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
+        },
     },
     'windowPopups-cards-hover': {
         background: {
@@ -836,6 +904,7 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgba(26,36,52,0.0902)',
             transparency: 0,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'windowPopups-cards-pressed': {
         background: {
@@ -843,6 +912,7 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgba(26,36,52,0.0902)',
             transparency: 0,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'windowPopups-closeButtons-normal': {
         background: {
@@ -869,6 +939,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 9,
+        inherit: ['blur', 'border', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'altTab-popups-normal': {
         background: {
@@ -888,11 +959,16 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 12,
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
+        },
     },
     'altTab-titles-normal': {
         text: {
             source: 'custom',
-            color: 'rgb(255,255,255)',
+            color: 'rgb(0,0,0)',
             transparency: 0,
         },
     },
@@ -913,12 +989,22 @@ const ORIGINAL_LIGHT_STYLES = {
             width: 1,
             transparency: 0,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
+        },
     },
     'startMenu-apps-normal': {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 100,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
         },
     },
     'startMenu-apps-running': {
@@ -927,6 +1013,7 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 100,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-apps-active': {
         background: {
@@ -934,6 +1021,7 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 100,
         },
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-apps-hover': {
         background: {
@@ -942,6 +1030,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 7,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-apps-pressed': {
         background: {
@@ -950,6 +1039,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 7,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-search-normal': {
         background: {
@@ -966,7 +1056,7 @@ const ORIGINAL_LIGHT_STYLES = {
         radius: null,
         text: {
             source: 'custom',
-            color: 'rgb(24,25,27)',
+            color: 'rgb(0,0,0)',
             transparency: 0,
         },
     },
@@ -983,16 +1073,12 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: null,
-        text: {
-            source: 'custom',
-            color: 'rgb(24,25,27)',
-            transparency: 0,
-        },
+        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-headings-normal': {
         text: {
             source: 'custom',
-            color: 'rgb(23,25,28)',
+            color: 'rgb(0,0,0)',
             transparency: 0,
         },
     },
@@ -1013,11 +1099,28 @@ const ORIGINAL_LIGHT_STYLES = {
             width: 1,
             transparency: 0,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
+        },
     },
     'appPopups-titles-normal': {
         text: {
             source: 'custom',
-            color: 'rgb(36,36,39)',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
+        },
+    },
+    'appPopups-items-normal': {
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 100,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
             transparency: 0,
         },
     },
@@ -1039,6 +1142,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appPopups-items-pressed': {
         background: {
@@ -1058,6 +1162,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appPopups-items-attention': {
         background: {
@@ -1077,6 +1182,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appPopups-items-active': {
         background: {
@@ -1096,6 +1202,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 3,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appPopups-items-focusedHover': {
         background: {
@@ -1115,6 +1222,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 8,
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'trayPopups-popups-normal': {
         background: {
@@ -1128,6 +1236,23 @@ const ORIGINAL_LIGHT_STYLES = {
             width: 1,
             transparency: 0,
         },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
+        },
+    },
+    'trayPopups-trayItems-normal': {
+        background: {
+            source: 'custom',
+            color: 'rgb(255,255,255)',
+            transparency: 100,
+        },
+        text: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 0,
+        },
     },
     'trayPopups-trayItems-hover': {
         background: {
@@ -1136,6 +1261,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 6,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'trayPopups-trayItems-pressed': {
         background: {
@@ -1144,6 +1270,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 6,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'trayPopups-trayItems-active': {
         background: {
@@ -1152,6 +1279,7 @@ const ORIGINAL_LIGHT_STYLES = {
             transparency: 0,
         },
         radius: 6,
+        inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
 };
 
