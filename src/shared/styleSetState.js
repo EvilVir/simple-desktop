@@ -3,11 +3,14 @@
 
 import GLib from 'gi://GLib';
 
+import {SETTING_OVERRIDE_LOCKS} from './stylePlaces.js';
 import {
+    SET_THEME_KEY_NAMES,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     STYLE_PREVIEW_KEY,
     applySet,
+    applySetTheme,
     captureSettings,
     isCarriedKey,
     isSetInUse,
@@ -27,9 +30,12 @@ import {
 } from './styles.js';
 
 // While the preferences show a set that is not in use, the desktop shows its
-// styles. STYLE_PREVIEW_KEY holds that preview: the set shown and the styles
-// the desktop had before, as JSON, or '' when there is none. Whoever ends the
-// preview puts those styles back, also after the preferences were killed.
+// styles and its theme. STYLE_PREVIEW_KEY holds that preview: the set shown,
+// the styles the desktop had before and the user's own theme settings
+// (themeValues), as JSON, or '' when there is none. Whoever ends the preview
+// puts those back, also after the preferences were killed. A marker stored
+// before previews showed the theme has no theme values; its end leaves the
+// theme alone.
 export {STYLE_PREVIEW_KEY};
 
 const CAPTURE_DELAY = 500;
@@ -47,6 +53,38 @@ export function readPreview(settings) {
     }
 }
 
+// The user's own values of the theme settings a set names (styles.js:
+// applySetTheme), each printed, or null where the user set none.
+function themeValues(settings) {
+    return Object.fromEntries(SET_THEME_KEY_NAMES.filter(key => settings.settings_schema.has_key(key))
+        .map(key => [key, settings.get_user_value(key)?.print(true) ?? null]));
+}
+
+function parsedValue(settings, key, text) {
+    try {
+        return GLib.Variant.parse(new GLib.VariantType(settings.get_default_value(key).get_type_string()),
+            text, null, null);
+    } catch {
+        return null;
+    }
+}
+
+// Puts the user's theme settings back as themeValues read them, unset ones
+// included. Under the Windows XP and macOS Dock looks the theme is the
+// look's: a preview did not change it, and the look may have written its
+// own since.
+function restoreThemeValues(settings, values) {
+    if (SETTING_OVERRIDE_LOCKS.some(key => settings.get_boolean(key)))
+        return;
+    for (const [key, text] of Object.entries(values)) {
+        const value = text === null ? null : parsedValue(settings, key, text);
+        if (value)
+            settings.set_value(key, value);
+        else if (settings.get_user_value(key))
+            settings.reset(key);
+    }
+}
+
 // The styles of the set in use, also while another set is previewed.
 export function inUseAssignments(settings, library) {
     const preview = readPreview(settings);
@@ -59,8 +97,11 @@ export function setInUse(settings, library) {
     return listSets(library).find(entry => isSetInUse(entry.ref, entry.set, assignments)) ?? null;
 }
 
-// Shows the styles of a set on the desktop. A preview replacing another one
-// keeps the styles the desktop had before the first. The sizes the set
+// Shows the styles and the theme of a set on the desktop, the theme as
+// Apply stores it (styles.js:applySetTheme). A preview replacing another one
+// keeps the styles and the theme settings the desktop had before the first;
+// a marker without theme values comes from before previews changed the
+// theme, so the theme settings are still the user's. The sizes the set
 // leaves out stay as the set in use shows them, as Apply keeps them
 // (styles.js:keepSizes).
 export function startPreview(settings, ref, set) {
@@ -68,17 +109,28 @@ export function startPreview(settings, ref, set) {
     if (!preview)
         keepSizes(settings, shownSizes(settings));
     const restore = preview?.restore ?? settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack();
-    settings.set_string(STYLE_PREVIEW_KEY, JSON.stringify({ref, restore}));
+    const theme = preview?.theme ?? themeValues(settings);
+    settings.set_string(STYLE_PREVIEW_KEY, JSON.stringify({ref, restore, theme}));
+    applySetTheme(settings, set.theme);
     writeAssignments(settings, setAssignments(ref, set));
 }
 
-// Puts back the styles the desktop had before the preview.
-// The marker goes first, so whoever reacts to the styles sees no preview.
+// Puts back the styles and the theme settings the desktop had before the
+// preview. The marker goes first, so whoever reacts to the styles sees no
+// preview.
 export function endPreview(settings) {
     const preview = readPreview(settings);
     dropPreview(settings);
-    if (preview)
-        writeAssignments(settings, preview.restore);
+    if (!preview)
+        return;
+    if (isThemeRecord(preview.theme))
+        restoreThemeValues(settings, preview.theme);
+    writeAssignments(settings, preview.restore);
+}
+
+function isThemeRecord(theme) {
+    return Boolean(theme) && typeof theme === 'object' &&
+        Object.values(theme).every(value => value === null || typeof value === 'string');
 }
 
 // Ends the preview without putting anything back: the previewed set is
@@ -103,7 +155,10 @@ export function restoreOriginalSet(settings, ref) {
 
 // Stores every carried setting in the set in use, so the set always holds
 // the look the desktop has. Changes are gathered for a moment and written
-// only when they differ from what the set holds.
+// only when they differ from what the set holds. The theme settings a
+// preview changes are options of the bar style, not carried
+// (styles.js:isCarriedKey), so the set in use never takes a previewed
+// theme.
 export class StyleSetCapture {
     constructor(settings) {
         this._settings = settings;

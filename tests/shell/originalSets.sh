@@ -164,3 +164,43 @@ light_sets() {
     check 'return global.testLightSets.cleanUp();'
     toggle DisableExtension 2
 }
+
+# User decision 2026-12-22: in Original Light every text is black. Under a
+# dark system theme its Start menu drew the near-black text of the light
+# theme in the search box, the headings and a hovered application name.
+# A previewed set showed its styles in the theme of the set in use: Original
+# Light previewed over Dark Acrylic under a dark system theme drew its light
+# popups with white text (styleSetState.js:startPreview).
+original_light_text() {
+    test "Check that Original Light draws the Start menu text black under a dark system theme"
+    gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+    toggle EnableExtension 1
+    check_async "$(js original_light_text_1)"
+    check 'return global.testOriginalLightText.apply("originalLight");'
+    sleep 0.3  # settle
+    original_light_start_menu
+    test "Check that a preview of Original Light shows its light theme and leaving it restores Dark Acrylic"
+    check 'return global.testOriginalLightText.apply("darkAcrylic");'
+    wait_until 'return !global.testOriginalLightText.lightPanel();'
+    check 'return global.testOriginalLightText.preview("originalLight");'
+    wait_until 'return global.testOriginalLightText.lightPanel();'
+    original_light_start_menu
+    check 'return global.testOriginalLightText.endPreview();'
+    wait_until 'return !global.testOriginalLightText.lightPanel();'
+    check 'return global.testOriginalLightText.inUse("darkAcrylic");'
+    check 'return global.testOriginalLightText.cleanUp();'
+    gsettings reset org.gnome.desktop.interface color-scheme
+    toggle DisableExtension 2
+}
+
+# The search box, the heading and a hovered application name of the open
+# Start menu draw black.
+original_light_start_menu() {
+    check_async 'return await global.testOriginalLightText.open();'
+    check 'return global.testOriginalLightText.hover();'
+    sleep 0.6  # settle
+    check 'const colors = global.testOriginalLightText.colors();
+        return Object.values(colors).every(color => color === "#000000ff") || JSON.stringify(colors);'
+    check 'return global.testOriginalLightText.close();'
+    sleep 0.3  # settle
+}
