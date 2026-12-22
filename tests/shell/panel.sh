@@ -448,3 +448,62 @@ show_desktop_corner() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+touched_surface_effect() {
+    # While a window touches a bar (here: a maximized window), the bar draws
+    # the surface effect of its Window touching state: its own, or that of
+    # Normal while the state inherits it; with no window, Normal's. Without
+    # a Window touching style the bar keeps Normal's. The effect is swapped,
+    # never added (one material on the bar), and disable takes every one.
+    # TOUCHED_EFFECT_SCREENSHOTS=1 takes a shot of each bar in each state.
+    test "Check that a bar a window touches draws the surface effect of its Window touching state"
+    toggle EnableExtension 1
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_for_drawn_window
+    # The window touches the bars on the desktop, not in the Overview Shell
+    # starts in; the Overview comes back at the end.
+    check 'global.touchedOverview = Main.overview.visible; Main.overview.hide(); return true;'
+    wait_until 'return !Main.overview.visible && !Main.overview.animationInProgress;'
+    check_async "$(js touched_surface_effect_1)"
+    local bar touched maximized wanted
+    for bar in taskbar dock; do
+        [[ $bar == dock ]] && check 'ext._settings.set_boolean("dock-mode", true); return true;'
+        for touched in own inherited none; do
+            check "return global.touchedEffect.apply('$touched');"
+            for maximized in true false; do
+                wanted=aurora
+                [[ $touched == own && $maximized == true ]] && wanted=iridescent
+                check "const window = global.touchedEffect.window();
+                    if ($maximized)
+                        window.maximize();
+                    else
+                        window.unmaximize();
+                    return true;"
+                wait_until "return global.touchedEffect.drawn('$bar') === JSON.stringify(['$wanted', 1]) ||
+                    global.touchedEffect.drawn('$bar');"
+                if [[ -n ${TOUCHED_EFFECT_SCREENSHOTS:-} && $touched == own ]]; then
+                    sleep 0.6  # frames
+                    screenshot "touched-effect-$bar-$([[ $maximized == true ]] && echo touching || echo free)"
+                fi
+            done
+        done
+    done
+    check 'delete global.touchedEffect;
+        if (global.touchedOverview)
+            Main.overview.show();
+        delete global.touchedOverview;
+        return true;'
+    wait_until 'return !Main.overview.animationInProgress;'
+    kill "$editor"
+    wait "$editor" 2>/dev/null || :
+    toggle DisableExtension 2
+    check "let left = 0;
+        const walk = actor => {
+            left += actor.get_effects().filter(effect => /^simple-taskbar-.*-material$/.test(effect.get_name() ?? '')).length;
+            actor.get_children().forEach(walk);
+        };
+        walk(global.stage);
+        return left === 0 || left;"
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
