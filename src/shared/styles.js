@@ -29,7 +29,7 @@ import {
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {normalizeHighlightEffect} from './highlightEffects/index.js';
 import {LEGACY_EFFECT_SETTING_KEYS, LEGACY_EFFECT_STATES, legacyHighlightEffect} from './legacyHighlightEffect.js';
-import {STYLE_PLACE_IDS, accentColor, isShapeOnlyStyle, withTransparency} from './stylePlaces.js';
+import {SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, isShapeOnlyStyle, withTransparency} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {TEXT_HALIGNS, TEXT_VALIGNS} from './textAlign.js';
 import {ATTENTION_PLACE_KEYS, RETIRED_ANIMATION_MOTIONS, RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
@@ -889,6 +889,7 @@ export function normalizeSet(raw, {groups = true} = {}) {
         elements,
         settings: normalizeSettings(raw.settings, {keepOptions: !groups}),
         partsRevision: groups ? SET_PARTS_REVISION : revision,
+        ...SET_THEMES.includes(raw.theme) ? {theme: raw.theme} : {},
     };
     return groups ? toGroupSet(withSettingOptions(toGroupSet(set), raw.settings)) : set;
 }
@@ -962,8 +963,10 @@ export function parseLibrary(text, options = {}) {
     for (const [id, value] of Object.entries(object(raw.sets)))
         library.sets[id] = normalizeSet(value, options);
     for (const [id, value] of Object.entries(object(raw.builtinSets))) {
-        if (id in BUILTIN_SETS)
-            library.builtinSets[id] = normalizeSet({...value, name: BUILTIN_SETS[id].name}, options);
+        if (id in BUILTIN_SETS) {
+            library.builtinSets[id] = normalizeSet({theme: BUILTIN_SETS[id].theme, ...value,
+                name: BUILTIN_SETS[id].name}, options);
+        }
     }
     return library;
 }
@@ -1209,13 +1212,44 @@ export function keepSizes(settings, sizes) {
     }
 }
 
+// The panel and Dock theme a set can name (set.theme). A style option of
+// the bar sets the theme only by styling the bar, which draws it
+// differently (bar padding, transparency), so the Original sets, whose bars
+// keep the unstyled look, name their theme instead and applySet stores it
+// in these settings, which draw where no style sets them.
+const SET_THEMES = Object.freeze(['light', 'dark']);
+const SET_THEME_KEYS = Object.freeze({
+    'panel-theme-follow-system': () => false,
+    'panel-theme': theme => theme,
+    'dock-panel-theme-follow-system': () => false,
+    'dock-panel-theme': theme => theme,
+});
+
+// Stores the theme the set names, or the defaults for a set that names
+// none, so the theme of a set applied before does not stay. The Windows XP
+// and macOS Dock looks keep the theme they wrote.
+function applySetTheme(settings, theme) {
+    if (SETTING_OVERRIDE_LOCKS.some(key => settings.get_boolean(key)))
+        return;
+    for (const [key, value] of Object.entries(SET_THEME_KEYS)) {
+        if (!settings.settings_schema.has_key(key))
+            continue;
+        if (theme)
+            settings.set_value(key, new GLib.Variant(settings.get_default_value(key).get_type_string(), value(theme)));
+        else if (settings.get_user_value(key))
+            settings.reset(key);
+    }
+}
+
 // Gives every carried key the value of the set, or its default when the
-// set leaves it out, and the elements the styles of the set. The sizes the
-// set leaves out stay as shown: pass the sizes read before the set changed
-// when it already has (Restore Original).
+// set leaves it out, the panel and Dock the theme the set names, and the
+// elements the styles of the set. The sizes the set leaves out stay as
+// shown: pass the sizes read before the set changed when it already has
+// (Restore Original).
 export function applySet(settings, setRef, set, sizes = shownSizes(settings)) {
     batched(settings, target => {
         keepSizes(target, sizes);
+        applySetTheme(target, set.theme);
         for (const key of new Set(carriedKeys(target))) {
             const text = set.settings[key];
             let value = null;

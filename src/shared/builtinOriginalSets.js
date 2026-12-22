@@ -26,7 +26,10 @@
 // The folder icon differs from a fresh install on purpose: it draws no tile
 // behind its member icons (user decision 2026-12-21).
 // The sets carry no settings, so applying one returns every carried setting
-// to its default.
+// to its default. Each names its theme (styles.js:applySetTheme), so the
+// panel, the Dock and the Start menu are drawn in it whatever the system
+// theme; a fresh install follows the system theme, which gives the same
+// look under the system theme the set was measured in.
 
 // Names are translated where they are shown.
 const N_ = text => text;
@@ -1158,11 +1161,13 @@ export const ORIGINAL_SETS = Object.freeze({
         partsRevision: PARTS_REVISION,
         styles: ORIGINAL_DARK_STYLES,
         settings: {},
+        theme: 'dark',
     },
     originalLight: {
         name: N_('Original Light'),
         partsRevision: PARTS_REVISION,
         styles: ORIGINAL_LIGHT_STYLES,
         settings: {},
+        theme: 'light',
     },
 });

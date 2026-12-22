@@ -49,6 +49,7 @@ run_unit show_desktop_floating
 run_unit show_desktop_corner
 run_unit highlight_restyle
 run_unit original_sets
+run_unit light_sets
 run_unit preferences_icon_overlays
 run_unit progress_geometry
 run_unit tooltip_and_start_menu_styles
