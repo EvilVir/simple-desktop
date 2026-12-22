@@ -25,9 +25,9 @@ const DOCK_TWIN_KEYS = [
 const DOCK_RENAMED_KEYS = [
     'panel-position', 'panel-autohide-enabled', 'panel-show-in-overview', 'panel-show-in-app-grid',
     'taskbar-floating-gap', 'taskbar-floating-snap-to-edge', 'taskbar-floating-window-gap', 'taskbar-side-padding',
-    'taskbar-full-width-side-padding', 'taskbar-highlight-edge-gap', 'taskbar-surface-effect', 'panel-item-order',
-    'panel-dodge-windows-enabled', 'panel-stop-windows-enabled', 'panel-dodge-windows-mode',
-    'panel-dodge-pointer-reveal-enabled',
+    'taskbar-full-width-side-padding', 'taskbar-highlight-edge-gap', 'taskbar-surface-effect',
+    'taskbar-touched-surface-effect', 'panel-item-order', 'panel-dodge-windows-enabled', 'panel-stop-windows-enabled',
+    'panel-dodge-windows-mode', 'panel-dodge-pointer-reveal-enabled',
 ];
 
 const DOCK_SETTING_KEYS = new Map([
