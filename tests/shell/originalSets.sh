@@ -35,8 +35,10 @@ original_look() {
     local box
     box=$(shell_eval 'global.testOriginal.panelBox()')
     [[ $box =~ ([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+) ]] || { echo "No panel box: $box" >&2; exit 1; }
+    # Back to a fresh install: the set wrote its styles and its theme.
     check 'global.testOriginal.rest();
-        for (const key of ["style-assignments", "style-library"])
+        for (const key of ["style-assignments", "style-library", "panel-theme-follow-system", "panel-theme",
+            "dock-panel-theme-follow-system", "dock-panel-theme"])
             ext._settings.reset(key);
         return true;'
     sleep 1.0  # settle
@@ -123,5 +125,42 @@ original_sets() {
     kill "$editor"
     wait "$editor" 2>/dev/null || :
     sleep 0.5  # settle
+    toggle DisableExtension 2
+}
+
+# light_set_look <set id> <color scheme> <theme>: applies the set under the
+# system theme and checks that the taskbar and the Start menu are drawn in
+# the theme; screenshots of the taskbar, the folder popup and the Start menu.
+light_set_look() {
+    gsettings set org.gnome.desktop.interface color-scheme "$2"
+    sleep 1.0  # settle
+    check 'return global.testLightSets.apply("'"$1"'");'
+    wait_until 'return global.testLightSets.themesAre("'"$3"'");' 5
+    sleep 1.0  # frames
+    screenshot "sets-$1-$2-taskbar" >/dev/null
+    check_async 'return await global.testLightSets.openFolder();'
+    sleep 0.3  # frames
+    screenshot "sets-$1-$2-folder" >/dev/null
+    check 'return global.testLightSets.closeFolder();'
+    check_async 'return await global.testLightSets.openStartMenu();'
+    sleep 0.3  # frames
+    screenshot "sets-$1-$2-startmenu" >/dev/null
+    check 'return global.testLightSets.closeStartMenu();'
+    sleep 0.4  # settle
+}
+
+light_sets() {
+    test "Check that the light built-in sets draw light and the dark ones dark under either system theme"
+    toggle EnableExtension 1
+    check_async "$(js light_sets_1)"
+    local scheme
+    for scheme in prefer-dark prefer-light; do
+        light_set_look lightAcrylic "$scheme" light
+        light_set_look originalLight "$scheme" light
+        light_set_look darkAcrylic "$scheme" dark
+        light_set_look originalDark "$scheme" dark
+    done
+    gsettings reset org.gnome.desktop.interface color-scheme
+    check 'return global.testLightSets.cleanUp();'
     toggle DisableExtension 2
 }
