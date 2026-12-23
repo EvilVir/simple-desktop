@@ -21,6 +21,8 @@ import {
     generateFromDconfText,
     mirrorLightness,
 } from '../tools/generate-builtin-sets.js';
+import {BUILTIN_ON_OPTIONS, withBuiltinOnOptions} from '../src/shared/builtinSetUpgrade.js';
+import {ORIGINAL_SETS} from '../src/shared/builtinOriginalSets.js';
 import {assertNoFolderTile} from './folderIconTile.js';
 
 function assert(condition, message) {
@@ -94,10 +96,24 @@ for (const styleId of source.order) {
         `Dark Acrylic ${styleId} changed whether it has an effect of its own`);
 }
 assert(converted === 15, `Dark Acrylic converted ${converted} states, the user's set has 15 with an effect`);
+// Besides, the built-in sets have "Normalize icon sizes" on for the
+// application buttons, the folder popup and the tray menu (user decision
+// 2026-12-23); the Original sets leave them off.
+const turnedOn = normalizeSet(withBuiltinOnOptions(cleaned));
 const withoutEffects = set => Object.fromEntries(set.order.map(id => [id, {...set.styles[id], highlightEffect: null}]));
-assert(sameValue(withoutEffects(dark), withoutEffects(cleaned)) && sameValue(dark.settings, cleaned.settings) &&
+assert(sameValue(withoutEffects(dark), withoutEffects(turnedOn)) && sameValue(dark.settings, cleaned.settings) &&
     sameValue(dark.elements, cleaned.elements),
-'Dark Acrylic differs from the user\'s set in more than its surface effects');
+'Dark Acrylic differs from the user\'s set in more than its surface effects and the options every built-in set has on');
+for (const [id, set] of Object.entries({dark, light})) {
+    for (const [styleId, keys] of Object.entries(BUILTIN_ON_OPTIONS)) {
+        for (const key of keys)
+            assert(set.styles[styleId]?.options[key] === true, `${id} has ${key} of ${styleId} off`);
+    }
+}
+for (const [id, set] of Object.entries(ORIGINAL_SETS)) {
+    const options = Object.values(normalizeSet(set).styles).flatMap(style => Object.keys(style.options));
+    assert(!options.some(key => key.includes('normalize-icon-sizes')), `${id} normalizes icon sizes`);
+}
 
 // 4. Light Acrylic is Dark Acrylic with the HSL lightness of every colour
 // but the shadows' mirrored (hue, saturation and alpha kept), the light panel

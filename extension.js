@@ -79,6 +79,7 @@ import {clearStyleEffects, watchContentShadowOutlines} from './src/shared/styleE
 import {clearHighlightEffects} from './src/shared/highlightEffectPaint.js';
 import {clearFragmentSnippets} from './src/shared/fragmentSnippets.js';
 import {clearGradientPaint} from './src/shared/gradientPaint.js';
+import {releaseIconMeasures} from './src/taskbar/iconNormalizer.js';
 import {STYLE_APP_BUTTON_SAMPLE_KEY} from './src/shared/styles.js';
 import {StyleSetCapture, endPreview} from './src/shared/styleSetState.js';
 import {
@@ -471,9 +472,12 @@ export default class SimpleTaskbarExtension extends Extension {
         clearHighlightEffects();
         clearGradientPaint();
         // A rebuild (a changed setting) keeps the snippets, so the shaders
-        // are not compiled again while the extension stays enabled.
-        if (!rebuilding)
+        // are not compiled again while the extension stays enabled, and the
+        // measured icons, so the rebuilt icons do not draw small first.
+        if (!rebuilding) {
             clearFragmentSnippets();
+            releaseIconMeasures();
+        }
         this._settings.destroy();
         this._settings = null;
         this._panelHeight = null;

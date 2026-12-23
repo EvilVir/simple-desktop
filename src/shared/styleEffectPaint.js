@@ -513,8 +513,12 @@ class IconShadowEffect extends Clutter.Effect {
 
         const allocation = image.get_allocation_box();
         const box = image.get_content_box();
-        const width = box.get_width();
-        const height = box.get_height();
+        let rect = new Graphene.Rect().init(allocation.x1 + box.x1, allocation.y1 + box.y1,
+            box.get_width(), box.get_height());
+        // A normalized icon draws its image enlarged (taskbar/iconNormalizer.js).
+        if (icon.child_transform_set)
+            rect = icon.get_child_transform().transform_bounds(rect);
+        const {width, height} = rect.size;
         if (width <= 0 || height <= 0)
             return null;
 
@@ -529,7 +533,7 @@ class IconShadowEffect extends Clutter.Effect {
             shadow_color: outline.color,
             actor_opacity: [icon.get_paint_opacity() / 255],
         }, iconTemplate);
-        return shadowRectangle(pipeline, allocation.x1 + box.x1, allocation.y1 + box.y1, width, height,
+        return shadowRectangle(pipeline, rect.origin.x, rect.origin.y, width, height,
             outlineReach(outline));
     }
 

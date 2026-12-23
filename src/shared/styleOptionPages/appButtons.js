@@ -28,6 +28,8 @@ export const PAGES = {
             {title: N_('Icons'), options: [
                 {key: 'icon-size', title: N_('Icon Size'), kind: 'int', lower: MIN_ICON_SIZE,
                     upper: MAX_ICON_SIZE, unit: 'px', range: iconSizeRange, fit: fitIconSize},
+                {key: 'normalize-icon-sizes', title: N_('Normalize icon sizes'), kind: 'bool',
+                    subtitle: N_('Draw icons with transparent margins larger, so each fills the icon size')},
                 {key: 'app-alignment', title: N_('Icon Alignment'), kind: 'choice',
                     choices: [['left', N_('Left')], ['center', N_('Center')]]},
                 {key: 'dock-min-icon-size', title: N_('Minimum Icon Size'),

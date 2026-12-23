@@ -6,7 +6,7 @@
 # runs the units with a matching test title (tests/shell/lib.sh:run_unit).
 set -eEuo pipefail
 source tests/shell/lib.sh
-for area in lifecycle panel edge tray integration startMenu taskbar folders previews alttab effects originalSets idle prefs; do
+for area in lifecycle panel edge tray integration startMenu taskbar folders previews alttab effects originalSets idle prefs icons; do
     source "tests/shell/$area.sh"
 done
 # Let the freshly started Shell settle before the first measurement.
@@ -54,6 +54,8 @@ run_unit light_sets
 run_unit original_light_text
 run_unit preferences_icon_overlays
 run_unit progress_geometry
+run_unit normalize_icons
+run_unit normalize_tray_icons
 run_unit tooltip_and_start_menu_styles
 run_unit popup_styler_policies
 run_unit background_off_surfaces
