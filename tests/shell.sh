@@ -27,6 +27,7 @@ run_unit start_menu_footer_widened
 run_unit style_shadows_disable
 run_unit other_buttons
 run_unit other_button_icon_sizes
+run_unit touched_surface_effect
 load_helpers
 run_unit glass_hovered
 run_unit folder_popup_animations

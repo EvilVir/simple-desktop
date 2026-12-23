@@ -150,10 +150,11 @@ style_set_round_trip() {
     toggle EnableExtension 1
     check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
         const load = path => import(extension.dir.get_child(path).get_uri());
-        const [styles, state, options, groups] = await Promise.all(["src/shared/styles.js",
-            "src/shared/styleSetState.js", "src/shared/styleOptions.js", "src/shared/styleGroups.js"].map(load));
+        const [styles, state, options, groups, effectPlaces, effects] = await Promise.all(["src/shared/styles.js",
+            "src/shared/styleSetState.js", "src/shared/styleOptions.js", "src/shared/styleGroups.js",
+            "src/shared/surfaceEffectPlaces.js", "src/shared/highlightEffects/index.js"].map(load));
         const values = await import("file://'"$PWD"'/tests/shell/js/style_set_values.js");
-        const context = values.prepare(ext._settings, {styles, state, options, groups});
+        const context = values.prepare(ext._settings, {styles, state, options, groups, effectPlaces, effects});
         // The look the Shell draws, read live. The bar style draws its
         // border on the panel (its fill is under the blur surface).
         const live = () => ({iconSize: ext._core.iconSizer.maximumIconSize, panelHeight: Main.panel.height,
@@ -205,6 +206,10 @@ style_set_round_trip() {
     sleep 2  # settle
     check 'const {values, context, live, saved, savedLook, wanted, problems} = global.roundTrip;
         problems.push(...values.differences(context, ext._settings, saved, wanted).map(text => `Apply: ${text}`));
+        // Every place draws the surface effect of its state, the bars a
+        // window touches included.
+        problems.push(...values.unsavedEffects(context, ext._settings, values.setOf(context, ext._settings, saved))
+            .map(text => `Apply: ${text}`));
         const look = live();
         for (const name of ["iconSize", "panelHeight", "bar"]) {
             if (look[name] !== savedLook[name])

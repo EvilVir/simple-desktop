@@ -52,7 +52,7 @@ const PANEL_BACKGROUND_KEYS = withThemedSiblings([
 ]);
 
 const BAR_APPEARANCE_KEYS = [BAR_MARGIN_KEY, ...Object.values(BAR_EFFECT_KEYS), ...Object.values(BAR_TOUCHED_EFFECT_KEYS),
-    SURFACE_EFFECT_KEYS.taskbar];
+    SURFACE_EFFECT_KEYS.taskbar, SURFACE_EFFECT_KEYS.taskbarTouched];
 
 const PANEL_BORDER_KEYS = [
     'panel-border-enabled',

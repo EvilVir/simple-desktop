@@ -138,7 +138,7 @@ export function stable(value) {
 // The values of the round trip: value 1 and 2 of every carried key
 // (stored settings only: carriedKeys lists no style key) and of every
 // option, and the styles of each variant, one for every style of every
-// group. modules: {styles, options, groups}.
+// group. modules: {styles, options, groups, effectPlaces, effects}.
 export function prepare(settings, modules) {
     const {styles, options, groups} = modules;
     const keys = styles.carriedKeys(settings);
@@ -261,4 +261,17 @@ export function differences(context, settings, ref, wanted) {
 export function unsavedStyles(context, set, variant) {
     return context.styleIds.filter(id => stable(set.styles[id]) !== stable(context.styleOf(id, variant)))
         .map(id => `style ${id} not saved: ${stable(set.styles[id])}`);
+}
+
+// The surface effect keys (every place of surfaceEffectPlaces.js, the
+// Window touching bars among them) that do not hold the effect of the
+// style of their state in a set given whole styles of a variant.
+export function unsavedEffects(context, settings, set) {
+    const {groups, effectPlaces, effects} = context.modules;
+    return Object.entries(effectPlaces.SURFACE_EFFECT_KEYS).flatMap(([placeId, key]) => {
+        const entry = groups.GROUP_STYLES.find(({places}) => places.includes(placeId));
+        const wanted = effects.highlightEffectText(set.styles[entry?.id]?.highlightEffect ?? null);
+        const shown = settings.get_string(key);
+        return shown === wanted ? [] : [`${key} ${shown} (expected ${wanted} of ${entry?.id})`];
+    });
 }

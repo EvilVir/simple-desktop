@@ -3,7 +3,7 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk?version=4.0';
 import {GROUP_STYLES, groupStyleFields, STYLE_GROUPS} from '../src/shared/styleGroups.js';
-import {HIGHLIGHT_EFFECT_CHOICES} from '../src/shared/highlightEffects/index.js';
+import {HIGHLIGHT_EFFECT_CHOICES, NO_HIGHLIGHT_EFFECT} from '../src/shared/highlightEffects/index.js';
 import {optionKeys, partOptionPages} from '../src/shared/styleOptions.js';
 import {find, openPreferences, wait} from './prefsWindow.js';
 
@@ -79,8 +79,8 @@ for (const groupId of ['windowPopups', 'altTab']) {
         throw new Error(`Start menu headings look fields: ${[...look]}`);
 }
 
-// The Surface effect is a field of exactly these styles: the bars and the
-// popups of Alt-Tab, the Start menu (and Spotlight), the folders and the
+// The Surface effect is a field of exactly these styles: the bars (also
+// while a window touches them) and the popups of Alt-Tab, the Start menu (and Spotlight), the folders and the
 // tray, and every state of the app buttons, the other buttons, the folder
 // items, the window preview cards and the Alt-Tab cards but Open, whose
 // button draws the effect of Hover (Start) or Active (panel buttons).
@@ -89,7 +89,7 @@ for (const groupId of ['windowPopups', 'altTab']) {
     const effectStyles = GROUP_STYLES.filter(({id}) => groupStyleFields(id).has('highlightEffect')).map(({id}) => id);
     const states = (part, ids) => ids.map(state => `${part}-${state}`);
     const expected = [
-        'taskbar-bar-normal', 'dock-bar-normal',
+        'taskbar-bar-normal', 'taskbar-bar-touched', 'dock-bar-normal', 'dock-bar-touched',
         ...states('appButtons-buttons', ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover',
             'attention']),
         ...states('otherButtons-buttons', ['normal', 'hover', 'pressed', 'active']),
@@ -396,9 +396,54 @@ if (find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
     !look?.sensitive || !find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
         widget.title === 'Windows That Touch It'))
     throw new Error('Window touching still has its switch or a closed look');
+// Window touching has a Surface effect row of its own. Left alone it shows
+// the effect of Normal, inherited; an effect chosen there is its own, and
+// Reset to inherited takes Normal's again.
+async function checkTouchedEffect(bar) {
+    const barState = name => {
+        find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
+            Boolean(widget.get_toggle_by_name('touched'))).active_name = name;
+    };
+    const effectRow = () => find(navigation.visible_page, widget => widget._surfaceEffect);
+    const choose = (row, id) => {
+        row._surfaceEffect.dropDown.selected = row._surfaceEffect.choices.findIndex(([choice]) => choice === id);
+    };
+    const shown = row => row._surfaceEffect.choices[row._surfaceEffect.dropDown.selected]?.[0];
+    const stored = () => library().builtinSets.darkAcrylic?.styles[`${bar}-bar-touched`];
+    const keyEffect = place => JSON.parse(settings.get_string(`${bar}${place}-surface-effect`) || 'null')?.id ?? null;
+    barState('normal');
+    await wait(150);
+    choose(effectRow(), 'aurora');
+    await wait(400);
+    barState('touched');
+    await wait(150);
+    let row = effectRow();
+    if (!row || !row._styleInherit?.inherited() || shown(row) !== 'aurora')
+        throw new Error(`${bar} Window touching shows no inherited Normal effect: ${row && shown(row)}`);
+    choose(row, 'iridescent');
+    await wait(400);
+    if (row._styleInherit.inherited() || stored()?.highlightEffect?.id !== 'iridescent' ||
+        stored().inherit?.includes('highlightEffect') || keyEffect('-touched') !== 'iridescent' || keyEffect('') !== 'aurora')
+        throw new Error(`${bar} Window touching did not keep its own effect: ${JSON.stringify(stored())}`);
+    row._styleInherit.reset();
+    await wait(400);
+    row = effectRow();
+    if (!row._styleInherit.inherited() || shown(row) !== 'aurora' || keyEffect('-touched') !== 'aurora')
+        throw new Error(`${bar} Reset to inherited left ${shown(row)}`);
+    barState('normal');
+    await wait(150);
+    choose(effectRow(), NO_HIGHLIGHT_EFFECT);
+    await wait(400);
+}
+await checkTouchedEffect('dock');
 navigation.pop();
 await wait(100);
 settings.set_boolean('dock-mode', false);
+await wait(100);
+activate('Taskbar');
+await wait(100);
+await checkTouchedEffect('taskbar');
+navigation.pop();
 await wait(100);
 
 // A spacing row saves both axes and updates the routed settings.
