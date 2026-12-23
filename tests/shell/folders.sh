@@ -79,3 +79,14 @@ folder_icon_position() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+folder_icon_color() {
+    # A single-icon folder takes its icon and the colors read from it
+    # (running indicator, highlights, attention spark) from the member it
+    # shows, and its item is synced again when that member changes.
+    test "Check that a single-icon folder takes its icon colors from the app it shows"
+    toggle EnableExtension 1
+    check_async "$(js folder_icon_color_1)" 60
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

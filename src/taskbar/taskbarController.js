@@ -827,8 +827,8 @@ export class TaskbarController {
         this.actor.disconnectObject(this);
         this._disconnectActiveWorkspaceSignals();
 
-        for (const [app, id] of this._appSignals)
-            app.disconnect(id);
+        for (const [app, ids] of this._appSignals)
+            ids.forEach(id => app.disconnect(id));
         this._appSignals.clear();
         this._appWindows.clear();
 
@@ -1858,7 +1858,7 @@ export class TaskbarController {
         );
         setStylePseudoClass(button, 'selected', focused);
         const appFolderKey = isAppFolder
-            ? `${app.get_name()}|${app.getMemberIds().join(',')}|` +
+            ? `${app.get_name()}|${app.getMemberIds().join(',')}|${app.iconApp()?.get_id() ?? ''}|` +
                 `${this._appearanceController.indicatorColors(item)?.join(',') ?? ''}`
             : '';
         const stateKey = `${focused}|${running}|${iconStyleRunning}|${windowCount}|${focusHighlight}|${window ? window.get_title() : ''}|${appFolderKey}`;
@@ -2313,15 +2313,19 @@ export class TaskbarController {
             }
             this._queueRedisplay();
         });
-        this._appSignals.set(app, id);
+        // The colors a folder takes from its icon follow the member it shows.
+        const iconId = app._simpleTaskbarAppFolder
+            ? app.connect('icon-app-changed', () => this.syncButtonStates(false))
+            : 0;
+        this._appSignals.set(app, [id, iconId].filter(Boolean));
     }
 
     _untrackApp(app) {
-        const id = this._appSignals.get(app);
-        if (!id)
+        const ids = this._appSignals.get(app);
+        if (!ids)
             return;
 
-        app.disconnect(id);
+        ids.forEach(id => app.disconnect(id));
         this._appSignals.delete(app);
         this._appWindows.delete(app);
     }
