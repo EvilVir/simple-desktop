@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {FOLDER_ICON_STYLE_CHOICES} from './folderIconStyles.js';
+import {FOLDER_ICON_POSITION_LIMIT, FOLDER_ICON_STYLE_CHOICES} from './folderIconStyles.js';
 import {FOLDER_FALLBACK} from './interactionActions.js';
 
 export const PINNED_FOLDER_PREFIX = 'simple-taskbar-folder:';
@@ -17,6 +17,14 @@ export function knownFolderStyle(style) {
 // An unknown value reads as no override, like an unknown style.
 export function knownFolderFallback(fallback) {
     return Object.values(FOLDER_FALLBACK).includes(fallback) ? fallback : '';
+}
+
+// The folder's own icon position (optional field iconPosition), or null to
+// follow the style. pinnedFolderIsValid does not check the field, so a value
+// another version wrote, or a bad one, leaves the folder valid.
+export function knownFolderIconPosition(position) {
+    return Number.isInteger(position) && Math.abs(position) <= FOLDER_ICON_POSITION_LIMIT
+        ? position : null;
 }
 
 const APP_FOLDER_POPUP_LAYOUTS = Object.freeze(['grid', 'list']);

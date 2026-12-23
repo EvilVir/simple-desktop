@@ -797,7 +797,7 @@ export class TaskbarAppearanceController {
     _colorSourceApp(item) {
         const app = item._taskbarApp;
         return app._simpleTaskbarAppFolder
-            ? app.getMemberApps()[0] ?? app
+            ? app.iconApp() ?? app
             : app;
     }
 

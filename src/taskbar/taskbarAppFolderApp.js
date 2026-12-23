@@ -5,6 +5,7 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
+import {folderIconMembers, isSingleIconStyle} from '../shared/folderIconStyles.js';
 import {appFolderStyleOverlaps} from '../shared/pinnedItemFormat.js';
 import {TaskbarAppFolderIcon} from './taskbarAppFolderIcon.js';
 
@@ -14,6 +15,8 @@ export const TaskbarAppFolderApp = GObject.registerClass({
     Signals: {
         changed: {},
         'windows-changed': {},
+        // The member iconApp() gives changed.
+        'icon-app-changed': {},
     },
 }, class TaskbarAppFolderApp extends GObject.Object {
     constructor({id, name, iconAppearance, getInterestingWindows}) {
@@ -27,6 +30,7 @@ export const TaskbarAppFolderApp = GObject.registerClass({
         this._icons = new Set();
         this._iconAppearance = iconAppearance;
         this._getInterestingWindows = getInterestingWindows;
+        this._iconApp = null;
     }
 
     get state() {
@@ -34,7 +38,25 @@ export const TaskbarAppFolderApp = GObject.registerClass({
     }
 
     get icon() {
-        return this._apps[0]?.icon ?? null;
+        return this.iconApp()?.icon ?? null;
+    }
+
+    // The member that stands for the folder, whose icon and dominant color
+    // the folder takes: the one a single-icon arrangement shows (its icon
+    // position among the members Hide leaves shown), else the first.
+    iconApp() {
+        const {style, iconPosition, inactiveStyle} = this._iconAppearance;
+        const hidden = isSingleIconStyle(style) && inactiveStyle === 'hide' ? this._inactiveApps() : null;
+        return folderIconMembers(style, iconPosition, this._apps, hidden)[0] ?? null;
+    }
+
+    _syncIconApp() {
+        const app = this.iconApp();
+        if (app === this._iconApp)
+            return;
+
+        this._iconApp = app;
+        this.emit('icon-app-changed');
     }
 
     get_id() {
@@ -112,6 +134,7 @@ export const TaskbarAppFolderApp = GObject.registerClass({
             icon.setApps(apps);
             icon.setInactiveApps(inactive);
         }
+        this._syncIconApp();
     }
 
     refreshActivity() {
@@ -121,6 +144,7 @@ export const TaskbarAppFolderApp = GObject.registerClass({
             icon.setApps(apps);
             icon.setInactiveApps(inactive);
         }
+        this._syncIconApp();
     }
 
     update(name, apps) {
@@ -142,6 +166,7 @@ export const TaskbarAppFolderApp = GObject.registerClass({
         this._icons = null;
         this._getInterestingWindows = null;
         this._apps = [];
+        this._iconApp = null;
     }
 
     _setApps(apps) {

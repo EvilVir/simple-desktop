@@ -4,7 +4,7 @@
 // The option pages of the parts of the "Taskbar app, folder and Start menu
 // buttons" group (see styleOptions.js for the shape of a page).
 
-import {FOLDER_ICON_STYLE_CHOICES} from '../folderIconStyles.js';
+import {FOLDER_ICON_POSITION_LIMIT, FOLDER_ICON_STYLE_CHOICES, isSingleIconStyle} from '../folderIconStyles.js';
 import {MAX_HIGHLIGHT_LENGTH, MAX_HIGHLIGHT_SIZE, MAX_ICON_SIZE, MIN_HIGHLIGHT_SIZE, MIN_ICON_SIZE} from '../panelSizing.js';
 import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
 import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
@@ -97,6 +97,12 @@ export const PAGES = {
             {title: N_('Arrangement'), options: [
                 {key: 'app-folder-icon-style', title: N_('Arrangement'), kind: 'choice',
                     choices: FOLDER_ICON_STYLE_CHOICES},
+                // Zero picks no app: the row steps over it (prefs/folderIconPositionRow.js).
+                {key: 'app-folder-icon-position', title: N_('Icon position'),
+                    subtitle: N_('Which app the icon shows: 1 is the first, 2 the second, -1 the last'),
+                    kind: 'folder-icon-position',
+                    valid: value => Number.isInteger(value) && Math.abs(value) <= FOLDER_ICON_POSITION_LIMIT,
+                    visible: value => isSingleIconStyle(value('app-folder-icon-style'))},
                 {key: 'app-folder-icon-custom-icon', title: N_('Custom icon'), kind: 'folder-icon-image',
                     visible: value => value('app-folder-icon-style') === 'custom',
                     valid: value => typeof value === 'string' && (value === '' || value.startsWith('/'))},

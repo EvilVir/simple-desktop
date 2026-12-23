@@ -45,6 +45,8 @@ run_unit folder_popup_magnify
 run_unit tooltip_follow
 run_unit grid_folder_spin
 run_unit folder_popup_names
+run_unit folder_icon_position
+run_unit folder_icon_color
 run_unit show_desktop_border
 run_unit show_desktop_styled
 run_unit show_desktop_padding

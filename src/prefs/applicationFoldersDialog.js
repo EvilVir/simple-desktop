@@ -7,17 +7,19 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {FOLDER_ICON_STYLE_CHOICES} from '../shared/folderIconStyles.js';
+import {FOLDER_ICON_STYLE_CHOICES, isSingleIconStyle} from '../shared/folderIconStyles.js';
 import {
     decodePinnedFolder,
     encodePinnedFolder,
     knownFolderFallback,
+    knownFolderIconPosition,
     knownFolderLayout,
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
 import {addApplicationFoldersPreview} from './applicationFoldersPreview.js';
 import {addFolderIconChooser} from './folderIconChooser.js';
+import {folderIconPositionRow} from './folderIconPositionRow.js';
 import {addCardGroup, addIcon, expanderRows} from './panelShapeRows.js';
 import {
     APP_ICON_HOVER_ANIMATION,
@@ -50,6 +52,13 @@ function folderStyle(settings, id) {
 function folderIcon(settings, id) {
     const icon = readFolders(settings).find(folder => folder.id === id)?.icon;
     return typeof icon === 'string' ? icon : '';
+}
+
+// The folder's own icon position, or null while it follows the style.
+function folderIconPosition(settings, id) {
+    return knownFolderIconPosition(
+        readFolders(settings).find(folder => folder.id === id)?.iconPosition
+    );
 }
 
 function folderFallback(settings, id) {
@@ -216,6 +225,7 @@ class FolderListGroup {
             addRow: styleRow => row.add_row(styleRow),
         }, connectRowSettings);
         row.add_row(this._createCustomIconRow(folder, connectRowSettings));
+        row.add_row(this._createIconPositionRow(folder, connectRowSettings));
         addComboRow(null, this._settings, {
             key: APP_FOLDERS_KEY,
             title: _('When no apps are running'),
@@ -303,6 +313,47 @@ class FolderListGroup {
         connectRowSettings(this._settings, 'changed::app-folder-icon-style', sync);
         sync();
         return iconRow;
+    }
+
+    // The folder's own icon position, shown while its arrangement shows a
+    // single icon. Until it has one the row shows the position of the style;
+    // the restore button drops the folder's own.
+    _createIconPositionRow(folder, connectRowSettings) {
+        const {row, show} = folderIconPositionRow({
+            title: _('Icon position'),
+            value: folderIconPosition(this._settings, folder.id) ??
+                this._settings.get_int('app-folder-icon-position'),
+            write: position => this._setFolderIconPosition(folder.id, position),
+        });
+        const restore = new Gtk.Button({
+            icon_name: 'edit-undo-symbolic',
+            tooltip_text: _('Use the position of the Folder icons style'),
+            valign: Gtk.Align.CENTER,
+        });
+        restore.add_css_class('flat');
+        restore.update_property([Gtk.AccessibleProperty.LABEL], [restore.tooltip_text]);
+        restore.connect('clicked', () => this._setFolderIconPosition(folder.id, null));
+        row.add_suffix(restore);
+        const sync = () => {
+            const own = folderIconPosition(this._settings, folder.id);
+            show(own ?? this._settings.get_int('app-folder-icon-position'));
+            restore.visible = own !== null;
+            row.subtitle = own === null
+                ? _('Follows the Folder icons style. 1 is the first app, -1 the last')
+                : _('Overrides the Folder icons style. 1 is the first app, -1 the last');
+            const style = folderStyle(this._settings, folder.id) ||
+                this._settings.get_string('app-folder-icon-style');
+            row.visible = isSingleIconStyle(style);
+        };
+        for (const key of [APP_FOLDERS_KEY, 'app-folder-icon-style', 'app-folder-icon-position'])
+            connectRowSettings(this._settings, `changed::${key}`, sync);
+        sync();
+        return row;
+    }
+
+    _setFolderIconPosition(id, position) {
+        updateFolder(this._settings, id, ({iconPosition: _position, ...folder}) =>
+            position === null ? folder : {...folder, iconPosition: position});
     }
 
     _setFolderIcon(id, icon) {
