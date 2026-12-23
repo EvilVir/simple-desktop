@@ -3,20 +3,23 @@
 
 import St from 'gi://St';
 
-import {cssRgba, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {cssRgba, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {thumbnailSurfaceCss} from '../windowSwitching/windowThumbnailStyle.js';
 
-export function itemSurfaceCss(actor, surface) {
+// realBorder draws the border of a fill as a real border too, as without a
+// fill, so an item whose states differ in their fill keeps its size.
+export function itemSurfaceCss(actor, surface, {realBorder = false} = {}) {
     if (!surface)
         return thumbnailSurfaceCss(actor, null);
 
     // Background off clears the theme background and keeps the real border.
     const clear = surface.custom && !surface.gradient && !surface.blur.enabled &&
         Math.max(surface.start[3], surface.end[3]) === 0;
+    const filledBorder = realBorder && surface.custom && !clear && surface.border && !needsGradientPaint(surface);
     const background = clear
         ? thumbnailSurfaceCss(actor, null) + 'background-color: transparent; '
-        : thumbnailSurfaceCss(actor, surface.custom ? surface : null);
-    let border = (!surface.custom || clear) && surface.border
+        : thumbnailSurfaceCss(actor, !surface.custom ? null : filledBorder ? {...surface, borderWidth: 0} : surface);
+    let border = (!surface.custom || clear || filledBorder) && surface.border
         ? `border: ${surface.borderWidth}px solid ${cssRgba(surface.border)}; `
         : '';
     if (clear && !surface.border)

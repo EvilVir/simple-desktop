@@ -1,6 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+// The fields of an effective style (styleInheritance.js:effectiveStyle)
+// that no state of its chain holds: they keep the theme look of the state
+// that draws them (stylePlaces.js:drawnPlaceStyle), unlike a field a style
+// switched off itself.
+export const UNSTYLED = Symbol('unstyled fields');
+const NO_FIELDS = Object.freeze(new Set());
+
+export function unstyledFields(style) {
+    return style?.[UNSTYLED] ?? NO_FIELDS;
+}
+
 // The style groups of a set: what the style editor shows. A group is a kind
 // of object on the desktop; a part is one kind of thing inside it; a state
 // is how that part looks at rest, under the pointer and so on. Each state

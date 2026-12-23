@@ -12,7 +12,7 @@ import {FOLDER_POPUP_CELL_DEFAULTS} from './folderPopupCellStyle.js';
 import {MENU_ITEM_STYLE_DEFAULTS} from './menuItemStyleScopes.js';
 import {PANEL_LOOK_KEYS, touchedKey} from './panelTouchedKeys.js';
 import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementStyleKeyDefaults} from './elementStylePlaces.js';
-import {APP_HIGHLIGHT_ELEMENT_PLACES, ATTENTION_PLACE, STYLE_PLACES} from './stylePlaces.js';
+import {APP_HIGHLIGHT_ELEMENT_PLACES, ATTENTION_PLACE, GRID_ALT_TAB_THEME_BORDER_KEY, STYLE_PLACES} from './stylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {MARGIN_KEYS, PADDING_KEYS} from './stylePadding.js';
 import {ICON_SIZE_KEYS} from './styleIconSize.js';
@@ -641,6 +641,7 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ['folder-menu-highlight-border-width', ['i', 1]],
     ['window-preview-highlight-border-width', ['i', 1]],
     ['grid-alt-tab-highlight-border-width', ['i', 1]],
+    [GRID_ALT_TAB_THEME_BORDER_KEY, ['b', true]],
     ['app-folder-icon-border-width', ['i', 1]],
     ['popup-border-width', ['i', 0]],
     ['app-folder-popup-border-width', ['i', 0]],
