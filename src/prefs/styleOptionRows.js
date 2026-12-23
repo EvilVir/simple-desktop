@@ -11,6 +11,7 @@ import Gdk from 'gi://Gdk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {addFolderIconChooser} from './folderIconChooser.js';
+import {folderIconPositionRow} from './folderIconPositionRow.js';
 import {barOption, barShows, optionKeys} from '../shared/styleOptions.js';
 import {colorButton, comboRow, defaultSliderRow, selectChoice, sliderRow, switchFoldRow} from './styleEditorRows.js';
 import {OPTION_ROW_KINDS as BAR_KINDS} from './styleOptionKinds/bars.js';
@@ -79,6 +80,7 @@ const BUILT_IN_KINDS = {
         show(shown());
         return {row, show};
     },
+    'folder-icon-position': (option, {title, shown, write}) => folderIconPositionRow({title, value: shown(), write}),
     int: (option, {title, shown, write, connectSettings}) => {
         const row = sliderRow(title, shown(), write, connectSettings,
             {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});

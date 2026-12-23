@@ -17,7 +17,7 @@ preferences() {
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/animationPrefs.js
 
-    test "Check the per-folder name rows of the folder card"
+    test "Check the per-folder name and icon position rows and the Icon position option"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/folderPrefs.js
 

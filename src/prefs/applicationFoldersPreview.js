@@ -14,7 +14,7 @@ import {
     hoverAnimationProfile,
 } from '../shared/applicationAnimations.js';
 import {folderHoverTargets} from '../shared/folderHoverAnimation.js';
-import {folderIconContentExtent} from '../shared/folderIconStyles.js';
+import {folderIconContentExtent, folderIconMembers} from '../shared/folderIconStyles.js';
 import {appFolderStyleOverlaps} from '../shared/pinnedItemFormat.js';
 import {POPUP_SPACING_KEYS, popupLength} from '../shared/popupSpacing.js';
 import {taskbarIconButtonWidth} from '../shared/panelSizing.js';
@@ -154,7 +154,8 @@ function drawFolderIcon(cr, settings, tile, members, lookupIcon, accent) {
         apps = apps.filter(({running}) => running);
     if (settings.get_boolean('app-folder-icon-reorder') && overlaps)
         apps.sort((first, second) => Number(second.running) - Number(first.running));
-    const shown = apps.slice(0, layout.maxApps);
+    const shown = folderIconMembers(style, settings.get_int('app-folder-icon-position'), apps)
+        .slice(0, layout.maxApps);
     const extent = folderIconContentExtent(settings.get_int('app-folder-icon-padding'));
     const slots = fitSlots(layout.slots(shown.length), extent);
     const cutout = overlaps && settings.get_boolean('app-folder-icon-cutout')
@@ -377,7 +378,8 @@ export function addApplicationFoldersPreview(page, settings, connectSettings, {d
         ...barShapeKeys(dock),
         'icon-size', 'icon-spacing', 'icon-edge-padding', 'panel-height', 'panel-height-follow-icon-size',
         'dock-panel-height', 'dock-panel-height-follow-icon-size', 'dock-highlight-edge-gap', 'taskbar-highlight-edge-gap',
-        'app-folder-icon-style', 'app-folder-icon-padding', 'app-folder-icon-cutout', 'app-folder-icon-cutout-width',
+        'app-folder-icon-style', 'app-folder-icon-position', 'app-folder-icon-padding',
+        'app-folder-icon-cutout', 'app-folder-icon-cutout-width',
         'app-folder-icon-inactive-style', 'app-folder-icon-inactive-opacity', 'app-folder-icon-reorder',
         'app-folder-keep-icon-highlight', 'app-folder-popup-layout', 'app-folder-popup-columns',
         'app-folder-popup-icon-size', 'app-folder-popup-gap', POPUP_SPACING_KEYS.folderPopup.padding,

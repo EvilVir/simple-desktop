@@ -2286,6 +2286,12 @@
       <default>''</default>
       <summary>Default image file for the custom application folder icon</summary>
     </key>
+    <key name="app-folder-icon-position" type="i">
+      <range min="-99" max="99"/>
+      <default>1</default>
+      <summary>Which application a single-icon folder arrangement shows</summary>
+      <description>1 is the first application, 2 the second, -1 the last and -2 the one before it; 0 counts as 1, and a number past either end shows the nearest application</description>
+    </key>
     <key name="app-folder-icon-hover-motion" type="s">
       <choices>
         <choice value="none"/>

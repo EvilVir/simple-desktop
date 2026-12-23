@@ -8,6 +8,7 @@ import Cairo from 'cairo';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {folderIconMembers} from '../shared/folderIconStyles.js';
 import {drawRunningIndicatorMarks} from '../shared/runningIndicatorSettings.js';
 import {
     ALT_TAB_CLOSE_BUTTON_KEYS,
@@ -850,6 +851,8 @@ const PAINTERS = {
         paintElement(cr, rect, look);
         const icon = centeredIcon(rect, look);
         const arrangement = preview._option('appButtons', 'folderIcons', 'normal', 'app-folder-icon-style');
+        const position = preview._option('appButtons', 'folderIcons', 'normal', 'app-folder-icon-position');
+        const members = folderIconMembers(arrangement, position, APPS.slice(1, 5));
         roundedRectangle(cr, icon.x, icon.y, icon.size, icon.size, icon.size * 0.22);
         cr.setSourceRGBA(...look.text.slice(0, 3), 0.12);
         cr.fill();
@@ -858,7 +861,7 @@ const PAINTERS = {
             cr.save();
             cr.translate(slot.x + slot.size / 2, slot.y + slot.size / 2);
             cr.rotate(angle);
-            paintPreviewIcon(cr, preview._icon(cr, APPS[index + 1], slot.size),
+            paintPreviewIcon(cr, preview._icon(cr, members[index], slot.size),
                 {x: -slot.size / 2, y: -slot.size / 2, size: slot.size});
             cr.restore();
         });

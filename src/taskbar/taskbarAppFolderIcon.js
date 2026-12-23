@@ -12,7 +12,7 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
-import {folderIconContentExtent} from '../shared/folderIconStyles.js';
+import {folderIconContentExtent, folderIconMembers} from '../shared/folderIconStyles.js';
 import {readGradient} from '../shared/gradientAngle.js';
 import {syncLayerShadow} from '../shared/styleEffectPaint.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
@@ -25,6 +25,7 @@ import {fanSlotsAt, folderIconLayouts} from '../shared/taskbarAppFolderLayouts.j
 export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
     'app-folder-icon-style',
     'app-folder-icon-custom-icon',
+    'app-folder-icon-position',
     'app-folder-icon-hover-motion',
     'app-folder-icon-padding',
     'app-folder-icon-cutout',
@@ -482,6 +483,7 @@ export function appFolderIconAppearance(settings, light) {
         } : null,
         style: settings.get_string('app-folder-icon-style'),
         customIcon: settings.get_string('app-folder-icon-custom-icon'),
+        iconPosition: settings.get_int('app-folder-icon-position'),
         hoverMotion: settings.get_string('app-folder-icon-hover-motion'),
         padding: settings.get_int('app-folder-icon-padding'),
         cutout: settings.get_boolean('app-folder-icon-cutout'),
@@ -517,6 +519,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._iconSize = iconSize;
         this._appearance = appearance;
         this._apps = [];
+        this._drawnApps = [];
         this._inactive = new Set();
         this._slots = [];
         this._icons = [];
@@ -597,6 +600,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         const motionChanged = appearance.hoverMotion !== this._appearance.hoverMotion;
         const layoutChanged = styleChanged || motionChanged ||
             appearance.customIcon !== this._appearance.customIcon ||
+            appearance.iconPosition !== this._appearance.iconPosition ||
             appearance.padding !== this._appearance.padding ||
             appearance.cutout !== this._appearance.cutout ||
             (appearance.cutout && appearance.cutoutWidth !== this._appearance.cutoutWidth);
@@ -605,7 +609,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             appearance.inactiveOpacity !== this._appearance.inactiveOpacity;
         this._appearance = appearance;
         this._syncStyle();
-        if (layoutChanged)
+        if (layoutChanged || this._drawnAppsChanged())
             this._rebuild();
         else if (marksChanged)
             this._applyMarks();
@@ -640,14 +644,31 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             return;
 
         this._inactive = new Set(apps);
-        this._applyMarks();
+        if (this._drawnAppsChanged())
+            this._rebuild();
+        else
+            this._applyMarks();
+    }
+
+    // The members the arrangement draws; slot.app indexes them. With Hide a
+    // single-icon arrangement picks among the members still shown.
+    _appsToDraw() {
+        const {style, iconPosition, inactiveStyle} = this._appearance;
+        return folderIconMembers(style, iconPosition, this._apps,
+            inactiveStyle === 'hide' ? this._inactive : null);
+    }
+
+    _drawnAppsChanged() {
+        const apps = this._appsToDraw();
+        return apps.length !== this._drawnApps.length ||
+            apps.some((app, index) => app !== this._drawnApps[index]);
     }
 
     // The mode of an inactive slot, or null for a slot that keeps its normal look.
     _slotMark(index) {
         const style = this._appearance.inactiveStyle;
         if (style === 'none' || this._slots.length < 2 ||
-            !this._inactive.has(this._apps[this._slots[index].app]))
+            !this._inactive.has(this._drawnApps[this._slots[index].app]))
             return null;
 
         return style;
@@ -809,17 +830,18 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         St.TextureCache.get_default().disconnectObject(this);
         const layout = this._layout();
         const customGicon = this._customGicon();
-        const count = customGicon ? 1 : Math.min(this._apps.length, layout.maxApps);
+        this._drawnApps = this._appsToDraw();
+        const count = customGicon ? 1 : Math.min(this._drawnApps.length, layout.maxApps);
         const masks = customGicon || this._appearance.style === 'split'
             ? Array(count).fill(FULL_MASK)
-            : this._apps.slice(0, count).map(app => this._appMask(app));
+            : this._drawnApps.slice(0, count).map(app => this._appMask(app));
         this._slotMasks = masks;
         this._layoutSize = this._tileSize || this._iconSize;
         this._slots = this._computeSlots(layout, count, masks);
         for (const iconSlot of this._slots) {
             const icon = customGicon
                 ? new St.Icon({gicon: customGicon, icon_size: this._slotIconSize(iconSlot)})
-                : this._apps[iconSlot.app].create_icon_texture(
+                : this._drawnApps[iconSlot.app].create_icon_texture(
                     this._slotIconSize(iconSlot)
                 );
             if (iconSlot.rotationZ) {
@@ -1132,7 +1154,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
             return cached;
 
         this._iconTheme ??= new St.IconTheme();
-        const gicon = this._apps[this._slots[index].app].get_icon();
+        const gicon = this._drawnApps[this._slots[index].app].get_icon();
         let pixbuf = gicon instanceof Gio.BytesIcon
             ? loadBytesPixbuf(gicon, size)
             : null;

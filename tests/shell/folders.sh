@@ -67,3 +67,15 @@ folder_popup_names() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+folder_icon_position() {
+    # Single icon and Single icon with counter show the member their icon
+    # position picks (1 the first, -1 the last), from the style or the
+    # folder's own field, among the members Hide leaves shown, on the
+    # taskbar and the Dock.
+    test "Check which app a single-icon folder shows for each icon position"
+    toggle EnableExtension 1
+    check_async "$(js folder_icon_position_1)" 120
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

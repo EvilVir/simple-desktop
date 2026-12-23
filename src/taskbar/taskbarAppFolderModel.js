@@ -9,6 +9,7 @@ import {
     decodePinnedFolder,
     encodePinnedFolder,
     folderPopupShows,
+    knownFolderIconPosition,
     knownFolderStyle,
     pinnedFolderIsValid,
 } from '../shared/pinnedItemFormat.js';
@@ -427,7 +428,8 @@ export class TaskbarAppFolderModel extends EventEmitter {
         const appearance = this._getIconAppearance();
         const style = knownFolderStyle(folder.style);
         const customIcon = folder.icon || appearance.customIcon;
-        return {...appearance, ...style ? {style} : {}, customIcon};
+        const iconPosition = knownFolderIconPosition(folder.iconPosition) ?? appearance.iconPosition;
+        return {...appearance, ...style ? {style} : {}, customIcon, iconPosition};
     }
 
     refreshActivity() {
