@@ -5,6 +5,7 @@ import Adw from 'gi://Adw';
 import Cairo from 'cairo';
 import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
+import {wrappingGrid} from './wrappingGrid.js';
 
 export const WHITE = [1, 1, 1];
 export const BLACK = [0, 0, 0];
@@ -298,11 +299,8 @@ export function drawMacosDockMode(cr, width, height, palette) {
 
 export function addChoiceCards(group, {choices, columns, onSelected, connectSettings, createPainters = null}) {
     const styleManager = Adw.StyleManager.get_default();
-    const container = new Gtk.Grid({
-        column_spacing: CARD_SPACING,
-        row_spacing: CARD_SPACING,
-        column_homogeneous: true,
-    });
+    // Fewer columns where the window is too narrow for them.
+    const buttons = [];
     const cards = new Map();
     let firstButton = null;
     let syncing = false;
@@ -315,7 +313,7 @@ export function addChoiceCards(group, {choices, columns, onSelected, connectSett
             area.queue_draw();
         }
     };
-    for (const [index, {value, label, draw, tooltip = null}] of choices.entries()) {
+    for (const {value, label, draw, tooltip = null} of choices) {
         const area = new Gtk.DrawingArea({
             content_width: CARD_MIN_WIDTH,
             content_height: CARD_HEIGHT,
@@ -360,9 +358,9 @@ export function addChoiceCards(group, {choices, columns, onSelected, connectSett
                 onSelected(value);
         });
         cards.set(value, {button, area, label: labelWidget});
-        container.attach(button, index % columns, Math.floor(index / columns), 1, 1);
+        buttons.push(button);
     }
-    group.add(container);
+    group.add(wrappingGrid(buttons, {columns, spacing: CARD_SPACING}));
     syncSelection();
 
     const redraw = () => {

@@ -11,6 +11,8 @@ import Gtk from 'gi://Gtk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {createSliderRow} from './sliderRow.js';
+import {WrappingToggleGroup} from './wrappingChoices.js';
+import {wrapChoiceValue} from './wrappingLabels.js';
 
 const N_ = text => text;
 
@@ -45,6 +47,7 @@ export function comboRow(title, choices, selected, onSelected, subtitle = '') {
         subtitle,
         model: Gtk.StringList.new(choices.map(([, label]) => _(label))),
     });
+    wrapChoiceValue(row);
     row.selected = Math.max(choices.findIndex(([value]) => value === selected), 0);
     row.connect('notify::selected', () => onSelected(choices[row.selected][0]));
     return row;
@@ -114,11 +117,9 @@ export function revertSlider(revert, row, current, original) {
 
 // A row of linked toggles; calls onSelected with the name of the active one.
 export function toggleGroup(choices, active, onSelected) {
-    // Each toggle is as wide as its label, so long rows of parts still fit.
-    const group = new Adw.ToggleGroup({halign: Gtk.Align.CENTER, homogeneous: false});
-    for (const [name, label] of choices)
-        group.add(new Adw.Toggle({name, label}));
-    group.active_name = active;
+    // Each label in full: the choices wrap onto more rows when they do
+    // not fit side by side.
+    const group = new WrappingToggleGroup(choices, active);
     group.connect('notify::active-name', () => {
         if (group.active_name)
             onSelected(group.active_name);

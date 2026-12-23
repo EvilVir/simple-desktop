@@ -5,6 +5,7 @@
 // the editor of the style in use.
 
 import Adw from 'gi://Adw';
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -47,6 +48,8 @@ import {
 import {effectiveStyle, parentState, parentStyleId} from '../shared/styleInheritance.js';
 import {readLibrary} from './styleNames.js';
 import {GroupPreview} from './styleGroupPreview.js';
+import {SettingsSignalTracker} from './settingsSignalTracker.js';
+import {wrapCutLabels, wrappingHeaderBar} from './wrappingLabels.js';
 import {rowGroups, toggleGroup} from './styleEditorRows.js';
 import {addStyleSections, separateList} from './styleSectionRows.js';
 
@@ -56,30 +59,118 @@ export function writeLibrary(settings, library) {
     settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
 }
 
+// Widgets that a second dispose, when GTK frees them, breaks (Gtk-CRITICAL,
+// or a crash for Adw.ToggleGroup), and controls inside which the pages add
+// nothing: they are left to be freed with their parent.
+const KEEP_UNDISPOSED = [Adw.ComboRow, Adw.ToggleGroup, Gtk.Scrollbar, Gtk.Range, Gtk.SpinButton,
+    Gtk.Text, Gtk.Entry, Gtk.Label, Gtk.Image];
+
+// Disposes a widget, then the widgets it let go, so no widget is held by a
+// handler of a widget inside it. Disposing keeps the event controllers,
+// whose handlers often hold their widget, so they go first.
+function disposeTree(widget) {
+    // A native other than a popover of the page is GTK's (the tooltip
+    // window, shown on a widget under the pointer).
+    if (widget instanceof Gtk.Native && !(widget instanceof Gtk.Popover))
+        return;
+    const controllers = widget.observe_controllers();
+    for (const controller of [...Array(controllers.get_n_items()).keys()].map(i => controllers.get_item(i)))
+        widget.remove_controller(controller);
+    if (KEEP_UNDISPOSED.some(type => widget instanceof type)) {
+        if (widget instanceof Adw.ActionRow)
+            disposeRowEnds(widget);
+        return;
+    }
+    const children = [];
+    for (let child = widget.get_first_child(); child; child = child.get_next_sibling())
+        children.push(child);
+    widget.run_dispose();
+    for (const child of children) {
+        if (!child.get_parent())
+            disposeTree(child);
+    }
+}
+
+// Takes out and disposes the widgets a page put at the start or the end of
+// a row left undisposed (the revert button of an Adw.ComboRow).
+function disposeRowEnds(row) {
+    const ends = [];
+    const visit = widget => {
+        for (let child = widget.get_first_child(); child; child = child.get_next_sibling()) {
+            if (child.has_css_class('prefixes') || child.has_css_class('suffixes')) {
+                for (let end = child.get_first_child(); end; end = end.get_next_sibling())
+                    ends.push(end);
+            } else {
+                visit(child);
+            }
+        }
+    };
+    visit(row);
+    for (const end of ends) {
+        row.remove(end);
+        disposeTree(end);
+    }
+}
+
+// Disposes a widget the page took out, once the handler that took it out
+// (maybe one of its own) has returned.
+export function disposeLater(widget) {
+    GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        if (!widget.get_parent())
+            disposeTree(widget);
+        return GLib.SOURCE_REMOVE;
+    });
+}
+
+// A closed page whose rows have handlers that hold the page, or the
+// widgets around the rows, makes cycles GJS cannot free, and each widget
+// it keeps holds weak references GLib counts per object (a few hundred
+// pages abort with "Too many GWeakRef registered"). Once the navigation
+// view has let the page go, disposing its widgets breaks the cycles
+// (tests/stylePagesFreed.js).
+function disposeWhenRemoved(page) {
+    const dispose = () => GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        if (!page.get_parent())
+            disposeTree(page);
+        return GLib.SOURCE_REMOVE;
+    });
+    if (!page.get_parent()) {
+        dispose();
+        return;
+    }
+    const unrealizeId = page.connect('unrealize', () => {
+        page.disconnect(unrealizeId);
+        dispose();
+    });
+}
+
 // Runs cleanup once, when a page leaves the stack of the style pages or is
-// destroyed.
+// destroyed; a page that left the stack is then disposed.
 export function whenGone(window, page, cleanup) {
     const navigation = window._stylesNavigation;
     let poppedId = 0;
-    const done = () => {
+    const done = popped => {
         if (!poppedId)
             return;
         navigation.disconnect(poppedId);
         poppedId = 0;
         cleanup();
+        if (popped)
+            disposeWhenRemoved(page);
     };
     poppedId = navigation.connect('popped', (_navigation, popped) => {
         if (popped === page)
-            done();
+            done(true);
     });
-    page.connect('destroy', done);
+    page.connect('destroy', () => done(false));
 }
 
 export function navigationPage(title, page) {
     const toolbar = new Adw.ToolbarView({content: page});
+    const navigation = new Adw.NavigationPage({title, child: toolbar});
     // The window header above already has the close button.
-    toolbar.add_top_bar(new Adw.HeaderBar({show_end_title_buttons: false}));
-    return new Adw.NavigationPage({title, child: toolbar});
+    toolbar.add_top_bar(wrappingHeaderBar(navigation, {show_end_title_buttons: false}));
+    return navigation;
 }
 
 // The corners each part has without a style: those of its highlight
@@ -242,10 +333,12 @@ function sectionList(title = null) {
 // page that leads a state (page.lead) shows first while that state is
 // edited.
 export class GroupPage {
-    constructor({window, settings, connectSettings, setRef, group}) {
+    constructor({window, settings, setRef, group}) {
         this._stylesNavigation = window._stylesNavigation;
         this._settings = settings;
-        this._connectSettings = connectSettings;
+        // The handlers of the rows of the state shown: they go with the
+        // rows, so the rows of a state left and a closed page are freed.
+        this._rowSignals = null;
         this._setRef = setRef;
         this._group = group;
         this._part = group.parts[0];
@@ -300,6 +393,8 @@ export class GroupPage {
             floatIds.forEach(handler => settings.disconnect(handler));
             settings.disconnect(modeId);
             this._flush();
+            this._rowSignals?.destroy();
+            this._rowSignals = null;
             this._preview.destroy();
         });
     }
@@ -344,8 +439,10 @@ export class GroupPage {
     }
 
     _showStates() {
-        if (this._stateSwitcher)
+        if (this._stateSwitcher) {
             this._box.remove(this._stateSwitcher);
+            disposeLater(this._stateSwitcher);
+        }
         const states = partStates(this._part);
         this._stateSwitcher = toggleGroup(states.map(state => [state, _(stateTitle(this._part, state))]), this._state,
             state => {
@@ -500,7 +597,7 @@ export class GroupPage {
             setValue: key => this._value(key),
             ownsKey: key => optionStyleId(key) === id,
             writeOption,
-            connectSettings: this._connectSettings,
+            connectSettings: (object, signal, callback) => this._rowSignals.connect(object, signal, callback),
             style: this._style(id),
             // A state that inherits goes back to the fields it inherits.
             original: this._withInherited(id, originalStyle(this._setRef, id) ?? newStateStyle(id)),
@@ -593,9 +690,13 @@ export class GroupPage {
         // Rows built below can write a value at once (a clamped option).
         this._reset = null;
         this._preview.redraw();
-        for (const group of this._groups)
+        for (const group of this._groups) {
             this._page.remove(group);
+            disposeLater(group);
+        }
         this._groups = [];
+        this._rowSignals?.destroy();
+        this._rowSignals = new SettingsSignalTracker();
         const add = group => {
             this._page.add(group);
             this._groups.push(group);
@@ -706,6 +807,8 @@ export class GroupPage {
             this._showStyle();
         });
         this._reset.add(button);
+        for (const group of this._groups)
+            wrapCutLabels(group);
         this._onEdit();
     }
 

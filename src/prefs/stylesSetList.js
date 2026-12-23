@@ -8,7 +8,6 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
-import Pango from 'gi://Pango';
 
 import {
     gettext as _,
@@ -41,11 +40,14 @@ import {
     restoreOriginalSet,
 } from '../shared/styleSetState.js';
 import {GROUP_STYLES, STYLE_GROUPS, groupShown} from '../shared/styleGroups.js';
+import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {readLibrary, setName} from './styleNames.js';
 import {delayedSave, iconButton, separateList} from './styleSectionRows.js';
+import {wrapCutLabels} from './wrappingLabels.js';
 import {
     GroupPage,
     currentBar,
+    disposeLater,
     navigationPage,
     whenGone,
     writeLibrary,
@@ -141,11 +143,13 @@ function confirm(window, {heading, body, response, destructive = true}, onConfir
 
 // The page of one set: its actions and its style groups.
 class SetPage {
-    constructor({window, settings, connectSettings, setRef}) {
+    constructor({window, settings, setRef}) {
         this._window = window;
         this._settings = settings;
-        this._connectSettings = connectSettings;
         this._setRef = setRef;
+        // The handlers of the rows of the last rebuild: they go with the
+        // rows, so a closed page is freed.
+        this._rowSignals = null;
         this._page = new Adw.PreferencesPage();
         this._groups = [];
         this._editors = [];
@@ -165,6 +169,8 @@ class SetPage {
             this._flushEdits();
             settings.disconnect(this._changedId);
             settings.disconnect(this._assignmentsId);
+            this._rowSignals?.destroy();
+            this._rowSignals = null;
         });
     }
 
@@ -208,9 +214,13 @@ class SetPage {
                 navigation.pop_to_page(previous);
             return;
         }
-        for (const group of this._groups)
+        for (const group of this._groups) {
             this._page.remove(group);
+            disposeLater(group);
+        }
         this._groups = [];
+        this._rowSignals?.destroy();
+        this._rowSignals = new SettingsSignalTracker();
         this.navigation.title = setName(set, this._builtin);
         if (!this._builtin)
             this._addGroup(this._nameGroup(set));
@@ -220,6 +230,7 @@ class SetPage {
     }
 
     _addGroup(group) {
+        wrapCutLabels(group);
         this._page.add(group);
         this._groups.push(group);
     }
@@ -326,7 +337,7 @@ class SetPage {
             _('%s Copy').replace('%s', setName(set, this._builtin)));
         writeLibrary(this._settings, result.library);
         popPage(this._window);
-        openSetPage(this._window, this._settings, this._connectSettings, result.ref);
+        openSetPage(this._window, this._settings, result.ref);
     }
 
     _delete() {
@@ -377,7 +388,6 @@ class SetPage {
                 const page = new GroupPage({
                     window: this._window,
                     settings: this._settings,
-                    connectSettings: this._connectSettings,
                     setRef: this._setRef,
                     group: styleGroup,
                 });
@@ -388,13 +398,13 @@ class SetPage {
                 barRows.push([row, styleGroup]);
         }
         syncBarRows();
-        this._connectSettings(this._settings, 'changed::dock-mode', syncBarRows);
+        this._rowSignals.connect(this._settings, 'changed::dock-mode', syncBarRows);
         return group;
     }
 }
 
-function openSetPage(window, settings, connectSettings, setRef) {
-    const page = new SetPage({window, settings, connectSettings, setRef});
+function openSetPage(window, settings, setRef) {
+    const page = new SetPage({window, settings, setRef});
     pushPage(window, page.navigation);
 }
 
@@ -434,7 +444,7 @@ export function createSetsGroup(window, settings, connectSettings) {
     header.append(textButton(_('New Set'), () => {
         const result = addSet(readLibrary(settings), newSet(_('New Style Set')));
         writeLibrary(settings, result.library);
-        openSetPage(window, settings, connectSettings, result.ref);
+        openSetPage(window, settings, result.ref);
     }, ['flat']));
     group.set_header_suffix(header);
 
@@ -457,7 +467,6 @@ export function createSetsGroup(window, settings, connectSettings) {
             });
             // The constructor can set the title before disabling markup.
             row.title = setName(entry.set, entry.builtin);
-            row.title_lines = 1;
             // The mark keeps its room on every row so the names line up.
             const mark = inUseIcon();
             mark.opacity = inUse ? 1 : 0;
@@ -476,10 +485,9 @@ export function createSetsGroup(window, settings, connectSettings) {
                         .replace('%d', entry.set.order.length)
                     : '',
                 css_classes: ['dim-label'],
-                ellipsize: Pango.EllipsizeMode.END,
             }));
             row.add_suffix(new Gtk.Image({icon_name: 'go-next-symbolic'}));
-            row.connect('activated', () => openSetPage(window, settings, connectSettings, entry.ref));
+            row.connect('activated', () => openSetPage(window, settings, entry.ref));
             list.append(row);
             return row;
         });

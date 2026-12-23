@@ -11,8 +11,9 @@ import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
 import {startButtonInDock, startButtonPlaced} from '../shared/startButtonLocation.js';
 import {BAR_PREVIEW_BACKDROP, usesLightAppearance} from './barAppearancePreview.js';
 import {fillRoundedRectangle, roundedRectangle, setColor} from './choiceCards.js';
-import {PREVIEW_SELECTED, addFeaturePreview, createAppIconPainter, createPreviewArea, drawPreviewFolder, drawPreviewText} from './featurePreview.js';
+import {PREVIEW_SELECTED, addFeaturePreview, createAppIconPainter, createPreviewArea, drawPreviewFolder, drawPreviewText, previewTextWidth} from './featurePreview.js';
 import {newSettings} from '../shared/settingsRegistry.js';
+import {wrappingGrid} from './wrappingGrid.js';
 
 const DARK = {menu: [0.16, 0.16, 0.18], surface: [0.24, 0.24, 0.27], line: [0.36, 0.36, 0.39], text: [1, 1, 1]};
 const LIGHT = {menu: [0.95, 0.95, 0.97], surface: [0.86, 0.86, 0.89], line: [0.7, 0.7, 0.73], text: [0, 0, 0]};
@@ -37,8 +38,10 @@ function drawPinned(cr, area, colors, settings, icons) {
     const indicators = settings.get_boolean('start-menu-running-indicators');
     const recommended = settings.get_boolean('start-menu-recommended-apps');
     drawPreviewText(cr, _('Pinned'), area.x, area.y + 6, {color: colors.text, bold: true, size: 7});
-    fillRoundedRectangle(cr, area.x + area.width - 42, area.y, 42, 12, 6, colors.surface);
-    drawPreviewText(cr, _('All apps'), area.x + area.width - 38, area.y + 6, {color: colors.text, size: 6});
+    // The All apps button as wide as its name.
+    const allApps = Math.max(42, previewTextWidth(cr, _('All apps'), {size: 6}) + 8);
+    fillRoundedRectangle(cr, area.x + area.width - allApps, area.y, allApps, 12, 6, colors.surface);
+    drawPreviewText(cr, _('All apps'), area.x + area.width - allApps + 4, area.y + 6, {color: colors.text, size: 6});
     const cell = area.width / PINNED_COLUMNS;
     const rowHeight = showTitles ? 30 : 24;
     const icon = 13;
@@ -306,10 +309,8 @@ export function addStartMenuFeatureTiles(page, settings, connectSettings) {
         size: SPOTLIGHT_SIZE,
         paint: (cr, box, icons) => drawSpotlight(cr, box, previewColors(settings, desktopSettings), settings, icons),
     });
-    const row = new Gtk.Box({spacing: 12, homogeneous: true});
-    row.append(eleven.tile);
-    row.append(spotlight.tile);
-    page.addGroup({}).add(row);
+    // One above the other where the window is too narrow for both.
+    page.addGroup({}).add(wrappingGrid([eleven.tile, spotlight.tile], {spacing: 12}));
     return {
         elevenTile: eleven.tile,
         elevenSwitch: eleven.featureSwitch,

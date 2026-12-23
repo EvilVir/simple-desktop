@@ -5,13 +5,13 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk';
-import Pango from 'gi://Pango';
 
 import {
     gettext as _,
 } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {bundledStartIconFile, isDistroIconFilename} from '../shared/startIcons.js';
+import {wrappingLabel} from './wrappingLabels.js';
 
 const DISTRO_NAMES = Object.freeze({
     arch: 'Arch Linux',
@@ -268,10 +268,11 @@ class StartIconChooserDialog extends Adw.Window {
                 }),
                 pixel_size: 40,
             });
-        const label = new Gtk.Label({
+        // The whole name, wrapped by word, then by character.
+        const label = wrappingLabel({
             label: entry.displayName,
-            ellipsize: Pango.EllipsizeMode.END,
             max_width_chars: 12,
+            justify: Gtk.Justification.CENTER,
             xalign: 0.5,
         });
         const box = new Gtk.Box({

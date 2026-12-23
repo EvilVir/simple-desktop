@@ -21,6 +21,7 @@ import {
     highlightEffect,
 } from '../shared/highlightEffects/index.js';
 import {appendSuffixes, colorButton, comboRow, selectChoice, sliderRow} from './styleEditorRows.js';
+import {wrapChoiceValue} from './wrappingLabels.js';
 
 const idOf = value => value?.id ?? NO_HIGHLIGHT_EFFECT;
 
@@ -67,6 +68,7 @@ export function surfaceEffectRow(style, {connectSettings, queueSave, revert}) {
         valign: Gtk.Align.CENTER,
     });
     dropDown.update_property([Gtk.AccessibleProperty.LABEL], [title]);
+    wrapChoiceValue(dropDown);
     appendSuffixes(row, dropDown);
     let optionRows = [];
     let syncing = false;

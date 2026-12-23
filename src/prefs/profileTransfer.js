@@ -15,6 +15,7 @@ import {pinnedFolderIsValid, pinnedItemIsValid} from '../shared/pinnedItemFormat
 import {STYLE_APP_BUTTON_SAMPLE_KEY} from '../shared/styles.js';
 import {withThemedImportValues} from '../shared/themedKeys.js';
 import {SETTINGS_BATCH_SIZE} from './preferencesDialogs.js';
+import {wrappingGrid} from './wrappingGrid.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
 Gio._promisify(
@@ -196,8 +197,8 @@ export function addProfileTransferGroup(
         label: _('Import…'),
         valign: Gtk.Align.CENTER,
     });
-    row.add_suffix(exportButton);
-    row.add_suffix(importButton);
+    // One above the other where the window is too narrow for both.
+    row.add_suffix(wrappingGrid([exportButton, importButton], {spacing: 6, fill: false, valign: Gtk.Align.CENTER}));
     group.add(row);
 
     const cancellable = new Gio.Cancellable();

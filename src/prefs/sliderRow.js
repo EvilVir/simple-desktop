@@ -9,6 +9,8 @@ import Gtk from 'gi://Gtk';
 import {rgb, roundedRectangle, roundedSegment, setColor} from './choiceCards.js';
 
 const SLIDER_WIDTH = 160;
+// The narrowest a slider gets where the window is too narrow for the row.
+const SLIDER_MIN_WIDTH = 64;
 const SLIDER_HEIGHT = 38;
 const TRACK_PADDING = 6;
 const TRACK_HEIGHT = 12;
@@ -36,9 +38,18 @@ function doubleValue(value) {
 const SliderArea = GObject.registerClass({
     Implements: [Gtk.AccessibleRange],
 }, class SliderArea extends Gtk.DrawingArea {
-    constructor({setCurrentValue, ...params}) {
+    constructor({setCurrentValue, width, ...params}) {
         super(params);
         this._setCurrentValue = setCurrentValue;
+        this._width = width;
+    }
+
+    // As wide as asked for while the row has room, narrower before the
+    // row overflows the window.
+    vfunc_measure(orientation, forSize) {
+        if (orientation === Gtk.Orientation.HORIZONTAL)
+            return [Math.min(SLIDER_MIN_WIDTH, this._width), this._width, -1, -1];
+        return super.vfunc_measure(orientation, forSize);
     }
 
     vfunc_set_current_value(value) {
@@ -80,7 +91,7 @@ class SliderRow extends Adw.ActionRow {
 
         this._area = new SliderArea({
             setCurrentValue: value => this._adjustment.set_value(this._snap(value)),
-            content_width: width,
+            width,
             content_height: SLIDER_HEIGHT,
             valign: Gtk.Align.CENTER,
             focusable: true,

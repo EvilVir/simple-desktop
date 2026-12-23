@@ -40,6 +40,7 @@ import {
     accentColor,
     cairoColor,
     insetRect,
+    labelSize,
     paintElement,
     paintIconShadow,
     paintLabel,
@@ -190,7 +191,8 @@ const SCENES = {
             const screen = screens[index];
             const {padding, margin} = ctx.shape(ctx.group, 'bar', state);
             const icons = index ? 2 : 4;
-            const barHeight = ICON + 10 + vertical(padding);
+            const clock = dock ? null : ctx.text('10:24', [ctx.group, 'bar', state], {bold: true});
+            const barHeight = Math.max(ICON + 10, clock?.height ?? 0) + vertical(padding);
             const bottom = Math.min(margin.bottom, screen.height - barHeight);
             const y = screen.y + screen.height - bottom - barHeight;
             const width = fits
@@ -201,7 +203,7 @@ const SCENES = {
             elements.push(element('screen', null, null, screen));
             if (state === 'touched')
                 elements.push(element('window', null, null, box(screen.x + 14, screen.y + 10, screen.width - 28, bar.y - screen.y - 10)));
-            elements.push(element('bar', 'bar', state, bar, {icons, clock: !dock}));
+            elements.push(element('bar', 'bar', state, bar, {icons, clockWidth: clock && Math.max(44, clock.width)}));
         });
         return elements;
     },
@@ -241,9 +243,13 @@ const SCENES = {
     otherButtons(width, height, ctx) {
         const items = [['tray', 'normal', 44], ['clock', 'hover', 46], ['system', 'pressed', 44], ['menu', 'active', 60],
             ['system', 'open', 44]];
-        const sizes = items.map(([, state, contentWidth]) => {
+        const sizes = items.map(([content, state, contentWidth]) => {
             const {padding} = ctx.shape('otherButtons', 'buttons', state);
-            return {width: contentWidth + horizontal(padding), height: 18 + vertical(padding)};
+            const text = content === 'clock' ? ctx.text('10:24', ['otherButtons', 'buttons', state], {bold: true})
+                : content === 'menu' ? ctx.text(_('Applications'), ['otherButtons', 'buttons', state])
+                    : {width: 0, height: 0};
+            return {width: Math.max(contentWidth, text.width) + horizontal(padding),
+                height: Math.max(18, text.height) + vertical(padding)};
         });
         const app = appButtonSize(ctx, 'normal');
         // The Show desktop button ends the bar, in the state being edited.
@@ -252,8 +258,11 @@ const SCENES = {
         const buttons = items.map(([content, state], index) =>
             element('button', 'buttons', state, rects[index + 2], {content}));
         const anchor = rects[5];
-        const menu = element('menu', null, null, box(anchor.x + anchor.width - 120, INSET, 120, bar.rect.y - INSET - 8),
-            {look: MENU_LOOK, items: [_('Documents'), _('Music'), _('Pictures')]});
+        const menuItems = [_('Documents'), _('Music'), _('Pictures')];
+        const menuWidth = Math.max(120, ...menuItems.map(text => ctx.text(text, MENU_LOOK).width + 20 +
+            horizontal(ctx.shape(...MENU_LOOK).padding)));
+        const menu = element('menu', null, null, box(Math.max(INSET, anchor.x + anchor.width - menuWidth), INSET, menuWidth,
+            bar.rect.y - INSET - 8), {look: MENU_LOOK, items: menuItems});
         const showDesktop = rects.at(-1);
         showDesktop.width = bar.rect.x + bar.rect.width - showDesktop.x;
         showDesktop.y = bar.rect.y;
@@ -268,14 +277,31 @@ const SCENES = {
     appPopups(width, height, ctx) {
         const states = ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover', 'attention'];
         const {padding} = ctx.shape('appPopups', 'popups', 'normal');
-        const cell = 50;
-        const popup = box(INSET, INSET, Math.min(width * 0.62, 4 * cell + 12 + horizontal(padding) + 12) , height - 2 * INSET);
+        // Each item as large as its name needs in the font of its state.
+        const labels = states.map(state => ctx.text(_('Files'), ['appPopups', 'items', state], {size: 7}));
+        const labelHeight = Math.max(12, ...labels.map(label => label.height));
+        const cell = states.reduce((size, state, index) => {
+            const itemPadding = ctx.shape('appPopups', 'items', state).padding;
+            return Math.max(size, labels[index].width + horizontal(itemPadding),
+                ICON + labelHeight + vertical(itemPadding));
+        }, 50);
+        const titleText = ctx.text(_('Office'), ['appPopups', 'titles', 'normal'], {bold: true});
+        const titleHeight = Math.max(20, titleText.height);
+        // Wide enough for the title, and for the columns that keep every
+        // item inside the popup.
+        const rowsFit = Math.max(Math.floor((height - 2 * INSET - vertical(padding) - titleHeight) / (cell + 4)), 1);
+        const columnsNeeded = Math.ceil(states.length / rowsFit);
+        const popup = box(INSET, INSET, Math.min(width - 2 * INSET, Math.max(
+            Math.min(width * 0.62, 4 * cell + 24 + horizontal(padding)),
+            columnsNeeded * (cell + 4) + 20 + horizontal(padding),
+            titleText.width + 12 + horizontal(padding))), height - 2 * INSET);
         const content = insetRect(popup, padding);
-        const title = element('title', 'titles', 'normal', box(content.x, content.y, content.width, 20), {text: _('Office')});
+        const title = element('title', 'titles', 'normal', box(content.x, content.y, content.width, titleHeight), {text: _('Office')});
         const columns = Math.max(Math.floor((content.width + 4) / (cell + 4)), 1);
         const items = states.map((state, index) => element('item', 'items', state,
-            box(content.x + (index % columns) * (cell + 4), content.y + 24 + Math.floor(index / columns) * (cell + 4), cell, cell),
-            {app: APPS[index], label: true}));
+            box(content.x + (index % columns) * (cell + 4), content.y + titleHeight + 4 + Math.floor(index / columns) * (cell + 4),
+                cell, cell),
+            {app: APPS[index], label: true, labelHeight}));
         return [desktop(width, height), element('popup', 'popups', 'normal', popup), title, ...items];
     },
 
@@ -304,24 +330,38 @@ const SCENES = {
         const menu = box(INSET, INSET, Math.min(width * 0.6, 360), height - 2 * INSET);
         const content = insetRect(menu, padding);
         const appStates = ['normal', 'running', 'hover', 'pressed', 'active', 'attention'];
+        // The All apps button and the heading beside it as large as their
+        // text needs.
+        const allApps = ctx.text(_('All apps'), ['startMenu', 'buttons', 'normal']);
+        const allAppsPadding = ctx.shape('startMenu', 'buttons', 'normal').padding;
+        const allAppsWidth = Math.min(content.width, Math.max(62, allApps.width + 8 + horizontal(allAppsPadding)));
+        const heading = ctx.text(_('Pinned'), ['startMenu', 'headings', 'normal'], {bold: true});
+        const headingHeight = Math.max(16, heading.height, allApps.height + vertical(allAppsPadding));
+        const appsY = content.y + 28 + headingHeight;
         const appWidth = Math.min(40, (content.width - 5 * 4) / 6);
         const apps = appStates.map((state, index) => element('item', 'apps', state,
-            box(content.x + index * (appWidth + 4), content.y + 44, appWidth, 38), {app: APPS[index]}));
+            box(content.x + index * (appWidth + 4), appsY, appWidth, 38), {app: APPS[index]}));
         const footerPadding = ctx.shape('startMenu', 'footer', 'normal').padding;
-        const footerHeight = Math.min(22 + vertical(footerPadding), Math.max(22, content.height - 82));
+        const footerHeight = Math.min(22 + vertical(footerPadding), Math.max(22, content.height - (appsY - content.y) - 38));
         const footer = box(content.x, content.y + content.height - footerHeight, content.width, footerHeight);
         const footerContent = insetRect(footer, footerPadding);
         const footerButtonWidth = Math.min(30, footerContent.width / 4);
         const buttonStart = footerContent.x + footerContent.width - 2 * footerButtonWidth;
         const buttons = [
-            element('button', 'buttons', 'normal', box(content.x + content.width - 62, content.y + 28, 62, 16),
-                {content: 'label', text: _('All apps')}),
+            element('button', 'buttons', 'normal', box(content.x + content.width - allAppsWidth, content.y + 28,
+                allAppsWidth, headingHeight), {content: 'label', text: _('All apps')}),
             ...['hover', 'pressed'].map((state, index) => element('button', 'buttons', state,
                 box(buttonStart + index * footerButtonWidth, footerContent.y, footerButtonWidth, footerContent.height),
                 {content: index ? 'power' : 'settings'})),
         ];
         const spotlight = box(menu.x + menu.width + 16, INSET + 10, width - menu.x - menu.width - 16 - INSET, 100);
         const spotlightContent = insetRect(spotlight, padding);
+        // Spotlight shows where it has room for its search text and the
+        // names of its results.
+        const searchNeeds = ctx.text(_('Search'), ['startMenu', 'search', 'active']).width + 18 + 16;
+        const resultNeeds = Math.max(...['normal', 'active'].map(state => ctx.text(_('Files'), ['startMenu', 'apps', state])
+            .width + 32 + horizontal(ctx.shape('startMenu', 'apps', state).padding)));
+        const spotlightFits = spotlight.width > 80 && spotlightContent.width >= Math.max(searchNeeds, resultNeeds);
         const results = ['normal', 'active'].map((state, index) => element('item', 'apps', state,
             box(spotlightContent.x, spotlightContent.y + 30 + index * 30, spotlightContent.width, 28),
             {app: APPS[index + 6], label: true, row: true}));
@@ -329,11 +369,12 @@ const SCENES = {
             desktop(width, height),
             element('popup', 'popups', 'normal', menu),
             element('search', 'search', 'normal', box(content.x, content.y, content.width, 24)),
-            element('heading', 'headings', 'normal', box(content.x, content.y + 28, content.width, 14), {text: _('Pinned')}),
+            element('heading', 'headings', 'normal', box(content.x, content.y + 28,
+                Math.max(heading.width + 12, content.width - allAppsWidth - 4), headingHeight), {text: _('Pinned')}),
             ...apps,
             element('footer', 'footer', 'normal', footer, {text: _('User'), buttonStart}),
             ...buttons,
-            ...spotlight.width > 80 ? [element('popup', 'popups', 'normal', spotlight),
+            ...spotlightFits ? [element('popup', 'popups', 'normal', spotlight),
                 element('search', 'search', 'active', box(spotlightContent.x, spotlightContent.y, spotlightContent.width, 24)),
                 ...results] : [],
         ];
@@ -343,16 +384,21 @@ const SCENES = {
     // the grid of window cards.
     windowPopups(width, height, ctx) {
         const hover = ctx.group === 'windowPopups';
-        const [popups, titles, cards] = ['popups', 'titles', 'cards'];
+        const [popups, titlesPart, cards] = ['popups', 'titles', 'cards'];
         const {padding, margin} = ctx.shape(ctx.group, popups, 'normal');
         const states = ['normal', 'hover', 'pressed', 'attention'];
+        const names = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
+        // Each card as wide as its title needs.
+        const titles = states.map((state, index) => cardTitle(ctx, hover, state, names[index]));
+        const cardNeeds = Math.max(...titles.map(title => title.width));
         const elements = [desktop(width, height)];
         let popup = box(INSET, INSET, width - 2 * INSET, height - 2 * INSET);
         if (hover) {
             const icons = [0, 1, 2, 3].map(() => appButtonSize(ctx, 'normal'));
             const {bar, rects} = barWith(width, height, icons, ctx, {gap: 6, bottom: 8});
             const anchor = rects[1];
-            const popupWidth = Math.min(width - 2 * INSET, 4 * 96 + 3 * 8 + horizontal(padding));
+            const popupWidth = Math.min(width - 2 * INSET, Math.max(4 * 96 + 3 * 8 + horizontal(padding),
+                4 * cardNeeds + 3 * 8 + horizontal(padding) + horizontal(margin)));
             const x = Math.min(Math.max(anchor.x + anchor.width / 2 - popupWidth / 2, INSET), width - INSET - popupWidth);
             popup = insetRect(box(x, INSET, popupWidth, bar.rect.y - 6 - INSET), margin);
             elements.push(bar, ...rects.map((rect, index) => element('appButton', null, null, rect,
@@ -360,28 +406,35 @@ const SCENES = {
         }
         elements.push(element('popup', popups, 'normal', popup));
         const content = insetRect(popup, padding);
-        const cardWidth = Math.min((content.width - 3 * 8) / 4, 150);
-        const start = content.x + (content.width - 4 * cardWidth - 3 * 8) / 2;
-        const names = [_('Documents'), _('Music'), _('Pictures'), _('Files')];
+        // Two rows of cards, or one column, where four titles do not fit
+        // side by side.
+        const columns = [4, 2, 1].find(count => count * cardNeeds + (count - 1) * 8 <= content.width) ?? 1;
+        const rows = states.length / columns;
+        const cardWidth = Math.min((content.width - (columns - 1) * 8) / columns, 150);
+        const slotHeight = (content.height - (rows - 1) * 8) / rows;
+        const start = content.x + (content.width - columns * cardWidth - (columns - 1) * 8) / 2;
         const limit = key => hover ? ctx.option(ctx.group, 'miniatures', 'normal', key) : 0;
         const [maxWidth, maxHeight] = [limit(WINDOW_MINIATURE_WIDTH_KEY), limit(WINDOW_MINIATURE_HEIGHT_KEY)];
         states.forEach((state, index) => {
             const miniature = ctx.shape(ctx.group, 'miniatures', state);
             const shape = ctx.shape(ctx.group, cards, state);
-            const slot = box(start + index * (cardWidth + 8), content.y, cardWidth, content.height);
+            const slot = box(start + (index % columns) * (cardWidth + 8),
+                content.y + Math.floor(index / columns) * (slotHeight + 8), cardWidth, slotHeight);
+            const titleHeight = Math.max(18, titles[index].height);
             const card = hover ? insetRect(slot, shape.margin) : slot;
             const inner = insetRect(card, shape.padding);
             const app = APPS[index];
             const iconKeys = hover ? WINDOW_PREVIEW_ICON_KEYS : ALT_TAB_ICON_KEYS;
             const close = closeButton(ctx, hover, card, state);
             if (!hover || ctx.option(ctx.group, 'icons', 'normal', iconKeys.visible)) {
-                elements.push(...windowCard(ctx, state, card, inner, app, names[index], miniature, iconKeys), ...close);
+                elements.push(...windowCard(ctx, state, card, inner, app, names[index], miniature, iconKeys, titleHeight),
+                    ...close);
                 return;
             }
             elements.push(element('card', cards, state, card, {inner, app, separateMiniature: hover}));
-            elements.push(element('title', titles, state, box(inner.x, inner.y, inner.width, 18), {text: names[index]}));
+            elements.push(element('title', titlesPart, state, box(inner.x, inner.y, inner.width, titleHeight), {text: names[index]}));
             if (miniature) {
-                const slot = cardThumbnailRect(inner);
+                const slot = cardThumbnailRect(inner, titleHeight + 4);
                 const image = insetRect(slot, miniature.padding);
                 const scale = Math.min(maxWidth ? maxWidth / 260 : 1, maxHeight ? maxHeight / 260 : 1, 1);
                 const thumb = box(slot.x + image.width * (1 - scale) / 2, slot.y,
@@ -408,8 +461,10 @@ const SCENES = {
         const {bar, rects} = barWith(width, height, icons, ctx, {gap: 6});
         const anchor = rects[1];
         const {padding} = ctx.shape('tooltips', 'tooltips', 'normal');
-        const tipWidth = 64 + horizontal(padding);
-        const tip = box(anchor.x + anchor.width / 2 - tipWidth / 2, bar.rect.y - 34 - vertical(padding), tipWidth, 22 + vertical(padding));
+        const text = ctx.text(_('Files'), ['tooltips', 'tooltips', 'normal']);
+        const tipWidth = Math.max(64, text.width + 8) + horizontal(padding);
+        const tipHeight = Math.max(22, text.height) + vertical(padding);
+        const tip = box(Math.max(INSET, anchor.x + anchor.width / 2 - tipWidth / 2), bar.rect.y - 12 - tipHeight, tipWidth, tipHeight);
         return [element('screen', null, null, box(INSET, INSET, width - 2 * INSET, height - 2 * INSET)), bar,
             ...rects.map((rect, index) => element('appButton', null, null, rect,
                 {look: ['appButtons', 'buttons', index === 1 ? 'hover' : 'normal'], app: APPS[index]})),
@@ -433,9 +488,24 @@ function closeButton(ctx, hover, card, state) {
         box(x + option(keys.offsetX) / 2, y + option(keys.offsetY) / 2, size, size))];
 }
 
+// The width a window card needs for its title in the font of its state,
+// with the icon beside the title, and the height of the title.
+function cardTitle(ctx, hover, state, name) {
+    const iconKeys = hover ? WINDOW_PREVIEW_ICON_KEYS : ALT_TAB_ICON_KEYS;
+    const option = key => ctx.option(ctx.group, 'icons', 'normal', key);
+    const text = ctx.text(name, [ctx.group, 'titles', state], {bold: true});
+    // Window previews without icons draw the title without its padding.
+    const asCard = !hover || option(iconKeys.visible);
+    let inner = text.width + (asCard ? horizontal(ctx.shape(ctx.group, 'titles', state).padding) : 12);
+    if (option(iconKeys.visible) && option(iconKeys.position) !== 'preview')
+        inner += Math.min(option(iconKeys.size), 48) + horizontal(ctx.shape(ctx.group, 'icons', 'normal').padding) + 4;
+    const shape = ctx.shape(ctx.group, 'cards', state);
+    return {width: inner + horizontal(shape.padding) + (hover ? horizontal(shape.margin) : 0), height: text.height};
+}
+
 // A window card in a state: its title in the same state, its icon beside
 // the title or over the miniature, and the miniature inside its padding.
-function windowCard(ctx, state, card, inner, app, name, miniature, iconKeys) {
+function windowCard(ctx, state, card, inner, app, name, miniature, iconKeys, titleHeight = 18) {
     const option = key => ctx.option(ctx.group, 'icons', 'normal', key);
     const iconPadding = ctx.shape(ctx.group, 'icons', 'normal').padding;
     const shown = option(iconKeys.visible);
@@ -444,11 +514,11 @@ function windowCard(ctx, state, card, inner, app, name, miniature, iconKeys) {
     const iconBox = size => ({width: size + horizontal(iconPadding), height: size + vertical(iconPadding)});
     const beside = shown && !over ? iconBox(size) : null;
     const titlePadding = ctx.shape(ctx.group, 'titles', state).padding;
-    const header = Math.max(18 + vertical(titlePadding), beside?.height ?? 0);
+    const header = Math.max(titleHeight + vertical(titlePadding), beside?.height ?? 0);
     const titleX = inner.x + (beside ? beside.width + 4 : 0);
     const elements = [element('card', 'cards', state, card, {inner, app, separateMiniature: true}),
-        element('title', 'titles', state, box(titleX, inner.y + (header - 18 - vertical(titlePadding)) / 2,
-            inner.x + inner.width - titleX, 18 + vertical(titlePadding)), {text: name, padded: true})];
+        element('title', 'titles', state, box(titleX, inner.y + (header - titleHeight - vertical(titlePadding)) / 2,
+            inner.x + inner.width - titleX, titleHeight + vertical(titlePadding)), {text: name, padded: true})];
     const thumb = box(inner.x, inner.y + header + 4, inner.width, Math.max(inner.height - header - 4, 10));
     const image = insetRect(thumb, miniature.padding);
     elements.push(element('miniature', 'miniatures', state, thumb, {inner: image, app: shown && over ? null : app}));
@@ -684,7 +754,27 @@ export class GroupPreview {
             bar: this._bar(),
             dockSpans: this._settings.get_boolean('dock-panel-mode'),
             selection: this._selection(),
+            text: (text, look, options) => this._textSize(text, look, options),
         }) ?? [];
+    }
+
+    // The room a sample text takes in the font of [group, part, state],
+    // and of the hover and pressed looks the pointer gives a part of this
+    // group: the sample elements are as large as their text needs.
+    _textSize(text, [groupId, partId, state], options = {}) {
+        const states = new Set([state]);
+        const part = groupId === this._group.id ? this._group.parts.find(entry => entry.id === partId) : null;
+        for (const shown of ['hover', 'pressed']) {
+            if (part && shown in part.states)
+                states.add(shown);
+        }
+        let [width, height] = [0, 0];
+        for (const shown of states) {
+            const size = labelSize(text, this._style(groupId, partId, shown)?.font ?? null, options);
+            width = Math.max(width, size.width);
+            height = Math.max(height, size.height);
+        }
+        return {width, height};
     }
 
     // The part and state of the element on a point, or null.
@@ -805,8 +895,8 @@ export class GroupPreview {
     }
 }
 
-function cardThumbnailRect(inner) {
-    return box(inner.x, inner.y + 22, inner.width, Math.max(inner.height - 22, 10));
+function cardThumbnailRect(inner, top = 22) {
+    return box(inner.x, inner.y + top, inner.width, Math.max(inner.height - top, 10));
 }
 
 function paintThumbnail(cr, thumb, radius, app, look, {preview, light}) {
@@ -831,7 +921,7 @@ function centeredIcon(rect, look, limit = ICON) {
 }
 
 const PAINTERS = {
-    bar(cr, {rect, icons, clock}, look, {preview}) {
+    bar(cr, {rect, icons, clockWidth}, look, {preview}) {
         paintElement(cr, rect, look);
         const content = insetRect(rect, look.padding);
         const size = Math.min(ICON - 4, content.height - 4);
@@ -839,8 +929,8 @@ const PAINTERS = {
             paintIcon(cr, preview, APPS[index], look,
                 {x: content.x + 8 + index * (size + 10), y: content.y + (content.height - size) / 2, size});
         }
-        if (clock)
-            paintLabel(cr, '10:24', box(content.x + content.width - 50, content.y, 44, content.height), look, {bold: true});
+        if (clockWidth)
+            paintLabel(cr, '10:24', box(content.x + content.width - clockWidth - 6, content.y, clockWidth, content.height), look, {bold: true});
     },
     appButton(cr, {rect, app}, look, {preview}) {
         paintElement(cr, rect, look);
@@ -990,7 +1080,7 @@ const PAINTERS = {
         paintElement(cr, rect, look);
         paintLabel(cr, text, insetRect(rect, look.padding), look);
     },
-    item(cr, {rect, app, label, row}, look, {preview}) {
+    item(cr, {rect, app, label, row, labelHeight = 12}, look, {preview}) {
         paintElement(cr, rect, look);
         const content = insetRect(rect, look.padding);
         if (row) {
@@ -999,7 +1089,7 @@ const PAINTERS = {
             paintLabel(cr, _('Files'), box(content.x + size + 10, content.y, content.width - size - 12, content.height), look, {align: 'start'});
             return;
         }
-        const size = Math.max(Math.min(content.width, content.height - (label ? 12 : 0), ICON), 8);
+        const size = Math.max(Math.min(content.width, content.height - (label ? labelHeight : 0), ICON), 8);
         paintIcon(cr, preview, app, look, {x: content.x + (content.width - size) / 2, y: content.y, size});
         if (label)
             paintLabel(cr, _('Files'), box(content.x, content.y + size, content.width, content.height - size), look, {size: 7});
