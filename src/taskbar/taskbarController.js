@@ -86,6 +86,7 @@ import {withThemedSiblings} from '../shared/themedKeys.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {TaskbarDragHoverActivator} from './taskbarDragHoverActivator.js';
+import {TaskbarIconNormalization} from './taskbarIconNormalization.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {ICON_STYLE_PLACES} from './taskbarIconStyles.js';
 
@@ -461,6 +462,13 @@ export class TaskbarController {
     }
 
     _createHoverAnimationController() {
+        // The factor a folder popup member's icon is drawn larger than the
+        // bar's (taskbarAppFolderPopupController.js:_scaleMemberIcon).
+        this._memberIconScales = new WeakMap();
+        this._iconNormalization = new TaskbarIconNormalization({
+            settings: this._settings,
+            onScaleChanged: item => this._iconHoverAnimationController?.syncIconResolution(item),
+        });
         this._iconHoverAnimationController =
             new TaskbarIconHoverAnimationController({
                 settings: this._settings,
@@ -470,6 +478,8 @@ export class TaskbarController {
                 dragController: this._dragController,
                 getIconSize: () => this._iconSize,
                 getItemIconSize: item => this._appearanceController.itemIconSize(item),
+                getRasterScale: (item, iconSize) => (this._memberIconScales.get(item) ?? 1) *
+                    this._iconNormalization.contentScale(item, iconSize),
                 getPanelThickness: () => this._panelHeight,
                 getVertical: () => panelIsVertical(this._settings),
                 isDragging: () => this.isDragging,
@@ -482,10 +492,13 @@ export class TaskbarController {
                 raiseOverlays: () => this._getPreviews().raiseOverlays(),
                 getOpenPreview: () => this._getPreviews().getOpenPreview(),
                 onMagnifyFrame: () => {
-                    this._getPreviews().syncTooltipPosition();
+                    this._getPreviews().followTooltip();
                     this._getPreviews().syncPreviewPosition();
                 },
-                onCloneAnimated: () => this._getPreviews().followPreviewPosition(),
+                onCloneAnimated: () => {
+                    this._getPreviews().followTooltip();
+                    this._getPreviews().followPreviewPosition();
+                },
                 onReserveChanged: () => {
                     this._getPreviews().syncTooltipPosition();
                     this._getPreviews().syncPreviewPosition();
@@ -716,6 +729,13 @@ export class TaskbarController {
         return this._dragController.releaseCloneDraggable(clone, releaseActive);
     }
 
+    // Loads the icon of a folder popup member scale times as large, as the
+    // popup draws it that much larger.
+    scaleAppFolderMemberIcon(item, scale) {
+        this._memberIconScales.set(item, scale);
+        this._iconHoverAnimationController.syncIconResolution(item);
+    }
+
     createAppFolderMemberItem(app, folderApp) {
         this._folderMemberHighlightSettings ??= new HighlightScopeSettings(
             this._settings, HIGHLIGHT_STYLE_SCOPES.folderPopup);
@@ -846,6 +866,9 @@ export class TaskbarController {
         this._locationController = null;
         this._iconHoverAnimationController.destroy();
         this._iconHoverAnimationController = null;
+        this._iconNormalization.destroy();
+        this._iconNormalization = null;
+        this._memberIconScales = null;
         this._getPreviews().destroyDraggableCopies();
         this._dragController.destroy();
         this._dragController = null;
@@ -1236,6 +1259,13 @@ export class TaskbarController {
 
     getHoverAnimationTooltipRect(item, includeHighlight) {
         return this._iconHoverAnimationController.getTooltipRect(item, includeHighlight);
+    }
+
+    // Whether a hover animation moves icons in this frame, on the bar or in
+    // its folder popup.
+    isHoverAnimating() {
+        return Boolean(this._iconHoverAnimationController?.isAnimating() ||
+            this._appFolderPopupController?.isHoverAnimating());
     }
 
     isPointerInMagnifyBounds() {

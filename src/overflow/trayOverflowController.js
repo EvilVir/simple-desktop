@@ -47,6 +47,7 @@ const TRAY_INDICATOR_STYLE =
     '-natural-hpadding: 0px; -minimum-hpadding: 0px;';
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 const ICON_SIZE_KEY = 'tray-overflow-menu-icon-size';
+const NORMALIZE_ICONS_KEY = 'tray-overflow-menu-normalize-icon-sizes';
 const TRAY_ITEM_PLACES = ['', 'Open'].flatMap(open =>
     POINTER_STATES.map(state => 'trayItem' + open + state));
 const ACTIVATION_KEYS = [Clutter.KEY_space, Clutter.KEY_Return, Clutter.KEY_KP_Enter];
@@ -198,6 +199,7 @@ export class TrayOverflowController {
         this._settings.connectObject(
             'changed::tray-overflow-enabled', () => this._sync(),
             `changed::${ICON_SIZE_KEY}`, () => this._syncIconSizes(),
+            `changed::${NORMALIZE_ICONS_KEY}`, () => this._syncIconSizes(),
             `changed::${POPUP_SPACING_KEYS.tray.spacing}`, () => this._queueRelayout(),
             `changed::${POPUP_SPACING_KEYS.tray.vertical}`, () => this._queueRelayout(),
             'changed::windows-xp-theme-enabled',
@@ -1000,14 +1002,18 @@ export class TrayOverflowController {
             this
         );
         this._applyTrayIndicatorStyle(entry);
+        entry.iconSizer.setNormalized(this._settings.get_boolean(NORMALIZE_ICONS_KEY));
         entry.iconSizer.setSize(this._settings.get_int(ICON_SIZE_KEY));
         this._syncItemStyle(entry);
     }
 
     _syncIconSizes() {
         const size = this._settings.get_int(ICON_SIZE_KEY);
-        for (const {iconSizer} of this._stashed.values())
+        const normalize = this._settings.get_boolean(NORMALIZE_ICONS_KEY);
+        for (const {iconSizer} of this._stashed.values()) {
+            iconSizer.setNormalized(normalize);
             iconSizer.setSize(size);
+        }
         this._queueRelayout();
     }
 

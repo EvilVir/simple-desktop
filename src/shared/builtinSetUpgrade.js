@@ -114,13 +114,36 @@ export function withAcrylicEffects(set) {
     return {...set, styles};
 }
 
+// Options every built-in set made of a set of the user turns on, by style:
+// "Normalize icon sizes" of the application buttons, the folder popup and
+// the tray menu (user decision 2026-12-23).
+export const BUILTIN_ON_OPTIONS = Object.freeze({
+    'appButtons-buttons-normal': Object.freeze(['normalize-icon-sizes']),
+    'appPopups-popups-normal': Object.freeze(['app-folder-popup-normalize-icon-sizes']),
+    'trayPopups-popups-normal': Object.freeze(['tray-overflow-menu-normalize-icon-sizes']),
+});
+
+// A set with the options of BUILTIN_ON_OPTIONS on; a style it lacks is
+// added with only those options.
+export function withBuiltinOnOptions(set) {
+    const styles = {...set.styles};
+    for (const [id, keys] of Object.entries(BUILTIN_ON_OPTIONS)) {
+        const style = styles[id] ?? {};
+        styles[id] = {
+            ...style,
+            options: {...style.options, ...Object.fromEntries(keys.map(key => [key, true]))},
+        };
+    }
+    return {...set, styles};
+}
+
 // Whether a changed removed set, converted to Acrylic, is the set that
 // replaced it: then it holds nothing the new set lacks. The fields every
-// built-in set has off do not count.
+// built-in set has off and the options it has on do not count.
 function sameAsReplacement(set, replacement) {
     const styles = Object.fromEntries(Object.entries(set.styles)
         .map(([id, style]) => [id, resetOffFields(switchBuiltinOffFields(id, style))]));
-    const converted = normalizeSet({...withAcrylicEffects({...set, styles}), name: ''});
+    const converted = normalizeSet({...withBuiltinOnOptions(withAcrylicEffects({...set, styles})), name: ''});
     return sameValue(converted, {...replacement, name: ''});
 }
 

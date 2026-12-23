@@ -370,6 +370,39 @@ def same_look(*args):
         sys.exit(f'Not drawn like a fresh install: {", ".join(worst)}')
 
 
+def icon_content(path, *numbers, matches=lambda r, g, b: min(r, b) - g > 110):
+    """The drawn content of normalized test icons (magenta on transparency,
+    tests/shell/js/normalize_icons_1.js): groups of a region x y width height
+    and the content box expected in it, each within a pixel. `-` for the
+    expected box prints the measured one only."""
+    image = rgb(path)
+    wrong = []
+    for at in range(0, len(numbers), 8):
+        region = [round(float(number)) for number in numbers[at:at + 4]]
+        expected = numbers[at + 4:at + 8]
+        x, y, width, height = region
+        # Half covered edge pixels count, a quarter does not: blended over
+        # the dark bar they keep red and blue well above green.
+        pixels = [(px, py) for px in range(x, x + width) for py in range(y, y + height)
+                  if matches(*image.getpixel((px, py)))]
+        if not pixels:
+            wrong.append(f'no content in {region}')
+            continue
+        xs, ys = [px for px, _ in pixels], [py for _, py in pixels]
+        measured = [min(xs), min(ys), max(xs) - min(xs) + 1, max(ys) - min(ys) + 1]
+        print(f'Icon content at {measured}, expected {list(expected)}')
+        if '-' not in expected and any(abs(a - round(float(b))) > 1 for a, b in zip(measured, expected)):
+            wrong.append(f'content at {measured}, not {list(expected)}')
+    if wrong:
+        sys.exit(f'{path}: {"; ".join(wrong)}')
+
+
+def icon_shadow(path, *numbers):
+    """The visible part of a green icon shadow (`icon-content` groups):
+    what the magenta content of the icon does not cover."""
+    icon_content(path, *numbers, matches=lambda r, g, b: g - max(r, b) > 110)
+
+
 def state_look(case, path, *points):
     """A state draws its own look, not the look of the state below it: an
     own fill, border and round corners show (case `*-own`: red, blue), a
@@ -451,6 +484,8 @@ CASES = {
     'progress-fill': progress_fill,
     'same-look': same_look,
     'state-look': state_look,
+    'icon-content': icon_content,
+    'icon-shadow': icon_shadow,
     'background-off': background_off,
 }
 

@@ -18,11 +18,12 @@ const APP_TOOLTIP_GAP = 8;
 
 export class TaskbarTooltipController {
     constructor({settings, getItemAtPointer, getHoverAnimationOutwardReserve,
-        getHoverAnimationTooltipRect, isPointerInMagnifyBounds, raiseOverlays}) {
+        getHoverAnimationTooltipRect, isHoverAnimating, isPointerInMagnifyBounds, raiseOverlays}) {
         this._settings = settings;
         this._getItemAtPointer = getItemAtPointer;
         this._getHoverAnimationOutwardReserve = getHoverAnimationOutwardReserve;
         this._getHoverAnimationTooltipRect = getHoverAnimationTooltipRect;
+        this._isHoverAnimating = isHoverAnimating;
         this._isPointerInMagnifyBounds = isPointerInMagnifyBounds;
         this._raiseOverlays = raiseOverlays;
         this._appTooltip = null;
@@ -31,6 +32,7 @@ export class TaskbarTooltipController {
         this._tooltipItemDestroyId = 0;
         this._tooltipTimeoutId = 0;
         this._tooltipCloseId = 0;
+        this._followId = 0;
         this._cursorTracker = global.backend.get_cursor_tracker();
         this._cursorChangedId = 0;
         connectTooltipStyles(settings, () => {
@@ -59,6 +61,7 @@ export class TaskbarTooltipController {
         this._getItemAtPointer = null;
         this._getHoverAnimationOutwardReserve = null;
         this._getHoverAnimationTooltipRect = null;
+        this._isHoverAnimating = null;
         this._isPointerInMagnifyBounds = null;
         this._raiseOverlays = null;
     }
@@ -178,6 +181,8 @@ export class TaskbarTooltipController {
     }
 
     _hide(animate) {
+        // A fading tooltip stays where it is.
+        this._stopFollow();
         this._setTooltipItem(null);
 
         const label = this._appTooltip;
@@ -216,12 +221,14 @@ export class TaskbarTooltipController {
         label.opacity = 0;
         label.show();
         this._syncLook();
-        this._positionTooltip(item);
+        this._positionTooltip(item, this._magnifiedAnchorRect(item), true);
         label.ease({
             opacity: 255,
             duration: APP_TOOLTIP_SHOW_TIME,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
+        if (this._isHoverAnimating())
+            this.follow();
     }
 
     _syncLook() {
@@ -238,6 +245,33 @@ export class TaskbarTooltipController {
         const magnifiedAnchor = this._magnifiedAnchorRect(this._tooltipItem);
         if (magnifiedAnchor || this._getHoverAnimationOutwardReserve() > 0)
             this._positionTooltip(this._tooltipItem, magnifiedAnchor);
+    }
+
+    // While a hover animation moves the icons the tooltip stands against its
+    // icon as drawn, in each frame before it is laid out and painted; it
+    // stops with the animation. Stage updates run only while something
+    // animates, so this adds no frames.
+    follow() {
+        if (this._followId || !this._appTooltip?.visible || !this._tooltipItem)
+            return;
+
+        this._followId = global.stage.connect('before-update', () => this._followFrame());
+    }
+
+    _followFrame() {
+        if (!this._appTooltip?.visible || !this._tooltipItem) {
+            this._stopFollow();
+            return;
+        }
+        this._positionTooltip(this._tooltipItem);
+        if (!this._isHoverAnimating())
+            this._stopFollow();
+    }
+
+    _stopFollow() {
+        if (this._followId)
+            global.stage.disconnect(this._followId);
+        this._followId = 0;
     }
 
     _magnifiedAnchorRect(item) {
@@ -276,7 +310,7 @@ export class TaskbarTooltipController {
         return anchor;
     }
 
-    _positionTooltip(item, magnifiedAnchor = this._magnifiedAnchorRect(item)) {
+    _positionTooltip(item, magnifiedAnchor = this._magnifiedAnchorRect(item), place = false) {
         const label = this._appTooltip;
         const [, labelWidth] = label.get_preferred_width(-1);
         const [, labelHeight] = label.get_preferred_height(labelWidth);
@@ -306,9 +340,26 @@ export class TaskbarTooltipController {
                 ? Math.min(monitor.y + monitor.height - labelHeight, anchor.y2 + APP_TOOLTIP_GAP)
                 : Math.max(monitor.y, anchor.y1 - labelHeight - APP_TOOLTIP_GAP);
         }
-        x = Math.round(x);
-        y = Math.round(y);
-        if (label.x !== x || label.y !== y)
-            label.set_position(x, y);
+        this._moveTooltip(Math.round(x), Math.round(y), place);
+    }
+
+    // A showing tooltip is placed; later moves translate it, so nothing is
+    // laid out again and its blur, which mirrors the translation, moves
+    // along with it.
+    _moveTooltip(x, y, place) {
+        const label = this._appTooltip;
+        if (place) {
+            label.set_translation(0, 0, 0);
+            if (label.x !== x || label.y !== y)
+                label.set_position(x, y);
+            return;
+        }
+
+        const translationX = x - label.x;
+        const translationY = y - label.y;
+        if (label.translation_x !== translationX)
+            label.translation_x = translationX;
+        if (label.translation_y !== translationY)
+            label.translation_y = translationY;
     }
 }

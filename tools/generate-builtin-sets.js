@@ -6,7 +6,8 @@
 // as stored, switches off the fields every built-in set has off
 // (builtinSetUpgrade.js:BUILTIN_OFF_FIELDS), resets fields that are
 // off (and drops children of off switches), turns every surface effect into
-// Acrylic without grain (builtinSetUpgrade.js:withAcrylicEffects) for Dark
+// Acrylic without grain (builtinSetUpgrade.js:withAcrylicEffects) and turns
+// on the options every built-in set has on (withBuiltinOnOptions) for Dark
 // Acrylic, and mirrors the HSL lightness of every colour but the shadows' for
 // Light Acrylic, then gives text over those backgrounds a colour reaching
 // WCAG 4.5:1. Stores minimal diffs from newStyle().
@@ -23,7 +24,12 @@ import {
     sameValue,
     splitStyleRef,
 } from '../src/shared/styles.js';
-import {resetOffFields, switchBuiltinOffFields, withAcrylicEffects} from '../src/shared/builtinSetUpgrade.js';
+import {
+    resetOffFields,
+    switchBuiltinOffFields,
+    withAcrylicEffects,
+    withBuiltinOnOptions,
+} from '../src/shared/builtinSetUpgrade.js';
 import {effectiveStyle} from '../src/shared/styleInheritance.js';
 import {GROUP_STYLES, STYLE_GROUPS} from '../src/shared/styleGroupData.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
@@ -262,7 +268,7 @@ export function cleanSourceSet(set) {
 }
 
 export function toDarkSet(sourceSet) {
-    return normalizeSet({...withAcrylicEffects(cleanSourceSet(sourceSet)), name: DARK_NAME});
+    return normalizeSet({...withBuiltinOnOptions(withAcrylicEffects(cleanSourceSet(sourceSet))), name: DARK_NAME});
 }
 
 // --- Light Acrylic: Dark Acrylic with every colour's lightness mirrored ---

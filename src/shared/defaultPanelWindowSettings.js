@@ -24,6 +24,7 @@ import {withThemedSiblings} from './themedKeys.js';
 export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'app-alignment',
     'icon-size',
+    'normalize-icon-sizes',
     'icon-spacing',
     'icon-edge-padding',
     'group-apps-label-font-size',
