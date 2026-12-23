@@ -43,6 +43,7 @@ import {
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
+import {GRID_ALT_TAB_THEME_BORDER_KEY} from '../shared/stylePlaces.js';
 import {parseTextAlign} from '../shared/textAlign.js';
 import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
@@ -109,6 +110,7 @@ const HOVER_SURFACE_KEYS = {
     blurEnabled: HOVER_BLUR_KEYS.enabled,
     blurRadius: HOVER_BLUR_KEYS.radius,
 };
+const HOVER_COLOR_SOURCE_KEY = 'grid-alt-tab-highlight-color-source';
 const NO_CARD_BLUR = {enabled: false};
 // The padding the stylesheet gives a card on each side, inside its border.
 const CARD_STYLE_PADDING = 10;
@@ -135,13 +137,17 @@ function selectedCardLook(settings, light) {
         return null;
 
     const painted = needsGradientPaint(surface);
-    const border = surface.border && surface.borderWidth > 0
-        ? (painted ? 'border-color: transparent; '
-            : `border-color: transparent; box-shadow: inset 0 0 0 ${surface.borderWidth}px ${cssRgba(surface.border)}; `)
-        : '';
+    // Border off draws none; a Border from states without a style keeps the
+    // accent border of the stylesheet.
+    const themeBorder = !surface.border && settings.get_boolean(GRID_ALT_TAB_THEME_BORDER_KEY);
+    const border = surface.border && surface.borderWidth > 0 && !painted
+        ? `border-color: transparent; box-shadow: inset 0 0 0 ${surface.borderWidth}px ${cssRgba(surface.border)}; `
+        : themeBorder ? '' : 'border-color: transparent; ';
+    // A Background from states without a style keeps the stylesheet's fill.
+    const themeFill = settings.get_string(HOVER_COLOR_SOURCE_KEY) === 'theme';
     return {
         // The titles of the Titles part have the text (styles.js:moveAltTabText).
-        style: surfaceCss({...surface, border: null, text: null}, {painted}) + border,
+        style: (themeFill ? '' : surfaceCss({...surface, border: null, text: null}, {painted})) + border,
         surface: {...surface, insetBorder: surface.border},
         blur: surface.blur,
     };
@@ -822,7 +828,7 @@ const GridAltTabList = GObject.registerClass({
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.gridAltTab),
             ALT_TAB_POPUP_MARGIN_KEY,
         ]);
-        for (const key of styleKeys) {
+        for (const key of [...styleKeys, GRID_ALT_TAB_THEME_BORDER_KEY, HOVER_COLOR_SOURCE_KEY]) {
             settings.connectObject(`changed::${key}`, () => {
                 this._syncPopupStyle(settings, light);
                 this._selectedCardStyle = selectedCardLook(settings, light);

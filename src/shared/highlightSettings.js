@@ -472,7 +472,10 @@ const PREVIEW_HIGHLIGHT_SCALE = Object.freeze({
 // popup background: the preview color, or else the fill of the custom
 // application icon highlight color. Null keeps the stylesheet look.
 export function previewHighlightLook(settings, state, light = false) {
-    const own = resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null, light});
+    // A style whose Background comes from states without a style keeps the
+    // look of the theme (stylePlaces.js:drawnPlaceStyle).
+    const own = settings.get_string('window-preview-highlight-color-source') === 'theme' ? null
+        : resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null, light});
     const surface = own ?? customHighlightSurface(settings, light);
     if (!surface)
         return null;
@@ -494,6 +497,7 @@ export function previewHighlightLook(settings, state, light = false) {
 // The keys the highlight of a window preview is drawn from.
 export const PREVIEW_HIGHLIGHT_STYLE_KEYS = Object.freeze(withThemedSiblings([
     ...PREVIEW_HIGHLIGHT_SETTING_KEYS,
+    'window-preview-highlight-color-source',
     HIGHLIGHT_APPEARANCE_SETTINGS.customEnabled,
     HIGHLIGHT_APPEARANCE_SETTINGS.color,
     HIGHLIGHT_APPEARANCE_SETTINGS.gradientEnabled,

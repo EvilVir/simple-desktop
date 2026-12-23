@@ -736,7 +736,7 @@ export class TrayOverflowController {
         const pointer = cell.hover && !pressed ? 'Hover' : pointerState(indicator, pressed);
         const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
         const surface = elementSurface(this._settings, place);
-        setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface) +
+        setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface, {realBorder: true}) +
             placeRadiusCss(this._settings, place) + placePaddingCss(this._settings, place));
         const effects = elementEffects(this._settings, place);
         syncStyleEffects(cell, effects);

@@ -38,8 +38,10 @@ const ICONLESS_PARTS = new Set([
 
 // The fields of a style the places of a state draw with.
 // Fields a place draws under another name than the editor row that sets
-// them: the bar draws its padding around its content (barPadding).
-const EDITOR_FIELDS = Object.freeze({barPadding: 'padding'});
+// them: the bar draws its padding around its content (barPadding), and the
+// Alt-Tab hover card keeps the theme's border for a Border it inherits from
+// no style (themeBorder).
+const EDITOR_FIELDS = Object.freeze({barPadding: 'padding', themeBorder: 'border'});
 
 export function groupStyleFields(id) {
     const fields = new Set();

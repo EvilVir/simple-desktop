@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {STYLE_GROUPS, parentState, parentStyleId} from './styleGroupData.js';
+import {STYLE_GROUPS, UNSTYLED, parentState, parentStyleId, unstyledFields} from './styleGroupData.js';
 import {
     inheritableValue,
     librarySet,
@@ -10,8 +10,13 @@ import {
     setInheritableValue,
     splitStyleRef,
 } from './styles.js';
+import {isOptionsOnlyStyle} from './stylePlaces.js';
 
-export {parentState, parentStyleId};
+export {parentState, parentStyleId, unstyledFields};
+
+// The fields of the look, which a style of only options leaves to the theme.
+const LOOK_FIELDS = Object.freeze(['background', 'border', 'text', 'font', 'textAlign', 'blur', 'radius', 'padding',
+    'margin', 'shadow', 'glow', 'iconShadow', 'textShadow']);
 
 // The style a state of a set draws, from the normalized styles of the set:
 // its own fields over the style of the state it inherits from, whose root
@@ -30,6 +35,12 @@ export function effectiveStyle(styles, styleId) {
     const base = parent ?? newStyle('');
     for (const field of own.inherit)
         setInheritableValue(style, field, inheritableValue(base, field));
+    // A parent whose style only holds options leaves its look untouched.
+    const keepsLook = parent && isOptionsOnlyStyle(parent);
+    const unstyled = own.inherit.filter(field => !parent || unstyledFields(parent).has(field) ||
+        (keepsLook && LOOK_FIELDS.includes(field)));
+    if (unstyled.length)
+        style[UNSTYLED] = new Set(unstyled);
     return style;
 }
 
