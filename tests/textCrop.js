@@ -250,10 +250,13 @@ async function settle(ms = 0) {
     await frame(window);
 }
 
-if (TEXT_SCALE !== 1) {
-    Adw.init();
+// Without animations each change shows its final layout at once: the
+// check reads layouts, and waiting out toasts, banners and pages took a
+// third of its time.
+Adw.init();
+Gtk.Settings.get_default().gtk_enable_animations = false;
+if (TEXT_SCALE !== 1)
     Gtk.Settings.get_default().gtk_xft_dpi = Math.round(96 * 1024 * TEXT_SCALE);
-}
 const window = openPreferences({localeDir: env('CROP_LOCALE_DIR')});
 const _ = text => Gettext.dgettext(DOMAIN, text);
 const settings = window._settings;
@@ -620,7 +623,7 @@ async function checkToast(label, show) {
     for (const toast of findAll(window, widget => widget.constructor.$gtype.name === 'AdwToastWidget'))
         checkTexts(toast);
     layout._toastOverlay.dismiss_all();
-    await settle(400);
+    await settle(50);
 }
 
 const button = (root, test) => findAll(root, widget => widget instanceof Gtk.Button && widget.get_mapped() && test(widget))[0];
@@ -736,7 +739,7 @@ async function checkDialogs() {
             banner.title = text;
             banner.button_label = _('Change Style');
             banner.revealed = true;
-            await settle(300);
+            await settle(50);
             place = [`${RUN} ${window.get_width()}px`, `${layout.pagePath(row).join(' › ')} › banner`];
             checkTexts(banner);
         }
