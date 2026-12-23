@@ -207,7 +207,22 @@ export function elementPlaceEntries(placeId) {
         .map(field => [elementStyleKey(placeId, field), field]);
 }
 
+// The hover card places draw their surface from keys of their own
+// (stylePlaces.js:previewHighlightEntries); their text takes the element
+// keys of the text fields, so the title of a hovered or selected card draws
+// the text of its style as the other card states draw theirs.
+export const CARD_HOVER_PLACES = Object.freeze(['gridAltTabHighlight', 'previewHighlight']);
+const TEXT_FIELDS = Object.freeze(['hasText', 'text', 'themeTextTransparency', 'font', 'textAlign']);
+
+export function elementTextEntries(placeId) {
+    return TEXT_FIELDS.map(field => [elementStyleKey(placeId, field), field]);
+}
+
 export function elementStyleKeyDefaults() {
-    return ELEMENT_STATE_PLACES.flatMap(([placeId]) =>
-        Object.entries(ELEMENT_STYLE_FIELDS).map(([field, value]) => [elementStyleKey(placeId, field), value]));
+    return [
+        ...ELEMENT_STATE_PLACES.flatMap(([placeId]) =>
+            Object.entries(ELEMENT_STYLE_FIELDS).map(([field, value]) => [elementStyleKey(placeId, field), value])),
+        ...CARD_HOVER_PLACES.flatMap(placeId =>
+            TEXT_FIELDS.map(field => [elementStyleKey(placeId, field), ELEMENT_STYLE_FIELDS[field]])),
+    ];
 }

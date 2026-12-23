@@ -4,11 +4,12 @@
 // Generates src/shared/builtinStyleSets.js from a dconf dump of
 // /org/gnome/shell/extensions/simple-taskbar/. Takes the user's set in use
 // as stored, switches off the fields every built-in set has off
-// (builtinSetUpgrade.js:BUILTIN_OFF_FIELDS), resets fields that are
+// (builtinSetUpgrade.js:withBuiltinOffFields), resets fields that are
 // off (and drops children of off switches), turns every surface effect into
-// Acrylic without grain (builtinSetUpgrade.js:withAcrylicEffects) and turns
-// on the options every built-in set has on (withBuiltinOnOptions) for Dark
-// Acrylic, and mirrors the HSL lightness of every colour but the shadows' for
+// Acrylic without grain (builtinSetUpgrade.js:withAcrylicEffects), turns
+// on the options every built-in set has on (withBuiltinOnOptions) and gives
+// it the inherited fields and values of every built-in set
+// (withBuiltinFields) for Dark Acrylic, and mirrors the HSL lightness of every colour but the shadows' for
 // Light Acrylic, then gives text over those backgrounds a colour reaching
 // WCAG 4.5:1. Stores minimal diffs from newStyle().
 
@@ -26,9 +27,8 @@ import {
 } from '../src/shared/styles.js';
 import {
     resetOffFields,
-    switchBuiltinOffFields,
-    withAcrylicEffects,
-    withBuiltinOnOptions,
+    withBuiltinChanges,
+    withBuiltinOffFields,
 } from '../src/shared/builtinSetUpgrade.js';
 import {effectiveStyle} from '../src/shared/styleInheritance.js';
 import {GROUP_STYLES, STYLE_GROUPS} from '../src/shared/styleGroupData.js';
@@ -256,9 +256,10 @@ function cleanCarriedSettings(rawSettings) {
 
 export function cleanSourceSet(set) {
     const normalized = normalizeSet(set);
+    const switched = withBuiltinOffFields(normalized).styles;
     const styles = {};
     for (const id of normalized.order)
-        styles[id] = cleanStyleOffFields(switchBuiltinOffFields(id, normalized.styles[id]));
+        styles[id] = cleanStyleOffFields(switched[id]);
     return normalizeSet({
         ...normalized,
         styles,
@@ -268,7 +269,7 @@ export function cleanSourceSet(set) {
 }
 
 export function toDarkSet(sourceSet) {
-    return normalizeSet({...withBuiltinOnOptions(withAcrylicEffects(cleanSourceSet(sourceSet))), name: DARK_NAME});
+    return normalizeSet({...withBuiltinChanges(cleanSourceSet(sourceSet)), name: DARK_NAME});
 }
 
 // --- Light Acrylic: Dark Acrylic with every colour's lightness mirrored ---
@@ -632,10 +633,11 @@ export function formatBuiltinStyleSets({darkSet, lightSet}) {
         '// theme and Light Acrylic in the light one. Each is plain data, read',
         '// through normalizeSet() of styles.js like a set of the user. Dark Acrylic',
         '// is the user\'s own tuned set with every surface effect turned into',
-        '// Acrylic without grain; Light Acrylic is Dark Acrylic with the HSL',
-        '// lightness of every colour but the shadows\' mirrored and text that',
-        '// reaches WCAG 4.5:1 over its backgrounds. Regenerate them with',
-        '// tools/generate-builtin-sets.js instead of editing the values by hand.',
+        '// Acrylic without grain and the changes of builtinSetUpgrade.js; Light',
+        '// Acrylic is Dark Acrylic with the HSL lightness of every colour but the',
+        '// shadows\' mirrored and text that reaches WCAG 4.5:1 over its',
+        '// backgrounds. Regenerate them with tools/generate-builtin-sets.js',
+        '// instead of editing the values by hand.',
         '// Fields a style leaves out take the values of a new style.',
         '',
         '// Names are translated where they are shown.',

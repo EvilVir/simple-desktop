@@ -70,6 +70,11 @@ window_preview_styles() {
     test "Check all window preview title vertical alignments"
     check_async "$(js window_preview_styles_9)"
 
+    # The hovered card draws the text of its Hover style, inherited from
+    # Normal unless it holds its own (user report 2026-12-23).
+    test "Check that a hovered window preview card draws the text of its style"
+    check_async "$(js preview_card_hover_text_1)"
+
     # Alt-Tab parts: the icon over the bottom centre of the miniature, the
     # padding of every part in the allocations (the grid sizes the card with
     # its largest state), and the title of each card state.

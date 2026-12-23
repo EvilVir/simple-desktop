@@ -3,7 +3,7 @@
 // Check that Alt-Tab titles inherit their style state by state
 ext => {
     // globalThis.altTabTitleMatrix(look, ext) styles the titles of the set in use
-    // (none, or Dark Acrylic) in each inheritance case, reads the title of
+    // (none, Dark Acrylic or Light Acrylic) in each inheritance case, reads the title of
     // a card in each of its states and returns the cells that differ from
     // the expected resolution (an empty list when all match).
     const {GLib, Pango} = imports.gi;
@@ -32,6 +32,10 @@ ext => {
     // The text shadow of each card state, which a title draws only while it
     // has no style (windowThumbnailStyle.js:syncTitleStyle).
     const CARD_SHADOWS = {normal: 5, hover: 6, pressed: 7, attention: 9};
+    // The text an Acrylic set gives the titles of its cards: on the left,
+    // in the colour of its Normal card where it has one.
+    const ACRYLIC = {darkAcrylic: {halign: 0}, lightAcrylic: {halign: 0, color: "#241f31ff"}};
+    const acrylicText = look => ACRYLIC[look] ?? {};
     const measure = card => {
         const node = card._title.get_theme_node();
         const font = node.get_font();
@@ -48,11 +52,13 @@ ext => {
     // The cases: the title styles and, per state, the fields expected from
     // them over the theme (an unstyled title: those of the card).
     const cases = [
-        // Dark Acrylic centres the text of resting cards. Pressed takes the
-        // alignment of Hover, which has none, and the Attention card here
-        // has a style of its own without one.
+        // The Acrylic sets put the text of every card on the left in the
+        // colour of the Normal card (Light Acrylic: near black, readable on
+        // the selected card too): Hover takes it from Normal and Pressed
+        // from Hover, and the Attention card here takes everything but its
+        // text shadow from Normal.
         {name: "no title style", titles: {}, cards: true, expected: (state, look) => ({shadow: CARD_SHADOWS[state],
-            ...(look === "darkAcrylic" && state === "normal" ? {halign: 0.5} : {})})},
+            ...acrylicText(look)})},
         {name: "normal styled, the others inherit it", titles: {normal: full}, cards: true,
             expected: () => FULL},
         {name: "hover with its own style, no inherit", titles: {normal: full, hover: green}, cards: true,
@@ -71,7 +77,7 @@ ext => {
         {name: "titles with only a text shadow or a shape", cards: true,
             titles: {normal: {textShadow: shadow(3)}, hover: {radius: 0}},
             expected: (state, look) => ({shadow: state === "hover" ? CARD_SHADOWS.hover : 3,
-                ...(look === "darkAcrylic" && state === "normal" ? {halign: 0.5} : {})})},
+                ...acrylicText(look)})},
         {name: "theme text transparency", titles: {normal: {text: text(null, 50)}, hover: framed,
             attention: {...framed, inherit: ["text"]}},
         expected: state => (state === "hover" ? {} : {opacity: 128})},
@@ -83,14 +89,21 @@ ext => {
         const [styles, thumbnails, popupModule] = await Promise.all(["src/shared/styles.js",
             "src/windowSwitching/windowThumbnailStyle.js", "src/windowSwitching/gridAltTabPopup.js"].map(load));
         const library = styles.parseLibrary(settings.get_string("style-library"));
-        const base = look === "darkAcrylic"
-            ? styles.librarySet(library, styles.builtinSetRef("darkAcrylic")).styles : {};
+        const base = look in ACRYLIC
+            ? styles.librarySet(library, styles.builtinSetRef(look)).styles : {};
+        const normalText = base["altTab-cards-normal"]?.text;
+        if (look in ACRYLIC && (normalText?.source === "custom" ? `#${normalText.color.match(/[0-9]+/g)
+            .map(channel => Number(channel).toString(16).padStart(2, "0")).join("")}ff` : undefined) !==
+            ACRYLIC[look].color)
+            return [`${look}: the Normal card text is ${JSON.stringify(normalText)}, not ${ACRYLIC[look].color}`];
         const use = (titles, cards) => {
             const raw = JSON.parse(JSON.stringify(base));
             for (const [state, style] of Object.entries(titles))
                 raw[`altTab-titles-${state}`] = style;
             for (const [state, spread] of Object.entries(cards ? CARD_SHADOWS : {})) {
-                const card = raw[`altTab-cards-${state}`] ??= {};
+                // A card state the set leaves out inherits its look, as
+                // it would without the text shadow given here.
+                const card = raw[`altTab-cards-${state}`] ??= {inherit: [...styles.INHERIT_FIELDS]};
                 card.textShadow = shadow(spread);
                 if (card.inherit)
                     card.inherit = card.inherit.filter(field => field !== "textShadow");

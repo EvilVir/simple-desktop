@@ -25,7 +25,8 @@ alt_tab_title_inherit() {
     # Each Alt-Tab title state draws the style of its own place: a state
     # without a style that of Normal, a style its own fields and those it
     # lists in inherit. Only an unstyled title draws the text shadow of its
-    # card. Under no look, Dark Acrylic and the Windows XP look.
+    # card. Under no look, Dark Acrylic, Light Acrylic and the Windows XP
+    # look.
     test "Check that Alt-Tab titles inherit their style state by state"
     toggle EnableExtension 1
     gnome-text-editor --new-window >/dev/null 2>&1 &
@@ -44,6 +45,13 @@ alt_tab_title_inherit() {
         styles.applySet(ext._settings, ref, styles.librarySet(library, ref));
         return true;'
     title_matrix darkAcrylic
+    check_async 'const extension = Main.extensionManager.lookup("'"$UUID"'");
+        const styles = await import(extension.dir.get_child("src/shared/styles.js").get_uri());
+        const ref = styles.builtinSetRef("lightAcrylic");
+        const library = styles.parseLibrary(ext._settings.get_string("style-library"));
+        styles.applySet(ext._settings, ref, styles.librarySet(library, ref));
+        return true;'
+    title_matrix lightAcrylic
     check 'ext._settings.reset("style-library");
         ext._settings.reset("style-assignments");
         ext._settings.set_boolean("windows-xp-theme-enabled", true);
