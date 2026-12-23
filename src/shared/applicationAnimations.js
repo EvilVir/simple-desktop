@@ -104,9 +104,14 @@ export function hoverRenderScale(settings) {
         : APP_ICON_HOVER_RENDER_SCALE;
 }
 
-export function applyIconRenderScale(icon, iconSize, renderScale) {
-    if (renderScale === APP_ICON_HOVER_RENDER_SCALE) {
-        icon.icon_size = iconSize * APP_ICON_HOVER_RENDER_SCALE;
+// Loads the image of an icon drawn at iconSize at the render scale, times
+// rasterScale where it is drawn larger still (a folder popup member at
+// another size, a normalized icon: taskbar/iconNormalizer.js), keeping the
+// icon at iconSize.
+export function applyIconRenderScale(icon, iconSize, renderScale, rasterScale = 1) {
+    const scale = (renderScale === APP_ICON_HOVER_RENDER_SCALE ? APP_ICON_HOVER_RENDER_SCALE : 1) * rasterScale;
+    if (scale !== 1) {
+        icon.icon_size = Math.ceil(iconSize * scale);
         icon.set_size(iconSize, iconSize);
     } else {
         icon.icon_size = iconSize;

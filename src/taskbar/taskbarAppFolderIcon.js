@@ -18,6 +18,7 @@ import {syncLayerShadow} from '../shared/styleEffectPaint.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
+import {loadBytesPixbuf, loadIconPixbuf, pixbufAlpha} from '../shared/iconPixels.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {fanSlotsAt, folderIconLayouts} from '../shared/taskbarAppFolderLayouts.js';
 
@@ -48,7 +49,6 @@ const BADGE_HEIGHT_RATIO = 0.4;
 const BADGE_INSET_RATIO = 0.02;
 const BADGE_FONT_RATIO = 0.26;
 const BADGE_MINIMUM_FONT_SIZE = 6;
-const FALLBACK_ICON_NAME = 'application-x-executable';
 const MASK_ICON_SIZE = 128;
 const OPAQUE_ALPHA = 128;
 const FAN_VISIBLE_TARGET = 0.4;
@@ -340,57 +340,6 @@ function fitSlotsWithGap(slots, masks, extent, gap) {
 
 // The outline is composed on the CPU with Cairo so that the transparent gap
 // does not depend on how a GPU driver handles offscreen alpha.
-function loadIconPixbuf(theme, gicon, size, colors) {
-    const flags = St.IconLookupFlags.FORCE_SIZE;
-    const lookups = [];
-    if (gicon && !(gicon instanceof Gio.BytesIcon))
-        lookups.push(() => theme.lookup_by_gicon_for_scale(gicon, size, 1, flags));
-    lookups.push(() => theme.lookup_icon_for_scale(FALLBACK_ICON_NAME, size, 1, flags));
-    for (const lookup of lookups) {
-        try {
-            const info = lookup();
-            // load_icon() leaves symbolic icons black; St.Icon recolours them. Without
-            // colours the pixbuf is only used for its alpha.
-            const pixbuf = colors && info?.is_symbolic()
-                ? info.load_symbolic(colors)[0]
-                : info?.load_icon();
-            if (pixbuf)
-                return pixbuf;
-        } catch {
-            // Try the next source.
-        }
-    }
-    return null;
-}
-
-function loadBytesPixbuf(gicon, size) {
-    try {
-        const [stream] = gicon.load(size, null);
-        return GdkPixbuf.Pixbuf.new_from_stream_at_scale(stream, size, size, true, null);
-    } catch {
-        return null;
-    }
-}
-
-function pixbufAlpha(pixbuf) {
-    const width = pixbuf.get_width();
-    const height = pixbuf.get_height();
-    const channels = pixbuf.get_n_channels();
-    const stride = pixbuf.get_rowstride();
-    const pixels = pixbuf.get_pixels();
-    const alpha = new Uint8Array(width * height);
-    if (!pixbuf.get_has_alpha()) {
-        alpha.fill(255);
-        return alpha;
-    }
-
-    for (let y = 0; y < height; y++) {
-        for (let x = 0; x < width; x++)
-            alpha[y * width + x] = pixels[y * stride + x * channels + 3];
-    }
-    return alpha;
-}
-
 function sampleAlpha(alpha, width, height, x, y) {
     const left = Math.floor(x);
     const top = Math.floor(y);

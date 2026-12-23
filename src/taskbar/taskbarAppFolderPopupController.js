@@ -998,9 +998,7 @@ export class TaskbarAppFolderPopupController {
         if (scale <= 1 || item._taskbarApp._simpleTaskbarMinimizedWindow)
             return;
 
-        const size = this._taskbarController.getIconSize();
-        item._taskbarIcon.icon_size = Math.ceil(item._taskbarIcon.icon_size * scale);
-        item._taskbarIcon.set_size(size, size);
+        this._taskbarController.scaleAppFolderMemberIcon(item, scale);
     }
 
     // The enlarged look of a hovered member, where it reaches past its cell or

@@ -25,6 +25,7 @@
     <mirrors prefix="default-panel-window-" summary-prefix="Default panel windows: ">
       <mirror of="app-alignment"><default>'left'</default></mirror>
       <mirror of="icon-size"><default>16</default></mirror>
+      normalize-icon-sizes
       icon-spacing icon-edge-padding group-apps-label-max-width group-apps-use-fixed-width
       <mirror of="combine-app-buttons-mode"><choices>
         <choice value="never" />

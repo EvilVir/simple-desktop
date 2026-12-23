@@ -11,10 +11,16 @@ import {
 } from '../shared/applicationAnimations.js';
 
 export class TaskbarHoverAnimationSettings {
-    constructor({settings, getIconSize, getItemIconSize = _item => getIconSize()}) {
+    constructor({
+        settings,
+        getIconSize,
+        getItemIconSize = _item => getIconSize(),
+        getRasterScale = (_item, _iconSize) => 1,
+    }) {
         this._settings = settings;
         this._getIconSize = getIconSize;
         this._getItemIconSize = getItemIconSize;
+        this._getRasterScale = getRasterScale;
         this._profileCache = new Map();
         this._animationTypeCache = null;
         this._panelPositionCache = null;
@@ -77,7 +83,8 @@ export class TaskbarHoverAnimationSettings {
         if (item._taskbarApp._simpleTaskbarMinimizedWindow) {
             icon.setIconSize(iconSize, this.getRenderScale());
         } else {
-            applyIconRenderScale(icon, iconSize, this.getRenderScale());
+            applyIconRenderScale(icon, iconSize, this.getRenderScale(),
+                this._getRasterScale(item, iconSize));
         }
         item._taskbarIndicator.setRenderScale(this.getHoverRenderScale());
     }
@@ -97,6 +104,7 @@ export class TaskbarHoverAnimationSettings {
         this._renderScaleCache = null;
         this._hoverRenderScaleCache = null;
         this._getItemIconSize = null;
+        this._getRasterScale = null;
         this._getIconSize = null;
         this._settings = null;
     }

@@ -151,6 +151,7 @@ const DARK_STYLES = {
             'show-start-button-separator': true,
             'app-alignment': 'center',
             'icon-size': 34,
+            'normalize-icon-sizes': true,
         },
     },
     'appButtons-buttons-running': {
@@ -361,6 +362,7 @@ const DARK_STYLES = {
             'app-folder-popup-gap': -14,
             'app-folder-popup-show-app-names': false,
             'app-folder-popup-show-folder-name': false,
+            'app-folder-popup-normalize-icon-sizes': true,
         },
         highlightEffect: {
             id: 'acrylic',
@@ -457,6 +459,7 @@ const DARK_STYLES = {
             'tray-overflow-menu-icon-size': 20,
             'tray-overflow-menu-spacing': 2,
             'tray-overflow-menu-spacing-vertical': -1,
+            'tray-overflow-menu-normalize-icon-sizes': true,
         },
     },
     'trayPopups-trayItems-normal': {
@@ -726,6 +729,7 @@ const LIGHT_STYLES = {
             'show-start-button-separator': true,
             'app-alignment': 'center',
             'icon-size': 34,
+            'normalize-icon-sizes': true,
         },
     },
     'appButtons-buttons-running': {
@@ -977,6 +981,7 @@ const LIGHT_STYLES = {
             'app-folder-popup-gap': -14,
             'app-folder-popup-show-app-names': false,
             'app-folder-popup-show-folder-name': false,
+            'app-folder-popup-normalize-icon-sizes': true,
         },
         highlightEffect: {
             id: 'acrylic',
@@ -1095,6 +1100,7 @@ const LIGHT_STYLES = {
             'tray-overflow-menu-icon-size': 20,
             'tray-overflow-menu-spacing': 2,
             'tray-overflow-menu-spacing-vertical': -1,
+            'tray-overflow-menu-normalize-icon-sizes': true,
         },
     },
     'trayPopups-trayItems-normal': {
