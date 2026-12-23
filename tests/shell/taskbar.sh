@@ -861,3 +861,41 @@ progress_geometry() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+tooltip_follow() {
+    # The app tooltip stands against its icon as the hover animation draws it,
+    # in the same frame: it followed only the bar's Magnify, and Simple, Ripple
+    # and the folder popup left it at the end of the animation.
+    test "Check that the app tooltip follows its icon in every frame of each hover animation"
+    toggle EnableExtension 1
+    check_async "$(js tooltip_follow_1)" 20
+    local spec type place position layout look
+    for spec in 'magnify bar bottom' 'magnify bar top' 'magnify bar left' 'magnify bar right' \
+        'magnify dock bottom' 'magnify folder bottom grid' 'magnify folder bottom list' \
+        'simple bar bottom' 'simple dock bottom' 'simple folder bottom grid' 'simple folder bottom list' \
+        'ripple bar bottom' 'ripple bar top' 'ripple folder bottom grid' 'ripple folder bottom list' \
+        'magnify bar bottom grid darkAcrylic'; do
+        read -r type place position layout look <<<"$spec"
+        spec="{type: \"$type\", place: \"$place\", position: \"$position\", layout: \"${layout:-grid}\"${look:+, look: \"$look\"}}"
+        check_async "return await global.testTooltipFollow.prepare($spec);" 15
+        check_async "await global.testTooltipFollow.run($spec); return true;" 30
+    done
+    # Without a hover animation, and with animations off in GNOME, it stands
+    # where it did before it followed.
+    for spec in '{type: "none", place: "bar", animations: true}' '{type: "simple", place: "bar", animations: false}'; do
+        check_async "return await global.testTooltipFollow.prepare($spec);" 15
+        check_async "await global.testTooltipFollow.run({...$spec, anchor: \"rest\"}); return true;" 30
+    done
+    shell_eval 'JSON.stringify(global.testTooltipFollow.reports)'
+    check 'const state = global.testTooltipFollow;
+        const failed = state.reports.filter(report => !state.followed(report));
+        return failed.length === 0 || JSON.stringify(failed);'
+    test "Check that the app tooltip stops following when the hover animation stops"
+    check_async 'const state = global.testTooltipFollow;
+        const prepared = await state.prepare({type: "simple", place: "bar"});
+        return prepared === true ? await state.stopsWithAnimation() : prepared;' 20
+    check 'global.testTooltipFollow.cleanUp();
+        return true;'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

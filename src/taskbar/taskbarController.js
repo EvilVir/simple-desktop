@@ -482,10 +482,13 @@ export class TaskbarController {
                 raiseOverlays: () => this._getPreviews().raiseOverlays(),
                 getOpenPreview: () => this._getPreviews().getOpenPreview(),
                 onMagnifyFrame: () => {
-                    this._getPreviews().syncTooltipPosition();
+                    this._getPreviews().followTooltip();
                     this._getPreviews().syncPreviewPosition();
                 },
-                onCloneAnimated: () => this._getPreviews().followPreviewPosition(),
+                onCloneAnimated: () => {
+                    this._getPreviews().followTooltip();
+                    this._getPreviews().followPreviewPosition();
+                },
                 onReserveChanged: () => {
                     this._getPreviews().syncTooltipPosition();
                     this._getPreviews().syncPreviewPosition();
@@ -1236,6 +1239,13 @@ export class TaskbarController {
 
     getHoverAnimationTooltipRect(item, includeHighlight) {
         return this._iconHoverAnimationController.getTooltipRect(item, includeHighlight);
+    }
+
+    // Whether a hover animation moves icons in this frame, on the bar or in
+    // its folder popup.
+    isHoverAnimating() {
+        return Boolean(this._iconHoverAnimationController?.isAnimating() ||
+            this._appFolderPopupController?.isHoverAnimating());
     }
 
     isPointerInMagnifyBounds() {

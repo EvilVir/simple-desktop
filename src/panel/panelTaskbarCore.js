@@ -113,7 +113,8 @@ export class PanelTaskbarCore {
                 isDragging: clone => this.taskbarController.isItemCloneDragging(clone),
                 release: clone => this.taskbarController.releaseItemCloneDraggable(clone, true),
                 hoverCloneItem: actor => this.taskbarController.hoverCloneItem(actor),
-            }
+            },
+            () => this.taskbarController.isHoverAnimating()
         );
         this.startButtonController = new StartButtonController({
             extensionDir,

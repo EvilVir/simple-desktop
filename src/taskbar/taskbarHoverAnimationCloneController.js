@@ -21,6 +21,7 @@ import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 import {
     applySmoothedProperties,
+    isHoverEasing,
     MAGNIFY_EPSILON,
 } from './taskbarHoverAnimationUtils.js';
 
@@ -180,6 +181,19 @@ export class TaskbarHoverAnimationCloneController {
     hasUnsettledStretches() {
         for (const entry of this._stretchActors.values()) {
             if (entry.actor[entry.property] !== entry.base)
+                return true;
+        }
+        return false;
+    }
+
+    // Whether a copy or a stretched item still eases to its target.
+    isEasing() {
+        for (const entry of this._clones.values()) {
+            if (isHoverEasing(entry.clone))
+                return true;
+        }
+        for (const entry of this._stretchActors.values()) {
+            if (isHoverEasing(entry.actor))
                 return true;
         }
         return false;
