@@ -31,6 +31,7 @@ import {PreferencesLayout} from './src/prefs/preferencesLayout.js';
 import {addAboutPage} from './src/prefs/aboutPage.js';
 import {addStyleSets} from './src/prefs/stylesPage.js';
 import {ThemedSettings} from './src/prefs/themedSettings.js';
+import {wrapCutLabels} from './src/prefs/wrappingLabels.js';
 import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
 import {adoptSettings} from './src/shared/settingsRegistry.js';
@@ -295,6 +296,9 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             profilesPage,
         ]);
         window._preferencesLayout.attach();
+        // No text of the preferences is cut: what libadwaita would cut
+        // wraps (tests/textCrop.js).
+        wrapCutLabels(window);
         connectRequestedPage(window, {settings, connectSettings, startMenuPage, size});
     }
 }

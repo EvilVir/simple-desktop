@@ -37,9 +37,10 @@ for i in $(seq -w 1 40); do
 done
 log="$HOME/shell.log"
 # Keep one session for Shell and the GTK preferences tests at the end.
-# The full run takes about twelve minutes on the headless harness (the
-# original-look comparisons and the full style set round trip added three).
-if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-1200} bash "$session" bash tests/shell.sh 2>"$log"; then
+# The full run takes about eighteen minutes on the headless harness, and
+# more while a second suite runs beside it; the 1380 s limit stays under
+# the 1500 s of the gate's container (about 15 s go before the session).
+if ! SESSION_TIMEOUT=${SESSION_TIMEOUT:-1380} bash "$session" bash tests/shell.sh 2>"$log"; then
     # What Shell logs while it stops after a failure can push the failure
     # itself out of the tail.
     grep -E '^(Failed|FAILED|Error)' "$log" >&2 || :

@@ -75,6 +75,7 @@ run_unit undrawn_windows
 run_unit style_set_sizes
 run_unit style_set_round_trip
 run_unit preferences
+run_unit text_crop
 # Last, and outside a unit: it leaves the extension enabled for the Shell
 # shutdown that ends the session.
 if selected shutdown_enabled; then

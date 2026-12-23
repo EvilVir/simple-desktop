@@ -237,6 +237,20 @@ function fontDescription(font, size, bold) {
     return description;
 }
 
+let measuring = null;
+
+// The size of a label as paintLabel draws it in a font, so the previews
+// size their sample elements to their text, translated or in a larger
+// font.
+export function labelSize(text, font, {size = DEFAULT_FONT_SIZE, bold = false} = {}) {
+    measuring ??= PangoCairo.FontMap.get_default().create_context();
+    const layout = Pango.Layout.new(measuring);
+    layout.set_text(text, -1);
+    layout.set_font_description(fontDescription(font, size, bold));
+    const [, logical] = layout.get_pixel_extents();
+    return {width: logical.width, height: logical.height};
+}
+
 // A label centered in rect (or starting at its left with align 'start'),
 // clipped to it, in the text color, font and text shadow of the look. The
 // text alignment of the look moves it within rect.

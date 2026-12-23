@@ -16,6 +16,7 @@ import {
 } from '../shared/panelModeProfiles.js';
 import {STYLE_LIBRARY_KEY} from '../shared/styles.js';
 import {THEMED_VALUES_MIGRATED_KEY} from '../shared/themedKeys.js';
+import {WrappingWindowTitle} from './wrappingLabels.js';
 
 export const SETTINGS_BATCH_SIZE = 255;
 
@@ -122,7 +123,7 @@ export function openCustomShortcutDialog(window, key) {
     const content = new Gtk.Box({
         orientation: Gtk.Orientation.VERTICAL,
     });
-    content.append(new Adw.HeaderBar());
+    content.append(new Adw.HeaderBar({title_widget: new WrappingWindowTitle({title: dialog.title})}));
     const statusPage = new Adw.StatusPage({
         icon_name: 'preferences-desktop-keyboard-shortcuts-symbolic',
         title: _('Press a keyboard shortcut'),

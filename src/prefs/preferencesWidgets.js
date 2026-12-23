@@ -7,6 +7,9 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {WrappingToggleButtons} from './wrappingChoices.js';
+import {naturalWidthAtLeast, wrapChoiceValue} from './wrappingLabels.js';
+
 export function setButtonIcon(button, iconName) {
     button.set_child(new Gtk.Image({
         icon_name: iconName,
@@ -50,15 +53,14 @@ export function createCheckRow(settings, {key, title, tooltip, iconName, inverte
 }
 
 export function createBooleanChoiceRow(settings, {key, title, tooltip, labels: [offLabel, onLabel]}) {
-    const offButton = new Gtk.ToggleButton({label: offLabel});
-    const onButton = new Gtk.ToggleButton({label: onLabel, group: offButton});
-    const box = new Gtk.Box({valign: Gtk.Align.CENTER, homogeneous: true, css_classes: ['linked']});
-    box.append(offButton);
-    box.append(onButton);
-    settings.bind(key, onButton, 'active', Gio.SettingsBindFlags.DEFAULT);
-    settings.bind(key, offButton, 'active', Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN);
+    const buttons = new WrappingToggleButtons([{value: false, label: offLabel}, {value: true, label: onLabel}],
+        () => {}, {homogeneous: true});
+    for (const button of buttons.buttonsOf(true))
+        settings.bind(key, button, 'active', Gio.SettingsBindFlags.DEFAULT);
+    for (const button of buttons.buttonsOf(false))
+        settings.bind(key, button, 'active', Gio.SettingsBindFlags.DEFAULT | Gio.SettingsBindFlags.INVERT_BOOLEAN);
     const row = new Adw.ActionRow({title, tooltip_text: tooltip});
-    row.add_suffix(box);
+    row.add_suffix(buttons);
     return row;
 }
 
@@ -233,7 +235,10 @@ export function createPanelOrderRow(settings, {
             changedKeys: [visibleKey],
         }
         : null);
-    const dropDown = new Gtk.DropDown({tooltip_text: _('Item Position'), valign: Gtk.Align.CENTER, width_request: 104});
+    const dropDown = new Gtk.DropDown({tooltip_text: _('Item Position'), valign: Gtk.Align.CENTER});
+    wrapChoiceValue(dropDown);
+    // The positions line up in a column, but give way to a narrow window.
+    const positionBox = naturalWidthAtLeast(dropDown, 104);
     let positionChoices = choices ?? [];
     let hideable = Boolean(visibility);
     let locked = Boolean(fixedPosition);
@@ -288,7 +293,7 @@ export function createPanelOrderRow(settings, {
         : new Adw.ActionRow({title, subtitle, activatable_widget: hasPosition ? dropDown : visibleButton});
     row.tooltip_text = tooltip;
     row.add_prefix(moveBox);
-    const suffixes = [visibleButton, hasPosition ? dropDown : null].filter(widget => widget);
+    const suffixes = [visibleButton, hasPosition ? positionBox : null].filter(widget => widget);
     for (const widget of addOptions ? suffixes.reverse() : suffixes)
         row.add_suffix(widget);
     if (!addOptions)
@@ -355,6 +360,9 @@ export function addComboRow(group, settings, {
     if (row instanceof Adw.ActionRow)
         row.activatable_widget = dropDown;
     configureDropDown(dropDown);
+    // After configureDropDown: setting an expression brings back the
+    // default factory.
+    wrapChoiceValue(dropDown);
     const currentValue = initialValue ?? getValue();
     const selected = currentChoices.findIndex(
         choice => choice.value === currentValue
@@ -399,34 +407,12 @@ export function addComboRow(group, settings, {
 }
 
 export function addToggleButtons(row, choices, onSelected, {homogeneous = false} = {}) {
-    const box = new Gtk.Box({valign: Gtk.Align.CENTER, homogeneous, css_classes: ['linked']});
-    const buttons = new Map();
-    let firstButton = null;
-    let syncing = false;
-    for (const {value, label} of choices) {
-        const button = new Gtk.ToggleButton({label, group: firstButton});
-        firstButton ??= button;
-        button.connect('toggled', () => {
-            if (!syncing && button.active)
-                onSelected(value);
-        });
-        buttons.set(value, button);
-        box.append(button);
-    }
-    row.add_suffix(box);
+    // The buttons wrap onto more rows where the row is too narrow for them.
+    const buttons = new WrappingToggleButtons(choices, onSelected, {homogeneous});
+    row.add_suffix(buttons);
     // A stored value without a button, such as one from a newer version,
     // leaves every button off.
-    return value => {
-        syncing = true;
-        const button = buttons.get(value);
-        if (button) {
-            button.active = true;
-        } else {
-            for (const other of buttons.values())
-                other.active = false;
-        }
-        syncing = false;
-    };
+    return value => buttons.setActive(value);
 }
 
 export function createStateChoiceRow(settings, connectSettings, {title, tooltip = '', choices, getValue, setValue, changedKeys}) {

@@ -6,6 +6,8 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {WrappingWindowTitle, heightFollowsWidth, wrappingLabel} from './wrappingLabels.js';
+
 const CHILD_INDENT = 28;
 const STYLESHEET = `
 .simple-taskbar-thumbnail,
@@ -42,6 +44,9 @@ const STYLESHEET = `
 .simple-taskbar-preview-light separator,
 .simple-taskbar-preview-dark separator {
     background-color: alpha(currentColor, 0.45);
+}
+row:not(:selected) image.simple-taskbar-choice-check {
+    opacity: 0;
 }
 row.expander row.expander:not(:checked) image.expander-row-arrow {
     color: inherit;
@@ -98,7 +103,7 @@ export class PreferencesLayout {
         this._list.set_filter_func(row => this._isRowShown(row));
         this._connect(this._list, 'row-activated', (_list, row) => this._activateRow(row));
 
-        this._sidebarHeader = new Adw.HeaderBar();
+        this._sidebarHeader = new Adw.HeaderBar({title_widget: new WrappingWindowTitle({title: _('Simple Desktop')})});
         const sidebarView = new Adw.ToolbarView({
             content: new Gtk.ScrolledWindow({
                 child: this._list,
@@ -115,7 +120,7 @@ export class PreferencesLayout {
         this._stack = new Gtk.Stack({
             transition_type: Gtk.StackTransitionType.CROSSFADE,
         });
-        this._contentTitle = new Adw.WindowTitle();
+        this._contentTitle = new WrappingWindowTitle();
         const contentView = new Adw.ToolbarView({content: this._stack});
         contentView.add_top_bar(new Adw.HeaderBar({title_widget: this._contentTitle}));
         this._contentPage = new Adw.NavigationPage({
@@ -252,7 +257,14 @@ export class PreferencesLayout {
         return row === section.header ? [section.title] : [section.title, title];
     }
 
+    // The title of a toast wraps where libadwaita would cut it; screen
+    // readers still hear it.
     addToast(toast) {
+        const title = toast.title;
+        if (title && !toast.custom_title) {
+            toast.custom_title = heightFollowsWidth(wrappingLabel({label: title, xalign: 0, css_classes: ['heading']}));
+            this._toastOverlay.announce(title, Gtk.AccessibleAnnouncementPriority.MEDIUM);
+        }
         this._toastOverlay.add_toast(toast);
     }
 

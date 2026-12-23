@@ -220,8 +220,9 @@ function drawText(cr, text, x, y, width, {size, color, bold = false, center = fa
     PangoCairo.show_layout(cr, layout);
 }
 
-// The size of the popup and the boxes of its members, relative to its corner.
-function popupLayout(settings, iconSize, members) {
+// The size of the popup and the boxes of its members, relative to its
+// corner; the popup is at least as wide as the folder name in its header.
+function popupLayout(settings, iconSize, members, headerWidth = 0) {
     const grid = settings.get_string('app-folder-popup-layout') === 'grid';
     const names = settings.get_boolean('app-folder-popup-show-app-names');
     const header = settings.get_boolean('app-folder-popup-show-folder-name');
@@ -240,12 +241,16 @@ function popupLayout(settings, iconSize, members) {
         : Math.max(icon, names ? POPUP.labelHeight : 0) + 8;
     const rows = Math.ceil(count / columns);
     const top = padding + (header ? POPUP.headerHeight + POPUP.contentSpacing : 0);
+    const cellsWidth = 2 * padding + columns * cellWidth + (columns - 1) * spacing;
+    const width = Math.max(cellsWidth, header ? 2 * padding + 16 + headerWidth : 0);
+    // Under a wider folder name the members stay in the middle.
+    const left = padding + Math.floor((width - cellsWidth) / 2);
     const cells = members.map((app, index) => {
         const column = index % columns;
         const row = Math.floor(index / columns);
         return {
             app,
-            x: padding + column * (cellWidth + spacing),
+            x: left + column * (cellWidth + spacing),
             y: top + row * (cellHeight + spacing),
             width: cellWidth,
             height: cellHeight,
@@ -253,7 +258,7 @@ function popupLayout(settings, iconSize, members) {
     });
     return {
         grid, names, header, icon, cells, padding,
-        width: 2 * padding + columns * cellWidth + (columns - 1) * spacing,
+        width,
         height: top + padding + rows * cellHeight + (rows - 1) * spacing,
     };
 }
@@ -392,7 +397,8 @@ export function addApplicationFoldersPreview(page, settings, connectSettings, {d
         bottomMargin: 0,
         draw: (cr, _screen, width, height, _pointer, _icons, lookupIcon) => {
             const iconSize = previewIconSize(settings, dock);
-            const popup = popupLayout(settings, iconSize, members);
+            const [headerWidth] = createTextLayout(cr, folderName, 11, true).get_pixel_size();
+            const popup = popupLayout(settings, iconSize, members, headerWidth);
             const scene = sceneLayout(settings, dock, popup, iconSize);
             const bounds = sceneBounds(scene, popup);
             const scale = Math.min(1.25, (width - 2 * PREVIEW_INSET) / bounds.width,

@@ -36,6 +36,10 @@ preferences() {
     test "Check the Normalize icon sizes switches of the taskbar, folder popup and tray menu"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/normalizePrefs.js
+
+    test "Check that closed style pages are freed"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/stylePagesFreed.js
 }
 
 # The icon sizes are options of the styles, and the stored setting draws
@@ -253,4 +257,57 @@ style_set_round_trip() {
         delete global.roundTrip;
         return problems.length === 0 || `${problems.length} differences: ${problems.join(" | ")}`;'
     toggle DisableExtension 2
+}
+
+# No text of the preferences is cut (tests/textCrop.js): in English,
+# German, Polish and a pseudo-locale that makes every message about 40 %
+# longer (many messages have no translation yet), and the main pages and
+# the style switchers at a text scaling of 1.25.
+text_crop() {
+    test "Check that no text in the preferences is cut"
+    local dir lang locale shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell} failed=0
+    dir=$(mktemp -d)
+    xgettext --language=JavaScript --from-code=UTF-8 --keyword=N_ -o "$dir/messages.pot" \
+        --files-from=po/POTFILES.in 2>/dev/null
+    python3 tests/pseudoLocale.py "$dir/messages.pot" "$dir/en_XA.po"
+    for lang in de pl en_XA; do
+        mkdir -p "$dir/locale/$lang/LC_MESSAGES"
+        if [[ $lang == en_XA ]]; then
+            msgfmt -o "$dir/locale/$lang/LC_MESSAGES/$UUID.mo" "$dir/en_XA.po"
+        else
+            msgfmt -o "$dir/locale/$lang/LC_MESSAGES/$UUID.mo" "po/$lang.po"
+        fi
+    done
+    # The test image has only the C locale: a copy of it under the name of
+    # each language makes gettext read the catalogue of that language.
+    for locale in de_DE pl_PL en_XA; do
+        cp -r /usr/lib/locale/C.utf8 "$dir/$locale.UTF-8"
+    done
+    crop() {
+        local name=$1 locale=$2
+        shift 2
+        LOCPATH=$dir LC_ALL=$locale GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+            LD_LIBRARY_PATH="$shell_lib" CROP_NAME=$name CROP_LOCALE_DIR="$dir/locale" "$@" \
+            gjs -m tests/textCrop.js >"$dir/$name.log" 2>&1
+    }
+    # Each language and width in a process of its own, all at once: about
+    # a minute and a half, where one process per language took five.
+    local pid pids=() names=() name width spec
+    for spec in en:C de:de_DE pl:pl_PL pseudo:en_XA; do
+        for width in default narrow; do
+            name=${spec%%:*}-$width
+            crop "$name" "${spec#*:}.UTF-8" env CROP_WIDTHS=$width & pids+=($!)
+            names+=("$name")
+        done
+    done
+    crop scaled C.UTF-8 env CROP_SCOPE=main CROP_TEXT_SCALE=1.25 & pids+=($!)
+    names+=(scaled)
+    for pid in "${pids[@]}"; do
+        wait "$pid" || failed=1
+    done
+    for name in "${names[@]}"; do
+        grep -v -E 'Gdk-WARNING|Adwaita-WARNING|^$' "$dir/$name.log" || :
+    done
+    rm -r -- "$dir"
+    ((failed == 0))
 }

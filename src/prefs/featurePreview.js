@@ -161,6 +161,13 @@ function createTextLayout(cr, text, size, bold) {
     return layout;
 }
 
+// The width drawPreviewText draws text at, so a drawing can fit its box
+// to the text.
+export function previewTextWidth(cr, text, {size = 8, bold = false} = {}) {
+    const [, logical] = createTextLayout(cr, text, size, bold).get_pixel_extents();
+    return logical.width;
+}
+
 export function drawPreviewText(cr, text, x, y, {size = 8, color = WHITE, alpha = 0.9, bold = false} = {}) {
     const layout = createTextLayout(cr, text, size, bold);
     const [, logical] = layout.get_pixel_extents();
