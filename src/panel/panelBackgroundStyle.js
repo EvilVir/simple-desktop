@@ -59,9 +59,11 @@ export function syncPanelSurfaceEffects(actor, settings, touched = false) {
         clearPanelSurfaceEffects(actor);
     }
     syncStyleEffects(actor, {shadow, glow});
-    // The surface effect of the bar, under its whole background. The
-    // settings of the dock route the key to the dock's.
-    syncStateEffect(actor, placeSurfaceEffect(settings, 'taskbar'), {
+    // The surface effect of the bar, under its whole background: while a
+    // window touches it, that of its Window touching state (the key holds
+    // Normal's while that state inherits it). The settings of the dock route
+    // the keys to the dock's.
+    syncStateEffect(actor, placeSurfaceEffect(settings, touched ? 'taskbarTouched' : 'taskbar'), {
         blurRadius: settings.get_boolean('native-blur-enabled') ? settings.get_int('native-blur-radius') : 0,
     });
 }

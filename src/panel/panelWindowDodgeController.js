@@ -173,6 +173,11 @@ export class PanelWindowDodgeController {
         }
 
         this._sync();
+        // A sync can queue another (a window touching the bar changes its
+        // padding, which moves the panel) or end in destroy: keep the timer
+        // that one started, and start none for a destroyed controller.
+        if (this._syncId || !this._settings)
+            return;
         this._syncId = GLib.timeout_add(
             GLib.PRIORITY_DEFAULT,
             DODGE_CHECK_INTERVAL,
