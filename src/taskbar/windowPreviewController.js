@@ -227,7 +227,8 @@ export class WindowPreviewController {
         getPositionActor,
         getHoverAnimationIconRect,
         setHoverAnimationPreviewLock,
-        itemCopy
+        itemCopy,
+        isHoverAnimating
     ) {
         this._getTaskbarItems = getTaskbarItems;
         this._getInterestingWindows = getInterestingWindows;
@@ -279,6 +280,7 @@ export class WindowPreviewController {
             getItemAtPointer: () => this._taskbarItemAtPointer(),
             getHoverAnimationOutwardReserve,
             getHoverAnimationTooltipRect,
+            isHoverAnimating,
             isPointerInMagnifyBounds,
             raiseOverlays: () => this.raiseOverlays(),
         });
@@ -749,6 +751,10 @@ export class WindowPreviewController {
 
     syncTooltipPosition() {
         this._tooltipController.syncPosition();
+    }
+
+    followTooltip() {
+        this._tooltipController.follow();
     }
 
     scheduleTooltipClose() {

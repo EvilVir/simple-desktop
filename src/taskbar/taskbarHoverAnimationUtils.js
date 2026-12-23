@@ -46,6 +46,14 @@ export function applySmoothedProperties(actor, targets, smoothing, epsilon) {
     return settled;
 }
 
+// The properties a hover animation eases on an icon copy (Simple and Ripple,
+// and the folder popup without Magnify).
+const HOVER_EASED_PROPERTIES = ['scale-x', 'scale-y', 'translation-x', 'translation-y', 'rotation-angle-z'];
+
+export function isHoverEasing(actor) {
+    return HOVER_EASED_PROPERTIES.some(name => actor.get_transition(name));
+}
+
 export function smoothstep(value) {
     const clamped = Math.min(Math.max(value, 0), 1);
     return clamped * clamped * (3 - 2 * clamped);

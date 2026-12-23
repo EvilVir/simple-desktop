@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import St from 'gi://St';
 
 import {
     APP_ICON_HOVER_ANIMATION,
@@ -337,11 +338,20 @@ export class TaskbarIconHoverAnimationController {
         return this._cloneController.getIconRect(item, includeHighlight);
     }
 
+    // The rect of an item as its copy draws it. Simple and Ripple without
+    // animations keep the tooltip at their reserve, as before it followed.
     getTooltipRect(item, includeHighlight) {
-        if (this._settingsController.getAnimationType() !== APP_ICON_HOVER_ANIMATION.MAGNIFY)
+        if (this._settingsController.getAnimationType() !== APP_ICON_HOVER_ANIMATION.MAGNIFY &&
+            !St.Settings.get().enable_animations)
             return null;
 
         return this._cloneController.getVisualRect(item, includeHighlight);
+    }
+
+    // Whether the icons move in this frame: the Magnify frames run, or a
+    // Simple or Ripple ease does.
+    isAnimating() {
+        return Boolean(this._magnifyTimeline?.is_playing()) || this._cloneController.isEasing();
     }
 
     syncIconResolution(item) {

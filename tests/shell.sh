@@ -41,6 +41,7 @@ run_unit folder_item_attention
 run_unit folder_member_neighbour
 run_unit hover_animation_menu
 run_unit folder_popup_magnify
+run_unit tooltip_follow
 run_unit grid_folder_spin
 run_unit folder_popup_names
 run_unit show_desktop_border

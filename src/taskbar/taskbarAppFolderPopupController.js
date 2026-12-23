@@ -45,6 +45,7 @@ import {
 import {folderHoverTargets} from '../shared/folderHoverAnimation.js';
 import {
     applySmoothedProperties,
+    isHoverEasing,
     MAGNIFY_EPSILON,
     TaskbarHoverAnimationSmoothing,
 } from './taskbarHoverAnimationUtils.js';
@@ -912,25 +913,29 @@ export class TaskbarAppFolderPopupController {
         };
     }
 
-    // The rect the hovered member has once its hover animation is done, so
-    // its tooltip sits right next to the enlarged icon.
+    // The rect the member is drawn in, by its raised copy while the hover
+    // animation moves it, so its tooltip follows the enlarged icon.
     _memberTooltipRect(surface, item) {
         const slot = item._taskbarSlot ?? item;
         if (surface !== this._surface || !slot.get_stage())
             return null;
 
-        const [slotX, slotY] = slot.get_transformed_position();
-        const [slotWidth, slotHeight] = slot.get_transformed_size();
-        const target = this._hoverTargets(surface).get(item) ??
-            {scale: 1, translationX: 0, translationY: 0};
-        const width = slotWidth * target.scale;
-        const height = slotHeight * target.scale;
-        return {
-            x: slotX + (slotWidth - width) / 2 + target.translationX,
-            y: slotY + (slotHeight - height) / 2 + target.translationY,
-            width,
-            height,
-        };
+        const box = (surface.raised.get(item)?.clone ?? slot).get_transformed_extents();
+        return {x: box.get_x(), y: box.get_y(), width: box.get_width(), height: box.get_height()};
+    }
+
+    // Whether the hover animation moves members in this frame.
+    isHoverAnimating() {
+        const surface = this._surface;
+        if (!surface)
+            return false;
+        if (surface.hoverFrames?.is_playing())
+            return true;
+        for (const entry of surface.raised.values()) {
+            if (isHoverEasing(entry.clone))
+                return true;
+        }
+        return false;
     }
 
     _animationOptions() {
@@ -1240,6 +1245,7 @@ export class TaskbarAppFolderPopupController {
         }
         if (settled && !surface.hoverPending)
             this._stopHoverFrames(surface);
+        this._getPreviewController().followTooltip();
     }
 
     // Moves a member part of the way to its target; true once it is there.
@@ -1329,6 +1335,7 @@ export class TaskbarAppFolderPopupController {
             mode,
             onComplete: () => this._lowerMember(surface, item, entry),
         });
+        this._getPreviewController().followTooltip();
     }
 
     // The slot is replaced by a clone in the overlay while it animates: the
