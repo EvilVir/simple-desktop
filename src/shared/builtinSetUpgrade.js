@@ -7,6 +7,8 @@
 // changed copy of a removed set from the set that replaced it.
 
 import {chosenHighlightEffect} from './highlightEffects/index.js';
+import {effectiveStyle} from './styleInheritance.js';
+import {parentStyleId} from './styleGroupData.js';
 import {readPreview} from './styleSetState.js';
 import {
     COLOR_SOURCE,
@@ -15,6 +17,7 @@ import {
     STYLE_PREVIEW_KEY,
     addSet,
     builtinSetRef,
+    inheritableValue,
     librarySet,
     newStyle,
     normalizeSet,
@@ -22,6 +25,7 @@ import {
     sameValue,
     serializeLibrary,
     setAssignments,
+    setInheritableValue,
     splitStyleRef,
     styleRef,
     writeAssignments,
@@ -44,9 +48,12 @@ function clone(value) {
 
 // Fields switched off in every built-in set made of a set of the user,
 // whatever that set held: the folder icon draws no tile, only its member
-// icons (user decision 2026-12-21). Off is what the editor stores for a
-// switch turned off, the colour source Theme.
+// icons (user decision 2026-12-21), and a running application that is not
+// focused draws no border and no surface effect, only its running indicator,
+// like an idle one (user decision 2026-12-23). Off is what the editor stores
+// for a switch turned off: the colour source Theme, no surface effect.
 export const BUILTIN_OFF_FIELDS = Object.freeze({
+    'appButtons-buttons-running': Object.freeze(['border', 'highlightEffect']),
     'appButtons-folderIcons-normal': Object.freeze(['background', 'border']),
 });
 
@@ -56,11 +63,44 @@ export function switchBuiltinOffFields(id, style) {
     if (!fields.length)
         return style;
     const next = clone(style);
-    for (const field of fields)
-        next[field].source = COLOR_SOURCE.THEME;
+    for (const field of fields) {
+        if (field === 'highlightEffect')
+            next.highlightEffect = null;
+        else
+            next[field].source = COLOR_SOURCE.THEME;
+    }
     if (Array.isArray(next.inherit))
         next.inherit = next.inherit.filter(field => !fields.includes(field));
     return next;
+}
+
+function stateDepth(id) {
+    let depth = 0;
+    for (let parent = parentStyleId(id); parent; parent = parentStyleId(parent))
+        depth++;
+    return depth;
+}
+
+// A set with the fields of BUILTIN_OFF_FIELDS switched off. A state that
+// took such a field from a state switched off keeps what it drew, as a
+// field of its own: the hovered, focused and attention application buttons
+// keep the border and the effect they took from Running.
+export function withBuiltinOffFields(set) {
+    const styles = Object.fromEntries(Object.entries(set.styles)
+        .map(([id, style]) => [id, switchBuiltinOffFields(id, style)]));
+    const parentsFirst = Object.keys(styles).sort((a, b) => stateDepth(a) - stateDepth(b));
+    for (const id of parentsFirst) {
+        for (const field of styles[id].inherit ?? []) {
+            const drawn = inheritableValue(effectiveStyle(set.styles, id), field);
+            if (sameValue(drawn, inheritableValue(effectiveStyle(styles, id), field)))
+                continue;
+            const style = clone(styles[id]);
+            setInheritableValue(style, field, drawn);
+            style.inherit = style.inherit.filter(name => name !== field);
+            styles[id] = style;
+        }
+    }
+    return {...set, styles};
 }
 
 // A style whose fields that draw nothing (a colour switched off, blur off)
@@ -137,13 +177,64 @@ export function withBuiltinOnOptions(set) {
     return {...set, styles};
 }
 
+// Fields every built-in set made of a set of the user takes from the state
+// it inherits from, where the user's set held them empty while that state
+// had a value (user decision 2026-12-23: a hovered Alt-Tab card drew its
+// title elsewhere than the resting ones, the hovered application buttons
+// lost their padding). tests/builtinSets.js checks that no state of the
+// built-in sets is left like that.
+export const BUILTIN_INHERIT_FIELDS = Object.freeze({
+    'appButtons-buttons-hover': Object.freeze(['padding']),
+    'appButtons-buttons-pressed': Object.freeze(['blur', 'padding']),
+    'appButtons-buttons-active': Object.freeze(['padding']),
+    'appButtons-buttons-attention': Object.freeze(['padding']),
+    'otherButtons-showDesktop-hover': Object.freeze(['border']),
+    'otherButtons-showDesktop-pressed': Object.freeze(['border']),
+    'otherButtons-showDesktop-active': Object.freeze(['border']),
+    'trayPopups-trayItems-hover': Object.freeze(['padding']),
+    'altTab-cards-hover': Object.freeze(['text', 'textAlign', 'padding']),
+});
+
+// Values every built-in set made of a set of the user holds: Alt-Tab titles
+// on the left (user decision 2026-12-23).
+export const BUILTIN_VALUES = Object.freeze({
+    'altTab-cards-normal': Object.freeze({textHalign: 'left'}),
+});
+
+// A set with the fields of BUILTIN_INHERIT_FIELDS inherited and the values
+// of BUILTIN_VALUES. A state without a style inherits every field already.
+export function withBuiltinFields(set) {
+    const fresh = newStyle('');
+    const styles = {...set.styles};
+    for (const [id, fields] of Object.entries(BUILTIN_INHERIT_FIELDS)) {
+        if (!styles[id])
+            continue;
+        const style = clone(styles[id]);
+        for (const field of fields)
+            setInheritableValue(style, field, inheritableValue(fresh, field));
+        style.inherit = [...new Set([...style.inherit ?? [], ...fields])];
+        styles[id] = style;
+    }
+    for (const [id, values] of Object.entries(BUILTIN_VALUES))
+        styles[id] = {...clone(styles[id] ?? fresh), ...values};
+    return {...set, styles};
+}
+
+// The built-in set made of a set of the user, before Light Acrylic mirrors
+// it: the changes above, every surface effect Acrylic.
+export function withBuiltinChanges(set) {
+    return withBuiltinFields(withBuiltinOnOptions(withAcrylicEffects(set)));
+}
+
 // Whether a changed removed set, converted to Acrylic, is the set that
 // replaced it: then it holds nothing the new set lacks. The fields every
-// built-in set has off and the options it has on do not count.
+// built-in set has off, inherits or holds and the options it has on do not
+// count.
 function sameAsReplacement(set, replacement) {
-    const styles = Object.fromEntries(Object.entries(set.styles)
-        .map(([id, style]) => [id, resetOffFields(switchBuiltinOffFields(id, style))]));
-    const converted = normalizeSet({...withBuiltinOnOptions(withAcrylicEffects({...set, styles})), name: ''});
+    const switched = withBuiltinOffFields(set);
+    const styles = Object.fromEntries(Object.entries(switched.styles)
+        .map(([id, style]) => [id, resetOffFields(style)]));
+    const converted = normalizeSet({...withBuiltinChanges({...set, styles}), name: ''});
     return sameValue(converted, {...replacement, name: ''});
 }
 

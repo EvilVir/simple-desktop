@@ -6,13 +6,15 @@ import GLib from 'gi://GLib';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
 import {
     COLOR_SOURCE,
+    INHERIT_FIELDS,
     SET_PARTS_REVISION,
+    inheritableValue,
     newStyle,
     normalizeSet,
     sameValue,
 } from '../src/shared/styles.js';
 import {effectiveStyle} from '../src/shared/styleInheritance.js';
-import {GROUP_STYLES} from '../src/shared/styleGroupData.js';
+import {GROUP_STYLES, parentStyleId} from '../src/shared/styleGroupData.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {EFFECT_FIELDS} from '../src/shared/styleEffects.js';
 import {parseColor} from '../src/shared/surfaceStyle.js';
@@ -21,7 +23,14 @@ import {
     generateFromDconfText,
     mirrorLightness,
 } from '../tools/generate-builtin-sets.js';
-import {BUILTIN_ON_OPTIONS, withBuiltinOnOptions} from '../src/shared/builtinSetUpgrade.js';
+import {
+    BUILTIN_INHERIT_FIELDS,
+    BUILTIN_OFF_FIELDS,
+    BUILTIN_ON_OPTIONS,
+    BUILTIN_VALUES,
+    withBuiltinFields,
+    withBuiltinOnOptions,
+} from '../src/shared/builtinSetUpgrade.js';
 import {ORIGINAL_SETS} from '../src/shared/builtinOriginalSets.js';
 import {assertNoFolderTile} from './folderIconTile.js';
 
@@ -72,16 +81,20 @@ for (const [id, rawSet, normalized] of [
 }
 
 // 3. Dark Acrylic is the user's set with Acrylic without grain exactly where
-// it had a surface effect (own or inherited) and None elsewhere. Acrylic
-// keeps its blur strength and luminosity; Glass takes Acrylic's defaults.
-// Nothing else changed.
+// it had a surface effect (own or inherited) and None elsewhere, but in a
+// state whose effect every built-in set switches off (BUILTIN_OFF_FIELDS:
+// Running application buttons, user decision 2026-12-23). Acrylic keeps its
+// blur strength and luminosity; Glass takes Acrylic's defaults. A state
+// keeps whether it has an effect of its own, but one that took it from a
+// state switched off holds it itself. Nothing else changed.
 const source = generated.sourceSet;
 const cleaned = cleanSourceSet(source);
+const switchedOff = (styleId, field) => BUILTIN_OFF_FIELDS[styleId]?.includes(field) ?? false;
 let converted = 0;
 for (const styleId of source.order) {
     const before = effectiveStyle(source.styles, styleId).highlightEffect;
     const after = effectiveStyle(dark.styles, styleId).highlightEffect;
-    if (!before) {
+    if (!before || switchedOff(styleId, 'highlightEffect')) {
         assert(after === null, `Dark Acrylic ${styleId} has ${JSON.stringify(after)} where the user's set had None`);
         continue;
     }
@@ -91,19 +104,22 @@ for (const styleId of source.order) {
         : {blurStrength: 60, luminosity: 60, grain: 0};
     assert(sameValue(after, {id: 'acrylic', options}),
         `Dark Acrylic ${styleId} has ${JSON.stringify(after)} for the user's ${JSON.stringify(before)}`);
-    const own = source.styles[styleId].highlightEffect !== null;
+    const own = source.styles[styleId].highlightEffect !== null ||
+        switchedOff(parentStyleId(styleId), 'highlightEffect');
     assert(own === (dark.styles[styleId].highlightEffect !== null),
         `Dark Acrylic ${styleId} changed whether it has an effect of its own`);
 }
-assert(converted === 15, `Dark Acrylic converted ${converted} states, the user's set has 15 with an effect`);
+assert(converted === 14, `Dark Acrylic converted ${converted} states, the user's set has 15 with an effect, ` +
+    'one of them Running');
 // Besides, the built-in sets have "Normalize icon sizes" on for the
 // application buttons, the folder popup and the tray menu (user decision
-// 2026-12-23); the Original sets leave them off.
-const turnedOn = normalizeSet(withBuiltinOnOptions(cleaned));
+// 2026-12-23), and the fields of BUILTIN_INHERIT_FIELDS and BUILTIN_VALUES
+// (checked in 7.); the Original sets leave the options off.
+const turnedOn = normalizeSet(withBuiltinFields(withBuiltinOnOptions(cleaned)));
 const withoutEffects = set => Object.fromEntries(set.order.map(id => [id, {...set.styles[id], highlightEffect: null}]));
 assert(sameValue(withoutEffects(dark), withoutEffects(turnedOn)) && sameValue(dark.settings, cleaned.settings) &&
     sameValue(dark.elements, cleaned.elements),
-'Dark Acrylic differs from the user\'s set in more than its surface effects and the options every built-in set has on');
+'Dark Acrylic differs from the user\'s set in more than its surface effects and the changes every built-in set has');
 for (const [id, set] of Object.entries({dark, light})) {
     for (const [styleId, keys] of Object.entries(BUILTIN_ON_OPTIONS)) {
         for (const key of keys)
@@ -284,5 +300,70 @@ assert(!dark.order.some(id => id.startsWith('startMenu-')), 'Dark Acrylic styles
 // 2026-12-21, builtinSetUpgrade.js:BUILTIN_OFF_FIELDS).
 for (const id of ['darkAcrylic', 'lightAcrylic'])
     assertNoFolderTile(id);
+
+// 7. Every state of both sets takes from the state it inherits from what it
+// leaves empty: no state holds a field at the value of a new style while
+// the state above draws one (user report 2026-12-23: a hovered Alt-Tab card
+// drew its title on the left, the resting ones centred). Alt-Tab titles sit
+// on the left in every card state, a running application that is not
+// focused draws exactly what an idle one draws (its running indicator is a
+// part of its own), and the states that took the running border or effect
+// keep drawing it.
+const blank = newStyle('');
+for (const [id, set] of Object.entries({dark, light})) {
+    for (const styleId of set.order) {
+        const parentId = parentStyleId(styleId);
+        const parent = parentId && effectiveStyle(set.styles, parentId);
+        if (!parent)
+            continue;
+        const style = set.styles[styleId];
+        for (const field of INHERIT_FIELDS) {
+            const value = inheritableValue(style, field);
+            assert(style.inherit?.includes(field) || !sameValue(value, inheritableValue(blank, field)) ||
+                sameValue(value, inheritableValue(parent, field)),
+            `${id} ${styleId} holds ${field} empty while ${parentId} draws ` +
+                `${JSON.stringify(inheritableValue(parent, field))}`);
+        }
+    }
+    for (const state of ['normal', 'hover', 'pressed', 'attention']) {
+        const card = effectiveStyle(set.styles, `altTab-cards-${state}`);
+        assert(card.textHalign === 'left' && card.textValign === 'center',
+            `${id} Alt-Tab ${state} card aligns its title ${card.textHalign} ${card.textValign}`);
+    }
+    const running = effectiveStyle(set.styles, 'appButtons-buttons-running');
+    const idle = effectiveStyle(set.styles, 'appButtons-buttons-normal');
+    for (const field of INHERIT_FIELDS) {
+        assert(sameValue(inheritableValue(running, field), inheritableValue(idle, field)),
+            `${id} Running application buttons draw ${field} ${JSON.stringify(inheritableValue(running, field))}, ` +
+            `idle ones ${JSON.stringify(inheritableValue(idle, field))}`);
+    }
+    assert(running.border.source === COLOR_SOURCE.THEME && running.highlightEffect === null &&
+        running.background.source === COLOR_SOURCE.THEME,
+    `${id} Running application buttons draw a background, border or effect`);
+    // A stored assignment names the Running style (style-assignments
+    // iconRestRunning): it stays in the set, so a desktop that applied the
+    // set before draws it without applying it again.
+    assert(set.styles['appButtons-buttons-running'], `${id} dropped the Running style`);
+}
+const drawn = (style, field) => (style[field]?.source === COLOR_SOURCE.THEME ? 'off' : inheritableValue(style, field));
+for (const [offId, fields] of Object.entries(BUILTIN_OFF_FIELDS)) {
+    const part = offId.slice(0, offId.lastIndexOf('-'));
+    for (const styleId of source.order.filter(id => id !== offId && id.startsWith(`${part}-`))) {
+        for (const field of fields.filter(name => name !== 'highlightEffect' &&
+            !BUILTIN_INHERIT_FIELDS[styleId]?.includes(name))) {
+            assert(sameValue(drawn(effectiveStyle(dark.styles, styleId), field),
+                drawn(effectiveStyle(source.styles, styleId), field)),
+            `Dark Acrylic ${styleId} draws another ${field} than the user's set since ${offId} has it off`);
+        }
+    }
+}
+for (const [styleId, fields] of Object.entries(BUILTIN_INHERIT_FIELDS)) {
+    for (const field of fields)
+        assert(dark.styles[styleId].inherit?.includes(field), `Dark Acrylic ${styleId} does not inherit ${field}`);
+}
+for (const [styleId, values] of Object.entries(BUILTIN_VALUES)) {
+    for (const [name, value] of Object.entries(values))
+        assert(dark.styles[styleId][name] === value, `Dark Acrylic ${styleId} has ${name} ${dark.styles[styleId][name]}`);
+}
 
 globalThis.print('PASS builtinSets');

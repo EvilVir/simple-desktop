@@ -34,7 +34,7 @@ import {
     PREVIEW_HIGHLIGHT_STYLE_KEYS,
     previewHighlightLook,
 } from '../shared/highlightSettings.js';
-import {connectElementStyles, elementEffects, elementSurface} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementSurface, elementText, elementTextKeys} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
@@ -130,6 +130,8 @@ const PREVIEW_ITEM_PLACES = {
     pressed: 'previewItemPressed',
     attention: 'previewItemAttention',
 };
+// The place of the hover state of a card, drawn by the highlight.
+const PREVIEW_HOVER_PLACE = 'previewHighlight';
 // A box that zooms in and out grows from its side next to the panel.
 const PREVIEW_PIVOTS = Object.freeze({
     top: [0.5, 0],
@@ -346,7 +348,8 @@ export class WindowPreviewController {
             if (menu)
                 this._syncScrollHeight(menu);
         };
-        for (const key of [...PREVIEW_HIGHLIGHT_STYLE_KEYS, ...Object.values(HOVER_EFFECT_KEYS)])
+        for (const key of [...PREVIEW_HIGHLIGHT_STYLE_KEYS, ...Object.values(HOVER_EFFECT_KEYS),
+            ...elementTextKeys(PREVIEW_HOVER_PLACE)])
             settings.connectObject(`changed::${key}`, syncHighlights, this);
         connectElementStyles(settings, [...Object.values(PREVIEW_ITEM_PLACES), ...Object.values(PREVIEW_TITLE_PLACES),
             ...Object.values(PREVIEW_MINIATURE_PLACES), PREVIEW_ICON_PLACE], syncHighlights, this);
@@ -1786,9 +1789,9 @@ export class WindowPreviewController {
     // As in Alt-Tab, a vertically aligned title gets the height of the
     // preview icon, shown or not, to move in. The title takes the alignment
     // of its own style, else that of its card (syncTitleStyle).
-    _titleAlignHeight(titlePlace, cardSurface) {
+    _titleAlignHeight(titlePlace, cardText) {
         const titleSurface = elementSurface(this._settings, titlePlace);
-        const align = titleSurface ? titleSurface.text.align : cardSurface?.text.align;
+        const align = titleSurface ? titleSurface.text.align : cardText?.align;
         return parseTextAlign(align).valign ? this._settings.get_int(WINDOW_PREVIEW_ICON_KEYS.size) : 0;
     }
 
@@ -2033,7 +2036,7 @@ export class WindowPreviewController {
             itemBlur.setTargetOverride(preview, surface?.custom ? surface.blur : null);
             const fade = stateFadeCss(this._settings, Object.values(PREVIEW_ITEM_PLACES));
             const shapePlace = thumbnailShapePlace(PREVIEW_ITEM_PLACES, window,
-                {pressed, highlighted: preview.hover || focused}, 'previewHighlight');
+                {pressed, highlighted: preview.hover || focused}, PREVIEW_HOVER_PLACE);
             const radius = placeRadiusCss(this._settings, shapePlace);
             preview.set_style(fade + (itemStyle ?? '') + radius +
                 placePaddingCss(this._settings, shapePlace) + margin || null);
@@ -2048,11 +2051,14 @@ export class WindowPreviewController {
             syncHighlightMaterial(preview, this._settings, shapePlace, surface, content);
             icon?.actor.set_style(placePaddingCss(this._settings, PREVIEW_ICON_PLACE) || null);
             const titlePlace = PREVIEW_TITLE_PLACES[stateName];
+            // The hovered card's text is the hover place's, the others'
+            // that of their surface.
+            const text = stateName === 'hover' ? elementText(this._settings, PREVIEW_HOVER_PLACE) : surface?.text;
             syncTitleStyle(this._settings, label, titlePlace, {
                 shapePlace: titlePlace,
-                fallbackText: surface ? surfaceTextCss(surface) : '',
+                fallbackText: text ? surfaceTextCss({text}) : '',
                 fallbackEffects: effects,
-                minHeight: this._titleAlignHeight(titlePlace, surface),
+                minHeight: this._titleAlignHeight(titlePlace, text),
             });
             syncMiniatureStyle(this._settings, miniature, thumbnail, PREVIEW_MINIATURE_PLACES[stateName],
                 enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0,

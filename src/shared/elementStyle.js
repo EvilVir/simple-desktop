@@ -4,7 +4,7 @@
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {PADDING_KEYS} from './stylePadding.js';
 import {EFFECT_FIELDS, readEffect} from './styleEffects.js';
-import {ELEMENT_STYLE_FIELDS, elementStyleKey, placeDrawsField} from './elementStylePlaces.js';
+import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementTextEntries, placeDrawsField} from './elementStylePlaces.js';
 import {gradientAxis} from './gradientAngle.js';
 import {parseColor, withAlpha} from './surfaceStyle.js';
 
@@ -106,12 +106,25 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
             mode: get('blurMode'),
             radius: get('blurRadius'),
         } : {enabled: false, mode: 'static', radius: 0},
-        text: {
-            color: get('hasText') ? color(get('text')) : null,
-            themeTransparency: get('themeTextTransparency'),
-            // A place that draws no text, such as a close button, has no font key.
-            font: placeDrawsField(placeId, 'font') ? get('font') : '',
-            align: placeDrawsField(placeId, 'textAlign') ? get('textAlign') : '',
-        },
+        text: elementText(settings, placeId),
     };
+}
+
+// The text of a place, also of a hover card place that has only its text
+// in element keys (elementStylePlaces.js:CARD_HOVER_PLACES): the colour,
+// null for the theme's, the theme text transparency, font and alignment.
+export function elementText(settings, placeId) {
+    const get = name => field(settings, placeId, name);
+    return {
+        color: get('hasText') ? color(get('text')) : null,
+        themeTransparency: get('themeTextTransparency'),
+        // A place that draws no text, such as a close button, has no font key.
+        font: placeDrawsField(placeId, 'font') ? get('font') : '',
+        align: placeDrawsField(placeId, 'textAlign') ? get('textAlign') : '',
+    };
+}
+
+// The keys of elementText, for change handlers.
+export function elementTextKeys(placeId) {
+    return elementTextEntries(placeId).map(([key]) => key);
 }

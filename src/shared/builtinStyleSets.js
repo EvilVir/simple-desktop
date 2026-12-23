@@ -5,17 +5,18 @@
 // theme and Light Acrylic in the light one. Each is plain data, read
 // through normalizeSet() of styles.js like a set of the user. Dark Acrylic
 // is the user's own tuned set with every surface effect turned into
-// Acrylic without grain; Light Acrylic is Dark Acrylic with the HSL
-// lightness of every colour but the shadows' mirrored and text that
-// reaches WCAG 4.5:1 over its backgrounds. Regenerate them with
-// tools/generate-builtin-sets.js instead of editing the values by hand.
+// Acrylic without grain and the changes of builtinSetUpgrade.js; Light
+// Acrylic is Dark Acrylic with the HSL lightness of every colour but the
+// shadows' mirrored and text that reaches WCAG 4.5:1 over its
+// backgrounds. Regenerate them with tools/generate-builtin-sets.js
+// instead of editing the values by hand.
 // Fields a style leaves out take the values of a new style.
 
 // Names are translated where they are shown.
 const N_ = text => text;
 
 // The parts revision the styles below are written in (styles.js).
-const PARTS_REVISION = 9;
+const PARTS_REVISION = 10;
 
 // The settings the sets carry besides their styles, as printed GVariants.
 // Keys left out return to their defaults when a set is applied.
@@ -155,18 +156,6 @@ const DARK_STYLES = {
         },
     },
     'appButtons-buttons-running': {
-        border: {
-            source: 'custom',
-            transparency: 85,
-        },
-        highlightEffect: {
-            id: 'acrylic',
-            options: {
-                blurStrength: 60,
-                luminosity: 100,
-                grain: 0,
-            },
-        },
         inherit: ['background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'appButtons-buttons-hover': {
@@ -179,14 +168,22 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 85,
         },
-        inherit: ['background', 'highlightEffect'],
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 100,
+                grain: 0,
+            },
+        },
+        inherit: ['background', 'padding'],
     },
     'appButtons-buttons-pressed': {
         background: {
             source: 'custom',
             transparency: 70,
         },
-        inherit: ['border', 'highlightEffect'],
+        inherit: ['blur', 'border', 'padding', 'highlightEffect'],
     },
     'appButtons-buttons-active': {
         name: N_('Highlight'),
@@ -203,17 +200,29 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 95,
         },
-        inherit: ['highlightEffect'],
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 100,
+                grain: 0,
+            },
+        },
+        inherit: ['padding'],
     },
     'appButtons-buttons-attention': {
         name: N_('Attention'),
+        border: {
+            source: 'custom',
+            transparency: 85,
+        },
         options: {
             'window-attention-spark-color': 'rgb(255,255,255)',
             'app-attention-animation': 'hop',
             'window-attention-spark-enabled': true,
             'window-attention-spark-trail': 100,
         },
-        inherit: ['background', 'blur', 'border', 'glow'],
+        inherit: ['background', 'blur', 'padding', 'glow'],
     },
     'appButtons-folderIcons-normal': {
         name: N_('Clear'),
@@ -333,6 +342,7 @@ const DARK_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 90,
         },
+        inherit: ['border'],
     },
     'otherButtons-showDesktop-pressed': {
         background: {
@@ -340,12 +350,14 @@ const DARK_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 85,
         },
+        inherit: ['border'],
     },
     'otherButtons-showDesktop-active': {
         background: {
             source: 'custom',
             transparency: 100,
         },
+        inherit: ['border'],
     },
     'appPopups-popups-normal': {
         name: N_('Popup'),
@@ -479,7 +491,7 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 85,
         },
-        inherit: ['shadow', 'glow', 'iconShadow'],
+        inherit: ['padding', 'shadow', 'glow', 'iconShadow'],
     },
     'trayPopups-trayItems-pressed': {
         background: {
@@ -549,6 +561,7 @@ const DARK_STYLES = {
                 grain: 0,
             },
         },
+        inherit: ['text', 'font', 'textAlign'],
     },
     'windowPopups-cards-pressed': {
         highlightEffect: {
@@ -580,7 +593,7 @@ const DARK_STYLES = {
         radius: 12,
     },
     'altTab-cards-normal': {
-        textHalign: 'center',
+        textHalign: 'left',
         textValign: 'center',
         padding: {
             top: 12,
@@ -608,7 +621,7 @@ const DARK_STYLES = {
                 grain: 0,
             },
         },
-        inherit: ['blur'],
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding'],
     },
     'altTab-cards-pressed': {
         highlightEffect: {
@@ -733,19 +746,6 @@ const LIGHT_STYLES = {
         },
     },
     'appButtons-buttons-running': {
-        border: {
-            source: 'custom',
-            color: 'rgb(0,0,0)',
-            transparency: 85,
-        },
-        highlightEffect: {
-            id: 'acrylic',
-            options: {
-                blurStrength: 60,
-                luminosity: 100,
-                grain: 0,
-            },
-        },
         inherit: ['background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'appButtons-buttons-hover': {
@@ -763,7 +763,15 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(36,31,49)',
         },
-        inherit: ['background', 'highlightEffect'],
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 100,
+                grain: 0,
+            },
+        },
+        inherit: ['background', 'padding'],
     },
     'appButtons-buttons-pressed': {
         background: {
@@ -775,7 +783,7 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(36,31,49)',
         },
-        inherit: ['border', 'highlightEffect'],
+        inherit: ['blur', 'border', 'padding', 'highlightEffect'],
     },
     'appButtons-buttons-active': {
         name: N_('Highlight'),
@@ -796,10 +804,23 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(36,31,49)',
         },
-        inherit: ['highlightEffect'],
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 100,
+                grain: 0,
+            },
+        },
+        inherit: ['padding'],
     },
     'appButtons-buttons-attention': {
         name: N_('Attention'),
+        border: {
+            source: 'custom',
+            color: 'rgb(0,0,0)',
+            transparency: 85,
+        },
         text: {
             source: 'custom',
             color: 'rgb(36,31,49)',
@@ -810,7 +831,7 @@ const LIGHT_STYLES = {
             'window-attention-spark-enabled': true,
             'window-attention-spark-trail': 100,
         },
-        inherit: ['background', 'blur', 'border', 'glow'],
+        inherit: ['background', 'blur', 'padding', 'glow'],
     },
     'appButtons-folderIcons-normal': {
         name: N_('Clear'),
@@ -946,12 +967,14 @@ const LIGHT_STYLES = {
             source: 'custom',
             transparency: 90,
         },
+        inherit: ['border'],
     },
     'otherButtons-showDesktop-pressed': {
         background: {
             source: 'custom',
             transparency: 85,
         },
+        inherit: ['border'],
     },
     'otherButtons-showDesktop-active': {
         background: {
@@ -959,6 +982,7 @@ const LIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 100,
         },
+        inherit: ['border'],
     },
     'appPopups-popups-normal': {
         name: N_('Popup'),
@@ -1130,7 +1154,7 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(36,31,49)',
         },
-        inherit: ['shadow', 'glow', 'iconShadow'],
+        inherit: ['padding', 'shadow', 'glow', 'iconShadow'],
     },
     'trayPopups-trayItems-pressed': {
         background: {
@@ -1206,16 +1230,6 @@ const LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 85,
         },
-        highlightEffect: {
-            id: 'acrylic',
-            options: {
-                blurStrength: 60,
-                luminosity: 60,
-                grain: 0,
-            },
-        },
-    },
-    'windowPopups-cards-pressed': {
         text: {
             source: 'custom',
             color: 'rgb(36,31,49)',
@@ -1228,7 +1242,18 @@ const LIGHT_STYLES = {
                 grain: 0,
             },
         },
-        inherit: ['background', 'blur', 'border', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+        inherit: ['font', 'textAlign'],
+    },
+    'windowPopups-cards-pressed': {
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
+        },
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'altTab-popups-normal': {
         name: N_('Popup'),
@@ -1259,7 +1284,7 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(36,31,49)',
         },
-        textHalign: 'center',
+        textHalign: 'left',
         textValign: 'center',
         padding: {
             top: 12,
@@ -1287,13 +1312,9 @@ const LIGHT_STYLES = {
                 grain: 0,
             },
         },
-        inherit: ['blur'],
+        inherit: ['blur', 'text', 'font', 'textAlign', 'padding'],
     },
     'altTab-cards-pressed': {
-        text: {
-            source: 'custom',
-            color: 'rgb(36,31,49)',
-        },
         highlightEffect: {
             id: 'acrylic',
             options: {
@@ -1302,7 +1323,7 @@ const LIGHT_STYLES = {
                 grain: 0,
             },
         },
-        inherit: ['background', 'blur', 'border', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
+        inherit: ['background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow'],
     },
     'tooltips-tooltips-normal': {
         name: N_('Popup'),

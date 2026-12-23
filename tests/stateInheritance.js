@@ -242,5 +242,12 @@ assert(closeHover.get('element-alt-tab-close-button-hover-assigned') === 'false'
     closeHover.get('element-alt-tab-close-button-hover-bg-source') === '"theme"',
 'A hover with its own corners over a Normal of only options keeps the theme look');
 
+// The hovered or selected window card draws the text of its style, so its
+// editor shows the text rows and the checks above reach them.
+for (const id of ['altTab-cards-hover', 'windowPopups-cards-hover']) {
+    assert(['text', 'font', 'textAlign'].every(field => shownFields(id).includes(field)),
+        `${id} shows no text, font or alignment`);
+}
+
 assert(!failures.length, `${failures.length} of ${checks} inheritance checks failed:\n${failures.join('\n')}`);
 globalThis.print(`PASS stateInheritance (${checks} checks)`);

@@ -486,6 +486,12 @@ const MINIATURE_MARGIN_REVISION = 7;
 // Until this revision the Hover and Focus Effect was a value of the taskbar
 // and one of the dock (legacyHighlightEffect.js), not a field of the styles.
 const SURFACE_EFFECT_REVISION = 9;
+// Until this revision the hovered or selected window card drew no text of
+// its style (elementStylePlaces.js:CARD_HOVER_PLACES), so a hover card
+// style could not hold its text, font and alignment on purpose.
+const CARD_HOVER_TEXT_REVISION = 10;
+const CARD_HOVER_STYLES = Object.freeze(['altTab-cards-hover', 'windowPopups-cards-hover']);
+const CARD_HOVER_TEXT_FIELDS = Object.freeze(['text', 'font', 'textAlign']);
 
 // The value of a key of before in a raw set: an option of one of its
 // styles, or a setting it carried.
@@ -542,7 +548,20 @@ function moveLegacyEffect(raw, styles) {
 }
 
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
-    ...SPLIT_PARTS.map(split => split.revision));
+    CARD_HOVER_TEXT_REVISION, ...SPLIT_PARTS.map(split => split.revision));
+
+// A hover card style stored before its text was drawn inherits the text,
+// font and alignment it leaves empty, so the hovered card follows Normal.
+function inheritCardHoverText(styles) {
+    const fresh = newStyle('');
+    for (const id of CARD_HOVER_STYLES) {
+        const style = styles[id];
+        const empty = CARD_HOVER_TEXT_FIELDS.filter(field => style && !style.inherit?.includes(field) &&
+            sameValue(inheritableValue(style, field), inheritableValue(fresh, field)));
+        if (empty.length)
+            style.inherit = inheritList([...style.inherit ?? [], ...empty]);
+    }
+}
 
 // The window miniature has no margins any more: the margin of each state
 // (its own, or the one it inherited) goes into its padding, side by side,
@@ -869,6 +888,8 @@ export function normalizeSet(raw, {groups = true} = {}) {
             retireTouchingSwitch(raw, styles, rawElements);
         if (revision < SURFACE_EFFECT_REVISION)
             moveLegacyEffect(raw, styles);
+        if (revision < CARD_HOVER_TEXT_REVISION)
+            inheritCardHoverText(styles);
     }
     // Only a state that inherits from another takes fields from it.
     for (const [id, style] of Object.entries(styles)) {

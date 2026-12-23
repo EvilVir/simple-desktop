@@ -1902,3 +1902,38 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     if (JSON.stringify(desktop) !== JSON.stringify(['22', null, '', null]))
         throw new Error(`The desktop icon size of before did not move into the set in use: ${JSON.stringify(desktop)}`);
 }
+
+// A hover card style stored before the hovered or selected window card drew
+// the text of its style (parts revision 10) inherits the text, font and
+// alignment it left empty, so the card follows Normal; a field it holds
+// stays its own, and a set of the new revision is left as it is. A stored
+// copy of a built-in set follows too.
+{
+    const {librarySet, parseLibrary} = await import('../src/shared/styles.js');
+    const red = {source: 'custom', color: 'rgb(255,0,0)', transparency: 0};
+    const stored = revision => ({name: 'Cards', partsRevision: revision, styles: {
+        'altTab-cards-normal': {textHalign: 'left', text: red},
+        'altTab-cards-hover': {radius: 4},
+        'windowPopups-cards-hover': {radius: 4, font: {family: 'Serif', size: null, weight: null, italic: false},
+            inherit: ['border']},
+    }});
+    const before = normalizeSet(stored(9)).styles;
+    if (JSON.stringify(before['altTab-cards-hover'].inherit) !== JSON.stringify(['text', 'font', 'textAlign']) ||
+        JSON.stringify(before['windowPopups-cards-hover'].inherit) !== JSON.stringify(['border', 'text', 'textAlign']))
+        throw new Error(`Hover cards of before inherit ${JSON.stringify([before['altTab-cards-hover'].inherit,
+            before['windowPopups-cards-hover'].inherit])}`);
+    const hover = effectiveStyle(before, 'altTab-cards-hover');
+    if (hover.textHalign !== 'left' || hover.text.color !== 'rgb(255,0,0)')
+        throw new Error('A hover card of before does not draw the text of Normal');
+    const current = normalizeSet(stored(SET_PARTS_REVISION)).styles;
+    if (current['altTab-cards-hover'].inherit ||
+        JSON.stringify(current['windowPopups-cards-hover'].inherit) !== JSON.stringify(['border']))
+        throw new Error('A hover card of the current revision with fields reset on purpose was changed');
+    const copy = JSON.parse(JSON.stringify(BUILTIN_SETS.darkAcrylic));
+    copy.partsRevision = 9;
+    copy.styles['altTab-cards-hover'] = {...copy.styles['altTab-cards-hover'], inherit: ['blur']};
+    const library = parseLibrary(JSON.stringify({version: 2, sets: {}, builtinSets: {darkAcrylic: copy}}));
+    const card = effectiveStyle(librarySet(library, 'builtin:darkAcrylic').styles, 'altTab-cards-hover');
+    if (card.textHalign !== 'left')
+        throw new Error(`A stored copy of Dark Acrylic of before aligns the hovered title ${card.textHalign}`);
+}

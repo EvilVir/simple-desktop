@@ -8,7 +8,7 @@ import {FOLDER_POPUP_CELL_PREFIX} from './folderPopupCellStyle.js';
 import {plainStyleEntries} from './plainStyle.js';
 import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES, TEXT_ALIGN_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
-import {ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
+import {ELEMENT_STATE_PLACES, elementPlaceEntries, elementTextEntries} from './elementStylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {MARGIN_KEYS, PADDING_KEYS, paddingText} from './stylePadding.js';
 import {DEFAULT_ICON_SIZE, ICON_SIZE_KEYS} from './styleIconSize.js';
@@ -413,9 +413,10 @@ export const STYLE_PLACES = Object.freeze([
     place('showDesktop', N_('Show Desktop Button'), showDesktopEntries()),
     place('folderIcon', N_('Folder Icon'), folderIconEntries()),
     place('folderPopupIcon', N_('Folder Popup Icons'), plainStyleEntries(FOLDER_POPUP_CELL_PREFIX)),
-    place('previewHighlight', N_('Window Preview Highlight'), previewHighlightEntries('window-preview-highlight-')),
+    place('previewHighlight', N_('Window Preview Highlight'), [...previewHighlightEntries('window-preview-highlight-'),
+        ...elementTextEntries('previewHighlight')]),
     place('gridAltTabHighlight', N_('Alt-Tab Switcher Highlight'), [...previewHighlightEntries('grid-alt-tab-highlight-'),
-        [GRID_ALT_TAB_THEME_BORDER_KEY, 'themeBorder']]),
+        [GRID_ALT_TAB_THEME_BORDER_KEY, 'themeBorder'], ...elementTextEntries('gridAltTabHighlight')]),
     ...Object.entries(POPUP_STYLE_SCOPES).map(([scope, prefix]) =>
         place(popupPlaceId(scope), POPUP_TITLES[scope], [...popupScopeEntries(prefix),
             // A tooltip is its text; other popups hold labels of their own.

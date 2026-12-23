@@ -41,7 +41,7 @@ import {
     ALT_TAB_MAX_WIDTH_KEY,
 } from '../shared/styleOptionPages/windowPopups.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
-import {connectElementStyles, elementEffects} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementText, elementTextKeys} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {GRID_ALT_TAB_THEME_BORDER_KEY} from '../shared/stylePlaces.js';
 import {parseTextAlign} from '../shared/textAlign.js';
@@ -93,8 +93,10 @@ const ALT_TAB_ITEM_PLACES = {
     pressed: 'altTabItemPressed',
     attention: 'altTabItemAttention',
 };
-// Every state of a card, the hover state drawn by the highlight.
-const ALT_TAB_CARD_PLACES = [...Object.values(ALT_TAB_ITEM_PLACES), 'gridAltTabHighlight'];
+// The place of the hover state of a card, drawn by the highlight.
+const HOVER_PLACE = 'gridAltTabHighlight';
+// Every state of a card.
+const ALT_TAB_CARD_PLACES = [...Object.values(ALT_TAB_ITEM_PLACES), HOVER_PLACE];
 // The title of each state of its card.
 const ALT_TAB_TITLE_PLACES = windowPartPlaces('altTabTitle');
 const ALT_TAB_ICON_PLACE = 'altTabIcon';
@@ -660,7 +662,7 @@ class GridAltTabCard extends St.Button {
             },
         });
         const cardStyle = thumbnailSurfaceCss(this, surface, fallback);
-        const shapePlace = thumbnailShapePlace(ALT_TAB_ITEM_PLACES, this.window, state, 'gridAltTabHighlight');
+        const shapePlace = thumbnailShapePlace(ALT_TAB_ITEM_PLACES, this.window, state, HOVER_PLACE);
         const enhanced = settings.get_boolean(ALT_TAB_ENHANCED_KEY);
         const padding = placePaddingCss(settings, shapePlace) || (enhanced ? `padding: ${ENHANCED_PADDING}px; ` : '');
         this.set_style(stateFadeCss(settings, Object.values(ALT_TAB_ITEM_PLACES)) + cardStyle +
@@ -683,8 +685,11 @@ class GridAltTabCard extends St.Button {
         // The title of the card's state; the cards and the switcher give it
         // no text any more.
         const titlePlace = ALT_TAB_TITLE_PLACES[stateName];
+        // The hovered card's text is the hover place's, the others' that of
+        // their surface.
+        const text = hovered ? elementText(settings, HOVER_PLACE) : surface?.text;
         syncTitleStyle(settings, this._title, titlePlace, {shapePlace: titlePlace, fallbackEffects: effects,
-            fallbackText: surface ? surfaceTextCss(surface) : ''});
+            fallbackText: text ? surfaceTextCss({text}) : ''});
         // Give the label room to move even when the icon is smaller than the title.
         const {valign} = parseTextAlign(settings.get_string(elementStyleKey(titlePlace, 'textAlign')));
         this._titleBox.set_style(valign ? `min-height: ${CARD_HEADER_HEIGHT}px;` : null);
@@ -817,7 +822,8 @@ const GridAltTabList = GObject.registerClass({
         };
         connectElementStyles(settings, [...Object.values(ALT_TAB_ITEM_PLACES), ...Object.values(ALT_TAB_TITLE_PLACES),
             ALT_TAB_ICON_PLACE, ...Object.values(ALT_TAB_MINIATURE_PLACES)], syncCardStyles, this);
-        for (const key of [ALT_TAB_CARD_RADIUS_KEY, ALT_TAB_TITLE_RADIUS_KEY, ALT_TAB_MINIATURE_RADIUS_KEY].flatMap(radiusKeysOf))
+        for (const key of [ALT_TAB_CARD_RADIUS_KEY, ALT_TAB_TITLE_RADIUS_KEY, ALT_TAB_MINIATURE_RADIUS_KEY].flatMap(radiusKeysOf)
+            .concat(elementTextKeys(HOVER_PLACE)))
             settings.connectObject(`changed::${key}`, syncCardStyles, this);
         connectHighlightMaterial(settings, 'altTabCards', syncCardStyles, this);
         const styleKeys = withThemedSiblings([
