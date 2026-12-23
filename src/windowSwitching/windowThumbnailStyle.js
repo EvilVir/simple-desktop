@@ -17,6 +17,7 @@ import {cssRgba, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyl
 import {clipPreviewThumbnail} from '../taskbar/previewThumbnailClip.js';
 
 const MINIATURE_CLIP_EFFECT = 'simple-taskbar-preview-round-clip';
+const CLOSE_STYLED_FILL_CLASS = 'simple-taskbar-preview-close-styled-fill';
 const ICON_ALIGN = {start: Clutter.ActorAlign.START, center: Clutter.ActorAlign.CENTER, end: Clutter.ActorAlign.END};
 
 export function thumbnailIcon(settings, keys, app) {
@@ -227,6 +228,12 @@ export function syncCloseButtonStyle(settings, button, places) {
     const style = surface ? thumbnailSurfaceCss(button, surface) + surfaceTextCss({text: {color: surface.text.color}}) : '';
     if ((button.get_style() || null) !== (style || null))
         button.set_style(style || null);
+    // The stylesheet's white hover icon belongs to its red hover fill: over
+    // a fill of the style the theme icon keeps its colour at rest.
+    if (surface?.custom && !surface.text.color)
+        button.add_style_class_name(CLOSE_STYLED_FILL_CLASS);
+    else
+        button.remove_style_class_name(CLOSE_STYLED_FILL_CLASS);
     // St draws the theme colour of a symbolic icon without the text
     // transparency of labels (themeTextOpacity.js), so the icon fades here.
     const transparency = surface && !surface.text.color ? surface.text.themeTransparency : 0;

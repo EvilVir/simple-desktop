@@ -496,6 +496,17 @@ export class GroupPage {
         return this._parents.get(parentId);
     }
 
+    // Whether a state the edited one inherits from has a style.
+    _chainStyled() {
+        const styles = librarySet(readLibrary(this._settings), this._setRef)?.styles ?? {};
+        for (let id = parentStyleId(groupStyleId(this._group.id, this._part.id, this._state)); id;
+            id = parentStyleId(id)) {
+            if (styles[id])
+                return true;
+        }
+        return false;
+    }
+
     _withInherited(id, style) {
         const parent = this._parentStyle(id);
         for (const field of parent ? style.inherit ?? [] : [])
@@ -702,11 +713,15 @@ export class GroupPage {
             this._groups.push(group);
             return group;
         };
-        // A state that inherits from another names it.
+        // A state that inherits from another names it. While no state it
+        // inherits from has a style, it draws the theme's look for itself
+        // (stylePlaces.js:drawnPlaceStyle).
         const parent = parentState(this._part, this._state);
         if (parent) {
             add(new Adw.PreferencesGroup({
-                description: _('Inherits from %s').replace('%s', _(stateTitle(this._part, parent))),
+                description: this._chainStyled()
+                    ? _('Inherits from %s').replace('%s', _(stateTitle(this._part, parent)))
+                    : _('Uses the theme’s look until you change it'),
             }));
         }
         const states = partStates(this._part);

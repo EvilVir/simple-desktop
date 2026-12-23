@@ -92,6 +92,60 @@ state_off_look() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+unstyled_parent_look() {
+    # A field a state inherits from states without any style keeps the theme
+    # look of the state it is in, as if the state had no style for it: a
+    # Hover that sets only its corners used to draw no Background and lose
+    # the theme border. One element of each part, then the Alt-Tab hover
+    # border, the close button icon of a window preview, the size of a tray
+    # item, the folder item Attention blur and surface effect, and the Start
+    # menu of the report (Original Light with corners of its own on Hover),
+    # applied and previewed, with a real pointer.
+    test "Check that a state inheriting from states without a style keeps the theme look"
+    toggle EnableExtension 1
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    local editor=$! name preview edited prefix hovered shot
+    local -A look
+    wait_for_drawn_window
+    check_async "$(js unstyled_parent_look_1)"
+    for name in "bar touched" "application button hovered" "application button pressed" \
+        "focused application button" "application button in attention" "clock hovered" "Show desktop hovered" \
+        "folder item hovered" "tray item hovered" "Start menu button hovered" "Start menu application hovered" \
+        "Start menu search box focused" "window preview pressed" "window preview close button hovered" \
+        "Alt-Tab window pressed" "Alt-Tab window hovered" "Alt-Tab close button hovered"; do
+        check_async "return await global.testUnstyled.compare(\"$name\");" 20
+    done
+    check_async 'return await global.testUnstyled.altTabBorder();' 15
+    check_async 'return await global.testUnstyled.closeIcon();' 15
+    check_async 'return await global.testUnstyled.traySize();' 15
+    check_async 'return await global.testUnstyled.folderAttention();' 15
+    # Start menu buttons have no style in Original Light: their Hover with
+    # corners of its own keeps the hover look of the theme. Its applications
+    # have a styled Normal and Running (a clear fill), which their Hover then
+    # inherits: hovered, they draw as at rest.
+    for preview in false true; do
+        for prefix in startMenuNav startMenuPinned; do
+            for edited in false true; do
+                hovered=true
+                [[ $prefix == startMenuPinned && $edited == false ]] && hovered=false
+                check_async "return await global.testUnstyled.userShow($edited, $preview, \"$prefix\", $hovered);" 15
+                shot="$prefix-$([[ $preview == true ]] && echo preview || echo apply)-$([[ $edited == true ]] && echo edited || echo original)-$([[ $hovered == true ]] && echo hover || echo rest)"
+                sleep 0.3  # frames
+                screenshot "unstyled-$shot" >/dev/null
+                look[$edited]=$(shell_eval "global.testUnstyled.userRead(\"$prefix\")")
+                check_async "return await global.testUnstyled.userHide($preview);"
+            done
+            echo "$prefix, preview $preview: ${look[true]}"
+            [[ ${look[true]} == "${look[false]}" ]] ||
+                { echo "Failed in \"$CURRENT_TEST\": $prefix, preview $preview: ${look[false]} became ${look[true]}" >&2; exit 1; }
+        done
+    done
+    check_async 'return await global.testUnstyled.finish();' 15
+    kill "$editor"
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 attention_spark_dominant() {
     # The spark takes the dominant color of the icon (and follows the icon theme),
     # the color the style sets, or else the color of the border.

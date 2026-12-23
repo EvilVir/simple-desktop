@@ -17,6 +17,11 @@ import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
 import {highlightEffectText} from './highlightEffects/index.js';
 import {SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
+import {unstyledFields} from './styleGroupData.js';
+
+// Whether the hovered Alt-Tab card keeps the theme's accent border: without
+// a style, or with a Border inherited from states without a style.
+export const GRID_ALT_TAB_THEME_BORDER_KEY = 'grid-alt-tab-highlight-theme-border';
 
 // The places that take a style, and the setting keys each one draws with.
 // The keys are not stored: their values come from the style the place uses
@@ -409,7 +414,8 @@ export const STYLE_PLACES = Object.freeze([
     place('folderIcon', N_('Folder Icon'), folderIconEntries()),
     place('folderPopupIcon', N_('Folder Popup Icons'), plainStyleEntries(FOLDER_POPUP_CELL_PREFIX)),
     place('previewHighlight', N_('Window Preview Highlight'), previewHighlightEntries('window-preview-highlight-')),
-    place('gridAltTabHighlight', N_('Alt-Tab Switcher Highlight'), previewHighlightEntries('grid-alt-tab-highlight-')),
+    place('gridAltTabHighlight', N_('Alt-Tab Switcher Highlight'), [...previewHighlightEntries('grid-alt-tab-highlight-'),
+        [GRID_ALT_TAB_THEME_BORDER_KEY, 'themeBorder']]),
     ...Object.entries(POPUP_STYLE_SCOPES).map(([scope, prefix]) =>
         place(popupPlaceId(scope), POPUP_TITLES[scope], [...popupScopeEntries(prefix),
             // A tooltip is its text; other popups hold labels of their own.
@@ -580,16 +586,28 @@ export function placeHasDirection(place) {
 // (windowThumbnailStyle.js:syncTitleStyle).
 const THEME_SURFACE_PLACES = /Title(?:Hover|Pressed|Attention)?$|^(preview|altTab)Miniature|^indicator|^notificationBadges$|^folderIcon$|^(systemButtons|systemSliders|clockWidgets|clockNotifications)$/;
 
+// Marks a drawn style that keeps the theme's Background but draws a look of
+// its own (drawnPlaceStyle).
+const OWN_LOOK = Symbol('own look');
+
 // The style a place draws. In a state the user styled, Background off draws
 // no background rather than the theme's, so the theme look shows only in a
 // state without a style: bars, popups, buttons, items and cards alike turn
 // transparent, with no blur behind them. Border off already draws
 // none. A style that holds only options (an animation, a spark) leaves the
-// look untouched.
+// look untouched, and so does a Background the state inherits from states
+// without a style (styleInheritance.js:effectiveStyle): the element keeps
+// the theme look of the state it is in, as with no style at all.
 export function drawnPlaceStyle(placeId, style) {
     if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId) ||
         isOptionsOnlyStyle(style))
         return style;
+    const unstyled = unstyledFields(style);
+    if (unstyled.has('background')) {
+        // A Border switched off over it still draws none, which takes the
+        // style's own look.
+        return !unstyled.has('border') && style.border.source === 'theme' ? {...style, [OWN_LOOK]: true} : style;
+    }
     return {
         ...style,
         background: {...style.background, source: 'custom', color: 'rgb(0,0,0)', transparency: 100,
@@ -611,6 +629,9 @@ export function isShapeOnlyStyle(style) {
         !style.highlightEffect && (style.iconSize ?? DEFAULT_ICON_SIZE) === DEFAULT_ICON_SIZE)
         return false;
 
+    if (style[OWN_LOOK])
+        return false;
+
     return background.source === 'theme' && !background.transparency &&
         border.source === 'theme' &&
         text.source === 'theme' && !text.transparency &&
@@ -619,7 +640,9 @@ export function isShapeOnlyStyle(style) {
         !textHalign && !textValign;
 }
 
-function isOptionsOnlyStyle(style) {
+// A style that leaves the look of its place untouched: only options, a
+// surface effect or an icon size.
+export function isOptionsOnlyStyle(style) {
     return (style.radius === null || style.radius === undefined) && !style.padding && !style.margin &&
         !EFFECT_FIELDS.some(field => style[field]) && isShapeOnlyStyle(style);
 }
@@ -627,6 +650,18 @@ function isOptionsOnlyStyle(style) {
 // What an own: field takes while its colour is left at Theme, where the
 // place has no theme look to fall back to.
 const NOTHING_DRAWN = Object.freeze({transparency: 100, borderWidth: 0});
+
+// The style field each key field draws: a key of a field the state inherits
+// from states without a style takes its default, as without a style.
+const FIELD_OWNERS = Object.freeze(Object.fromEntries([
+    ['background', ['hasBg', 'customSource', 'dominantSource', 'bgSource', 'gradientSource', 'angle', 'midpoint',
+        'bg', 'bgAlpha', 'hasGradient', 'gradient', 'direction', 'transparency', 'opacity']],
+    ['border', ['hasBorder', 'hasBorderColor', 'borderSource', 'border', 'borderTransparency', 'borderAlpha',
+        'borderWidth']],
+    ['text', ['hasText', 'themeTextTransparency', 'text']],
+    ['blur', ['blurEnabled', 'blurRadius', 'blurMode']],
+    ['iconSize', ['iconSize']],
+].flatMap(([owner, fields]) => fields.map(field => [field, owner]))));
 
 export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.blue, axis = false} = {}) {
     if (field.startsWith('element:'))
@@ -639,7 +674,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
             : styleFieldValue(style, name, fallback, {accent, axis});
     }
 
-    if (!style || field === 'none')
+    if (!style || field === 'none' || unstyledFields(style).has(FIELD_OWNERS[field]))
         return fallback;
 
     const {background, border, text} = style;
@@ -692,6 +727,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return hasBorder;
     case 'hasBorderColor':
         return border.source !== 'theme';
+    case 'themeBorder':
+        return unstyledFields(style).has('border');
     case 'borderSource':
         return border.source;
     case 'border':
@@ -757,13 +794,17 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
 // touching window, or the panel style while it has none, the look with one.
 // The Windows 10 theme keeps a taskbar without a style opaque, and the
 // Windows XP theme keeps it opaque with any style.
+// A touching style whose Background comes from no style keeps the bar's
+// transparency, touched or not.
 export function panelTransparencyValues(keys, panelStyle, touchedStyle, dynamic, defaults, opaque,
     lockedOpaque = false) {
     const level = panelStyle?.background.transparency ?? defaults.level;
-    const touchedLevel = touchedStyle?.background.transparency ?? level;
+    const keepsLevel = unstyledFields(touchedStyle).has('background');
+    const touchedLevel = keepsLevel ? level : touchedStyle?.background.transparency ?? level;
     return {
-        [keys.enabled]: !lockedOpaque && (panelStyle || touchedStyle ? true : !opaque && defaults.enabled),
+        [keys.enabled]: !lockedOpaque &&
+            (panelStyle || (touchedStyle && !keepsLevel) ? true : !opaque && defaults.enabled),
         [keys.level]: dynamic ? touchedLevel : level,
-        [keys.dynamicLevel]: dynamic && panelStyle ? level : defaults.dynamicLevel,
+        [keys.dynamicLevel]: dynamic && (panelStyle || keepsLevel) ? level : defaults.dynamicLevel,
     };
 }
