@@ -13,7 +13,7 @@ import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.j
 import {showScreenshotUI} from 'resource:///org/gnome/shell/ui/screenshot.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-import {syncSurfaceGradient} from '../shared/gradientPaint.js';
+import {hasOuterShadow, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {popupLength, START_MENU_GRID_SPACING} from '../shared/popupSpacing.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
@@ -667,7 +667,8 @@ export class StartMenuController {
         let style = popupStyle.style ?? '';
         if (spotlight) {
             const painted = syncSurfaceGradient(box, spotlight);
-            style = plainStyleCss(spotlight, {painted});
+            // The popup keeps its shadow under a painted fill (fix list F16).
+            style = plainStyleCss(spotlight, {painted, shadowed: painted && hasOuterShadow(box)});
         } else if (thirdPartyBlur) {
             // Blur My Shell owns the popup background. The style still supplies its border and text.
             syncSurfaceGradient(box, null);

@@ -264,12 +264,14 @@ export const PAGES = {
                     upper: 40, unit: 'px'},
             ]},
         ]},
-        // Icon Dominant fills with the color of the running indicators.
+        // Icon Dominant fills with the color of each icon, Running indicators
+        // with the color of its running indicators (iconKey, followKey).
         // The gradient runs along the fill, from the fill color at its start.
         {id: 'fill', title: N_('Fill'), groups: [
             {title: N_('Fill'), options: [
                 {key: 'progress-bar-color', followKey: 'progress-bar-follow-indicator-colors',
-                    title: N_('Fill color'), kind: 'source-color'},
+                    iconKey: 'progress-bar-fill-icon-color', title: N_('Fill color'), kind: 'source-color',
+                    relatedKeys: [{key: 'progress-bar-fill-icon-color', valid: value => typeof value === 'boolean'}]},
                 {key: 'progress-bar-gradient-enabled', title: N_('Gradient'), kind: 'switch', children: [
                     {key: 'progress-bar-gradient-color', title: N_('Second color'), kind: 'plain-color'},
                     sliderOption({key: 'progress-bar-gradient-midpoint', title: N_('Mid point'),

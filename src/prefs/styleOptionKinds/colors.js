@@ -11,9 +11,11 @@ import {colorButton, comboRow, selectChoice} from '../styleEditorRows.js';
 const N_ = text => text;
 
 // The sources of a colour with followKey: on, the colour of the running
-// indicators of each icon, as a style background of Icon Dominant drew it;
-// off, the colour of the key.
-const SOURCES = [['dominant', N_('Icon Dominant')], ['custom', N_('Custom')]];
+// indicators of each icon; off, the colour of the key. With iconKey on,
+// the colour of each icon itself (fix list F9: the choice that drew the
+// indicators' colour was named Icon Dominant).
+const SOURCES = [['indicators', N_('Running indicators')], ['custom', N_('Custom')]];
+const ICON_SOURCES = [['dominant', N_('Icon Dominant')], ...SOURCES];
 
 function showColor(button, value) {
     const color = new Gdk.RGBA();
@@ -23,17 +25,22 @@ function showColor(button, value) {
 
 export const OPTION_ROW_KINDS = {
     'source-color'(option, {title, shown, shownOf, writeAll}) {
-        const source = () => shownOf(option.followKey) ? 'dominant' : 'custom';
+        const sources = option.iconKey ? ICON_SOURCES : SOURCES;
+        const source = () => option.iconKey && shownOf(option.iconKey) ? 'dominant'
+            : shownOf(option.followKey) ? 'indicators' : 'custom';
         const button = colorButton(title, shown(), color => writeAll({[option.key]: color}));
-        const row = comboRow(title, SOURCES, source(), value => {
+        const row = comboRow(title, sources, source(), value => {
             button.visible = value === 'custom';
-            writeAll({[option.followKey]: value === 'dominant'});
+            writeAll({
+                [option.followKey]: value === 'indicators',
+                ...option.iconKey ? {[option.iconKey]: value === 'dominant'} : {},
+            });
         });
         button.visible = source() === 'custom';
         row.add_suffix(button);
         return {row, show: value => {
             showColor(button, value);
-            selectChoice(row, SOURCES, source());
+            selectChoice(row, sources, source());
             button.visible = source() === 'custom';
         }};
     },

@@ -2028,7 +2028,7 @@ export class WindowPreviewController {
             const surface = thumbnailSurface(this._settings, PREVIEW_ITEM_PLACES, window, {
                 pressed,
                 highlighted: preview.hover || focused,
-                getDominant: () => app ? this._iconColors.getColor(app) : null,
+                getDominant: () => this._iconColors.getAppColor(app),
             });
             const clear = {style: 'background-color: transparent;'};
             const itemStyle = thumbnailSurfaceCss(preview, surface, focusLook && preview.hover ? clear : hoverLook);
@@ -2053,7 +2053,9 @@ export class WindowPreviewController {
             const titlePlace = PREVIEW_TITLE_PLACES[stateName];
             // The hovered card's text is the hover place's, the others'
             // that of their surface.
-            const text = stateName === 'hover' ? elementText(this._settings, PREVIEW_HOVER_PLACE) : surface?.text;
+            const text = stateName === 'hover'
+                ? elementText(this._settings, PREVIEW_HOVER_PLACE, () => this._iconColors.getAppColor(app))
+                : surface?.text;
             syncTitleStyle(this._settings, label, titlePlace, {
                 shapePlace: titlePlace,
                 fallbackText: text ? surfaceTextCss({text}) : '',
@@ -2062,7 +2064,7 @@ export class WindowPreviewController {
             });
             syncMiniatureStyle(this._settings, miniature, thumbnail, PREVIEW_MINIATURE_PLACES[stateName],
                 enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0,
-                () => app ? this._iconColors.getColor(app) : null);
+                () => this._iconColors.getAppColor(app));
         };
         previewButton.connect('key-focus-in', () => {
             focused = true;

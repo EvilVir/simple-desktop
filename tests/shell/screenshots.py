@@ -356,6 +356,26 @@ def progress_fill(shot_path, x, y, width, height, *colors):
         sys.exit(f'The progress bar fill is wrong: {", ".join(failed)}')
 
 
+def painted_fill(name, shot_path, x, y, width, height, color):
+    """A painted fill of one colour, 'red,green,blue', at the middle of its
+    left, right and top sides, 3 px inside: within 8 per channel, no shadow
+    over it. (A shadow drawn over the fill covered all of it; the bottom of
+    a popup may hold a footer of its own.)"""
+    image = rgb(shot_path)
+    x, y, width, height = (int(number) for number in (x, y, width, height))
+    expected = [int(value) for value in color.split(',')]
+    points = {'left': (x + 3, y + height // 2), 'right': (x + width - 4, y + height // 2),
+              'top': (x + width // 2, y + 3)}
+    failed = []
+    for side, point in points.items():
+        pixel = image.getpixel(point)
+        print(f'{name} {side} at {point}: {pixel}')
+        if channel_diff(pixel, expected) > 8:
+            failed.append(f'{side} {pixel}')
+    if failed:
+        sys.exit(f'The painted fill of the {name} is not {color}: {", ".join(failed)}')
+
+
 def same_look(*args):
     """Pairs of screenshots, fresh install then set, alike to the pixel in a box."""
     *paths, x, y, width, height = args
@@ -551,6 +571,7 @@ CASES = {
     'acrylic-tooltip': acrylic_tooltip,
     'acrylic-even-edges': acrylic_even_edges,
     'acrylic-smooth': acrylic_smooth,
+    'painted-fill': painted_fill,
 }
 
 if __name__ == '__main__':

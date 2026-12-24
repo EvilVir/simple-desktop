@@ -81,7 +81,11 @@ export function popupShapeCss(settings, scope, important = false, actor = null) 
 // with its width; a width of 0 keeps the width of the stylesheet.
 function popupStyle(surface, important, {actor, borderWidth = false, shape = ''} = {}) {
     const priority = important ? ' !important' : '';
-    let style = actor ? paintSurfaceCss(actor, surface, {priority}) : surfaceCss(surface, {priority});
+    // A popup keeps the shadow of its stylesheet under a painted fill
+    // unless the fill is translucent (gradientStyle.js:paintedBackgroundStyle).
+    let style = actor
+        ? paintSurfaceCss(actor, surface, {priority, shadowed: !surface.translucent})
+        : surfaceCss(surface, {priority});
     if (borderWidth && surface.border && surface.borderWidth > 0)
         style += `border-width: ${surface.borderWidth}px${priority}; `;
     if (surface.translucent)

@@ -656,10 +656,7 @@ class GridAltTabCard extends St.Button {
         const surface = thumbnailSurface(settings, ALT_TAB_ITEM_PLACES, this.window, {
             pressed: this.pointerPressed,
             highlighted: selected || this.hover,
-            getDominant: () => {
-                const app = Shell.WindowTracker.get_default().get_window_app(this.window);
-                return app ? iconColors.getColor(app) : null;
-            },
+            getDominant: () => iconColors.getAppColor(Shell.WindowTracker.get_default().get_window_app(this.window)),
         });
         const cardStyle = thumbnailSurfaceCss(this, surface, fallback);
         const shapePlace = thumbnailShapePlace(ALT_TAB_ITEM_PLACES, this.window, state, HOVER_PLACE);
@@ -687,16 +684,17 @@ class GridAltTabCard extends St.Button {
         const titlePlace = ALT_TAB_TITLE_PLACES[stateName];
         // The hovered card's text is the hover place's, the others' that of
         // their surface.
-        const text = hovered ? elementText(settings, HOVER_PLACE) : surface?.text;
+        const text = hovered
+            ? elementText(settings, HOVER_PLACE,
+                () => iconColors.getAppColor(Shell.WindowTracker.get_default().get_window_app(this.window)))
+            : surface?.text;
         syncTitleStyle(settings, this._title, titlePlace, {shapePlace: titlePlace, fallbackEffects: effects,
             fallbackText: text ? surfaceTextCss({text}) : ''});
         // Give the label room to move even when the icon is smaller than the title.
         const {valign} = parseTextAlign(settings.get_string(elementStyleKey(titlePlace, 'textAlign')));
         this._titleBox.set_style(valign ? `min-height: ${CARD_HEADER_HEIGHT}px;` : null);
-        this._syncMiniature(settings, ALT_TAB_MINIATURE_PLACES[stateName], () => {
-            const app = Shell.WindowTracker.get_default().get_window_app(this.window);
-            return app ? iconColors.getColor(app) : null;
-        });
+        this._syncMiniature(settings, ALT_TAB_MINIATURE_PLACES[stateName],
+            () => iconColors.getAppColor(Shell.WindowTracker.get_default().get_window_app(this.window)));
     }
 
     // The padding of the miniature, and the corners and shadow of the window

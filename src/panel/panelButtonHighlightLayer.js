@@ -11,6 +11,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {highlightCss} from '../shared/gradientPaint.js';
+import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {
     APP_HIGHLIGHT_SETTINGS,
     HIGHLIGHT_SIZE_SETTING_KEYS,
@@ -128,6 +129,9 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._getPanelHeight = getPanelHeight;
         this._getIconSize = getIconSize;
         this._entries = new Map();
+        // Icon Dominant takes the colour of the button's own icon (fix
+        // list F11); a button without one draws the neutral colour.
+        this._iconColors = new IconDominantColorCache();
         this._relayoutLaterId = 0;
         this._theme = null;
         this._readElementAssignments();
@@ -157,6 +161,8 @@ class PanelButtonHighlightLayer extends St.Widget {
     }
 
     _onDestroy() {
+        this._iconColors.destroy();
+        this._iconColors = null;
         if (this._relayoutLaterId) {
             global.compositor.get_laters().remove(this._relayoutLaterId);
             this._relayoutLaterId = 0;
@@ -352,7 +358,8 @@ class PanelButtonHighlightLayer extends St.Widget {
         const place = this._elementPlace(button, {pressed, hovered, open, menu, enabled: elementFade});
         const radiusStyle = `border-radius: ${placeRadius(settings, place, settings.get_int(keys.borderRadius))}px;`;
         // Compute surface when any element style is assigned; blur requires it.
-        const surface = elementAssigned ? elementSurface(this._settings, place) : null;
+        const dominant = () => this._iconColors?.getActorIconColor(button) ?? null;
+        const surface = elementAssigned ? elementSurface(this._settings, place, {dominant}) : null;
         const elementShown = Boolean(surface?.custom || surface?.border);
         const showLegacy = !surface?.custom;
         // The surface effect of the state shows below its look, on the
@@ -395,6 +402,7 @@ class PanelButtonHighlightLayer extends St.Widget {
             // A menu opens on press, so its button shows the pressed
             // style while the menu is open.
             openState: 'pressed',
+            dominant: dominant(),
         });
         setHighlightLayerStyle(highlightLayer, radiusStyle + highlightCss(highlightLayer, highlight) + borderOverride + fadeStyle, highlight.opaque);
         // The highlight hover only shows when followHighlight is on; when tracking for

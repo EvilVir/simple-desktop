@@ -95,9 +95,9 @@ export function plainStyleSurface(settings, prefix) {
     return resolveSurface(settings, surfaceKeys(prefix), {fallback: KEEP_BACKGROUND});
 }
 
-export function plainStyleCss(surface, {painted = false} = {}) {
+export function plainStyleCss(surface, {painted = false, shadowed = false} = {}) {
     let css = surface.custom
-        ? surfaceCss({...surface, border: null, text: null}, {painted})
+        ? surfaceCss({...surface, border: null, text: null}, {painted, shadowed})
         : '';
     if (surface.border) {
         css += `border-color: ${cssRgba(surface.border)}; ` +

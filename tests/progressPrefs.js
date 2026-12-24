@@ -92,10 +92,12 @@ const fillRows = ['Fill color', 'Gradient', 'Second color', 'Mid point', 'Fill b
 check(JSON.stringify(titlesIn(border)) === JSON.stringify(borderRows), `Border holds ${titlesIn(border)}`);
 check(JSON.stringify(titlesIn(fill)) === JSON.stringify(fillRows), `Fill holds ${titlesIn(fill)}`);
 
-// Fill color is Icon Dominant or a color of its own.
+// Fill color is the colour of each icon, that of its running indicators
+// (the stored default; fix list F9: this choice was named Icon Dominant) or
+// a color of its own.
 const fillColor = rowIn(fill, 'Fill color');
-const choices = [0, 1].map(index => fillColor.model.get_string(index));
-check(JSON.stringify(choices) === '["Icon Dominant","Custom"]' && fillColor.selected === 0,
+const choices = [0, 1, 2].map(index => fillColor.model.get_string(index));
+check(JSON.stringify(choices) === '["Icon Dominant","Running indicators","Custom"]' && fillColor.selected === 1,
     `Fill color offers ${choices}, shows ${fillColor.selected}`);
 const button = row => find(row, widget => widget instanceof Gtk.ColorDialogButton);
 const rgba = text => {
@@ -103,8 +105,13 @@ const rgba = text => {
     color.parse(text);
     return color;
 };
-check(!button(fillColor).visible, 'Icon Dominant shows no color');
-fillColor.selected = 1;
+check(!button(fillColor).visible, 'Running indicators shows no color');
+fillColor.selected = 0;
+await wait(800);
+check(!button(fillColor).visible && options()['progress-bar-fill-icon-color'] === true &&
+    options()['progress-bar-follow-indicator-colors'] === false,
+    `Icon Dominant wrote ${options()['progress-bar-fill-icon-color']} ${options()['progress-bar-follow-indicator-colors']}`);
+fillColor.selected = 2;
 button(fillColor).rgba = rgba('rgb(255,0,0)');
 const gradient = rowIn(fill, 'Gradient');
 gradient.enable_expansion = true;
@@ -113,10 +120,10 @@ const midpoint = rowIn(fill, 'Mid point');
 check(JSON.stringify(range(midpoint)) === '[1,99]', `Mid point runs ${range(midpoint)}`);
 midpoint.set_value(25);
 await wait(800);
-const fillOptions = Object.fromEntries(['follow-indicator-colors', 'color', 'gradient-enabled', 'gradient-color',
-    'gradient-midpoint'].map(name => [name, options()[`progress-bar-${name}`]]));
+const fillOptions = Object.fromEntries(['follow-indicator-colors', 'fill-icon-color', 'color', 'gradient-enabled',
+    'gradient-color', 'gradient-midpoint'].map(name => [name, options()[`progress-bar-${name}`]]));
 check(button(fillColor).visible && JSON.stringify(fillOptions) === JSON.stringify({
-    'follow-indicator-colors': false, 'color': 'rgb(255,0,0)', 'gradient-enabled': true,
+    'follow-indicator-colors': false, 'fill-icon-color': false, 'color': 'rgb(255,0,0)', 'gradient-enabled': true,
     'gradient-color': 'rgb(0,0,255)', 'gradient-midpoint': 25,
 }), `The Fill rows wrote ${JSON.stringify(fillOptions)}`);
 window.destroy();

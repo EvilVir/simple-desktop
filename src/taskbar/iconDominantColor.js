@@ -6,11 +6,12 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import {iconDominantColor} from '../shared/iconColor.js';
+import {parseColor} from '../shared/surfaceStyle.js';
 
 const ICON_SIZE = 48;
 
-function iconPixbuf(app, iconTheme) {
-    let gicon = app.icon;
+function iconPixbuf(icon, iconTheme) {
+    let gicon = icon;
     if (gicon instanceof Gio.EmblemedIcon)
         gicon = gicon.get_icon();
 
@@ -62,21 +63,61 @@ export class IconDominantColorCache {
         if (this._colors.has(appId))
             return this._colors.get(appId);
 
-        const color = this._extractColor(app);
+        const color = this._extractColor(app.icon, appId);
         this._colors.set(appId, color);
         return color;
     }
 
-    _extractColor(app) {
+    // The colour of an application's icon as [red, green, blue, alpha], as
+    // the element styles take it (elementStyle.js:elementSurface), or null.
+    getAppColor(app) {
+        const color = app ? this.getColor(app) : null;
+        return color ? parseColor(color) : null;
+    }
+
+    // The dominant colour of any icon, such as that of the Start button or
+    // of a tray item, as [red, green, blue, alpha], or null without one.
+    getIconColor(gicon) {
+        if (!gicon)
+            return null;
+        // An icon of bytes has no name; it is read each time.
+        const key = gicon.to_string();
+        if (key && this._colors.has(`icon:${key}`))
+            return this._colors.get(`icon:${key}`);
+
+        const text = this._extractColor(gicon, key ?? 'an icon');
+        const color = text ? parseColor(text) : null;
+        if (key)
+            this._colors.set(`icon:${key}`, color);
+        return color;
+    }
+
+    // The colour of the first icon an actor shows, such as a panel button
+    // or a tray item, or null where it shows none.
+    getActorIconColor(actor) {
+        let gicon = null;
+        const walk = child => {
+            if (gicon || !child.visible)
+                return;
+            if (child instanceof St.Icon && child.gicon)
+                gicon = child.gicon;
+            else
+                child.get_children().forEach(walk);
+        };
+        walk(actor);
+        return this.getIconColor(gicon);
+    }
+
+    _extractColor(icon, name) {
         // GdkPixbuf loaders and St.IconInfo.load_icon() report failure through
         // a GError, which GJS raises: a .desktop file naming an icon that is
         // not installed would otherwise abort the indicator sync.
         let pixbuf = null;
         try {
-            pixbuf = iconPixbuf(app, this._iconTheme);
+            pixbuf = iconPixbuf(icon, this._iconTheme);
         } catch (error) {
             console.warn(
-                `Simple Taskbar: no icon color for ${app.get_id()}: ` +
+                `Simple Taskbar: no icon color for ${name}: ` +
                 `${error.message}`
             );
             return null;

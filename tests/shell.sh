@@ -83,6 +83,8 @@ UNITS=(
     "25 edge_hover"
     "45 edge_reach"
     "40 badge_and_icon_shadows preview_volume"
+    "12 painted_gradient_shadow"
+    "15 icon_dominant_sources"
     "79 still_stage"
     "31 preview_heading"
     "5 undrawn_windows"

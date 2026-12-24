@@ -499,6 +499,11 @@
       <summary>Progress bars follow running indicator colors</summary>
       <description>Use the running indicator color settings for the progress bar fill</description>
     </key>
+    <key name="progress-bar-fill-icon-color" type="b">
+      <default>false</default>
+      <summary>Progress bars take the color of their icon</summary>
+      <description>Fill each progress bar with the dominant color of its application icon</description>
+    </key>
     <key name="progress-bar-color" type="s">
       <default>'#3584e4'</default>
       <summary>Progress bar color</summary>

@@ -672,7 +672,7 @@ const FIELD_OWNERS = Object.freeze(Object.fromEntries([
         'bg', 'bgAlpha', 'hasGradient', 'gradient', 'direction', 'transparency', 'opacity']],
     ['border', ['hasBorder', 'hasBorderColor', 'borderSource', 'border', 'borderTransparency', 'borderAlpha',
         'borderWidth']],
-    ['text', ['hasText', 'themeTextTransparency', 'text']],
+    ['text', ['hasText', 'textSource', 'themeTextTransparency', 'text']],
     ['blur', ['blurEnabled', 'blurRadius', 'blurMode']],
     ['iconSize', ['iconSize']],
 ].flatMap(([owner, fields]) => fields.map(field => [field, owner]))));
@@ -757,6 +757,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return border.source === 'theme' ? fallback : border.width;
     case 'hasText':
         return hasText;
+    case 'textSource':
+        return text.source;
     case 'themeTextTransparency':
         return hasText ? 0 : text.transparency;
     case 'text':
