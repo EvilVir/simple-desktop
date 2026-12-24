@@ -6,9 +6,11 @@
 // nothing, and one step of the row draws one step.
 import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
+import Gtk from 'gi://Gtk?version=4.0';
 import {find, openPreferences, wait} from './prefsWindow.js';
 
-const {isBuiltinSetChanged, librarySet, parseLibrary} = await import('../src/shared/styles.js');
+const {isBuiltinSetChanged, librarySet, parseLibrary, putSet, serializeLibrary} =
+    await import('../src/shared/styles.js');
 
 function check(condition, message) {
     if (!condition)
@@ -60,5 +62,68 @@ for (const [setTitle, setId, groupTitle, styleId, stock] of [
     await wait(100);
     navigation.pop();
     await wait(100);
+}
+
+// A colour of alpha 0 draws nothing at any transparency: moving the row
+// from 100 makes it draw at the value shown, and an opacity picked in the
+// colour dialog is taken as it is. A gradient end of alpha 0 beside one that
+// is not keeps its ratio (0).
+const zeroRef = 'builtin:originalDark';
+const zeroId = 'appPopups-popups-normal';
+const openZero = async background => {
+    const set = librarySet(library(), zeroRef);
+    const style = JSON.parse(JSON.stringify(set.styles[zeroId]));
+    Object.assign(style.background, background);
+    style.background.gradient = {...style.background.gradient, ...background.gradient};
+    settings.set_string('style-library', serializeLibrary(putSet(library(), zeroRef,
+        {...set, styles: {...set.styles, [zeroId]: style}})));
+    await wait(100);
+    activate('Original Dark');
+    await wait(100);
+    activate('Folder popups');
+    await wait(800);
+    return find(navigation.visible_page, widget => widget.title === 'Transparency' && 'get_adjustment' in widget);
+};
+const closeZero = async () => {
+    navigation.pop();
+    await wait(100);
+    navigation.pop();
+    await wait(100);
+};
+const zeroBackground = () => librarySet(library(), zeroRef).styles[zeroId].background;
+const hidden = {source: 'custom', color: 'rgba(10,20,30,0)', transparency: 0, gradient: {enabled: false}};
+{
+    const row = await openZero(hidden);
+    check(row.get_value() === 100, `A colour of alpha 0 shows a Transparency of ${row.get_value()}`);
+    row.set_value(40);
+    await wait(800);
+    const moved = zeroBackground();
+    check(alpha(moved.color) === 1 && moved.transparency === 40 && Math.abs(drawnAlpha(moved) - 0.6) < 0.001,
+        `Moving the row of a colour of alpha 0 to 40 drew ${drawnAlpha(moved)}: ${JSON.stringify(moved)}`);
+    await closeZero();
+}
+{
+    await openZero(hidden);
+    const colorRow = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
+        widget.title === 'Background Color');
+    const button = find(colorRow, widget => widget instanceof Gtk.ColorDialogButton);
+    const picked = new Gdk.RGBA();
+    picked.parse('rgba(200,100,50,0.5)');
+    button.rgba = picked;
+    await wait(800);
+    const stored = zeroBackground();
+    check(Math.abs(alpha(stored.color) - 0.5) < 0.01,
+        `Picking an opacity of 0.5 over a colour of alpha 0 stored ${stored.color}`);
+    await closeZero();
+}
+{
+    const row = await openZero({...hidden, gradient: {enabled: true, source: 'custom', color: 'rgba(40,50,60,0.5)'}});
+    check(row.get_value() === 50, `A gradient of alpha 0 and 0.5 shows a Transparency of ${row.get_value()}`);
+    row.set_value(20);
+    await wait(800);
+    const moved = zeroBackground();
+    check(alpha(moved.color) === 0 && alpha(moved.gradient.color) === 1 && moved.transparency === 20,
+        `Moving the row of a gradient of alpha 0 and 0.5 stored ${JSON.stringify(moved)}`);
+    await closeZero();
 }
 window.destroy();

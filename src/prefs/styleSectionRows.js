@@ -88,16 +88,16 @@ function withColorAlpha(text, alpha) {
 // A colour source with the custom colour beside it, shown while custom.
 // The button shows the colour without its alpha, which the Transparency
 // row beside it shows (drawnTransparencyRow); an opacity picked in the
-// dialog scales the alpha the colour has (fix list F24).
+// dialog scales the alpha the colour has (fix list F24). A colour of alpha
+// 0 takes the picked opacity as it is, so it can be seen again.
 function colorSourceRows(group, title, sources, field, colorTitle, update) {
-    let alpha = colorAlpha(field.color);
     let restoring = false;
     const button = colorButton(colorTitle, withColorAlpha(field.color, 1), color => {
         if (restoring)
             return;
         update(target => {
-            target.color = withColorAlpha(color, colorAlpha(color) * alpha);
-            alpha = colorAlpha(target.color);
+            const stored = colorAlpha(target.color);
+            target.color = withColorAlpha(color, colorAlpha(color) * (stored > 0 ? stored : 1));
         });
         restoring = true;
         button.rgba = (() => {
@@ -125,7 +125,6 @@ function colorSourceRows(group, title, sources, field, colorTitle, update) {
         update(target => {
             target.color = original.color;
         });
-        alpha = colorAlpha(original.color);
         row.selected = Math.max(sources.findIndex(([value]) => value === original.source), 0);
     };
     return {row, restore};
@@ -137,6 +136,8 @@ function colorSourceRows(group, title, sources, field, colorTitle, update) {
 // colours, and the row said 0 %). Showing it writes nothing. Moving it
 // puts the alpha into the transparency: the colours keep their RGB, the
 // more opaque one becomes opaque and the other keeps its ratio to it.
+// Colours that all have alpha 0 draw nothing at any transparency, so moving
+// the row makes them opaque and they draw at the value shown.
 // ends gives the colour fields of a style (with source and color), get and
 // set its transparency.
 function drawnTransparencyRow(title, style, {ends, get, set}, {connectSettings, queueSave, revert}) {
@@ -151,10 +152,8 @@ function drawnTransparencyRow(title, style, {ends, get, set}, {connectSettings, 
         if (syncing)
             return;
         const alpha = opacity(style);
-        if (alpha > 0) {
-            for (const end of own(style))
-                end.color = withColorAlpha(end.color, colorAlpha(end.color) / alpha);
-        }
+        for (const end of own(style))
+            end.color = withColorAlpha(end.color, alpha > 0 ? colorAlpha(end.color) / alpha : 1);
         set(style, value);
         queueSave();
     }, connectSettings);

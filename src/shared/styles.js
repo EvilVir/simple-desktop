@@ -945,7 +945,16 @@ const GROUP_STYLE_IDS = new Set(GROUP_STYLES.map(entry => entry.id));
 
 // Whether a style looks like a new one, whatever its name, or takes every
 // field from the state it inherits from and holds no option of its own.
+// Parked option values (a section switched off) keep it, so switching the
+// section on again brings them back.
 export function isEmptyStyle(style) {
+    return !normalizeStyle(style).parkedOptions && drawsNothing(style);
+}
+
+// Whether a style draws as no style: it looks like a new one, or takes
+// every field from the state it inherits from and holds no option of its own
+// (parked values draw nothing).
+function drawsNothing(style) {
     const {inherit, ...own} = normalizeStyle(style);
     if (inherit)
         return INHERIT_FIELDS.every(field => inherit.includes(field)) && !Object.keys(own.options).length;
@@ -956,7 +965,7 @@ export function isEmptyStyle(style) {
 function groupElements(styles) {
     const elements = {};
     for (const {id, places} of GROUP_STYLES) {
-        if (!styles[id] || isEmptyStyle(styles[id]))
+        if (!styles[id] || drawsNothing(styles[id]))
             continue;
 
         for (const placeId of places)
