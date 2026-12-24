@@ -6,8 +6,9 @@
 // as stored, switches off the fields every built-in set has off
 // (builtinSetUpgrade.js:withBuiltinOffFields), resets fields that are
 // off (and drops children of off switches), turns every surface effect into
-// Acrylic without grain (builtinSetUpgrade.js:withAcrylicEffects), turns
-// on the options every built-in set has on (withBuiltinOnOptions) and gives
+// Acrylic without grain (builtinSetUpgrade.js:withAcrylicEffects) and every
+// blur of a place that draws a surface effect into Acrylic
+// (withAcrylicSurfaces), turns on the options every built-in set has on (withBuiltinOnOptions) and gives
 // it the inherited fields and values of every built-in set
 // (withBuiltinFields) for Dark Acrylic, and mirrors the HSL lightness of every colour but the shadows' for
 // Light Acrylic, then gives text over those backgrounds a colour reaching
@@ -633,7 +634,8 @@ export function formatBuiltinStyleSets({darkSet, lightSet}) {
         '// theme and Light Acrylic in the light one. Each is plain data, read',
         '// through normalizeSet() of styles.js like a set of the user. Dark Acrylic',
         '// is the user\'s own tuned set with every surface effect turned into',
-        '// Acrylic without grain and the changes of builtinSetUpgrade.js; Light',
+        '// Acrylic without grain, Acrylic instead of the blur of every place',
+        '// that draws a surface effect and the changes of builtinSetUpgrade.js; Light',
         '// Acrylic is Dark Acrylic with the HSL lightness of every colour but the',
         '// shadows\' mirrored and text that reaches WCAG 4.5:1 over its',
         '// backgrounds. Regenerate them with tools/generate-builtin-sets.js',

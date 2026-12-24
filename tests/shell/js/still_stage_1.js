@@ -29,8 +29,21 @@ ext => {
         // Glass set this check was made for drew it.
         const library = styles.parseLibrary(ext._settings.get_string("style-library"));
         const set = styles.librarySet(library, styles.builtinSetRef("darkAcrylic"));
-        const glass = Object.fromEntries(Object.entries(set.styles).map(([id, style]) =>
-            [id, style.highlightEffect ? {...style, highlightEffect: {id: "liquid-glass"}} : style]));
+        // Dark Acrylic drew the plain blur of the bar, and of the app
+        // buttons under their Acrylic, until its surfaces drew Acrylic
+        // instead (builtinSetUpgrade.js:withAcrylicSurfaces). This check is
+        // about Glass over those blurs, so they get them back, the bar
+        // without an effect of its own as it was.
+        const blurred = {"taskbar-bar-normal": false, "appButtons-buttons-hover": true,
+            "appButtons-buttons-active": true};
+        const glass = Object.fromEntries(Object.entries(set.styles).map(([id, style]) => {
+            let look = style.highlightEffect ? {...style, highlightEffect: {id: "liquid-glass"}} : style;
+            if (id in blurred) {
+                look = {...look, blur: {...look.blur, enabled: true, mode: "dynamic"},
+                    highlightEffect: blurred[id] ? look.highlightEffect : null};
+            }
+            return [id, look];
+        }));
         const added = styles.addSet(library, {...set, name: "Dark Glass", styles: glass});
         ext._settings.set_string("style-library", styles.serializeLibrary(added.library));
         styles.applySet(ext._settings, added.ref, styles.librarySet(added.library, added.ref));

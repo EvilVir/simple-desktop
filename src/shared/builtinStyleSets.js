@@ -5,7 +5,8 @@
 // theme and Light Acrylic in the light one. Each is plain data, read
 // through normalizeSet() of styles.js like a set of the user. Dark Acrylic
 // is the user's own tuned set with every surface effect turned into
-// Acrylic without grain and the changes of builtinSetUpgrade.js; Light
+// Acrylic without grain, Acrylic instead of the blur of every place
+// that draws a surface effect and the changes of builtinSetUpgrade.js; Light
 // Acrylic is Dark Acrylic with the HSL lightness of every colour but the
 // shadows' mirrored and text that reaches WCAG 4.5:1 over its
 // backgrounds. Regenerate them with tools/generate-builtin-sets.js
@@ -89,10 +90,6 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 25,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             transparency: 85,
@@ -123,6 +120,14 @@ const DARK_STYLES = {
             offset: 0,
             angle: 180,
         },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
+        },
     },
     'dock-bar-normal': {
         name: N_('Panel'),
@@ -130,13 +135,17 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 25,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'accent',
             width: 0,
+        },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
         },
     },
     'appButtons-buttons-normal': {
@@ -160,10 +169,6 @@ const DARK_STYLES = {
     },
     'appButtons-buttons-hover': {
         name: N_('Hovered Highlight'),
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             transparency: 85,
@@ -191,10 +196,6 @@ const DARK_STYLES = {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 90,
-        },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
         },
         border: {
             source: 'custom',
@@ -391,10 +392,6 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 85,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             transparency: 85,
@@ -436,10 +433,6 @@ const DARK_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 90,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             transparency: 95,
@@ -459,10 +452,6 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 65,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             transparency: 85,
@@ -472,6 +461,14 @@ const DARK_STYLES = {
             'tray-overflow-menu-spacing': 2,
             'tray-overflow-menu-spacing-vertical': -1,
             'tray-overflow-menu-normalize-icon-sizes': true,
+        },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
         },
     },
     'trayPopups-trayItems-normal': {
@@ -523,10 +520,6 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 65,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             transparency: 85,
@@ -537,6 +530,14 @@ const DARK_STYLES = {
             'window-preview-offset-enabled': true,
             'window-preview-spacing': 33,
         },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
+        },
     },
     'windowPopups-cards-hover': {
         name: N_('Highlight'),
@@ -544,10 +545,6 @@ const DARK_STYLES = {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 90,
-        },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
         },
         border: {
             source: 'custom',
@@ -580,13 +577,17 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 65,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             transparency: 85,
+        },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
         },
     },
     'altTab-miniatures-normal': {
@@ -640,15 +641,19 @@ const DARK_STYLES = {
             source: 'custom',
             transparency: 65,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             transparency: 85,
         },
         radius: 12,
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
+        },
     },
 };
 
@@ -659,10 +664,6 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 25,
-        },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
         },
         border: {
             source: 'custom',
@@ -700,6 +701,14 @@ const LIGHT_STYLES = {
             offset: 0,
             angle: 180,
         },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
+        },
     },
     'dock-bar-normal': {
         name: N_('Panel'),
@@ -707,10 +716,6 @@ const LIGHT_STYLES = {
             source: 'custom',
             color: 'rgb(255,255,255)',
             transparency: 25,
-        },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
         },
         border: {
             source: 'accent',
@@ -723,6 +728,14 @@ const LIGHT_STYLES = {
         options: {
             'dock-panel-theme': 'light',
             'dock-panel-theme-follow-system': false,
+        },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
         },
     },
     'appButtons-buttons-normal': {
@@ -750,10 +763,6 @@ const LIGHT_STYLES = {
     },
     'appButtons-buttons-hover': {
         name: N_('Hovered Highlight'),
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
@@ -790,10 +799,6 @@ const LIGHT_STYLES = {
         background: {
             source: 'custom',
             transparency: 90,
-        },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
         },
         border: {
             source: 'custom',
@@ -1023,10 +1028,6 @@ const LIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 85,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
@@ -1078,10 +1079,6 @@ const LIGHT_STYLES = {
             source: 'custom',
             transparency: 90,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
@@ -1107,10 +1104,6 @@ const LIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 65,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
@@ -1125,6 +1118,14 @@ const LIGHT_STYLES = {
             'tray-overflow-menu-spacing': 2,
             'tray-overflow-menu-spacing-vertical': -1,
             'tray-overflow-menu-normalize-icon-sizes': true,
+        },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
         },
     },
     'trayPopups-trayItems-normal': {
@@ -1195,10 +1196,6 @@ const LIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 65,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
@@ -1214,16 +1211,20 @@ const LIGHT_STYLES = {
             'window-preview-offset-enabled': true,
             'window-preview-spacing': 33,
         },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
+        },
     },
     'windowPopups-cards-hover': {
         name: N_('Highlight'),
         background: {
             source: 'custom',
             transparency: 90,
-        },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
         },
         border: {
             source: 'custom',
@@ -1262,10 +1263,6 @@ const LIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 65,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
@@ -1274,6 +1271,14 @@ const LIGHT_STYLES = {
         text: {
             source: 'custom',
             color: 'rgb(36,31,49)',
+        },
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
         },
     },
     'altTab-miniatures-normal': {
@@ -1332,10 +1337,6 @@ const LIGHT_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 65,
         },
-        blur: {
-            enabled: true,
-            mode: 'dynamic',
-        },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
@@ -1346,6 +1347,14 @@ const LIGHT_STYLES = {
             color: 'rgb(36,31,49)',
         },
         radius: 12,
+        highlightEffect: {
+            id: 'acrylic',
+            options: {
+                blurStrength: 60,
+                luminosity: 60,
+                grain: 0,
+            },
+        },
     },
 };
 

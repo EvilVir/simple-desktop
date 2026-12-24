@@ -12,7 +12,7 @@ async ext => {
     const load = path => import(extension.dir.get_child(path).get_uri());
     const [styles, groups, altTab] = await Promise.all([load("src/shared/styles.js"),
         load("src/shared/styleGroupData.js"), load("src/windowSwitching/gridAltTabPopup.js")]);
-    const state = global.testBgOff = {boxes: {}};
+    const state = global.testBgOff = {boxes: {}, actors: {}};
     Main.overview.hide();
 
     // Every style of the set switched its Background off after picking a
@@ -72,6 +72,7 @@ async ext => {
         if (!actor?.mapped)
             throw new Error(`${name} is not shown`);
         state.boxes[name] = [box(actor), ...content(actor)].map(values => values.join(",")).join("/");
+        state.actors[name] = actor;
         return true;
     };
     const calculator = () => taskbar.getOrderedApplicationItems()

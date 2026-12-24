@@ -149,6 +149,52 @@ function backdropOffscreen(current, width, height) {
     return newOffscreen(size(width, current?.width), size(height, current?.height));
 }
 
+// An effect that blurs widely (metrics().downsample) reads its backdrop
+// from a copy a power of two smaller, each texel the mean of the block of
+// the backdrop it covers: its samples then each stand for a patch of the
+// backdrop instead of one pixel, so sharp detail behind it (text, the edges
+// of buttons) blurs smoothly instead of into dots and rings. The block is
+// read with four linear taps, held inside the part of the backdrop the copy
+// took (downsample_bounds), so the edge of a screen stays the backdrop's.
+const DOWNSAMPLE_DECLARATIONS = `
+    uniform vec2 downsample_texel;
+    uniform vec4 downsample_bounds;
+    uniform float downsample_offset;
+`;
+
+const DOWNSAMPLE_BODY = `
+    vec2 centre = cogl_tex_coord0_in.st / downsample_texel;
+    vec4 sum = vec4(0.0);
+    for (int i = 0; i < 4; i++) {
+        vec2 tap = centre + vec2(i == 0 || i == 2 ? -1.0 : 1.0, i < 2 ? -1.0 : 1.0) * downsample_offset;
+        tap = clamp(tap, downsample_bounds.xy, downsample_bounds.zw);
+        sum += texture2D(cogl_sampler0, tap * downsample_texel);
+    }
+    cogl_color_out = sum * 0.25;
+`;
+
+let downsampleTemplate = null;
+
+function downsamplePipeline() {
+    if (!downsampleTemplate) {
+        downsampleTemplate = Cogl.Pipeline.new(cogl());
+        linearLayer(downsampleTemplate, 0);
+        downsampleTemplate.set_blend('RGBA = ADD (SRC_COLOR, 0)');
+        downsampleTemplate.add_snippet(fragmentSnippet(DOWNSAMPLE_DECLARATIONS, DOWNSAMPLE_BODY));
+    }
+    return downsampleTemplate;
+}
+
+function downsampleOffscreen(current, copy, factor) {
+    if (current?.source === copy && current.factor === factor)
+        return current;
+    const width = copy.width / factor;
+    const height = copy.height / factor;
+    const target = newOffscreen(width, height);
+    target.framebuffer.orthographic(0, 0, width, height, -1, 100);
+    return {...target, source: copy, factor};
+}
+
 class HighlightEffect extends Clutter.Effect {
     static {
         GObject.registerClass(this);
@@ -177,6 +223,8 @@ class HighlightEffect extends Clutter.Effect {
         // The margin the last paint volume Clutter asked for was grown by.
         this._volumeMargin = 0;
         this._texture = null;
+        this._small = null;
+        this._downsample = null;
         this._usesWallpaper = false;
         this._repairId = 0;
         this._extents = new Mtk.Rectangle();
@@ -285,6 +333,8 @@ class HighlightEffect extends Clutter.Effect {
         // that drew it.
         if (!shown) {
             this._texture = null;
+            this._small = null;
+            this._downsample = null;
             this.pipelines.clear();
         }
         const wallpaper = Boolean(this.needs.wallpaper) && shown;
@@ -328,10 +378,12 @@ class HighlightEffect extends Clutter.Effect {
     }
 
     // How far the copy reaches past the shape while the effect paints, in
-    // layer pixels.
+    // layer pixels. A layer not on the stage yet (the box of a window
+    // preview popup takes its style before the popup is added) has no size
+    // to ask; Clutter asks for the paint volume again once it is laid out.
     _paintMargin() {
         const actor = this.get_actor();
-        if (!actor || !this.painting)
+        if (!actor?.get_stage() || !this.painting)
             return 0;
         const [width, height] = actor.get_size();
         return this._metrics(Math.min(width, height) * this._scale).margin / this._scale;
@@ -404,7 +456,11 @@ class HighlightEffect extends Clutter.Effect {
     }
 
     // Copies the framebuffer below the layer and the margin into a texture.
-    _addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale, values) {
+    // Past the edges of the framebuffer (the screen) there is nothing to
+    // copy: the reads stop at the last pixels copied (effect_texture_bounds),
+    // so a layer at the edge of a screen does not blur in the empty part of
+    // the copy and darken there.
+    _addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale, values, factor = 1) {
         this._repairPartialRedraw(actor, paintContext, margin / scale);
         const x = Math.floor(start[0]) - margin;
         const y = Math.floor(start[1]) - margin;
@@ -422,12 +478,39 @@ class HighlightEffect extends Clutter.Effect {
             blit.add_blit_rectangle(left, top, left - x, top - y, right - left, bottom - top);
             layer.add_child(blit);
         }
+        // The centres of the outer texels copied, in texels of the copy.
+        const copied = right > left && bottom > top
+            ? [left - x + 0.5, top - y + 0.5, right - x - 0.5, bottom - y - 0.5]
+            : [0.5, 0.5, width - 0.5, height - 0.5];
         values.effect_texture_size = [copy.width / scale, copy.height / scale];
-        // The centres of the outer texels of the copy, as a texture of its
-        // own size clamped to its edges would read them.
-        values.effect_texture_bounds = [0.5 / scale, 0.5 / scale, (width - 0.5) / scale, (height - 0.5) / scale];
+        values.effect_texture_bounds = copied.map(value => value / scale);
         values.effect_origin = [(start[0] - x) / scale, (start[1] - y) / scale];
-        return copy.texture;
+        if (factor <= 1)
+            return copy.texture;
+        // The smaller copy covers the same part of the screen, so the
+        // material reads it at the same places.
+        const small = this._small = downsampleOffscreen(this._small, copy, factor);
+        const template = downsamplePipeline();
+        if (this._downsample?.template !== template)
+            this._downsample = {template, pipeline: template.copy()};
+        const {pipeline} = this._downsample;
+        pipeline.set_layer_texture(0, copy.texture);
+        setUniforms(pipeline, {
+            downsample_texel: [1 / copy.width, 1 / copy.height],
+            downsample_bounds: copied,
+            downsample_offset: [factor / 4],
+        }, template);
+        // Only the part the copy took, and the texel past it a linear read
+        // at its last texel reaches: the copy keeps room to spare for a zoom.
+        const usedWidth = Math.min(Math.ceil(width / factor) + 1, small.width);
+        const usedHeight = Math.min(Math.ceil(height / factor) + 1, small.height);
+        const pass = Clutter.LayerNode.new_to_framebuffer(small.framebuffer, framebufferPipeline());
+        const draw = Clutter.PipelineNode.new(pipeline);
+        draw.add_texture_rectangle(new Clutter.ActorBox({x1: 0, y1: 0, x2: usedWidth, y2: usedHeight}),
+            0, 0, usedWidth / small.width, usedHeight / small.height);
+        pass.add_child(draw);
+        node.add_child(pass);
+        return small.texture;
     }
 
     // The desktop background below the layer (highlightEffectSources.js),
@@ -481,7 +564,8 @@ class HighlightEffect extends Clutter.Effect {
         };
         const textures = [];
         if (needs.backdrop)
-            textures.push([0, this._addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale, values)]);
+            textures.push([0, this._addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale,
+                values, metrics.downsample)]);
         if (needs.pointer)
             values.effect_pointer = pointerIn(actor);
         if (needs.clock)
@@ -737,6 +821,7 @@ export function clearHighlightEffects() {
     for (const layer of [...materials.keys()])
         removeMaterial(layer);
     templates.clear();
+    downsampleTemplate = null;
     layerPipeline = null;
     clearSources();
 }

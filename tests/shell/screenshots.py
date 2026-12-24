@@ -463,6 +463,67 @@ def background_off(out, *entries):
         sys.exit(f'Surfaces that draw a background with Background off: {", ".join(failed)}')
 
 
+
+def acrylic_tooltip(black_path, white_path, box, shift):
+    """The Dark Acrylic tooltip (x,y,w,h) over black, then moved along x by
+    shift over white: its translucent dark background shows its Acrylic, so
+    the inside of its left edge, away from the text and the corners, is
+    dark over black and light over white once it has moved."""
+    x, y, width, height = map(int, box.split(','))
+    shift = int(shift)
+
+    def edge(path, dx):
+        image = rgb(path)
+        values = [sum(image.getpixel((px, py))) / 3
+                  for px in range(x + dx + 4, x + dx + 10) for py in range(y + height // 2 - 3, y + height // 2 + 4)]
+        return statistics.mean(values)
+
+    black, white = edge(black_path, 0), edge(white_path, shift)
+    print(f'Tooltip Acrylic over black {black:.0f}, moved over white {white:.0f}')
+    if black > 60 or white < 120:
+        sys.exit(f'The tooltip Acrylic showed {black:.0f} over black and {white:.0f} over white after it moved')
+
+
+def acrylic_even_edges(path, box, edges):
+    """An Acrylic bar (x,y,w,h) over an even backdrop: along each named edge
+    of the screen (left, right, top, bottom) the bar has its own colour, the
+    one it has 24 px further in, on every line where that inner pixel shows
+    the bar and not its content."""
+    image = rgb(path)
+    x, y, width, height = map(int, box.split(','))
+    pixels = [image.getpixel((px, py)) for px in range(x, x + width, 3) for py in range(y, y + height, 3)]
+    colour = max(set(pixels), key=pixels.count)
+    close = lambda pixel, limit: max(abs(a - b) for a, b in zip(pixel, colour)) <= limit
+    lines = {
+        'left': [((x, py), (x + 24, py)) for py in range(y, y + height)],
+        'right': [((x + width - 1, py), (x + width - 25, py)) for py in range(y, y + height)],
+        'top': [((px, y), (px, y + 24)) for px in range(x, x + width)],
+        'bottom': [((px, y + height - 1), (px, y + height - 25)) for px in range(x, x + width)],
+    }
+    for edge in edges.split(','):
+        checked = [(image.getpixel(outer), image.getpixel(inner)) for outer, inner in lines[edge]
+                   if close(image.getpixel(inner), 3)]
+        off = [outer for outer, _ in checked if not close(outer, 4)]
+        print(f'Acrylic bar {edge} edge: {len(checked)} lines checked, {len(off)} off its colour {colour}'
+              + (f', first {off[0]}' if off else ''))
+        if len(checked) < 10 or off:
+            sys.exit(f'The Acrylic bar is not even up to the {edge} edge of the screen')
+
+
+def acrylic_smooth(path, box):
+    """An Acrylic bar (x,y,w,h) over a fine grid of black lines: an empty
+    part of it, past the start button and before the app buttons, blurs the
+    grid into an even grey (the spread of its brightness stays small)."""
+    image = rgb(path)
+    x, y, width, height = map(int, box.split(','))
+    values = [sum(image.getpixel((px, py))) / 3
+              for px in range(x + 80, x + min(500, width // 2)) for py in range(y + 6, y + height - 6)]
+    spread = statistics.pstdev(values)
+    print(f'Acrylic over a fine grid: brightness {statistics.mean(values):.0f}, spread {spread:.2f}')
+    if spread > 1.5:
+        sys.exit(f'The Acrylic bar shows the grid behind it unevenly (spread {spread:.2f})')
+
+
 CASES = {
     'glass-close-rim': glass_close_rim,
     'glass-chroma': glass_chroma,
@@ -487,6 +548,9 @@ CASES = {
     'icon-content': icon_content,
     'icon-shadow': icon_shadow,
     'background-off': background_off,
+    'acrylic-tooltip': acrylic_tooltip,
+    'acrylic-even-edges': acrylic_even_edges,
+    'acrylic-smooth': acrylic_smooth,
 }
 
 if __name__ == '__main__':

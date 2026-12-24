@@ -1172,3 +1172,108 @@ background_off_surfaces() {
     # shellcheck disable=SC2086
     python3 -I tests/shell/screenshots.py background-off "$OUT_DIR" $entries || exit 1
 }
+
+acrylic_set_surfaces() {
+    # User report 2026-12-24: the bars and popups of the Acrylic sets drew the
+    # dynamic blur, and the editor said None. Each now draws Acrylic, as the
+    # editor shows, on the actor that draws it, and no blur shows anywhere:
+    # the taskbar, the dock, the tray, overflow, folder, window preview and
+    # Alt-Tab popups and the tooltips. The surfaces open as in
+    # background_off_surfaces.
+    test "Check that the Acrylic sets draw Acrylic and no blur on every bar and popup"
+    toggle EnableExtension 1
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    wait_until 'return ext._core.taskbarController.getOrderedApplicationItems()
+        .some(item => item.mapped && item._taskbarApp?.get_n_windows() > 0);' 20
+    check_async "$(js background_off_surfaces_1)"
+    check_async "$(js acrylic_set_surfaces_1)"
+    local surface set left
+    # The folder popup opens before the overflow takes the buttons and the
+    # dock goes last, as in background_off_surfaces.
+    for surface in bar folderPopup tray overflow preview tooltip altTab dock; do
+        for set in darkAcrylic lightAcrylic; do
+            check "return global.testAcrylicSurfaces.apply(\"$set\");"
+            sleep 0.5  # settle
+            check_async "return await global.testAcrylicSurfaces.check(\"$surface\");"
+        done
+    done
+    # A tooltip follows a magnified icon by translation in each frame; its
+    # material copies what is behind it where it is drawn now.
+    test "Check that the Acrylic of a tooltip shows what is behind it where it moves"
+    check "return global.testAcrylicSurfaces.apply(\"darkAcrylic\");"
+    sleep 0.5  # settle
+    check_async 'return await global.testAcrylicSurfaces.showTooltip();'
+    sleep 0.3  # frames
+    screenshot acrylic-tooltip-black >/dev/null
+    check_async 'return await global.testAcrylicSurfaces.moveTooltip();'
+    screenshot acrylic-tooltip-white >/dev/null
+    local box offset
+    # Shell Eval answers a string as JSON: (true, '"x,y,w,h"').
+    box=$(shell_eval 'global.testAcrylicSurfaces.tooltipBox.join(",")')
+    box=${box#"(true, '\""}
+    box=${box%"\"')"}
+    offset=$(shell_eval 'String(global.testAcrylicSurfaces.tooltipShift)')
+    offset=${offset#"(true, '\""}
+    offset=${offset%"\"')"}
+    check 'return global.testAcrylicSurfaces.hideTooltip();'
+    python3 -I tests/shell/screenshots.py acrylic-tooltip "$OUT_DIR/acrylic-tooltip-black.png" \
+        "$OUT_DIR/acrylic-tooltip-white.png" "$box" "$offset" || exit 1
+    check 'return global.testBgOff.cleanUp();'
+    # Reported 2026-12-24: an Acrylic bar darkened over the last 16 px
+    # toward the edges of the screen. Its backdrop copy reaches past the bar
+    # by the blur, but past the screen there is nothing to copy, and the
+    # blur read that empty part. Over an even backdrop the bar is even right
+    # up to the screen edges, at the bottom and at the top.
+    test "Check that an Acrylic bar stays even up to the edges of the screen"
+    local position
+    for set in darkAcrylic lightAcrylic; do
+        check "return global.testAcrylicSurfaces.apply(\"$set\");"
+        for position in bottom top; do
+            check_async "global.testAcrylicSurfaces.box = await global.testAcrylicSurfaces.barOver(\"even\", \"$position\");
+                return true;"
+            box=$(shell_eval 'global.testAcrylicSurfaces.box')
+            box=${box#"(true, '\""}
+            box=${box%"\"')"}
+            screenshot "acrylic-edges-$set-$position" >/dev/null
+            python3 -I tests/shell/screenshots.py acrylic-even-edges "$OUT_DIR/acrylic-edges-$set-$position.png" \
+                "$box" "left,right,$position" || exit 1
+        done
+    done
+    # Reported 2026-12-24: sharp detail behind an Acrylic surface (the keys
+    # of a calculator) showed through its blur as dots and rings, 32 samples
+    # of single pixels spread over the wide blur. The blur reads a smaller
+    # copy whose texels each hold the mean of their block, so a fine grid
+    # behind the bar blurs into an even grey.
+    test "Check that the Acrylic of a bar blurs sharp detail behind it smoothly"
+    for set in darkAcrylic lightAcrylic; do
+        check "return global.testAcrylicSurfaces.apply(\"$set\");"
+        check_async "global.testAcrylicSurfaces.box = await global.testAcrylicSurfaces.barOver(\"grid\", \"bottom\");
+            return true;"
+        box=$(shell_eval 'global.testAcrylicSurfaces.box')
+        box=${box#"(true, '\""}
+        box=${box%"\"')"}
+        screenshot "acrylic-grid-$set" >/dev/null
+        python3 -I tests/shell/screenshots.py acrylic-smooth "$OUT_DIR/acrylic-grid-$set.png" "$box" || exit 1
+    done
+    check 'return global.testAcrylicSurfaces.cleanUp();'
+    sleep 1.5  # the bars are built again at the default position
+    kill "$calculator"
+    wait "$calculator" 2>/dev/null || :
+    test "Check that disabling the extension takes the Acrylic of the Acrylic sets away"
+    toggle DisableExtension 2
+    left=$(shell_eval '(() => {
+        const found = [];
+        const walk = actor => {
+            for (const effect of actor.get_effects()) {
+                if (effect.get_name()?.startsWith("simple-taskbar-"))
+                    found.push(`${actor.constructor.name}:${effect.get_name()}`);
+            }
+            actor.get_children().forEach(walk);
+        };
+        walk(global.stage);
+        return found.join(" ");
+    })()')
+    [[ $left == "(true, '\"\"')" ]] || { echo "Effects left after disable: $left" >&2; exit 1; }
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

@@ -1977,6 +1977,25 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         isBuiltinSetChanged(library(), builtinSetRef('darkAcrylic')))
         throw new Error('The sets the user changed do not read as changed');
 
+    // The stored copy held the blur of the bars and popups and their empty
+    // surface effects, values Light Acrylic shipped before (user report
+    // 2026-12-24): read now, it draws Acrylic and no blur on every surface
+    // as it ships, the taskbar with the user's own grain 30.
+    const {drawsSurfaceEffect} = await import('../src/shared/builtinSetUpgrade.js');
+    const readLight = librarySet(library(), light).styles;
+    const shippedLight = librarySet(parseLibrary(''), light).styles;
+    const surfaceIds = Object.keys(shippedLight).filter(drawsSurfaceEffect);
+    const misdrawn = surfaceIds.filter(id => {
+        const drawn = effectiveStyle(readLight, id);
+        const expected = id === 'taskbar-bar-normal'
+            ? acrylic.own.highlightEffect : effectiveStyle(shippedLight, id).highlightEffect;
+        const surface = /-(bar|popups|tooltips)-normal$/.test(id);
+        return drawn.blur.enabled || !sameJson(drawn.highlightEffect, expected) ||
+            (surface && drawn.highlightEffect?.id !== 'acrylic');
+    });
+    if (surfaceIds.length < 10 || misdrawn.length)
+        throw new Error(`The stored Light Acrylic of the user draws a blur or no Acrylic on ${misdrawn.join(' ')}`);
+
     // A later change of the shipped set reaches the fields the user never
     // touched, of a stored copy of before too, even in the style the user
     // changed.
