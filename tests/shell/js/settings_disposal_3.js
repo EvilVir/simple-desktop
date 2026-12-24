@@ -3,13 +3,14 @@
 ext => {
     const {Gio} = imports.gi;
     const proto = Gio.Settings.prototype;
-    const {made, saved} = global.testSettingsMade;
+    const {made, saved, appDisplay, savedRedisplay} = global.testSettingsMade;
     delete global.testSettingsMade;
-    for (const [name, descriptor] of saved) {
+    for (const [object, name, descriptor] of [...saved.map(([name, descriptor]) => [proto, name, descriptor]),
+        [appDisplay, "_redisplay", savedRedisplay]]) {
         if (descriptor)
-            Object.defineProperty(proto, name, descriptor);
+            Object.defineProperty(object, name, descriptor);
         else
-            delete proto[name];
+            delete object[name];
     }
     const left = made.filter(settings => !String(settings).includes("(DISPOSED)"));
     return (made.length > 0 && left.length === 0 && !ext._settingsRegistry) ||

@@ -28,6 +28,7 @@ import {
     librarySet,
     listSets,
     newSet,
+    restoreSet,
     setElementStyle,
     splitStyleRef,
 } from '../shared/styles.js';
@@ -139,6 +140,16 @@ function confirm(window, {heading, body, response, destructive = true}, onConfir
             onConfirmed();
     });
     dialog.present(window);
+}
+
+// The name, or the name with the first free number after it, that no set
+// of the library has.
+function freeSetName(library, name) {
+    const taken = new Set(listSets(library).map(entry => entry.set.name));
+    let free = name;
+    for (let number = 2; taken.has(free); number++)
+        free = `${name} ${number}`;
+    return free;
 }
 
 // The page of one set: its actions and its style groups.
@@ -315,13 +326,55 @@ class SetPage {
         return group;
     }
 
-    // Makes the set the one in use, with its settings.
+    // Makes the set the one in use, with its settings. A built-in set is
+    // applied as it ships, the state the user sets up more from: its
+    // changes go, after a warning that offers to keep them as a new set.
     _apply() {
         this._flushEdits();
-        const set = this._set();
+        if (!this._builtin || !isBuiltinSetChanged(readLibrary(this._settings), this._setRef)) {
+            this._applyShown();
+            return;
+        }
+        const dialog = new Adw.AlertDialog({
+            heading: _('Apply the original set?'),
+            body: _('Your changes to “%s” will be lost. You can keep them as a new set.')
+                .replace('%s', setName(this._set(), true)),
+        });
+        dialog.add_response('cancel', _('Cancel'));
+        dialog.add_response('save', _('Save as new set'));
+        dialog.add_response('apply', _('Apply original'));
+        dialog.set_response_appearance('apply', Adw.ResponseAppearance.DESTRUCTIVE);
+        dialog.set_default_response('cancel');
+        dialog.set_close_response('cancel');
+        dialog.connect('response', (_dialog, id) => {
+            if (id === 'save')
+                this._applyShown(this._saveChanges());
+            else if (id === 'apply')
+                this._applyShown();
+        });
+        dialog.present(this._window);
+    }
+
+    // Applies the set, a built-in one without the user's changes; savedName
+    // names the set that keeps them.
+    _applyShown(savedName = null) {
         dropPreview(this._settings);
-        applySet(this._settings, this._setRef, set);
-        toast(this._window, _('Style set applied'));
+        if (this._builtin)
+            writeLibrary(this._settings, restoreSet(readLibrary(this._settings), this._setRef));
+        applySet(this._settings, this._setRef, this._set());
+        toast(this._window, savedName
+            ? _('Your changes are saved as “%s”; the original set is applied').replace('%s', savedName)
+            : _('Style set applied'));
+    }
+
+    // Stores the changed built-in set as a new set under a free name, and
+    // returns that name.
+    _saveChanges() {
+        const library = readLibrary(this._settings);
+        const set = librarySet(library, this._setRef);
+        const name = freeSetName(library, _('%s (changed)').replace('%s', setName(set, true)));
+        writeLibrary(this._settings, addSet(library, {...set, name}).library);
+        return name;
     }
 
     // A set in use gives the desktop its original settings again too.

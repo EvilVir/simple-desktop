@@ -115,9 +115,13 @@ export function wrappingHeaderBar(page, props = {}) {
 }
 
 // Turns the labels libadwaita cuts with an ellipsis (group titles, button
-// rows, banner buttons) under root into labels that wrap. Entry rows and
-// the placeholder of an entry keep their single line, which the entry
-// lays out itself.
+// rows, banner buttons) under root into labels that wrap. Each asks for
+// the width of its text on one line, as wrappingLabel does, and wraps only
+// where its row is narrower: a label whose natural width follows its wrap
+// mode asks for little more than its longest word, and a centred button
+// row gave "Restore original" two lines in a full-width row. Entry rows and
+// the placeholder of an entry keep their single line, which the entry lays
+// out itself.
 export function wrapCutLabels(root) {
     const visit = widget => {
         if (widget instanceof Adw.EntryRow || widget instanceof Gtk.Text)
@@ -126,6 +130,7 @@ export function wrapCutLabels(root) {
             widget.ellipsize = Pango.EllipsizeMode.NONE;
             widget.wrap = true;
             widget.wrap_mode = Pango.WrapMode.WORD_CHAR;
+            widget.natural_wrap_mode = Gtk.NaturalWrapMode.NONE;
         }
         for (let child = widget.get_first_child(); child; child = child.get_next_sibling())
             visit(child);

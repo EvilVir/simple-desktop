@@ -50,8 +50,13 @@ async () => {
         const [ix, iy] = item.get_transformed_position();
         const [iw, ih] = item.get_transformed_size();
         await move(Math.round(ix + iw / 2), Math.round(iy + ih / 2));
-        await sleep(450);
-        const menu = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj._core.windowPreviews.previewMenu(item._taskbarButton);
+        // The preview opens after its 150 ms delay, and a loaded session
+        // lays it out later still: wait until it is open and laid out.
+        const previewMenu = () => ext._core.windowPreviews.previewMenu(item._taskbarButton);
+        const shown = () => previewMenu()?.isOpen && previewMenu().box.mapped && previewMenu().box.has_allocation();
+        for (let waited = 0; waited < 5000 && !shown(); waited += 50)
+            await sleep(50);
+        const menu = previewMenu();
         if (!menu?.isOpen || !menu.box.mapped)
             return "preview did not open";
         const [bx, by] = menu.box.get_transformed_position();

@@ -144,16 +144,103 @@ toggle() {
     exit 1
 }
 
-shell_stats() {
-    local file
-    for file in /proc/[0-9]*/comm; do
-        if [[ $(cat "$file") == gnome-shell ]]; then
-            awk '/^(VmRSS|Threads):/' "${file%/*}/status"
-            local descriptors=("${file%/*}"/fd/*)
-            echo "File descriptors: ${#descriptors[@]}"
+# The process of this session's gnome-shell: tests/run.sh runs several
+# sessions side by side in one container, each with its own runtime directory.
+session_shell_pid() {
+    local process
+    for process in /proc/[0-9]*; do
+        [[ $(cat "$process/comm" 2>/dev/null) == gnome-shell ]] || continue
+        if tr '\0' '\n' <"$process/environ" 2>/dev/null | grep -Fqx "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR"; then
+            echo "${process#/proc/}"
             return
         fi
     done
+    return 1
+}
+
+shell_stats() {
+    local pid
+    pid=$(session_shell_pid) || return 0
+    awk '/^(VmRSS|Threads):/' "/proc/$pid/status"
+    local descriptors=("/proc/$pid"/fd/*)
+    echo "File descriptors: ${#descriptors[@]}"
+}
+
+# A Shell that stops answering. GJS 1.90 / GLib 2.90 can deadlock Shell for
+# good when the garbage collector finalizes a Gio.Settings never disposed
+# (.agents/knowledge/shell.md); Shell's own app grid drops such settings,
+# with or without the extension. So when an Eval gets no answer, and two
+# more Evals of `true` get none either while the Shell process lives,
+# shell_eval writes each thread of Shell (name, state, CPU ticks one second
+# apart, wait channel, system call) to the log and to $HANG_REPORT for
+# tests/run.sh, names the hang, and ends the session at once
+# instead of waiting for its timeout.
+#
+# hang_kind <threads> <threads a second later> <pid>: "known GJS/dconf
+# deadlock" when the dconf worker burns CPU (a quarter of the second or
+# more, spinning on the GJS toggle queue lock) while the main thread waits
+# in a futex (the settings backend lock) without CPU; anything else is
+# "unknown hang". A thread line: <tid> <state> <ticks> <wchan> <syscall>
+# <name> (CPU ticks of 1/100 s; the name last, it holds spaces).
+hang_kind() {
+    awk -v pid="$3" '
+        FNR == NR { ticks[$1] = $3; next }
+        {
+            name = $0
+            sub(/^([^ ]+ ){5}/, "", name)
+            used = $3 - ticks[$1]
+            if (name == "dconf worker" && used >= 25)
+                spinning = 1
+            if ($1 == pid && $2 ~ /^[SD]$/ && used == 0 && ($4 ~ /futex/ || $5 == "202"))
+                waiting = 1
+        }
+        END { print (spinning && waiting ? "known GJS/dconf deadlock" : "unknown hang") }' "$1" "$2"
+}
+
+# The threads of a process, one line each, for hang_kind.
+shell_threads() {
+    local task
+    for task in /proc/"$1"/task/*; do
+        awk -v wchan="$(cat "$task/wchan" 2>/dev/null)" -v call="$(cut -d' ' -f1 "$task/syscall" 2>/dev/null)" \
+            -v name="$(cat "$task/comm" 2>/dev/null)" -v tid="${task##*/}" '
+            { sub(/^.*\) /, ""); print tid, $1, $12 + $13, (wchan == "" ? "-" : wchan), (call == "" ? "-" : call), name }' \
+            "$task/stat" 2>/dev/null
+    done
+}
+
+shell_hang() {
+    local pid first second kind
+    pid=$(session_shell_pid) || return 0
+    first=$(mktemp) second=$(mktemp)
+    shell_threads "$pid" >"$first"
+    sleep 1
+    shell_threads "$pid" >"$second"
+    kind=$(hang_kind "$first" "$second" "$pid")
+    {
+        echo "Shell (pid $pid) does not answer: $kind, in \"$CURRENT_TEST\""
+        echo "Its threads (tid state ticks wchan syscall name), then one second later:"
+        cat "$first"
+        echo "--"
+        cat "$second"
+    } | tee "${HANG_REPORT:-/dev/null}" >&2
+    rm -f "$first" "$second"
+    # A deadlocked Shell ignores SIGTERM: the session would wait for its timeout.
+    kill -KILL "$pid" 2>/dev/null || :
+    kill -TERM $$
+}
+
+eval "session_$(declare -f shell_eval)"
+shell_eval() {
+    local result status=0 attempt
+    result=$(session_shell_eval "$@") || status=$?
+    [[ -z $result ]] || printf '%s\n' "$result"
+    # An answer, or no Shell to answer.
+    [[ $status != 0 && -z $result ]] && session_shell_pid >/dev/null || return $status
+    for attempt in 1 2; do
+        [[ -n $(session_shell_eval 'true' 2>/dev/null) ]] && return $status
+    done
+    shell_hang
+    return $status
 }
 
 # The Alt-Tab grid and the hover preview need a window. A Wayland window joins

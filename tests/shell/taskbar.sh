@@ -338,6 +338,12 @@ item_state() {
     # A row of members (or bar items), swept left to right at one pitch per
     # 300 ms with a motion every 7 ms, as a mouse sends them, recording each
     # frame the scale of every member in the row and its current target.
+    # A frame is read when its update begins, right after its Magnify step,
+    # at the time that step moved by. The targets are those the popup's step
+    # went to while its frames run, else those of the pointer now. Read after
+    # the paint, a loaded session gave a later time and targets of a pointer
+    # and a layout newer than the step's, so a member the step had brought to
+    # its target read as stuck short of it.
     folder_smooth_sweep() {
         folder_smooth_step "const kind = \"$1\";
             let row;
@@ -382,9 +388,10 @@ item_state() {
             const start = GLib.get_monotonic_time();
             let sweeping = true;
             state.reregistered = 0;
-            const paintId = global.stage.connect(\"after-paint\", () => {
-                state.targets = kind === \"folder\" && popup._surface
-                    ? popup._hoverTargets(popup._surface) : null;
+            const updateId = global.stage.connect(\"before-update\", () => {
+                const surface = kind === \"folder\" ? popup._surface : null;
+                state.targets = surface && (surface.hoverFrames?.is_playing() && surface.hoverTargets
+                    ? surface.hoverTargets : popup._hoverTargets(surface));
                 frames.push({
                     time: (GLib.get_monotonic_time() - start) / 1000,
                     x: global.get_pointer()[0],
@@ -400,8 +407,9 @@ item_state() {
                 return sweeping ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE;
             });
             await sleep(duration + 500);
-            global.stage.disconnect(paintId);
-            (state.sweeps[kind] ??= []).push({frames, reregistered: state.reregistered});
+            global.stage.disconnect(updateId);
+            const maxGap = Math.max(...frames.slice(1).map((frame, index) => frame.time - frames[index].time));
+            (state.sweeps[kind] ??= []).push({frames, reregistered: state.reregistered, maxGap});
             return true;"
     }
 
@@ -516,8 +524,19 @@ item_state() {
         global.stage.connectObject("after-paint", () => removed.clear(), state);
         await sleep(500);
         return true;'
-    for kind in folder bar folder bar folder bar; do
-        folder_smooth_sweep "$kind"
+    # A frame-clock follower moves unevenly when its frames come unevenly,
+    # the folder's and the bar's alike, so a sweep with a frame gap over
+    # 50 ms (three frames) measures the load of the session more than
+    # Magnify: it is left out of the roughness, by its gap only, and the
+    # stuck check still reads it. Folder and bar sweeps take turns, so a
+    # burst of load hits both alike, until three of each came at an even
+    # pace, sixteen of each at most.
+    local round
+    for ((round = 0; round < 16; round++)); do
+        folder_smooth_sweep folder
+        folder_smooth_sweep bar
+        [[ $(shell_eval 'Object.values(globalThis.testFolderSmooth.sweeps)
+            .every(sweeps => sweeps.filter(sweep => sweep.maxGap <= 50).length >= 3)') == "(true, 'true')" ]] && break
     done
     folder_smooth_step '// The velocity of the scale per frame: how much it changes from frame to
         // frame, against how far it goes (0 for an even motion).
@@ -554,21 +573,26 @@ item_state() {
             }
             return count;
         };
-        const gaps = frames => Math.max(...frames.slice(1).map((frame, index) => frame.time - frames[index].time));
         const folder = state.sweeps.folder;
         const bar = state.sweeps.bar;
+        // The first three sweeps of each kind that came at an even pace.
+        const even = sweeps => sweeps.filter(sweep => sweep.maxGap <= 50).slice(0, 3);
+        const [evenFolder, evenBar] = [even(folder), even(bar)];
         const result = {
-            folderRoughness: median(folder.map(sweep => roughness(sweep.frames))),
-            barRoughness: median(bar.map(sweep => roughness(sweep.frames))),
+            folderRoughness: evenFolder.length === 3 ? median(evenFolder.map(sweep => roughness(sweep.frames))) : null,
+            barRoughness: evenBar.length === 3 ? median(evenBar.map(sweep => roughness(sweep.frames))) : null,
+            leftOut: {folder: folder.filter(sweep => sweep.maxGap > 50).length,
+                bar: bar.filter(sweep => sweep.maxGap > 50).length},
             stuck: folder.map(sweep => stuck(sweep.frames)),
             reregistered: folder.map(sweep => sweep.reregistered),
-            folderMaxGap: folder.map(sweep => Math.round(gaps(sweep.frames))),
-            barMaxGap: bar.map(sweep => Math.round(gaps(sweep.frames))),
+            folderMaxGap: folder.map(sweep => Math.round(sweep.maxGap)),
+            barMaxGap: bar.map(sweep => Math.round(sweep.maxGap)),
         };
         state.result = result;
         // The bar varies by about a third between runs in the container.
         const ok = result.stuck.every(count => count === 0) &&
             result.reregistered.every(count => count === 0) &&
+            result.folderRoughness !== null && result.barRoughness !== null &&
             result.folderRoughness <= result.barRoughness * 1.5;
         return ok || JSON.stringify(result);'
     shell_eval 'JSON.stringify(globalThis.testFolderSmooth.result)'

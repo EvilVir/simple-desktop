@@ -161,6 +161,35 @@ function checkLabel(label, root) {
     if (logical.height > label.get_height() + 1)
         note(describe(label), text, `taller than its room (${logical.height} > ${label.get_height()})`);
     checkClipped(label, root, text);
+    checkWrapped(label, layout, text);
+}
+
+// A text wraps only where its row is too narrow for its texts on one line:
+// a label that asks for less than the width of its text on one line wraps
+// in a row with room (the centred "Restore original" of a style page did).
+// The room is the natural width of the row with every wrapping text in it
+// on one line. A label kept to a number of characters (lists of choices)
+// wraps there on purpose, and an alert lays out its text in a width of its
+// own.
+const ROW_TYPES = [Gtk.ListBoxRow, Adw.PreferencesGroup, Adw.HeaderBar, Adw.Dialog, Gtk.Native];
+function checkWrapped(label, layout, text) {
+    if (!label.wrap || label.max_width_chars > 0 || layout.get_line_count() <= text.split('\n').length)
+        return;
+    let row = label.get_parent();
+    while (row && !ROW_TYPES.some(type => row instanceof type) && row.constructor.$gtype.name !== 'AdwToastWidget')
+        row = row.get_parent();
+    if (!row || row instanceof Adw.AlertDialog)
+        return;
+    const wrapping = findAll(row, widget => widget instanceof Gtk.Label && widget.wrap && widget.get_mapped());
+    wrapping.forEach(widget => {
+        widget.wrap = false;
+    });
+    const [, natural] = row.measure(Gtk.Orientation.HORIZONTAL, -1);
+    wrapping.forEach(widget => {
+        widget.wrap = true;
+    });
+    if (natural <= row.get_width())
+        note(describe(label), text, `wraps in a row with room for one line (${natural} <= ${row.get_width()} px)`);
 }
 
 // Text a widget lays out itself: the room it needs against its size.
@@ -700,6 +729,29 @@ async function checkDialogs() {
             navigation.pop();
         await settle(50);
     }
+
+    // Applying a changed built-in set warns that the changes go.
+    const {librarySet, putSet, serializeLibrary} = await import('../src/shared/styles.js');
+    const changed = JSON.parse(JSON.stringify(librarySet(parseLibrary(''), first.ref)));
+    changed.styles['taskbar-bar-normal'] = {...changed.styles['taskbar-bar-normal'], radius: 7};
+    settings.set_string('style-library', serializeLibrary(putSet(parseLibrary(''), first.ref, changed)));
+    await settle(50);
+    if (activateRow(navigation.visible_page.get_child(), _(first.name))) {
+        await settle(100);
+        const apply = button(navigation.visible_page, widget => widget.label === _('Apply'));
+        if (apply)
+            await checkDialog('apply the original set', () => apply.emit('clicked'));
+        else
+            note('Appearance', _('Apply'), 'no button');
+        while (navigation.get_previous_page(navigation.visible_page))
+            navigation.pop();
+        await settle(50);
+    }
+    await checkToast('saved changes', () => layout.addToast(new Adw.Toast({
+        title: _('Your changes are saved as “%s”; the original set is applied')
+            .replace('%s', _('%s (changed)').replace('%s', _(first.name))),
+        timeout: 3,
+    })));
 
     // The shortcut dialog with each of its messages.
     const {openCustomShortcutDialog} = await import('../src/prefs/preferencesDialogs.js');
