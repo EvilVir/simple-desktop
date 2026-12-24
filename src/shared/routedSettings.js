@@ -4,7 +4,7 @@
 import {migrateRemovedBuiltinSets} from './builtinSetUpgrade.js';
 import {migrateNotificationBadgeGradient} from './iconOverlaySettings.js';
 import {childSettings, newSettings, releaseSettings} from './settingsRegistry.js';
-import {appliedInParts} from './settingsUtils.js';
+import {writeChanges} from './settingsUtils.js';
 import {StyleKeyBackend} from './styleKeyBackend.js';
 import {migrateBuiltinCopies} from './styles.js';
 import {migrateStyleGroups} from './styleGroups.js';
@@ -180,21 +180,43 @@ class RoutedSettings {
             settings.delay();
     }
 
-    // Runs write(settings) with its writes sent together. GSettings never
-    // leaves delay mode, so the batch writes through settings objects of its
-    // own and this one keeps saving each change at once.
+    // Runs write(settings) with its writes sent together
+    // (settingsUtils.js:writeChanges). GSettings never leaves delay mode, so
+    // the batch writes through settings objects of its own and this one
+    // keeps saving each change at once.
     batch(write) {
+        const copy = this._copy(false);
+        try {
+            writeChanges(copy.settings, write);
+        } finally {
+            copy.release();
+        }
+    }
+
+    // New objects of the same settings, and the function that frees them.
+    // Settings that read the styles from themselves (createRoutedSettings)
+    // give a copy that reads them from itself too: in delay mode a write of
+    // the styles in use changes which keys the styles set (styled()).
+    copy() {
+        return this._copy(this._styleKeys.attachedTo(this));
+    }
+
+    _copy(ownStyles) {
         const main = newSettings({settings_schema: this.mainSettings.settings_schema,
             path: this.mainSettings.path});
         const routes = this._routes.map(route => ({...route, settings: childSettings(main, route.schema)}));
-        const copy = new RoutedSettings(main, routes, this._styleKeys);
-        copy.delay();
-        try {
-            write(appliedInParts(copy));
-        } finally {
-            copy.apply();
-            releaseSettings(main);
-        }
+        const styleKeys = ownStyles ? new StyleKeyBackend() : this._styleKeys;
+        const settings = new RoutedSettings(main, routes, styleKeys);
+        if (ownStyles)
+            styleKeys.attach(settings);
+        return {
+            settings,
+            release: () => {
+                if (ownStyles)
+                    styleKeys.destroy();
+                releaseSettings(main);
+            },
+        };
     }
 
     apply() {

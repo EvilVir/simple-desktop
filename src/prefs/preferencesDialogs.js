@@ -10,6 +10,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {bindPanelLabels, panelLabel} from './panelLabels.js';
 import {normalizeAccelerator} from '../shared/keybindingUtils.js';
+import {LAST_WRITTEN_KEYS, writeChanges} from '../shared/settingsUtils.js';
 import {
     isDefaultPanelWithoutDock,
     PANEL_PROFILE_STATE_KEYS,
@@ -17,8 +18,6 @@ import {
 import {STYLE_LIBRARY_KEY} from '../shared/styles.js';
 import {THEMED_VALUES_MIGRATED_KEY} from '../shared/themedKeys.js';
 import {WrappingWindowTitle} from './wrappingLabels.js';
-
-export const SETTINGS_BATCH_SIZE = 255;
 
 function confirmReset(window, settings, createSettings) {
     const dialog = new Adw.AlertDialog({
@@ -54,32 +53,16 @@ function confirmReset(window, settings, createSettings) {
             STYLE_LIBRARY_KEY,
         ]);
         const profileStateKeys = new Set(PANEL_PROFILE_STATE_KEYS);
-        const storesUserValue = key =>
-            resetSettings.get_user_value(key) !== null;
-        resetSettings.set_boolean('panel-profile-transition', true);
-        resetSettings.delay();
-        let batchSize = 0;
-        const resetKey = key => {
-            resetSettings.reset(key);
-            batchSize++;
-            if (batchSize === SETTINGS_BATCH_SIZE) {
-                resetSettings.apply();
-                batchSize = 0;
+        // The profile state goes in the last part, with the mode keys
+        // (settingsUtils.js:writeChanges).
+        writeChanges(resetSettings, target => {
+            for (const key of target.settings_schema.list_keys()) {
+                if (!keptKeys.has(key) && !profileStateKeys.has(key))
+                    target.reset(key);
             }
-        };
-        for (const key of resetSettings.settings_schema.list_keys()) {
-            if (keptKeys.has(key) || profileStateKeys.has(key) ||
-                !storesUserValue(key))
-                continue;
-
-            resetKey(key);
-        }
-        for (const key of PANEL_PROFILE_STATE_KEYS) {
-            if (storesUserValue(key))
-                resetKey(key);
-        }
-        resetSettings.reset('panel-profile-transition');
-        resetSettings.apply();
+            for (const key of PANEL_PROFILE_STATE_KEYS)
+                target.reset(key);
+        }, {last: [...LAST_WRITTEN_KEYS, ...PANEL_PROFILE_STATE_KEYS]});
     });
 }
 

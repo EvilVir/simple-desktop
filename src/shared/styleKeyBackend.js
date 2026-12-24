@@ -113,6 +113,11 @@ export class StyleKeyBackend {
         this._interfaceId = this._interface?.connect('changed::accent-color', () => this._update()) ?? 0;
     }
 
+    // Whether the styles are read from these settings.
+    attachedTo(settings) {
+        return this._settings === settings;
+    }
+
     _queueUpdate() {
         if (this._updateId)
             return;

@@ -8,7 +8,7 @@ import {BUILTIN_SETS as GENERATED_SETS} from './builtinStyleSets.js';
 import {ORIGINAL_SETS} from './builtinOriginalSets.js';
 import {shippedBefore} from './builtinSetHistory.js';
 import {newSettings, releaseSettings} from './settingsRegistry.js';
-import {appliedInParts} from './settingsUtils.js';
+import {writeChanges} from './settingsUtils.js';
 import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
 import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
 import {
@@ -1534,11 +1534,9 @@ function batched(settings, write) {
         write(settings);
         return;
     }
-    copy.delay();
     try {
-        write(appliedInParts(copy));
+        writeChanges(copy, write);
     } finally {
-        copy.apply();
         releaseSettings(copy);
     }
 }

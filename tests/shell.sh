@@ -21,6 +21,7 @@ set -eEuo pipefail
 UNITS=(
     "2 allocation_owners"
     "3 settings_disposal"
+    "5 mode_change_parts"
     "8 style_subscriptions bar_padding popup_dismissal"
     "1 tray_teardown"
     "2 tray_hit_areas"
@@ -91,7 +92,7 @@ UNITS=(
     "5 undrawn_windows"
     "13 style_set_sizes"
     "30 style_set_round_trip"
-    "349 preferences"
+    "389 preferences"
     "114 text_crop"
     "2 shutdown_enabled"
 )
