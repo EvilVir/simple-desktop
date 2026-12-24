@@ -29,8 +29,14 @@ const LINE_ALIGN = new Map([
 // Puts a label where a style aligns it in the room of its element: the
 // label actor takes the alignment in its parent, and its text the same in
 // the label, so the text moves whether the parent or a label wider or
-// taller than its text gives the room. Lines keeps the text's own line
-// alignment where something else sets it (the clock). Null restores.
+// taller than its text gives the room. The text actor is placed by its own
+// alignment, at its natural size, on both axes: Clutter paints a text that
+// fits from its unconstrained layout, which has no line alignment, and a
+// new line alignment does not clear its cached layouts, so the line
+// alignment alone drew Right and Center at the left (fix list F1). The
+// line alignment still lines up the lines of a text of several. Lines
+// keeps the text's own line alignment where something else sets it (the
+// clock). Null restores.
 export function alignLabel(label, state, align, {lines = true} = {}) {
     const {halign, valign} = align ?? {halign: null, valign: null};
     const text = label.clutter_text;
@@ -38,6 +44,7 @@ export function alignLabel(label, state, align, {lines = true} = {}) {
         if (state.saved) {
             label.x_align = state.saved.xAlign;
             label.y_align = state.saved.yAlign;
+            text.x_align = state.saved.textXAlign;
             text.y_align = state.saved.textYAlign;
             if (state.saved.lineAlignment !== null)
                 text.line_alignment = state.saved.lineAlignment;
@@ -49,10 +56,12 @@ export function alignLabel(label, state, align, {lines = true} = {}) {
     state.saved ??= {
         xAlign: label.x_align,
         yAlign: label.y_align,
+        textXAlign: text.x_align,
         textYAlign: text.y_align,
         lineAlignment: lines ? text.line_alignment : null,
     };
     label.x_align = halign === null ? state.saved.xAlign : ACTOR_ALIGN.get(halign);
+    text.x_align = halign === null ? state.saved.textXAlign : ACTOR_ALIGN.get(halign);
     if (lines && halign !== null)
         text.line_alignment = LINE_ALIGN.get(halign);
     label.y_align = valign === null ? state.saved.yAlign : ACTOR_ALIGN.get(valign);

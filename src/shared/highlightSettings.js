@@ -149,8 +149,11 @@ function resolveHighlightSurface(settings, keys, prefix, light, dominant) {
         return surface;
 
     // Without a colour of the icon, that of a grey icon, not the Custom
-    // colour parked below the source (fix list F11).
-    const color = withAlpha(dominant ?? NEUTRAL_ICON_COLOR, settingsOpacity(settings, themedKey(keys.transparency, light)));
+    // colour parked below the source (fix list F11). The colour may come as
+    // a function, called only here, where a source is Icon Dominant: the
+    // icon is not read for the other sources.
+    const iconColor = typeof dominant === 'function' ? dominant() : dominant;
+    const color = withAlpha(iconColor ?? NEUTRAL_ICON_COLOR, settingsOpacity(settings, themedKey(keys.transparency, light)));
     const start = startDominant ? color : surface.start;
     const end = endDominant ? color : surface.direction ? surface.end : start;
     return {...surface, start, end, translucent: Math.min(start[3], end[3]) < 1, dominant: true};
@@ -446,6 +449,9 @@ function highlightLook(
         useCustom = true, renderScale = 1, dominant = null, themeOnly = false},
     tint
 ) {
+    // dominant is the colour of the icon, or a function that reads it, which
+    // only a state whose source is Icon Dominant calls
+    // (resolveHighlightSurface).
     if (!hovered && !focused && !pressed)
         return stockLook('');
 

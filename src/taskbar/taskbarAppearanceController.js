@@ -1018,10 +1018,12 @@ export class TaskbarAppearanceController {
             item._taskbarLabel.clutter_text.natural_width_set = false;
         } else {
             item._taskbarLabel.set_width(fixedWidth ? maxLabelWidth : -1);
-            item._taskbarLabel.clutter_text.natural_width = fixedWidth
-                ? maxLabelWidth
-                : 0;
-            item._taskbarLabel.clutter_text.natural_width_set = fixedWidth;
+            // The label holds the fixed width itself. Its text keeps its
+            // natural width, so that a style can align the text in the
+            // label (labelTextAlign.js:alignLabel); filling the label, it
+            // draws as before.
+            item._taskbarLabel.clutter_text.natural_width = 0;
+            item._taskbarLabel.clutter_text.natural_width_set = false;
         }
         item._taskbarLabel.visible = hasLabel;
         if (window)

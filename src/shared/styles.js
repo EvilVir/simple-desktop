@@ -181,7 +181,10 @@ export function newStyle(name = '') {
         // The size of the icons in pixels (styleIconSize.js); the default
         // keeps the size each icon has of its own.
         iconSize: DEFAULT_ICON_SIZE,
-        // The options of the part (styleOptions.js), {key: value}.
+        // The options of the part (styleOptions.js), {key: value}. A
+        // section switched off keeps its values in parkedOptions, which
+        // nothing draws, for when it is switched on again; a style without
+        // any has no parkedOptions.
         options: {},
         // The shadows of the style (see styleEffects.js), null for none.
         shadow: null,
@@ -310,6 +313,11 @@ export function normalizeStyle(raw) {
     style.margin = sides(raw.margin, MAX_MARGIN);
     style.iconSize = integer(raw.iconSize, MIN_ICON_SIZE, MAX_ICON_SIZE, DEFAULT_ICON_SIZE);
     style.options = normalizeOptions(raw.options);
+    const parked = normalizeOptions(raw.parkedOptions);
+    for (const key of Object.keys(style.options))
+        delete parked[key];
+    if (Object.keys(parked).length)
+        style.parkedOptions = parked;
     style.font = {
         family: typeof font.family === 'string' && font.family.trim() ? font.family.trim() : null,
         size: typeof font.size === 'number' && font.size >= MIN_FONT_SIZE && font.size <= MAX_FONT_SIZE ? font.size : null,
@@ -327,6 +335,23 @@ export function normalizeStyle(raw) {
         setInheritableValue(style, field, inheritableValue(blank, field));
     if (inherit.length)
         style.inherit = inherit;
+    return style;
+}
+
+// The folder icon draws its stock tile without a style (styleKeyDefaults.js
+// app-folder-icon-*: white at 88 % transparency, a white border at 82 % and
+// 1 px), and nothing for a Background or Border left off. A style of it
+// that an edit makes starts with that tile switched on, so that changing
+// only its options keeps the tile and the editor shows what is drawn (fix
+// list F8). The built-in sets store theirs switched off: no tile.
+const FOLDER_ICON_STYLE_ID = 'appButtons-folderIcons-normal';
+
+export function newEditedStyle(styleId) {
+    const style = newStateStyle(styleId);
+    if (styleId === FOLDER_ICON_STYLE_ID) {
+        Object.assign(style.background, {source: COLOR_SOURCE.CUSTOM, color: 'rgb(255,255,255)', transparency: 88});
+        Object.assign(style.border, {source: COLOR_SOURCE.CUSTOM, color: 'rgb(255,255,255)', transparency: 82, width: 1});
+    }
     return style;
 }
 
@@ -1083,8 +1108,11 @@ function unitNames(...styles) {
                 keys.add(key);
         }
     }
-    return ['name', ...INHERIT_FIELDS, ...[...keys].sort()];
+    return ['name', ...INHERIT_FIELDS, ...[...keys].sort(), PARKED_UNIT];
 }
+
+// The options a style keeps parked (newStyle), one unit of its changes.
+const PARKED_UNIT = 'parkedOptions';
 
 // A unit of a normalized style: {value}, INHERITED or, for an option the
 // style does not hold, ABSENT.
@@ -1093,6 +1121,8 @@ export function styleUnit(style, unit) {
         return INHERITED;
     if (unit === 'name')
         return {value: style.name};
+    if (unit === PARKED_UNIT)
+        return {value: style.parkedOptions ?? {}};
     if (INHERIT_FIELDS.includes(unit))
         return {value: inheritableValue(style, unit)};
     return unit in style.options ? {value: style.options[unit]} : ABSENT;
@@ -1127,6 +1157,8 @@ function withStyleChanges(base, changes) {
         inherit.delete(unit);
         if (unit === 'name')
             style.name = value;
+        else if (unit === PARKED_UNIT)
+            style.parkedOptions = value;
         else if (unit === 'textAlign')
             Object.assign(style, {textHalign: object(value).textHalign, textValign: object(value).textValign});
         else if (INHERIT_FIELDS.includes(unit) || isOptionKey(unit))

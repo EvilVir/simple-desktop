@@ -376,6 +376,24 @@ def painted_fill(name, shot_path, x, y, width, height, color):
         sys.exit(f'The painted fill of the {name} is not {color}: {", ".join(failed)}')
 
 
+def text_align(align, shot_path, x, y, width, height, text_width):
+    """Where a light label text is drawn in its box of x, y, width, height:
+    the columns with a pixel brighter than 150, against the room the box
+    leaves the text of text_width px, within 4 px."""
+    image = rgb(shot_path)
+    x, y, width, height, text_width = (int(number) for number in (x, y, width, height, text_width))
+    columns = [column for column in range(x, x + width)
+               if any(sum(image.getpixel((column, row))) / 3 > 150 for row in range(y, y + height))]
+    if not columns:
+        sys.exit(f'{align}: no text in {x},{y} {width}x{height}')
+    left, right = columns[0] - x, x + width - 1 - columns[-1]
+    room = width - text_width
+    expected = {'left': 0, 'center': room // 2, 'right': room, 'none': 0}[align]
+    print(f'{align}: text drawn from {left} px to {right} px from the right end; expected left {expected} of {room}')
+    if abs(left - expected) > 4:
+        sys.exit(f'{align}: the text starts {left} px into its box, not {expected}')
+
+
 def same_look(*args):
     """Pairs of screenshots, fresh install then set, alike to the pixel in a box."""
     *paths, x, y, width, height = args
@@ -572,6 +590,7 @@ CASES = {
     'acrylic-even-edges': acrylic_even_edges,
     'acrylic-smooth': acrylic_smooth,
     'painted-fill': painted_fill,
+    'text-align': text_align,
 }
 
 if __name__ == '__main__':

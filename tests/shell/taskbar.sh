@@ -1039,6 +1039,34 @@ painted_gradient_shadow() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+text_align_labels() {
+    # Fix list F1 (2026-12-24): Right drew the window titles at the left,
+    # and Center did too after another alignment. Clutter paints a text that
+    # fits from its unconstrained layout, which has no line alignment, and a
+    # new line alignment keeps its cached layouts; the text actor now takes
+    # the alignment itself (labelTextAlign.js:alignLabel).
+    test "Check that each Horizontal alignment draws the window titles where it says, in any order"
+    toggle EnableExtension 1
+    gnome-calculator >/dev/null 2>&1 &
+    local calculator=$! align box index=0
+    wait_until 'return global.get_window_actors().length >= 1;' 20
+    check_async "$(js text_align_labels_1)"
+    for align in right left right center right none; do
+        index=$((index + 1))
+        check_async "return await global.testTextAlign.show(\"$align\");" 20
+        box=$(shell_eval 'global.testTextAlign.box')
+        [[ $box =~ ^\(true,\ \'\"([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+\ [0-9]+)\"\'\)$ ]] || { echo "$align: $box" >&2; exit 1; }
+        box=${BASH_REMATCH[1]}
+        screenshot "text-align-$index-$align" >/dev/null
+        python3 -I tests/shell/screenshots.py text-align "$align" "$OUT_DIR/text-align-$index-$align.png" $box || exit 1
+    done
+    check 'return global.testTextAlign.finish();'
+    kill "$calculator"
+    wait "$calculator" 2>/dev/null || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 icon_dominant_sources() {
     # Fix list F2, F9 and F11 (2026-12-24): Icon Dominant drew the Custom
     # colour parked below it on the text of the app buttons, the Start
@@ -1048,7 +1076,7 @@ icon_dominant_sources() {
     toggle EnableExtension 1
     check_async "$(js icon_dominant_sources_1)"
     local name
-    for name in "app label text" "progress fill" "start button" "tray item"; do
+    for name in "app label text" "progress fill" "start button" "tray item" "icon lookups"; do
         check_async "return await global.testIconDominant.run(\"$name\");" 20
     done
     check 'return global.testIconDominant.finish();'

@@ -2,7 +2,7 @@
 /* global Main */
 // Check that Icon Dominant draws the colour of the own icon of each element
 async ext => {
-    const {GLib, Gio, St} = imports.gi;
+    const {GLib, Gio, GdkPixbuf, St} = imports.gi;
     const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
     const styles = await import(extension.dir.get_child("src/shared/styles.js").get_uri());
     const {IconDominantColorCache} = await import(extension.dir.get_child("src/taskbar/iconDominantColor.js").get_uri());
@@ -114,6 +114,78 @@ async ext => {
             await sleep(300);
             return holds(css, expected) || JSON.stringify({expected, css});
         },
+    };
+    // Review of e33b1d20: the colour of an icon is read only where a source
+    // is Icon Dominant, and an icon without a name (bytes, a pixbuf) once.
+    CASES["icon lookups"] = async () => {
+        const proto = IconDominantColorCache.prototype;
+        const extract = proto._extractColor;
+        const reads = [];
+        proto._extractColor = function (icon, name) {
+            reads.push(icon);
+            return extract.call(this, icon, name);
+        };
+        try {
+            const start = ext._core.startButtonController;
+            const layer = ext._primaryPanelController._buttonPaddingController._highlightLayer;
+            const button = Main.panel.statusArea.quickSettings;
+            const syncButton = () => layer._syncState(layer._entries.get(button));
+            const syncs = async () => {
+                start.actor.set_hover(true);
+                start._syncHighlight();
+                start.toggleStartMenu();
+                await sleep(400);
+                start._syncHighlight();
+                start.closeMenus();
+                start.actor.set_hover(false);
+                start._syncHighlight();
+                for (const pseudo of ["hover", "active"]) {
+                    button.add_style_pseudo_class(pseudo);
+                    syncButton();
+                    button.remove_style_pseudo_class(pseudo);
+                    syncButton();
+                }
+                button.menu.open(false);
+                await sleep(300);
+                syncButton();
+                button.menu.close(false);
+                tray._toggleMenuFrom(tray._button);
+                await sleep(500);
+                tray._menu.close();
+                await sleep(300);
+            };
+            // A fresh install: no source is Icon Dominant. The caches start
+            // empty, as the earlier cases filled them.
+            settings.reset("style-library");
+            settings.reset("style-assignments");
+            await sleep(800);
+            for (const cache of [start._iconColors, layer._iconColors, tray._iconColors])
+                cache?._colors.clear();
+            await syncs();
+            const fresh = reads.length;
+            // An unnamed icon on a tray item whose style takes its colour.
+            const [, png] = (() => {
+                const pixbuf = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, true, 8, 16, 16);
+                pixbuf.fill(0x2080e0ff);
+                return pixbuf.save_to_bufferv("png", [], []);
+            })();
+            const icon = new Gio.BytesIcon({bytes: GLib.Bytes.new(png)});
+            state.indicator.get_first_child().gicon = icon;
+            await use({"trayPopups-trayItems-normal": {background: dominant}});
+            for (let round = 0; round < 3; round++) {
+                tray._toggleMenuFrom(tray._button);
+                await sleep(500);
+                tray._menu.close();
+                await sleep(300);
+            }
+            const unnamed = reads.filter(read => read === icon).length;
+            state.indicator.get_first_child().icon_name = "starred-symbolic";
+            const result = {fresh, unnamed, named: icon.to_string()};
+            return JSON.stringify(result) === JSON.stringify({fresh: 0, unnamed: 1, named: null}) ||
+                JSON.stringify(result);
+        } finally {
+            proto._extractColor = extract;
+        }
     };
     global.testIconDominant = {
         async run(name) {

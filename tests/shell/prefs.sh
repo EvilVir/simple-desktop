@@ -29,6 +29,10 @@ preferences() {
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/progressPrefs.js
 
+    test "Check that the Transparency rows show the alpha of their colours as drawn"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/drawnTransparencyPrefs.js
+
     test "Check the Spark color source of the Attention styles"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/sparkColorPrefs.js

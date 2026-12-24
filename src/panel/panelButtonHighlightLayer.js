@@ -402,7 +402,14 @@ class PanelButtonHighlightLayer extends St.Widget {
             // A menu opens on press, so its button shows the pressed
             // style while the menu is open.
             openState: 'pressed',
-            dominant: dominant(),
+            // An open or checked button (a menu, Activities in the Overview)
+            // draws the Open style of the other buttons on its element
+            // layer, else the theme: never the Open or Focused look of the
+            // application buttons (fix list F29: Original Dark drew theirs
+            // on Activities in the Overview).
+            themeOnly: focusShown,
+            // Read only where a source is Icon Dominant.
+            dominant,
         });
         setHighlightLayerStyle(highlightLayer, radiusStyle + highlightCss(highlightLayer, highlight) + borderOverride + fadeStyle, highlight.opaque);
         // The highlight hover only shows when followHighlight is on; when tracking for

@@ -44,9 +44,16 @@ function iconPixbuf(icon, iconTheme) {
 export class IconDominantColorCache {
     constructor() {
         this._colors = new Map();
+        // The colours of icons without a name (bytes, pixbufs: application
+        // indicators often draw such icons), by the icon object, so that a
+        // sync on hover or press does not decode the icon again.
+        this._unnamed = new WeakMap();
         this._iconTheme = new St.IconTheme();
         St.TextureCache.get_default().connectObject(
-            'icon-theme-changed', () => this._colors.clear(),
+            'icon-theme-changed', () => {
+                this._colors.clear();
+                this._unnamed = new WeakMap();
+            },
             this
         );
     }
@@ -55,6 +62,7 @@ export class IconDominantColorCache {
         St.TextureCache.get_default().disconnectObject(this);
         this._colors.clear();
         this._colors = null;
+        this._unnamed = null;
         this._iconTheme = null;
     }
 
@@ -80,15 +88,18 @@ export class IconDominantColorCache {
     getIconColor(gicon) {
         if (!gicon)
             return null;
-        // An icon of bytes has no name; it is read each time.
         const key = gicon.to_string();
         if (key && this._colors.has(`icon:${key}`))
             return this._colors.get(`icon:${key}`);
+        if (!key && this._unnamed.has(gicon))
+            return this._unnamed.get(gicon);
 
         const text = this._extractColor(gicon, key ?? 'an icon');
         const color = text ? parseColor(text) : null;
         if (key)
             this._colors.set(`icon:${key}`, color);
+        else
+            this._unnamed.set(gicon, color);
         return color;
     }
 

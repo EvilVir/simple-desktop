@@ -1004,7 +1004,8 @@ export class StartButtonController {
             panelButton: true,
             open,
             renderScale: this._highlightRenderScale,
-            dominant: dominant(),
+            // Read only where a source is Icon Dominant.
+            dominant,
         });
         setHighlightLayerStyle(
             this._hover,
