@@ -25,9 +25,12 @@ import {
     INHERIT_FIELDS,
     SET_PARTS_REVISION,
     applySet,
+    builtinSetRef,
     inheritableValue,
+    librarySet,
     newStyle,
     normalizeSet,
+    parseLibrary,
     setInheritableValue,
 } from '../src/shared/styles.js';
 
@@ -337,6 +340,33 @@ for (const {id} of GROUP_STYLES) {
     if (touched.get('transparency-level') !== '100' || touched.get('override transparency-on-unmaximized') !== 'true')
         failures.push(`Window touching with Background off and a colour parked draws transparency ` +
             `${touched.get('transparency-level')} ${touched.get('override transparency-on-unmaximized')}`);
+}
+
+// A state that inherits every field and holds only parked option values
+// (a section switched off, styleOptionRows.js:ownValuesRow) keeps its style
+// in the set, so the values come back when the section is switched on, and
+// draws exactly as without a style, alone and under Dark Acrylic.
+{
+    const darkAcrylic = librarySet(parseLibrary(''), builtinSetRef('darkAcrylic')).styles;
+    const parked = {...newStyle(''), inherit: [...INHERIT_FIELDS], parkedOptions: {'running-indicator-size': 7}};
+    for (const {id} of GROUP_STYLES.filter(entry => parentStyleId(entry.id))) {
+        const base = Object.fromEntries(Object.entries(darkAcrylic).filter(([key]) => key !== id));
+        for (const [name, styles] of [['no style', {}], ['Dark Acrylic', base]]) {
+            const kept = normalizeSet({name: 'Parked', partsRevision: SET_PARTS_REVISION,
+                styles: {...styles, [id]: parked}}).styles[id];
+            checks++;
+            if (kept?.parkedOptions?.['running-indicator-size'] !== 7)
+                failures.push(`${id} under ${name}: a style with only parked options was dropped`);
+            const without = resolve(styles);
+            const withParked = resolve({...styles, [id]: parked});
+            for (const [key, value] of without) {
+                checks++;
+                if (withParked.get(key) !== value)
+                    failures.push(`${id} under ${name} with only parked options gives ${key} ` +
+                        `${withParked.get(key)}, without a style ${value}`);
+            }
+        }
+    }
 }
 
 assert(!failures.length, `${failures.length} of ${checks} inheritance checks failed:\n${failures.join('\n')}`);
