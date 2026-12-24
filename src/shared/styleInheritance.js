@@ -10,6 +10,7 @@ import {
     librarySet,
     libraryStyle,
     newStyle,
+    sameValue,
     setInheritableValue,
     splitStyleRef,
 } from './styles.js';
@@ -45,12 +46,23 @@ function fieldOn(style, field) {
     }
 }
 
-// A style that switches nothing on, inheriting from no state that does,
-// leaves its state untouched (user rule 2026-12-24): every field of its
-// look is the theme's, as if the state had no style, whatever values it
-// keeps parked below its switches. Its options still count.
+// The Background and Border of a new style: one that holds anything else
+// there, a colour parked below a switch that is off included, keeps its
+// state styled, and draws nothing there.
+const FRESH_STYLE = newStyle('');
+const KEPT_FIELDS = Object.freeze(['background', 'border']);
+
+// A style is untouched when it switches nothing on and its Background and
+// Border hold what those of a new style hold, inheriting from no state
+// that is styled (fix list F3, narrowed by the coordinator 2026-12-24
+// after the user rule of 2026-12-21: "if background is turned off then it
+// should be transparent"). Every field of its look is then the theme's,
+// as if the state had no style; a Text, Font, Blur or other value parked
+// below its switch does not make it styled. Its options still count.
 function untouched(style) {
     if (INHERIT_FIELDS.some(field => fieldOn(style, field)))
+        return style;
+    if (KEPT_FIELDS.some(field => !sameValue(inheritableValue(style, field), inheritableValue(FRESH_STYLE, field))))
         return style;
     return {...style, [UNSTYLED]: new Set([...LOOK_FIELDS, 'iconSize']), [UNTOUCHED]: true};
 }

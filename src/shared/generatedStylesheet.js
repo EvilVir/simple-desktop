@@ -48,8 +48,9 @@ export class GeneratedStylesheet {
         this._theme.load_stylesheet(this._file);
     }
 
-    // A theme loaded again drops the stylesheets of the one before, so the
-    // rules are forgotten without unloading them.
+    // Forgets the theme the rules were loaded on; the next update loads
+    // them on the theme of the stage, after unloading the copy Shell's
+    // loadTheme put there.
     forget() {
         this._css = '';
         this._theme = null;
@@ -57,10 +58,17 @@ export class GeneratedStylesheet {
 
     unload() {
         this._css = '';
+        // Shell's loadTheme (on a change of the colour scheme or of the
+        // Shell theme) copies the custom stylesheets into the new theme,
+        // read from their files then: unload the copy on the theme of the
+        // stage too, or its rules stay. Unloading a file a theme does not
+        // hold does nothing.
+        const current = St.ThemeContext.get_for_stage(global.stage).get_theme();
+        for (const theme of new Set([this._theme, current]))
+            theme?.unload_stylesheet(this._file);
         if (!this._theme)
             return;
 
-        this._theme.unload_stylesheet(this._file);
         this._theme = null;
         try {
             this._file.delete(null);

@@ -48,6 +48,10 @@ const kebab = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}
 export const SURFACE_EFFECT_KEYS = Object.freeze(Object.fromEntries(
     Object.values(SURFACE_EFFECT_PLACES).flat().map(id => [id, `${kebab(id)}-surface-effect`])));
 
+// The bars and popups, which draw a surface effect under their whole
+// background (stylePlaces.js:drawnPlaceStyle).
+export const SURFACE_PLACES = SURFACE_EFFECT_PLACES.surfaces;
+
 // The style keys of every place, for change handlers.
 export const ALL_SURFACE_EFFECT_KEYS = Object.freeze(Object.values(SURFACE_EFFECT_KEYS));
 

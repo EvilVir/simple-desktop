@@ -6,7 +6,10 @@ import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
+import {PANEL_TOUCHED_CLASS, touchedKey} from '../shared/panelTouchedKeys.js';
 import {clockPatternHasSeconds} from '../shared/clockFormat.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {sharedSettings} from '../shared/settingsRegistry.js';
@@ -33,9 +36,20 @@ const MIRRORED_ALIGNMENTS = {
     center: 'center',
     right: 'left',
 };
-const WINDOWS_STACKED_FONT = 'size="9.75pt" weight="500" font_features="tnum"';
-const WINDOWS_SINGLE_LINE_FONT = 'size="10.5pt" weight="600" font_features="tnum"';
+const WINDOWS_STACKED_FONT = {size: '9.75pt', weight: '500'};
+const WINDOWS_SINGLE_LINE_FONT = {size: '10.5pt', weight: '600'};
 const TABULAR_FONT = 'font_features="tnum"';
+
+// The markup of a Windows clock font. Markup wins over the stylesheet, so
+// the size and the weight the text style of the bar sets (panel-text.css)
+// replace those of the Windows clock: a font field the style sets.
+function windowsFontMarkup({size, weight}, styledFields) {
+    return [
+        styledFields & Pango.FontMask.SIZE ? '' : `size="${size}"`,
+        styledFields & Pango.FontMask.WEIGHT ? '' : `weight="${weight}"`,
+        TABULAR_FONT,
+    ].filter(Boolean).join(' ');
+}
 const TIME_PART_SEPARATOR_ATTRIBUTES = 'size="small" line_height="0.5"';
 const TIME_PART_SEPARATOR_TEXT = '‥';
 
@@ -102,8 +116,21 @@ export class PanelClockController {
             'changed::clock-custom-alignment', () => this.sync(),
             'changed::clock-custom-font-enabled', () => this.sync(),
             'changed::clock-custom-font', () => this.sync(),
+            'changed::panel-font', () => this.sync(),
+            `changed::${touchedKey('panel-font')}`, () => this.sync(),
             this
         );
+        // The font of the text style follows the state of the bar: a window
+        // touching it or not.
+        this._touched = this._barTouched();
+        Main.panel.connectObject('notify::style-class', () => {
+            const touched = this._barTouched();
+            if (touched === this._touched)
+                return;
+
+            this._touched = touched;
+            this.sync();
+        }, this);
         this._syncPanelPosition();
     }
 
@@ -113,6 +140,7 @@ export class PanelClockController {
             this._clockAfterUpdateId = 0;
         }
         this._dateMenu._clock.disconnectObject(this);
+        Main.panel.disconnectObject(this);
         this._desktopSettings.disconnectObject(this);
         this._settings.disconnectObject(this);
         if (this._dateMenu._clock.force_seconds !== this._originalForceSeconds)
@@ -270,15 +298,26 @@ export class PanelClockController {
         });
     }
 
+    _barTouched() {
+        return Main.panel.has_style_class_name(PANEL_TOUCHED_CLASS);
+    }
+
+    // The fields of the font of the bar's text style (Pango.FontMask).
+    _styledFontFields() {
+        const font = this._settings.get_string(this._barTouched() ? touchedKey('panel-font') : 'panel-font');
+        return font ? Pango.FontDescription.from_string(font).get_set_fields() : 0;
+    }
+
     _clockLayouts(windows, vertical) {
         const now = GLib.DateTime.new_now_local();
         // A custom font sets its own size and weight.
         const customFont = this._customFontStyle() !== '';
+        const styled = this._styledFontFields();
         const stackedFont = windows
-            ? customFont ? TABULAR_FONT : WINDOWS_STACKED_FONT
+            ? customFont ? TABULAR_FONT : windowsFontMarkup(WINDOWS_STACKED_FONT, styled)
             : '';
         const singleLineFont = windows
-            ? customFont ? TABULAR_FONT : WINDOWS_SINGLE_LINE_FONT
+            ? customFont ? TABULAR_FONT : windowsFontMarkup(WINDOWS_SINGLE_LINE_FONT, styled)
             : '';
         return clockLayoutCandidates(this._settings, this._desktopSettings, now, {windows, vertical}).map(candidate => {
             const font = candidate.stacked ? stackedFont : singleLineFont;

@@ -16,13 +16,10 @@ async ext => {
     Main.overview.hide();
 
     // Every style of the set switched its Background off after picking a
-    // colour and keeps its Text Color on, so its places count as styled. A
-    // style with every switch off is untouched and draws the theme look
-    // (fix list F3 of 2026-12-24), so the text colour, the white of the
-    // theme, is what keeps it styled here.
+    // colour, and sets nothing else: the colour stays stored, so the style
+    // is not empty and its places count as styled.
     const raw = Object.fromEntries(groups.GROUP_STYLES.map(({id}) =>
-        [id, {background: {source: "theme", color: "rgb(255,0,0)"},
-            text: {source: "custom", color: "rgb(255,255,255)", transparency: 0}}]));
+        [id, {background: {source: "theme", color: "rgb(255,0,0)"}}]));
     const set = styles.normalizeSet({name: "Off", partsRevision: styles.SET_PARTS_REVISION, styles: raw});
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {off: set}}));
     settings.set_value("style-assignments", new GLib.Variant("a{ss}", styles.setAssignments("user:off", set)));

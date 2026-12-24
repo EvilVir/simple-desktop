@@ -16,7 +16,7 @@ import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
 import {highlightEffectText} from './highlightEffects/index.js';
-import {SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
+import {SURFACE_EFFECT_KEYS, SURFACE_PLACES} from './surfaceEffectPlaces.js';
 import {isUntouchedStyle, unstyledFields} from './styleGroupData.js';
 
 // Whether the hovered Alt-Tab card keeps the theme's accent border: without
@@ -609,8 +609,12 @@ const OWN_LOOK = Symbol('own look');
 // without a style (styleInheritance.js:effectiveStyle): the element keeps
 // the theme look of the state it is in, as with no style at all.
 export function drawnPlaceStyle(placeId, style) {
-    if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId) ||
-        isOptionsOnlyStyle(style))
+    if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId))
+        return style;
+    // A bar or popup draws its surface effect under its whole background:
+    // with Background off it draws none over the effect, which then shows
+    // (fix list F26 of 2026-12-24; the theme bar was opaque over it).
+    if (isOptionsOnlyStyle(style) && !(style.highlightEffect && SURFACE_PLACES.includes(placeId)))
         return style;
     const unstyled = unstyledFields(style);
     if (unstyled.has('background')) {

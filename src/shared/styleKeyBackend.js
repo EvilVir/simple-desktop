@@ -6,7 +6,7 @@ import GLib from 'gi://GLib';
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {newSettings} from './settingsRegistry.js';
-import {inheritedStyleRefs, libraryEffectiveStyle} from './styleInheritance.js';
+import {inheritedStyleRefs, isUntouchedStyle, libraryEffectiveStyle} from './styleInheritance.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
 import {OPTION_KEYS, OPTION_PLACE_IDS, THEME_LOCKED_KEYS, placeOptionKeys} from './styleOptions.js';
 import {
@@ -46,8 +46,13 @@ const OVERRIDABLE_KEYS = new Set([
 
 // A bar follows the windows that touch it while its Window touching state
 // has a style of its own; one it only inherits draws the same as Normal.
-function touching(assignments, keys) {
-    return Boolean(assignments[keys.touched]);
+// Whether the Window touching state of a bar has a style that draws: one
+// with every switch off and nothing parked in Background or Border is
+// untouched (styleInheritance.js:effectiveStyle) and leaves Dynamic
+// Transparency off, as no style does (fix list F28). Background off with a
+// colour parked draws nothing there, as in Normal.
+function touching(assignments, keys, styleOf) {
+    return Boolean(assignments[keys.touched]) && !isUntouchedStyle(styleOf(keys.touched));
 }
 
 // The accent color of GNOME, where the system has one.
@@ -176,7 +181,7 @@ export class StyleKeyBackend {
         for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
             const transparency = panelTransparencyValues(keys, drawnPlaceStyle(keys.place, styleOf(keys.place)),
                 drawnPlaceStyle(keys.touched, styleOf(keys.touched)),
-                touching(assignments, keys), {
+                touching(assignments, keys, styleOf), {
                     enabled: STYLE_KEY_DEFAULTS.get(keys.enabled)[1],
                     level: STYLE_KEY_DEFAULTS.get(keys.level)[1],
                     dynamicLevel: STYLE_KEY_DEFAULTS.get(keys.dynamicLevel)[1],
@@ -242,7 +247,7 @@ export class StyleKeyBackend {
         }
         for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
             for (const target of overriddenKeys(keys.dynamic))
-                overrides.set(target, touching(assignments, keys));
+                overrides.set(target, touching(assignments, keys, styleOf));
         }
         return overrides;
     }

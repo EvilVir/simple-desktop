@@ -66,6 +66,7 @@ UNITS=(
     "48 original_sets"
     "58 light_sets"
     "12 original_light_text"
+    "70 set_order_text"
     "2 preferences_icon_overlays"
     "7 progress_geometry"
     "28 normalize_icons"

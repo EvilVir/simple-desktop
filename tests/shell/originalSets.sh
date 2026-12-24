@@ -219,3 +219,34 @@ original_light_start_menu() {
     check 'return global.testOriginalLightText.close();'
     sleep 0.3  # settle
 }
+
+set_order_text() {
+    # Fix list F23 (2026-12-24): after Light Acrylic under a light desktop,
+    # a dark desktop and Original Dark, the clock kept Light Acrylic's dark
+    # text. Shell's loadTheme copies the custom stylesheets into the theme
+    # it loads on a change of the colour scheme, and the text stylesheet
+    # was unloaded only from the theme before
+    # (src/shared/generatedStylesheet.js:unload). Every ordered pair of the
+    # four built-in sets, each under its own colour scheme, draws every
+    # text and icon of the bar as the set applied fresh.
+    test "Check that the bar draws the text and icons of a set alike whatever set and colour scheme came before"
+    toggle EnableExtension 1
+    check_async "$(js set_order_text_1)"
+    check_async 'return await global.testSetOrder.references();' 40
+    local step editor
+    for step in $(seq 12); do
+        check_async 'return await global.testSetOrder.step();' 20
+    done
+    # Fix list F25: the Windows clock draws the font size and weight of the
+    # text style of the bar and of its Window touching state.
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_for_drawn_window
+    check_async 'return await global.testSetOrder.clockFont(false);' 20
+    check_async 'return await global.testSetOrder.clockFont(true);' 20
+    kill "$editor"
+    wait "$editor" 2>/dev/null || :
+    check_async 'return await global.testSetOrder.finish();' 20
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

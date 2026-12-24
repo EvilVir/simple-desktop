@@ -238,8 +238,10 @@ async () => {
                 JSON.stringify(underFocused) === JSON.stringify(theme), {theme, underHover, underFocused});
         },
         // F3: a Normal style whose only switch, Text Color, is off again
-        // with its colour kept leaves every state untouched: the focused
-        // button keeps the theme highlight.
+        // with its colour kept, and Background and Border as in a new
+        // style, leaves every state untouched: the focused button keeps
+        // the theme highlight. A parked Background or Border would keep
+        // it styled (background_off_surfaces).
         "parked colour": async () => {
             const theme = await atRest(null, calculator);
             const parked = await atRest({"appButtons-buttons-normal": {text: {source: "theme", color: "rgb(230,0,0)",
