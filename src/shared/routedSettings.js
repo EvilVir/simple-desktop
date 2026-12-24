@@ -6,6 +6,7 @@ import {migrateNotificationBadgeGradient} from './iconOverlaySettings.js';
 import {childSettings, newSettings, releaseSettings} from './settingsRegistry.js';
 import {appliedInParts} from './settingsUtils.js';
 import {StyleKeyBackend} from './styleKeyBackend.js';
+import {migrateBuiltinCopies} from './styles.js';
 import {migrateStyleGroups} from './styleGroups.js';
 import {migrateStyleParts} from './stylePartMigration.js';
 import {migrateStyleOptions} from './styleOptionMigration.js';
@@ -39,6 +40,7 @@ export function createRoutedSettings(mainSettings, legacySettings) {
     styleKeys.attach(routedSettings);
     moveLegacyValues(legacySettings, routedSettings);
     migrateRemovedBuiltinSets(routedSettings);
+    migrateBuiltinCopies(routedSettings);
     migrateThemedValues(routedSettings);
     migrateNotificationBadgeGradient(routedSettings);
     migrateStyleGroups(routedSettings);
