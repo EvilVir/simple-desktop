@@ -18,7 +18,9 @@ import Gio from 'gi://Gio';
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
 import {GROUP_STYLES, parentStyleId} from '../src/shared/styleGroupData.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
-import {GRID_ALT_TAB_THEME_BORDER_KEY, PANEL_TRANSPARENCY_KEYS, STYLE_PLACES} from '../src/shared/stylePlaces.js';
+import {GRID_ALT_TAB_THEME_BORDER_KEY, PANEL_TRANSPARENCY_KEYS, STYLE_PLACES, drawnPlaceStyle} from '../src/shared/stylePlaces.js';
+import {SURFACE_PLACES} from '../src/shared/surfaceEffectPlaces.js';
+import {effectiveStyle, isUntouchedStyle} from '../src/shared/styleInheritance.js';
 import {
     INHERIT_FIELDS,
     SET_PARTS_REVISION,
@@ -247,6 +249,94 @@ assert(closeHover.get('element-alt-tab-close-button-hover-assigned') === 'false'
 for (const id of ['altTab-cards-hover', 'windowPopups-cards-hover']) {
     assert(['text', 'font', 'textAlign'].every(field => shownFields(id).includes(field)),
         `${id} shows no text, font or alignment`);
+}
+
+// Fix list F26 (2026-12-24): a bar or popup whose style draws only a
+// surface effect, Background off, draws no background over the effect.
+// The bar drew its theme colour at transparency 0 over it.
+{
+    const effectOnly = normalizeSet({name: 'Effect', partsRevision: SET_PARTS_REVISION,
+        styles: {'taskbar-bar-normal': {highlightEffect: {id: 'acrylic', options: {}}}}}).styles['taskbar-bar-normal'];
+    for (const placeId of SURFACE_PLACES) {
+        checks++;
+        const {background} = drawnPlaceStyle(placeId, effectOnly);
+        if (background.source === 'theme' || background.transparency !== 100)
+            failures.push(`${placeId} with a surface effect and Background off draws ${JSON.stringify(background)}`);
+    }
+    const bar = resolve({'taskbar-bar-normal': {highlightEffect: {id: 'acrylic', options: {}}}});
+    checks++;
+    if (bar.get('transparency-enabled') !== 'true' || bar.get('transparency-level') !== '100')
+        failures.push(`The bar with only a surface effect draws transparency ${bar.get('transparency-enabled')} ` +
+            `${bar.get('transparency-level')}`);
+}
+
+// Fix list F24 (2026-12-24): the bars show the Transparency row of their
+// Background, as the other parts do, in each state.
+for (const id of ['taskbar-bar-normal', 'taskbar-bar-touched', 'dock-bar-normal', 'dock-bar-touched']) {
+    checks++;
+    if (!groupStyleFields(id).has('transparency'))
+        failures.push(`${id} shows no Transparency row`);
+}
+
+// Fix list F3 (2026-12-24, narrowed by the coordinator after the user rule
+// of 2026-12-21: "if background is turned off then it should be
+// transparent"). A style is untouched, and draws the theme look, only when
+// no field is on and its Background and Border hold what a new style's
+// hold. A Background or Border switched off with a colour parked keeps
+// the state styled, and every state inheriting from it; a Text Color
+// parked alone does not.
+for (const {id} of GROUP_STYLES) {
+    const children = GROUP_STYLES.filter(other => parentStyleId(other.id) === id).map(other => other.id);
+    for (const [name, fields, expected] of [
+        ['Background parked', {background: {source: 'theme', color: 'rgb(255,0,0)'}}, false],
+        ['Border parked', {border: {source: 'theme', color: 'rgb(255,0,0)', width: 3}}, false],
+        ['Text Color parked', {text: {source: 'theme', color: 'rgb(255,0,0)'}}, true],
+    ]) {
+        const styles = normalizeSet({name: 'Parked', partsRevision: SET_PARTS_REVISION, styles: {
+            [id]: style(fields, {inherit: false}),
+            ...Object.fromEntries(children.map(child => [child, style({})])),
+        }}).styles;
+        // A part that keeps no such field (Progress) drops the style.
+        if (!styles[id])
+            continue;
+        for (const styleId of [id, ...children]) {
+            checks++;
+            const drawn = effectiveStyle(styles, styleId);
+            if (Boolean(drawn && !isUntouchedStyle(drawn)) === expected)
+                failures.push(`${styleId} with ${name} in ${id} counts as ${expected ? 'styled' : 'untouched'}`);
+        }
+    }
+}
+
+// Fix list F28 (2026-12-24): Window touching behaves as Normal. Its last
+// switch off draws as without a style, Dynamic Transparency included, where
+// nothing is parked in Background or Border (a parked Text Color is not
+// enough to style it). Background off with a colour parked draws nothing,
+// in Window touching as in Normal: one stored state, one picture.
+{
+    const none = resolve({});
+    const textParked = resolve({'taskbar-bar-touched': {text: {source: 'theme', color: 'rgb(255,0,0)'}}});
+    for (const [key, value] of none) {
+        checks++;
+        if (textParked.get(key) !== value)
+            failures.push(`Window touching with only a Text Color parked gives ${key} ${textParked.get(key)}, ` +
+                `no style ${value}`);
+    }
+    const parked = {border: {source: 'theme', color: 'rgb(255,220,0)', width: 2},
+        background: {source: 'theme', color: 'rgb(10,10,10)'}};
+    const touched = resolve({'taskbar-bar-touched': parked});
+    const normal = resolve({'taskbar-bar-normal': parked});
+    for (const key of ['touched-custom-panel-color-enabled', 'touched-custom-panel-color',
+        'touched-custom-panel-color-light', 'transparency-level']) {
+        checks++;
+        if (touched.get(key) !== normal.get(key))
+            failures.push(`Window touching with Background off and a colour parked gives ${key} ` +
+                `${touched.get(key)}, Normal ${normal.get(key)}`);
+    }
+    checks++;
+    if (touched.get('transparency-level') !== '100' || touched.get('override transparency-on-unmaximized') !== 'true')
+        failures.push(`Window touching with Background off and a colour parked draws transparency ` +
+            `${touched.get('transparency-level')} ${touched.get('override transparency-on-unmaximized')}`);
 }
 
 assert(!failures.length, `${failures.length} of ${checks} inheritance checks failed:\n${failures.join('\n')}`);

@@ -99,6 +99,8 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
         gradient: gradient ? {angle, midpoint: get('midpoint')} : null,
         border: border?.color ?? null,
         borderWidth: border?.width ?? 0,
+        // Without a border of its own: whether the theme border shows.
+        themeBorder: !border && (!placeDrawsField(placeId, 'themeBorder') || get('themeBorder')),
         translucent,
         // A place whose renderer draws no blur has no blur keys.
         blur: placeDrawsField(placeId, 'blurEnabled') ? {

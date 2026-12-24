@@ -446,6 +446,10 @@ export class TaskbarWindowAttentionController {
         if (drawn)
             style += iconSurfaceCss(drawn, renderScale,
                 drawn.custom && syncSurfaceGradient(mark, drawn));
+        // A styled Attention state whose Border is off draws none over the
+        // theme look, not the theme border.
+        if (drawn && !drawn.custom && !drawn.border && !drawn.themeBorder && !spark)
+            style += 'border-color: transparent;';
         mark.set_position(box.x, box.y);
         mark.set_size(box.width * renderScale, box.height * renderScale);
         mark.set_scale(1 / renderScale, 1 / renderScale);

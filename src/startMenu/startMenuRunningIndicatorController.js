@@ -202,7 +202,7 @@ export class StartMenuRunningIndicatorController {
             color: this._settings.get_boolean(
                 themedKey('custom-indicator-colors-enabled', this._light)
             )
-                ? this._settings.get_string(themedKey('unfocused-indicator-color', this._light))
+                ? this._settings.get_string(themedKey('unfocused-indicator-color', this._light)) || null
                 : null,
         });
     }

@@ -16,8 +16,8 @@ import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
 import {highlightEffectText} from './highlightEffects/index.js';
-import {SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
-import {unstyledFields} from './styleGroupData.js';
+import {SURFACE_EFFECT_KEYS, SURFACE_PLACES} from './surfaceEffectPlaces.js';
+import {isUntouchedStyle, unstyledFields} from './styleGroupData.js';
 
 // Whether the hovered Alt-Tab card keeps the theme's accent border: without
 // a style, or with a Border inherited from states without a style.
@@ -124,6 +124,7 @@ function highlightStateEntries(prefix, state) {
         [key('border-color'), 'border'],
         [key('border-transparency'), 'borderTransparency'],
         [key('border-width'), 'borderWidth'],
+        [key('theme-border'), 'themeBorder'],
         [key('color-source'), 'bgSource'],
         [key('gradient-color-source'), 'gradientSource'],
     ];
@@ -435,12 +436,16 @@ export const STYLE_PLACES = Object.freeze([
     place('popups', N_('Other Menus and Popups'), globalPopupEntries()),
     ...ELEMENT_STATE_PLACES.map(([id, title]) => place(id, title, elementPlaceEntries(id))),
     // Running indicators keep their own settings, which the Windows XP and
-    // macOS Dock themes write. While one of the two states has a style, the
-    // other one takes it too.
+    // macOS Dock themes write. Focused app inherits from Running
+    // (styleInheritance.js), never the other way round: a style of Focused
+    // app colours only the indicator of the focused application. The
+    // indicator of a state without a style keeps the theme colour
+    // (INDICATOR_THEME_COLOR), though both share the switch of the custom
+    // colours.
     place('indicatorRunning', N_('Running indicators'), [],
-        {fallback: 'indicatorFocused', overrides: indicatorOverrides('unfocused-indicator-color'), locked: true}),
+        {overrides: indicatorOverrides('unfocused-indicator-color'), locked: true}),
     place('indicatorFocused', N_('Focused running indicators'), [],
-        {fallback: 'indicatorRunning', overrides: indicatorOverrides('focused-indicator-color'), locked: true}),
+        {overrides: indicatorOverrides('focused-indicator-color'), locked: true}),
     place('notificationBadges', N_('Notification badges'), [
         ['notification-badge-theme-text-transparency', 'themeTextTransparency'],
     ], {overrides: badgeOverrides()}),
@@ -453,6 +458,10 @@ export const STYLE_PLACE_IDS = Object.freeze(STYLE_PLACES.map(entry => entry.id)
 export function stylePlace(id) {
     return STYLE_PLACES.find(entry => entry.id === id) ?? null;
 }
+
+// The indicator colour a state without a style stores: none, so the
+// indicator draws the colour of the theme.
+export const INDICATOR_THEME_COLOR = '';
 
 // The indicator color of a state: Icon Dominant matches the color of each
 // icon, any other source is a custom color.
@@ -600,8 +609,12 @@ const OWN_LOOK = Symbol('own look');
 // without a style (styleInheritance.js:effectiveStyle): the element keeps
 // the theme look of the state it is in, as with no style at all.
 export function drawnPlaceStyle(placeId, style) {
-    if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId) ||
-        isOptionsOnlyStyle(style))
+    if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId))
+        return style;
+    // A bar or popup draws its surface effect under its whole background:
+    // with Background off it draws none over the effect, which then shows
+    // (fix list F26 of 2026-12-24; the theme bar was opaque over it).
+    if (isOptionsOnlyStyle(style) && !(style.highlightEffect && SURFACE_PLACES.includes(placeId)))
         return style;
     const unstyled = unstyledFields(style);
     if (unstyled.has('background')) {
@@ -688,7 +701,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     const secondColor = () => sourceColor(background.gradient.source, background.gradient.color, accent);
     switch (field) {
     case 'assigned':
-        return !isShapeOnlyStyle(style);
+        return !isShapeOnlyStyle(style) && !isUntouchedStyle(style);
     case 'hasBg':
         return hasBackground;
     case 'customSource':

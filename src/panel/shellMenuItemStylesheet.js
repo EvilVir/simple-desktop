@@ -186,8 +186,10 @@ export class ShellMenuItemStylesheet {
         this._gradientActors = new Set();
         for (const key of MENU_ITEM_STYLE_KEYS)
             this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
-        // A theme loaded again drops the stylesheets of the old one. Loading
-        // a stylesheet also reports a change, of the same theme.
+        // A theme loaded again holds a copy of the stylesheets of the old
+        // one, read from their files then: load the rules again, so the
+        // next update unloads them there (GeneratedStylesheet.unload).
+        // Loading a stylesheet also reports a change, of the same theme.
         const context = St.ThemeContext.get_for_stage(global.stage);
         context.connectObject('changed', () => {
             if (!this._stylesheet.theme || context.get_theme() === this._stylesheet.theme)

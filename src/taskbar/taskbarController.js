@@ -1844,7 +1844,10 @@ export class TaskbarController {
             `${countsWindows && !window && windowCount > 1
                 ? ' multiple-windows'
                 : ''}` +
-            `${focusHighlight ? ' focused' : ''}`
+            `${focusHighlight ? ' focused' : ''}` +
+            // The indicator of the focused application takes its colour
+            // whether or not the focused button is highlighted.
+            `${focused ? ' simple-taskbar-app-focused' : ''}`
         );
         item._taskbarFocused = focused;
         item._taskbarRunning = running;

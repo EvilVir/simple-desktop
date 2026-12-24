@@ -172,6 +172,7 @@ const STATE_SURFACE_KEYS = Object.freeze(Object.fromEntries(HIGHLIGHT_STATES.map
         borderColor: key('border-color'),
         borderTransparency: key('border-transparency'),
         borderWidth: key('border-width'),
+        themeBorder: key('theme-border'),
     })];
 })));
 
@@ -198,9 +199,23 @@ function stateHighlight(settings, state, light, dominant, openState) {
         : [state, ...STATE_FALLBACKS[state]];
     const assigned = states.find(candidate => stateStyleAssigned(settings, candidate));
     return assigned
-        ? {surface: resolveHighlightSurface(settings, STATE_SURFACE_KEYS[assigned],
+        ? {assigned, surface: resolveHighlightSurface(settings, STATE_SURFACE_KEYS[assigned],
             highlightStateKey('highlight-', assigned, ''), light, dominant)}
         : null;
+}
+
+// The border of a state with a style of its own over the theme look of its
+// state: its own border, or none while its Border is off; the theme border
+// only while the style leaves the border to the theme.
+function stateBorderStyle(settings, state, renderScale) {
+    const keys = STATE_SURFACE_KEYS[state];
+    if (!settings.get_boolean(keys.borderCustomEnabled))
+        return settings.get_boolean(keys.themeBorder) ? '' : 'border-color: transparent; ';
+    const color = parseCssColor(settings.get_string(keys.borderColor));
+    const opacity = 1 - settings.get_int(keys.borderTransparency) / 100;
+    return color
+        ? `border-color: ${rgba(color, opacity)}; border-width: ${settings.get_int(keys.borderWidth) * renderScale}px; `
+        : '';
 }
 
 // How long a highlight with a style takes to change into the look of
@@ -425,13 +440,19 @@ function highlightLook(
     settings,
     {hovered, focused, pressed = false, theme = HIGHLIGHT_THEME.DARK,
         panelButton = false, open = panelButton && focused, openState = 'hover', tintOpacity,
-        useCustom = true, renderScale = 1, dominant = null},
+        useCustom = true, renderScale = 1, dominant = null, themeOnly = false},
     tint
 ) {
     if (!hovered && !focused && !pressed)
         return stockLook('');
 
     const state = pressed ? 'pressed' : focused ? (hovered ? 'focusHover' : 'focus') : 'hover';
+    // Only the theme look of the state, or its tint: the caller draws the
+    // style of each state from its own surface.
+    if (themeOnly) {
+        const highlight = tint ? tintHighlight(tint, tintOpacity) : null;
+        return stockLook(highlight ? tintStyle(highlight, HIGHLIGHT_LEVELS[state], '') : '');
+    }
     const light = customColorsLight(theme);
     const visualState = pressed && !open ? 'pressed'
         : open ? 'open' : hovered ? (focused ? 'focus-hover' : 'hover') : null;
@@ -440,6 +461,12 @@ function highlightLook(
         ? stateHighlight(settings, visualState, light, dominant, openState) : null;
     if (own?.surface && (custom || own.surface.dominant))
         return {...customHighlightStyle(own.surface, 'hover', false, renderScale), exact: true};
+    // A state with a style of its own that leaves its Background to the
+    // theme draws the theme look of its state with its own border; never
+    // the colours or the border of another state (the open Start button drew
+    // the border of Hover, whatever Open had).
+    if (own && custom)
+        return stockLook(stateBorderStyle(settings, own.assigned, renderScale));
 
     const surface = (custom || dominant) && (!own || !custom)
         ? customHighlightSurface(settings, light, dominant) : null;

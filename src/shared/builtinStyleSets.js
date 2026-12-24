@@ -195,11 +195,11 @@ const DARK_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 90,
+            transparency: 83,
         },
         border: {
             source: 'custom',
-            transparency: 95,
+            transparency: 92,
         },
         highlightEffect: {
             id: 'acrylic',
@@ -431,11 +431,11 @@ const DARK_STYLES = {
         background: {
             source: 'custom',
             color: 'rgb(255,255,255)',
-            transparency: 90,
+            transparency: 83,
         },
         border: {
             source: 'custom',
-            transparency: 95,
+            transparency: 92,
         },
         highlightEffect: {
             id: 'acrylic',
@@ -798,12 +798,12 @@ const LIGHT_STYLES = {
         name: N_('Highlight'),
         background: {
             source: 'custom',
-            transparency: 90,
+            transparency: 83,
         },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 95,
+            transparency: 92,
         },
         text: {
             source: 'custom',
@@ -1077,12 +1077,12 @@ const LIGHT_STYLES = {
         name: N_('Highlight'),
         background: {
             source: 'custom',
-            transparency: 90,
+            transparency: 83,
         },
         border: {
             source: 'custom',
             color: 'rgb(0,0,0)',
-            transparency: 95,
+            transparency: 92,
         },
         text: {
             source: 'custom',

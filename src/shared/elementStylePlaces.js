@@ -27,6 +27,10 @@ export const ELEMENT_STYLE_FIELDS = Object.freeze({
     border: ['s', 'rgb(255,255,255)'],
     borderTransparency: ['i', 0],
     borderWidth: ['i', 1],
+    // Whether the border is left to the theme: no style draws it, or the
+    // style inherits it from states without one. A styled state whose
+    // Border is off draws none, not the theme border.
+    themeBorder: ['b', true],
     hasText: ['b', false],
     text: ['s', 'rgb(255,255,255)'],
     themeTextTransparency: ['i', 0],

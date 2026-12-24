@@ -27,6 +27,7 @@ import {
     BUILTIN_INHERIT_FIELDS,
     BUILTIN_OFF_FIELDS,
     BUILTIN_ON_OPTIONS,
+    BUILTIN_FIELD_VALUES,
     BUILTIN_VALUES,
     drawsSurfaceEffect,
     withBuiltinFields,
@@ -378,8 +379,9 @@ const drawn = (style, field) => (style[field]?.source === COLOR_SOURCE.THEME ? '
 for (const [offId, fields] of Object.entries(BUILTIN_OFF_FIELDS)) {
     const part = offId.slice(0, offId.lastIndexOf('-'));
     for (const styleId of source.order.filter(id => id !== offId && id.startsWith(`${part}-`))) {
+        // BUILTIN_FIELD_VALUES changes these on purpose; checked below.
         for (const field of fields.filter(name => name !== 'highlightEffect' &&
-            !BUILTIN_INHERIT_FIELDS[styleId]?.includes(name))) {
+            !BUILTIN_INHERIT_FIELDS[styleId]?.includes(name) && !BUILTIN_FIELD_VALUES[styleId]?.[name])) {
             assert(sameValue(drawn(effectiveStyle(dark.styles, styleId), field),
                 drawn(effectiveStyle(source.styles, styleId), field)),
             `Dark Acrylic ${styleId} draws another ${field} than the user's set since ${offId} has it off`);
@@ -393,6 +395,18 @@ for (const [styleId, fields] of Object.entries(BUILTIN_INHERIT_FIELDS)) {
 for (const [styleId, values] of Object.entries(BUILTIN_VALUES)) {
     for (const [name, value] of Object.entries(values))
         assert(dark.styles[styleId][name] === value, `Dark Acrylic ${styleId} has ${name} ${dark.styles[styleId][name]}`);
+}
+// The Focused highlight draws its fill and border once now; the sets keep
+// the look the old layers gave their 90 % and 95 % (BUILTIN_FIELD_VALUES).
+for (const [id, set] of Object.entries({dark, light})) {
+    for (const [styleId, fields] of Object.entries(BUILTIN_FIELD_VALUES)) {
+        for (const [field, values] of Object.entries(fields)) {
+            for (const [name, value] of Object.entries(values)) {
+                assert(set.styles[styleId][field][name] === value,
+                    `${id} ${styleId} has ${field} ${name} ${set.styles[styleId][field][name]}, expected ${value}`);
+            }
+        }
+    }
 }
 
 // 8. Each place of both sets that can draw a surface effect draws Acrylic

@@ -526,18 +526,21 @@ export class TaskbarAppearanceController {
             : styledRadius(this._settings, APP_BUTTON_RADIUS_KEY, radius);
     }
 
-    // The highlight of the chosen highlight style, for a mark that is drawn
-    // like it: the style class and inline style of the highlight layer. It is
-    // the hover highlight, or the focus highlight of a focused item, which
-    // the stylesheet applies to the mark as well. A tint color replaces the
-    // highlight color. Null while the Windows XP theme draws its own buttons.
+    // The theme highlight, for a mark that is drawn like it: the style class
+    // and inline style of the highlight layer. It is the hover highlight, or
+    // the focus highlight of a focused item, which the stylesheet applies to
+    // the mark as well; never the look of a style of another state (the
+    // mark of an unstyled Attention state took the Hover background and the
+    // Focused app border). A tint color replaces the highlight color. Null
+    // while the Windows XP theme draws its own buttons.
     highlightLook(tint = null, focused = false, theme = HIGHLIGHT_THEME.DARK) {
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             return null;
 
         const renderScale = hoverRenderScale(this._settings);
         const radius = `border-radius: ${this.highlightCornerRadius() * renderScale}px;`;
-        const look = customHighlightLook(this._settings, {hovered: !focused, focused, theme, renderScale}, tint);
+        const look = customHighlightLook(this._settings,
+            {hovered: !focused, focused, theme, renderScale, themeOnly: true}, tint);
         return {
             ...look,
             styleClass: 'simple-taskbar-app-glass',
@@ -545,6 +548,10 @@ export class TaskbarAppearanceController {
         };
     }
 
+    // The theme look of the state of an item whose style leaves its
+    // Background to the theme, or that has no style: the look of each state
+    // with a style comes from its own surface (iconStateSurface), so no
+    // state draws the colours of another one here.
     _syncHighlightState(item, geometryStyle, theme, stateFadeDuration) {
         const settings = item._taskbarHighlightSettings ?? this._settings;
         const keys = APP_HIGHLIGHT_SETTINGS;
@@ -556,15 +563,13 @@ export class TaskbarAppearanceController {
         const pressed = !item._taskbarHoverHighlightHidden && item._taskbarButton.pressed;
         const useDominant = focusShown && settings.get_boolean(keys.focusDominant);
         const tint = useDominant ? this._iconColors.getColor(this._colorSourceApp(item)) : null;
-        const dominant = this._highlightDominant(item, settings, pressed, hovered);
         const highlight = customHighlightLook(settings, {
             hovered: hovered && (hoverEnabled || focusShown),
             focused: focusShown,
             pressed: pressed && (hoverEnabled || focusShown),
             theme,
             tintOpacity: 0.1,
-            useCustom: !useDominant,
-            dominant,
+            themeOnly: true,
             stateFadeDuration,
             renderScale: item._taskbarHighlightRenderScale ?? 1,
         }, tint);
@@ -597,13 +602,14 @@ export class TaskbarAppearanceController {
         // only while the item is in that state: any other state draws its own
         // look, which takes from Normal only what it inherits.
         const normal = state.rest && !state.focused && !item._taskbarIconStyleRunning && !attention;
-        const target = this._syncHighlightLayers(item, state.focused ? null : surface, stateFadeDuration, state.place,
+        // Every state draws its own style, the focused ones too: they drew
+        // the highlight settings, scaled by the stock focus levels, which
+        // missed the border of the Focused hover state and the icon colour
+        // of a border.
+        const target = this._syncHighlightLayers(item, surface, stateFadeDuration, state.place,
             {attention, normal});
-        // The focused look comes from the highlight settings, which have no
-        // blur mode, so the blur of its style is that of its layers.
-        const focusedBlur = state.focused ? surface?.blur ?? null : null;
         for (const layer of item._taskbarHighlightLayers)
-            item._taskbarHighlightBlur.setTargetOverride(layer, layer === target ? surface.blur : focusedBlur);
+            item._taskbarHighlightBlur.setTargetOverride(layer, layer === target ? surface.blur : null);
         this._syncStateEffects(item, state.place, attention);
         this._syncStateLabelStyle(item, (surface ? surfaceTextCss(surface) : '') +
             textShadowCss(item._taskbarStateEffects.textShadow));
@@ -649,13 +655,20 @@ export class TaskbarAppearanceController {
         }
         item._taskbarHighlightTexture.visible = !surface?.custom;
         item._taskbarHighlightBorder.visible = !surface?.custom;
+        // Highlight Hovered Apps off draws no highlight under the pointer
+        // (but that of a focused item), Highlight the Focused App off none
+        // on a focused item at rest, whatever style the state has.
+        const pointed = item.hover || item.has_style_pseudo_class('hover') || item._taskbarButton.pressed;
+        const focusShown = item._taskbarFocused && !item._taskbarFocusHighlightHidden &&
+            settings.get_boolean(APP_HIGHLIGHT_SETTINGS.focusEnabled);
+        const switchedOff = pointed
+            ? !settings.get_boolean(APP_HIGHLIGHT_SETTINGS.hoverEnabled) && !focusShown
+            : item._taskbarFocused && !settings.get_boolean(APP_HIGHLIGHT_SETTINGS.focusEnabled);
         // The surface effect of the state shows below its look, unless the
         // hover or the focus highlight is hidden or a styled attention mark
         // draws its own; the Windows XP theme draws none.
-        const pointed = item.hover || item.has_style_pseudo_class('hover') || item._taskbarButton.pressed;
-        const hidden = attention || (pointed ? item._taskbarHoverHighlightHidden
-            : item._taskbarFocused && (item._taskbarFocusHighlightHidden ||
-                !settings.get_boolean(APP_HIGHLIGHT_SETTINGS.focusEnabled)));
+        const hidden = attention || switchedOff || (pointed ? item._taskbarHoverHighlightHidden
+            : item._taskbarFocused && item._taskbarFocusHighlightHidden);
         syncStateEffect(item._taskbarHighlight,
             windowsXpTheme || hidden ? null : stateSurfaceEffect(this._settings, place), {
                 fade,
@@ -670,7 +683,7 @@ export class TaskbarAppearanceController {
             setHighlightLayerStyle(target, radiusStyle + fadeStyle + iconSurfaceCss(surface, renderScale,
                 syncSurfaceGradient(target, surface)) +
                 (surface.border ? '' : 'border-width: 0;'), !surface.translucent);
-            setHighlightLayerOpacity(target, 255, fade);
+            setHighlightLayerOpacity(target, switchedOff ? 0 : 255, fade);
             return target;
         }
         if (windowsXpTheme) {
@@ -683,20 +696,10 @@ export class TaskbarAppearanceController {
         }
         const shapeStyle = radiusStyle + `border-width: ${renderScale}px;`;
         const opacity = this._syncHighlightState(item, shapeStyle, theme, stateFadeDuration);
-        this._applyIconStateBorder(target, surface, radiusStyle, renderScale, opacity > 0,
-            highlightFadeStyle(settings, theme, stateFadeDuration));
-    }
-
-    _highlightDominant(item, settings, pressed = false, hovered = false) {
-        const prefixes = ['highlight-'];
-        if (pressed)
-            prefixes.push('highlight-pressed-', 'highlight-hover-');
-        else if (hovered)
-            prefixes.push('highlight-hover-');
-
-        return prefixes.some(prefix => settings.get_string(`${prefix}color-source`) === 'dominant' ||
-            settings.get_string(`${prefix}gradient-color-source`) === 'dominant')
-            ? this.dominantColor(item) : null;
+        if (!switchedOff) {
+            this._applyIconStateBorder(target, surface, radiusStyle, renderScale, opacity > 0,
+                highlightFadeStyle(settings, theme, stateFadeDuration));
+        }
     }
 
     // The dominant color of the icon of an item, as [red, green, blue, alpha],
@@ -717,7 +720,15 @@ export class TaskbarAppearanceController {
         return elementSurface(settings, place, {dominant});
     }
 
+    // The border of a state with a style over the theme look of its
+    // Background; a styled state whose Border is off draws none, not the
+    // theme border.
     _applyIconStateBorder(target, surface, radiusStyle, renderScale, hasFill, fadeStyle) {
+        if (surface && !surface.border && !surface.themeBorder && hasFill) {
+            setHighlightLayerStyle(target, (target.get_style() ?? '') + 'border-color: transparent;',
+                target._highlightOpaqueCustom);
+            return;
+        }
         if (!surface?.border)
             return;
 
@@ -754,12 +765,13 @@ export class TaskbarAppearanceController {
         if (!custom)
             return null;
 
+        // A state without a style of its own stores no colour: the theme's.
         return this._settings.get_string(themedKey(
             item._taskbarFocused
                 ? 'focused-indicator-color'
                 : 'unfocused-indicator-color',
             light
-        ));
+        )) || null;
     }
 
     // The color the running indicator of the item is drawn in, as

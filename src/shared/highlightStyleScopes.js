@@ -58,6 +58,9 @@ export const HIGHLIGHT_STATE_FIELDS = Object.freeze([
     'border-color',
     'border-transparency',
     'border-width',
+    // Whether the border is left to the theme (elementStylePlaces.js:
+    // themeBorder).
+    'theme-border',
     'color-source',
     'gradient-color-source',
 ]);

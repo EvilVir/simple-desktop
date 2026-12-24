@@ -33,6 +33,7 @@ const HIGHLIGHT_STATE_DEFAULTS = Object.freeze({
     'border-color': ['s', 'rgb(255,255,255)'],
     'border-transparency': ['i', 85],
     'border-width': ['i', 1],
+    'theme-border': ['b', true],
     'color-source': ['s', 'theme'],
     'gradient-color-source': ['s', 'custom'],
 });

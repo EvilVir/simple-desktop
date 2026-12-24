@@ -6,7 +6,7 @@ import GLib from 'gi://GLib';
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {newSettings} from './settingsRegistry.js';
-import {inheritedStyleRefs, libraryEffectiveStyle} from './styleInheritance.js';
+import {inheritedStyleRefs, isUntouchedStyle, libraryEffectiveStyle} from './styleInheritance.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
 import {OPTION_KEYS, OPTION_PLACE_IDS, THEME_LOCKED_KEYS, placeOptionKeys} from './styleOptions.js';
 import {
@@ -18,6 +18,7 @@ import {
 import {
     PANEL_TRANSPARENCY_KEYS,
     SETTING_OVERRIDE_LOCKS,
+    INDICATOR_THEME_COLOR,
     STYLE_PLACES,
     accentColor,
     drawnPlaceStyle,
@@ -45,8 +46,13 @@ const OVERRIDABLE_KEYS = new Set([
 
 // A bar follows the windows that touch it while its Window touching state
 // has a style of its own; one it only inherits draws the same as Normal.
-function touching(assignments, keys) {
-    return Boolean(assignments[keys.touched]);
+// Whether the Window touching state of a bar has a style that draws: one
+// with every switch off and nothing parked in Background or Border is
+// untouched (styleInheritance.js:effectiveStyle) and leaves Dynamic
+// Transparency off, as no style does (fix list F28). Background off with a
+// colour parked draws nothing there, as in Normal.
+function touching(assignments, keys, styleOf) {
+    return Boolean(assignments[keys.touched]) && !isUntouchedStyle(styleOf(keys.touched));
 }
 
 // The accent color of GNOME, where the system has one.
@@ -175,7 +181,7 @@ export class StyleKeyBackend {
         for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
             const transparency = panelTransparencyValues(keys, drawnPlaceStyle(keys.place, styleOf(keys.place)),
                 drawnPlaceStyle(keys.touched, styleOf(keys.touched)),
-                touching(assignments, keys), {
+                touching(assignments, keys, styleOf), {
                     enabled: STYLE_KEY_DEFAULTS.get(keys.enabled)[1],
                     level: STYLE_KEY_DEFAULTS.get(keys.level)[1],
                     dynamicLevel: STYLE_KEY_DEFAULTS.get(keys.dynamicLevel)[1],
@@ -200,9 +206,19 @@ export class StyleKeyBackend {
                     overrides.set(target, this._settings.get_default_value(target).deepUnpack());
             }
         }
+        // While a set styles one state of the indicators, the other one
+        // without a style keeps the colour of the theme, though the custom
+        // colours switch of the two is on.
+        const indicatorStyled = places.some(place => place.id.startsWith('indicator') && styleOf(place.id));
         for (const place of places) {
             const style = drawnPlaceStyle(place.id,
                 styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null));
+            if (!style && indicatorStyled && place.id.startsWith('indicator')) {
+                for (const [key] of place.overrides.filter(([, field]) => field === 'bgAlpha')) {
+                    for (const target of overriddenKeys(key))
+                        overrides.set(target, INDICATOR_THEME_COLOR);
+                }
+            }
             if (!style)
                 continue;
 
@@ -231,7 +247,7 @@ export class StyleKeyBackend {
         }
         for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
             for (const target of overriddenKeys(keys.dynamic))
-                overrides.set(target, touching(assignments, keys));
+                overrides.set(target, touching(assignments, keys, styleOf));
         }
         return overrides;
     }

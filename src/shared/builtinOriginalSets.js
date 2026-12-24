@@ -110,17 +110,17 @@ const ORIGINAL_DARK_STYLES = {
     'appButtons-buttons-active': {
         background: {
             source: 'custom',
-            color: 'rgba(255,255,255,0.1667)',
-            transparency: 3,
+            color: 'rgba(255,255,255,0.28)',
+            transparency: 0,
             gradient: {
                 enabled: true,
                 source: 'custom',
-                color: 'rgba(255,255,255,0.0725)',
+                color: 'rgba(255,255,255,0.12)',
             },
         },
         border: {
             source: 'custom',
-            color: 'rgba(255,255,255,0.1275)',
+            color: 'rgba(255,255,255,0.22)',
             width: 1,
             transparency: 0,
         },
@@ -560,17 +560,17 @@ const ORIGINAL_DARK_STYLES = {
     'appPopups-items-active': {
         background: {
             source: 'custom',
-            color: 'rgba(255,255,255,0.1667)',
-            transparency: 3,
+            color: 'rgba(255,255,255,0.28)',
+            transparency: 0,
             gradient: {
                 enabled: true,
                 source: 'custom',
-                color: 'rgba(255,255,255,0.0725)',
+                color: 'rgba(255,255,255,0.12)',
             },
         },
         border: {
             source: 'custom',
-            color: 'rgba(255,255,255,0.1275)',
+            color: 'rgba(255,255,255,0.22)',
             width: 1,
             transparency: 0,
         },
@@ -715,17 +715,17 @@ const ORIGINAL_LIGHT_STYLES = {
     'appButtons-buttons-active': {
         background: {
             source: 'custom',
-            color: 'rgba(255,255,255,0.402)',
+            color: 'rgba(255,255,255,0.7)',
             transparency: 0,
             gradient: {
                 enabled: true,
                 source: 'custom',
-                color: 'rgba(255,255,255,0.402)',
+                color: 'rgba(255,255,255,0.7)',
             },
         },
         border: {
             source: 'custom',
-            color: 'rgba(255,255,255,0.402)',
+            color: 'rgba(255,255,255,0.7)',
             width: 1,
             transparency: 0,
         },
@@ -1187,19 +1187,19 @@ const ORIGINAL_LIGHT_STYLES = {
     'appPopups-items-active': {
         background: {
             source: 'custom',
-            color: 'rgba(0,0,0,0.0843)',
-            transparency: 3,
+            color: 'rgba(0,0,0,0.139)',
+            transparency: 0,
             gradient: {
                 enabled: true,
                 source: 'custom',
-                color: 'rgba(0,0,0,0.0843)',
+                color: 'rgba(0,0,0,0.139)',
             },
         },
         border: {
             source: 'custom',
-            color: 'rgba(0,0,0,0.0725)',
+            color: 'rgba(0,0,0,0.118)',
             width: 1,
-            transparency: 3,
+            transparency: 0,
         },
         radius: 8,
         inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
