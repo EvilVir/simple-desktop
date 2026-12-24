@@ -171,15 +171,19 @@ class SetPage {
             if (!this._editing)
                 this._rebuild();
         });
-        this._assignmentsId = settings.connect(`changed::${STYLE_ASSIGNMENTS_KEY}`,
-            () => this._syncInUse());
+        // The set in use follows the preview too (inUseAssignments): Apply
+        // of a previewed set ends the preview and writes the assignments it
+        // already shows, which changes no key (settingsUtils.js:writeChanges).
+        this._assignmentsIds = [STYLE_ASSIGNMENTS_KEY, STYLE_PREVIEW_KEY]
+            .map(key => settings.connect(`changed::${key}`, () => this._syncInUse()));
         this.navigation.connect('hidden', () => this._flushEdits());
         // A page that left the stack stays alive while its handlers hold
         // it, so they go with it.
         whenGone(window, this.navigation, () => {
             this._flushEdits();
             settings.disconnect(this._changedId);
-            settings.disconnect(this._assignmentsId);
+            for (const id of this._assignmentsIds)
+                settings.disconnect(id);
             this._rowSignals?.destroy();
             this._rowSignals = null;
         });

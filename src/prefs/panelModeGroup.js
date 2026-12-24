@@ -20,6 +20,7 @@ import {
     setPanelMode,
 } from '../shared/panelModeProfiles.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {writeChanges} from '../shared/settingsUtils.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addCardGroup, addCardSwitch, addIcon} from './panelShapeRows.js';
 import {createSwitchRow} from './preferencesWidgets.js';
@@ -68,7 +69,7 @@ function enableDockMode(settings) {
     initializeDockAxisProfiles(settings);
 }
 
-function applyMode(settings, mode) {
+export function applyMode(settings, mode) {
     if (mode === PANEL_MODE_DOCK) {
         enableDockMode(settings);
         return;
@@ -123,10 +124,7 @@ function addModeCards(modesPage, {settings, createSettings, connectSettings}) {
         if (activeMode(settings) === mode)
             return;
 
-        const modeSettings = createSettings();
-        modeSettings.delay();
-        applyMode(modeSettings, mode);
-        modeSettings.apply();
+        writeChanges(createSettings(), modeSettings => applyMode(modeSettings, mode));
     };
     const createPainters = area => ({
         icons: createAppIconPainter(area, connectSettings).paint,

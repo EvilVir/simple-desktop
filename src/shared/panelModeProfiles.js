@@ -390,7 +390,7 @@ function savedSettingValues(settings, keys) {
     const values = {
         [THEMED_VALUES_VERSION_KEY]: new GLib.Variant('u', THEMED_VALUES_VERSION),
     };
-    for (const key of keys.filter(name => !styled(settings, name))) {
+    for (const key of [...keys].filter(name => !styled(settings, name))) {
         const value = settings.get_user_value(key);
         if (value)
             values[key] = value;

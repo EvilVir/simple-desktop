@@ -3,6 +3,8 @@
 
 import GLib from 'gi://GLib';
 
+import {newSettings, releaseSettings} from './settingsRegistry.js';
+
 // GNOME keeps an uninstalled extension in the enabled list, so the list alone
 // is not enough.
 function extensionInstalled(uuid) {
@@ -40,31 +42,104 @@ export function setStringArray(settings, key, value) {
     }
 }
 
-// GSettings aborts on a change of 256 keys or more of one schema at once
-// (gsettings.c:settings_backend_keys_changed asserts), in the writing
-// process and in every process that watches them. A batch that may write
-// that many applies itself after each MAX_APPLIED_WRITES writes.
-const MAX_APPLIED_WRITES = 200;
+// GSettings aborts on a change of 256 keys or more of one path at once
+// (gsettings.c:settings_backend_keys_changed asserts l < 256), in the
+// writing process and in every process that watches the path: a mode card
+// wrote 377 keys and ended the preferences (fix list F37).
+export const MAX_CHANGED_KEYS = 255;
 
-// A view of settings in delay mode that applies them after each
-// MAX_APPLIED_WRITES writes; the caller applies the rest.
-export function appliedInParts(settings) {
-    let written = 0;
-    return new Proxy(settings, {
-        get(target, name) {
-            const value = Reflect.get(target, name);
-            if (typeof value !== 'function')
-                return value;
-            if (typeof name !== 'string' || !(name.startsWith('set_') || name === 'reset'))
-                return value.bind(target);
-            return (...args) => {
-                const result = value.apply(target, args);
-                if (++written >= MAX_APPLIED_WRITES) {
-                    target.apply();
-                    written = 0;
-                }
-                return result;
-            };
-        },
-    });
+const TRANSITION_KEY = 'panel-profile-transition';
+
+// The keys the Shell rebuilds its bars for or turns a mode on with
+// (extension.js:_connectSettings, dockPanelManager.js, secondaryPanelManager.js,
+// panelModeController.js). A change in parts writes them in its last part,
+// so the Shell rebuilds once, with every other key in place.
+export const LAST_WRITTEN_KEYS = Object.freeze([
+    'taskbar-dynamic',
+    'default-panel-show-running-windows',
+    'multi-monitor-panels',
+    'dock-multi-monitor-panels',
+    'dock-panel-mode',
+    'dock-floating',
+    'dock-panel-mode-floating',
+    'dock-position',
+    'panel-position',
+    'active-panel-mode',
+    'windows-10-theme-enabled',
+    'windows-xp-theme-enabled',
+    'macos-dock-theme-enabled',
+    'default-gnome-panel',
+    'dock-mode',
+]);
+
+const sameStored = (a, b) => a === null ? b === null : b !== null && a.equal(b);
+
+// A new object of the same settings and the function that frees it.
+function copySettings(settings) {
+    if (settings.copy)
+        return settings.copy();
+    const copy = newSettings({settings_schema: settings.settings_schema, path: settings.path});
+    return {settings: copy, release: () => releaseSettings(copy)};
+}
+
+// Runs write(settings) and stores what it leaves different, as one change
+// where it can. The settings have to be an object of the caller's own:
+// GSettings never leaves delay mode. write() runs on a copy in delay mode
+// and reads back what it wrote; the copy is dropped unapplied (revert()
+// too reports every key in one change). Then only the keys whose stored
+// value really changes are written, in parts of at most partSize keys. In
+// more than one part, the first part turns the profile transition on (the
+// Shell then leaves the mode and axis profiles alone,
+// panelModeProfiles.js:synchronizePanelMode) and the last part holds the
+// keys of last and turns it back.
+export function writeChanges(settings, write, {last = LAST_WRITTEN_KEYS, partSize = MAX_CHANGED_KEYS} = {}) {
+    const scratch = copySettings(settings);
+    let result, wanted;
+    const keys = settings.settings_schema.list_keys();
+    try {
+        scratch.settings.delay();
+        result = write(scratch.settings);
+        wanted = new Map(keys.map(key => [key, scratch.settings.get_user_value(key)]));
+    } finally {
+        scratch.release();
+    }
+    const changed = keys.filter(key => !sameStored(wanted.get(key), settings.get_user_value(key)));
+    const store = key => {
+        const value = wanted.get(key);
+        if (value)
+            settings.set_value(key, value);
+        else
+            settings.reset(key);
+    };
+    settings.delay();
+    if (changed.length <= partSize) {
+        changed.forEach(store);
+        settings.apply();
+        return result;
+    }
+
+    const lastKeys = new Set(last);
+    const transition = settings.settings_schema.has_key(TRANSITION_KEY);
+    const rest = changed.filter(key => !lastKeys.has(key) && !(transition && key === TRANSITION_KEY));
+    const final = changed.filter(key => lastKeys.has(key));
+    let room = partSize;
+    if (transition) {
+        settings.set_boolean(TRANSITION_KEY, true);
+        room--;
+    }
+    for (const key of rest) {
+        if (room === 0) {
+            settings.apply();
+            room = partSize;
+        }
+        store(key);
+        room--;
+    }
+    if (room < final.length + (transition ? 1 : 0))
+        settings.apply();
+    final.forEach(store);
+    if (transition)
+        store(TRANSITION_KEY);
+    settings.apply();
+    return result;
 }

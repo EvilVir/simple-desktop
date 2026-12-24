@@ -36,6 +36,7 @@ import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSetting
 import {createRoutedSettings} from './src/shared/routedSettings.js';
 import {adoptSettings} from './src/shared/settingsRegistry.js';
 import {setPanelPosition} from './src/shared/panelModeProfiles.js';
+import {writeChanges} from './src/shared/settingsUtils.js';
 
 // The Panel tab of the Shape and Position page. The look of the taskbar is
 // in the options of its style.
@@ -50,10 +51,7 @@ function addPanelAppearancePage({
         dock: false,
         previewTheme,
         setPosition: position => {
-            const positionSettings = createSettings();
-            positionSettings.delay();
-            setPanelPosition(positionSettings, position);
-            positionSettings.apply();
+            writeChanges(createSettings(), positionSettings => setPanelPosition(positionSettings, position));
         },
     });
     addShapeSizeRows(sizePage, barLayout.size, settings, connectSettings, {dock: false});

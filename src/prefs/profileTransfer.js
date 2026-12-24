@@ -12,9 +12,9 @@ import {bindPanelLabels} from './panelLabels.js';
 
 import {PANEL_PROFILE_STATE_KEYS} from '../shared/panelModeProfiles.js';
 import {pinnedFolderIsValid, pinnedItemIsValid} from '../shared/pinnedItemFormat.js';
+import {LAST_WRITTEN_KEYS, writeChanges} from '../shared/settingsUtils.js';
 import {STYLE_APP_BUTTON_SAMPLE_KEY} from '../shared/styles.js';
 import {withThemedImportValues} from '../shared/themedKeys.js';
-import {SETTINGS_BATCH_SIZE} from './preferencesDialogs.js';
 import {wrappingGrid} from './wrappingGrid.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async');
@@ -118,34 +118,23 @@ function parseProfile(contents, settings) {
     return withThemedImportValues(settings, values);
 }
 
+// The profile state goes in the last part, with the mode keys
+// (settingsUtils.js:writeChanges). A value equal to the stored one or, with
+// none stored, to the default, is left as it is.
 function applyProfile(settings, values) {
-    const profileStateKeys = new Set(PANEL_PROFILE_STATE_KEYS);
-    const ordered = [
-        ...values.filter(([key]) => !profileStateKeys.has(key)),
-        ...values.filter(([key]) => profileStateKeys.has(key)),
-    ];
     const isUnchanged = (key, value) => value
         ? (settings.get_user_value(key) ?? settings.get_default_value(key)).equal(value)
         : settings.get_user_value(key) === null;
-    settings.set_boolean('panel-profile-transition', true);
-    settings.delay();
-    let batchSize = 0;
-    for (const [key, value] of ordered) {
-        if (isUnchanged(key, value))
-            continue;
-
-        if (value)
-            settings.set_value(key, value);
-        else
-            settings.reset(key);
-        batchSize++;
-        if (batchSize === SETTINGS_BATCH_SIZE) {
-            settings.apply();
-            batchSize = 0;
+    writeChanges(settings, target => {
+        for (const [key, value] of values) {
+            if (isUnchanged(key, value))
+                continue;
+            if (value)
+                target.set_value(key, value);
+            else
+                target.reset(key);
         }
-    }
-    settings.set_boolean('panel-profile-transition', false);
-    settings.apply();
+    }, {last: [...LAST_WRITTEN_KEYS, ...PANEL_PROFILE_STATE_KEYS]});
 }
 
 async function exportProfile(file, settings, cancellable) {

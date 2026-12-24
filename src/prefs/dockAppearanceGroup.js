@@ -6,11 +6,19 @@ import {
     setPanelPosition,
 } from '../shared/panelModeProfiles.js';
 import {alternativePanelPosition} from '../shared/panelPositionUtils.js';
+import {writeChanges} from '../shared/settingsUtils.js';
 import {addBarLayoutRows, addShapeSizeRows} from './panelShapeRows.js';
 
 function syncDockPlacementConflicts(settings, connectSettings, createSettings) {
+    // A Dock only runs beside the default GNOME panel
+    // (panelModeProfiles.js:setModeFlags). A mode change stores the main
+    // path before the Dock path (routedSettings.js:apply): leaving a Dock
+    // mode, panel-position changes while dock-mode is still on, and the
+    // Dock moved away from the panel it no longer shares the screen with.
+    const dockShown = () => settings.get_boolean('dock-mode') &&
+        settings.get_boolean('default-gnome-panel');
     const syncPanelPositionConflict = () => {
-        if (!settings.get_boolean('dock-mode'))
+        if (!dockShown())
             return;
 
         const panelPosition = settings.get_string('panel-position');
@@ -23,20 +31,15 @@ function syncDockPlacementConflicts(settings, connectSettings, createSettings) {
         );
     };
     const syncDockPositionConflict = () => {
-        if (!settings.get_boolean('dock-mode'))
+        if (!dockShown())
             return;
 
         const dockPosition = settings.get_string('dock-position');
         if (settings.get_string('panel-position') !== dockPosition)
             return;
 
-        const panelSettings = createSettings();
-        panelSettings.delay();
-        setPanelPosition(
-            panelSettings,
-            alternativePanelPosition(dockPosition)
-        );
-        panelSettings.apply();
+        writeChanges(createSettings(), panelSettings =>
+            setPanelPosition(panelSettings, alternativePanelPosition(dockPosition)));
     };
     syncPanelPositionConflict();
     connectSettings(settings, 'changed::panel-position', syncPanelPositionConflict);

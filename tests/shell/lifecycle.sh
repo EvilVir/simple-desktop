@@ -142,6 +142,49 @@ settings_disposal() {
     check "$(js settings_disposal_3)"
 }
 
+mode_change_parts() {
+    # A change of the bar from the preferences comes in parts of at most
+    # 255 keys of a path (settingsUtils.js:writeChanges, fix list F37):
+    # GSettings ends a process that sees more at once. The Shell still
+    # rebuilds its bars once per change, also in parts of three keys, with
+    # the keys it rebuilds for in the last part. tests/fixtures/modeChange.js
+    # writes from a process of its own, as the preferences do.
+    test "Check that a change of the bar in parts rebuilds the bars once"
+    toggle EnableExtension 1
+    check 'global.modeRebuilds = {full: 0, panels: 0, disable: ext.disable, rebuild: null};
+        ext.disable = function (...args) {
+            if (args[0])
+                global.modeRebuilds.full++;
+            return global.modeRebuilds.disable.apply(this, args);
+        };
+        const base = Object.getPrototypeOf(Object.getPrototypeOf(ext._dockPanelManager));
+        global.modeRebuilds.base = base;
+        global.modeRebuilds.rebuild = base._rebuild;
+        base._rebuild = function (...args) {
+            global.modeRebuilds.panels++;
+            return global.modeRebuilds.rebuild.apply(this, args);
+        };
+        return true;'
+    local shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell} change
+    for change in "position left 3" "position bottom 3" "card dock" "card taskbar"; do
+        # shellcheck disable=SC2086 # the words of the change are its arguments
+        GI_TYPELIB_PATH="$shell_lib/girepository-1.0" LD_LIBRARY_PATH="$shell_lib" \
+            gjs -m tests/fixtures/modeChange.js $change
+        sleep 1  # settle: the rebuild runs from an idle
+        check 'const {full, panels} = global.modeRebuilds;
+            global.modeRebuilds.full = 0;
+            global.modeRebuilds.panels = 0;
+            return full === 1 && panels === 0 || `'"$change"': ${full} rebuilds, ${panels} of a panel manager`;'
+    done
+    check 'const {base, rebuild} = global.modeRebuilds;
+        delete ext.disable;
+        base._rebuild = rebuild;
+        delete global.modeRebuilds;
+        return ext._settings.get_string("active-panel-mode") === "taskbar" &&
+            ext._settings.get_string("panel-position") === "bottom" || "The bar did not come back";'
+    toggle DisableExtension 2
+}
+
 shutdown_enabled() {
     # Shell shutdown (a logout) destroys the panel and the chrome while the
     # extension stays enabled, then runs a last main loop, which still ran
