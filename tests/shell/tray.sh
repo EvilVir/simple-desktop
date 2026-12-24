@@ -123,3 +123,58 @@ tray_hit_areas() {
         return clicked;'
     toggle DisableExtension 2
 }
+
+tray_item_sizes() {
+    # Normal has no border, each other state one of its own width: the menu,
+    # its rows, cells and icons keep their allocations in every state.
+    test "Check that hovering or pressing a tray item resizes neither the item nor the tray menu"
+    toggle EnableExtension 1
+    check_async "$(js tray_item_sizes_1)"
+    local scale normalize count index rest
+    for scale in 1 2; do
+        for normalize in false true; do
+            echo "Scale $scale, normalize $normalize"
+            check 'imports.gi.St.ThemeContext.get_for_stage(global.stage).scale_factor = '"$scale"';
+                ext._settings.set_boolean("tray-overflow-menu-normalize-icon-sizes", '"$normalize"');
+                return true;'
+            wait_until 'return global.traySizes.cells().every(cell => cell);'
+            wait_until "return $normalize === global.traySizes.normalized();"
+            check 'const tray = ext._trayOverflowController;
+                if (!tray._menu.isOpen)
+                    tray._toggleMenuFrom(tray._button);
+                return tray._menu.isOpen;'
+            wait_until 'return global.traySizes.cells().every(cell => cell.mapped && cell.width > 0);'
+            sleep 0.5  # settle
+            rest=$(shell_value 'global.traySizes.layout()')
+            count=$(shell_value 'global.traySizes.cells().length')
+            for ((index = 0; index < count; index++)); do
+                check "global.traySizes.hover($index); return true;"
+                wait_until "return global.traySizes.cells()[$index].hover;"
+                sleep 0.3  # frames
+                check "return global.traySizes.same('$rest');"
+                check 'global.traySizes.press(); return true;'
+                wait_until "return ext._trayOverflowController._pressedItem?.entry.cell === global.traySizes.cells()[$index];"
+                sleep 0.3  # frames
+                check "return global.traySizes.same('$rest');"
+                check 'global.traySizes.release(); return true;'
+                sleep 0.3  # frames
+                check "return !ext._trayOverflowController._menu.isOpen || global.traySizes.same('$rest');"
+                # The item with a menu opened it: Open is a state too.
+                check "const menu = global.traySizes.indicators[$index].menu;
+                    if (menu.isOpen)
+                        menu.close();
+                    return true;"
+                sleep 0.3  # settle
+            done
+            check 'global.traySizes.leave(); return true;'
+            wait_until 'return global.traySizes.cells().every(cell => !cell.hover);'
+            sleep 0.3  # frames
+            check "return !ext._trayOverflowController._menu.isOpen || global.traySizes.same('$rest');"
+            check 'ext._trayOverflowController._menu.close(); return true;'
+            sleep 0.3  # settle
+        done
+    done
+    check 'imports.gi.St.ThemeContext.get_for_stage(global.stage).scale_factor = 1;
+        return global.traySizes.cleanUp();'
+    toggle DisableExtension 2
+}

@@ -16,6 +16,7 @@ run_unit settings_disposal
 run_unit style_subscriptions bar_padding popup_dismissal
 run_unit tray_teardown
 run_unit tray_hit_areas
+run_unit tray_item_sizes
 run_unit clock_alignment
 run_unit window_scans
 run_unit volume_actions
