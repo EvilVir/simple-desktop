@@ -19,9 +19,11 @@ const highlightPlaces = id => [id, `${id}Hover`, `${id}Pressed`, `${id}FocusHove
 const SURFACE_EFFECT_PLACES = Object.freeze({
     // The bars and the popups, under their whole background. A bar a
     // window touches draws the effect of its Window touching state
-    // (panelBackgroundStyle.js:syncPanelSurfaceEffects).
+    // (panelBackgroundStyle.js:syncPanelSurfaceEffects). The window
+    // preview popup and the tooltips draw theirs on their box and label
+    // (popupSurfaceStyle.js:resolvePopupStyle).
     surfaces: Object.freeze(['taskbar', 'taskbarTouched', 'dock', 'dockTouched', 'gridAltTabPopup', 'startMenuPopup', 'spotlightPopup',
-        'folderPopupPopup', 'trayPopup', 'overflowPopup']),
+        'folderPopupPopup', 'trayPopup', 'overflowPopup', 'previewPopup', 'tooltipPopup']),
     // Taskbar application buttons, folders and the Start button, in each
     // state (taskbarIconStyles.js:iconStylePlace, startButtonController.js).
     appButtons: Object.freeze([...appStatePlaces('icon'), ...appStatePlaces('topPanelIcon'),

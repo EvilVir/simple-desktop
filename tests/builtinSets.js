@@ -28,6 +28,7 @@ import {
     BUILTIN_OFF_FIELDS,
     BUILTIN_ON_OPTIONS,
     BUILTIN_VALUES,
+    drawsSurfaceEffect,
     withBuiltinFields,
     withBuiltinOnOptions,
 } from '../src/shared/builtinSetUpgrade.js';
@@ -81,27 +82,42 @@ for (const [id, rawSet, normalized] of [
 }
 
 // 3. Dark Acrylic is the user's set with Acrylic without grain exactly where
-// it had a surface effect (own or inherited) and None elsewhere, but in a
-// state whose effect every built-in set switches off (BUILTIN_OFF_FIELDS:
-// Running application buttons, user decision 2026-12-23). Acrylic keeps its
-// blur strength and luminosity; Glass takes Acrylic's defaults. A state
-// keeps whether it has an effect of its own, but one that took it from a
-// state switched off holds it itself. Nothing else changed.
+// it had a surface effect (own or inherited) or a blur on a place that can
+// draw a surface effect (builtinSetUpgrade.js:withAcrylicSurfaces, user
+// decision 2026-12-24), and None elsewhere, but in a state whose effect
+// every built-in set switches off (BUILTIN_OFF_FIELDS: Running application
+// buttons, user decision 2026-12-23). Acrylic keeps its blur strength and
+// luminosity; Glass and a blur take Acrylic's defaults. A state keeps
+// whether it has an effect of its own, but one that took it from a state
+// switched off holds it itself, and one that held a blur holds the Acrylic
+// that replaced it. A place that can draw a surface effect draws no blur
+// (checked in 8.). Nothing else changed.
 const source = generated.sourceSet;
 const cleaned = cleanSourceSet(source);
 const switchedOff = (styleId, field) => BUILTIN_OFF_FIELDS[styleId]?.includes(field) ?? false;
+const blurred = styleId => drawsSurfaceEffect(styleId) && effectiveStyle(source.styles, styleId).blur.enabled;
+const ACRYLIC_DEFAULTS = Object.freeze({blurStrength: 60, luminosity: 60, grain: 0});
 let converted = 0;
+const fromBlur = [];
 for (const styleId of source.order) {
     const before = effectiveStyle(source.styles, styleId).highlightEffect;
     const after = effectiveStyle(dark.styles, styleId).highlightEffect;
-    if (!before || switchedOff(styleId, 'highlightEffect')) {
+    if (switchedOff(styleId, 'highlightEffect') || (!before && !blurred(styleId))) {
         assert(after === null, `Dark Acrylic ${styleId} has ${JSON.stringify(after)} where the user's set had None`);
+        continue;
+    }
+    if (!before) {
+        fromBlur.push(styleId);
+        assert(sameValue(after, {id: 'acrylic', options: ACRYLIC_DEFAULTS}),
+            `Dark Acrylic ${styleId} has ${JSON.stringify(after)} for the user's blur`);
+        assert(dark.styles[styleId].highlightEffect !== null && !dark.styles[styleId].inherit?.includes('highlightEffect'),
+            `Dark Acrylic ${styleId} does not hold the Acrylic that replaced its blur`);
         continue;
     }
     converted++;
     const options = before.id === 'acrylic'
         ? {blurStrength: before.options.blurStrength, luminosity: before.options.luminosity, grain: 0}
-        : {blurStrength: 60, luminosity: 60, grain: 0};
+        : ACRYLIC_DEFAULTS;
     assert(sameValue(after, {id: 'acrylic', options}),
         `Dark Acrylic ${styleId} has ${JSON.stringify(after)} for the user's ${JSON.stringify(before)}`);
     const own = source.styles[styleId].highlightEffect !== null ||
@@ -111,15 +127,28 @@ for (const styleId of source.order) {
 }
 assert(converted === 14, `Dark Acrylic converted ${converted} states, the user's set has 15 with an effect, ` +
     'one of them Running');
+// The bars and the popups of the window previews, Alt-Tab, the tray and the
+// tooltips blurred in the user's set, without an effect.
+const BLURRED_SURFACES = Object.freeze(['taskbar-bar-normal', 'dock-bar-normal', 'trayPopups-popups-normal',
+    'windowPopups-popups-normal', 'altTab-popups-normal', 'tooltips-tooltips-normal']);
+assert(sameValue([...fromBlur].sort(), [...BLURRED_SURFACES].sort()),
+    `Dark Acrylic replaced the blur of ${fromBlur} with Acrylic, expected ${BLURRED_SURFACES}`);
 // Besides, the built-in sets have "Normalize icon sizes" on for the
 // application buttons, the folder popup and the tray menu (user decision
 // 2026-12-23), and the fields of BUILTIN_INHERIT_FIELDS and BUILTIN_VALUES
 // (checked in 7.); the Original sets leave the options off.
 const turnedOn = normalizeSet(withBuiltinFields(withBuiltinOnOptions(cleaned)));
-const withoutEffects = set => Object.fromEntries(set.order.map(id => [id, {...set.styles[id], highlightEffect: null}]));
-assert(sameValue(withoutEffects(dark), withoutEffects(turnedOn)) && sameValue(dark.settings, cleaned.settings) &&
+const withoutSurfaceLooks = set => Object.fromEntries(set.order.map(id => {
+    const style = {...set.styles[id], highlightEffect: null};
+    if (drawsSurfaceEffect(id)) {
+        style.blur = fresh.blur;
+        style.inherit = style.inherit?.filter(field => field !== 'blur' && field !== 'highlightEffect');
+    }
+    return [id, style];
+}));
+assert(sameValue(withoutSurfaceLooks(dark), withoutSurfaceLooks(turnedOn)) && sameValue(dark.settings, cleaned.settings) &&
     sameValue(dark.elements, cleaned.elements),
-'Dark Acrylic differs from the user\'s set in more than its surface effects and the changes every built-in set has');
+'Dark Acrylic differs from the user\'s set in more than its surface effects, blurs and the changes every built-in set has');
 for (const [id, set] of Object.entries({dark, light})) {
     for (const [styleId, keys] of Object.entries(BUILTIN_ON_OPTIONS)) {
         for (const key of keys)
@@ -364,6 +393,24 @@ for (const [styleId, fields] of Object.entries(BUILTIN_INHERIT_FIELDS)) {
 for (const [styleId, values] of Object.entries(BUILTIN_VALUES)) {
     for (const [name, value] of Object.entries(values))
         assert(dark.styles[styleId][name] === value, `Dark Acrylic ${styleId} has ${name} ${dark.styles[styleId][name]}`);
+}
+
+// 8. Each place of both sets that can draw a surface effect draws Acrylic
+// instead of a blur, states without a style of their own included, so one
+// material draws and the editor shows it in the Surface effect row (user
+// report 2026-12-24: the tray popup of Light Acrylic said None and blurred).
+// The Window touching bars take the Acrylic of Normal; the folder popup had
+// it already.
+for (const [id, set] of Object.entries({dark, light})) {
+    for (const {id: styleId} of GROUP_STYLES.filter(entry => drawsSurfaceEffect(entry.id))) {
+        const style = effectiveStyle(set.styles, styleId);
+        assert(!style?.blur.enabled, `${id} ${styleId} blurs where it can draw a surface effect`);
+    }
+    for (const styleId of [...BLURRED_SURFACES, 'taskbar-bar-touched', 'dock-bar-touched', 'appPopups-popups-normal']) {
+        assert(effectiveStyle(set.styles, styleId)?.highlightEffect?.id === 'acrylic',
+            `${id} ${styleId} draws no Acrylic`);
+        assert(groupStyleFields(styleId).has('highlightEffect'), `The editor shows no Surface effect row for ${styleId}`);
+    }
 }
 
 globalThis.print('PASS builtinSets');

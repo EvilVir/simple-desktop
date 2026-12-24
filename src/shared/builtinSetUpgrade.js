@@ -8,7 +8,8 @@
 
 import {chosenHighlightEffect} from './highlightEffects/index.js';
 import {effectiveStyle} from './styleInheritance.js';
-import {parentStyleId} from './styleGroupData.js';
+import {groupStyle, parentStyleId} from './styleGroupData.js';
+import {SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
 import {readPreview} from './styleSetState.js';
 import {
     COLOR_SOURCE,
@@ -154,6 +155,41 @@ export function withAcrylicEffects(set) {
     return {...set, styles};
 }
 
+// Whether a place of the style draws a surface effect
+// (surfaceEffectPlaces.js).
+export function drawsSurfaceEffect(id) {
+    return groupStyle(id)?.places.some(placeId => SURFACE_EFFECT_KEYS[placeId]) ?? false;
+}
+
+// A set whose styles draw Acrylic where they drew a blur: each style of a
+// place that draws a surface effect and blurs what is behind switches the
+// blur off and takes Acrylic without grain, or keeps the effect it draws
+// (user decision 2026-12-24: the bars and popups of the built-in sets drew
+// the blur, and the editor showed no surface effect). Parents go first, so
+// a state that takes the blur from its parent follows it.
+export function withAcrylicSurfaces(set) {
+    const styles = {...set.styles};
+    const fresh = newStyle('');
+    const ids = Object.keys(styles).filter(drawsSurfaceEffect)
+        .sort((a, b) => stateDepth(a) - stateDepth(b));
+    for (const id of ids) {
+        const drawn = effectiveStyle(styles, id);
+        if (!drawn.blur.enabled)
+            continue;
+        const style = clone(styles[id]);
+        const held = ['blur'];
+        style.blur = clone(fresh.blur);
+        if (!drawn.highlightEffect) {
+            style.highlightEffect = acrylicEffect(chosenHighlightEffect(ACRYLIC));
+            held.push('highlightEffect');
+        }
+        if (Array.isArray(style.inherit))
+            style.inherit = style.inherit.filter(field => !held.includes(field));
+        styles[id] = style;
+    }
+    return {...set, styles};
+}
+
 // Options every built-in set made of a set of the user turns on, by style:
 // "Normalize icon sizes" of the application buttons, the folder popup and
 // the tray menu (user decision 2026-12-23).
@@ -221,9 +257,10 @@ export function withBuiltinFields(set) {
 }
 
 // The built-in set made of a set of the user, before Light Acrylic mirrors
-// it: the changes above, every surface effect Acrylic.
+// it: the changes above, every surface effect Acrylic, and Acrylic instead
+// of each blur a surface effect can replace.
 export function withBuiltinChanges(set) {
-    return withBuiltinFields(withBuiltinOnOptions(withAcrylicEffects(set)));
+    return withBuiltinFields(withBuiltinOnOptions(withAcrylicSurfaces(withAcrylicEffects(set))));
 }
 
 // Whether a changed removed set, converted to Acrylic, is the set that

@@ -2141,9 +2141,15 @@ export class WindowPreviewController {
                 const closeButtonSyncs = menu.previewCloseSyncs;
                 const syncCloseButton = view => {
                     // A button that was never laid out has no size yet. Its
-                    // first layout syncs it again.
-                    if (!closeButtonBin.has_allocation())
+                    // first layout syncs it again. One laid out again in the
+                    // same place (its icon loads after the first layout of
+                    // the first popup) does not, so a shown button tries
+                    // again after the layout of the next frame.
+                    if (!closeButtonBin.has_allocation()) {
+                        if (closeButtonBin.mapped)
+                            menu.previewQueueCloseSync();
                         return;
+                    }
 
                     const rect = rectIn(preview, closeLayer.get_parent());
                     closeButtonBin.visible = corner.left

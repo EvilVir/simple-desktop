@@ -35,9 +35,7 @@ function windowEditorContents(groupId) {
         part: part.id,
         title: part.title,
         state,
-        // The Alt-Tab popup draws a surface effect and the preview popup
-        // does not (the list of places below checks both).
-        look: [...groupStyleFields(id)].filter(field => !(part.id === 'popups' && field === 'highlightEffect')).sort(),
+        look: [...groupStyleFields(id)].sort(),
         options: partOptionPages(groupId, part.id).filter(page => page.state === state)
             .flatMap(page => page.groups.flatMap(group => group.options.flatMap(option => optionKeys(option)
                 .filter(key => !popupOnlyKeys.has(key))
@@ -80,8 +78,8 @@ for (const groupId of ['windowPopups', 'altTab']) {
 }
 
 // The Surface effect is a field of exactly these styles: the bars (also
-// while a window touches them) and the popups of Alt-Tab, the Start menu (and Spotlight), the folders and the
-// tray, and every state of the app buttons, the other buttons, the folder
+// while a window touches them) and the popups of Alt-Tab, the Start menu (and Spotlight), the folders, the
+// tray and the window previews, the tooltips, and every state of the app buttons, the other buttons, the folder
 // items, the window preview cards and the Alt-Tab cards but Open, whose
 // button draws the effect of Hover (Start) or Active (panel buttons).
 // Open has no shape rows either: the button keeps the shape of that state.
@@ -97,9 +95,11 @@ for (const groupId of ['windowPopups', 'altTab']) {
         ...states('appPopups-items', ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover',
             'attention']),
         'trayPopups-popups-normal', 'startMenu-popups-normal',
+        'windowPopups-popups-normal',
         ...states('windowPopups-cards', ['normal', 'hover', 'pressed', 'attention']),
         'altTab-popups-normal',
         ...states('altTab-cards', ['normal', 'hover', 'pressed', 'attention']),
+        'tooltips-tooltips-normal',
     ];
     if (JSON.stringify([...effectStyles].sort()) !== JSON.stringify([...expected].sort()))
         throw new Error(`The Surface effect is a field of ${JSON.stringify(effectStyles)}`);
@@ -445,6 +445,20 @@ await wait(100);
 await checkTouchedEffect('taskbar');
 navigation.pop();
 await wait(100);
+// The popups of Dark Acrylic show the Acrylic they draw in place of a blur
+// (user report 2026-12-24: the tray popup of Light Acrylic said None and
+// blurred; both sets come from builtinSetUpgrade.js:withAcrylicSurfaces).
+for (const title of ['Overflow and tray popups', 'Window previews', 'Alt-Tab', 'Tooltips']) {
+    activate(title);
+    await wait(100);
+    const row = find(navigation.visible_page, widget => widget._surfaceEffect);
+    const shown = row?._surfaceEffect.choices[row._surfaceEffect.dropDown.selected]?.[0];
+    const blur = find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow && widget.title === 'Blur');
+    if (shown !== 'acrylic' || !blur || blur.enable_expansion)
+        throw new Error(`The ${title} popup of Dark Acrylic shows the surface effect ${shown} and blur ${blur?.enable_expansion}`);
+    navigation.pop();
+    await wait(100);
+}
 
 // A spacing row saves both axes and updates the routed settings.
 activate('Folder popups');

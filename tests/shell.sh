@@ -72,6 +72,7 @@ UNITS=(
     "4 tooltip_and_start_menu_styles"
     "3 popup_styler_policies"
     "22 background_off_surfaces"
+    "69 acrylic_set_surfaces"
     "131 window_preview_styles surface_effects alt_tab_close"
     "5 app_grid_empty_click"
     "9 app_grid_scroll"

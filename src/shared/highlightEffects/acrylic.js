@@ -85,10 +85,14 @@ export default Object.freeze({
     material: MATERIAL,
 
     // In framebuffer pixels: the backdrop is copied as far past the shape
-    // as the blur reaches.
+    // as the blur reaches. The blur reads it from a copy a power of two
+    // smaller, at most a third of the blur (highlightEffectPaint.js:
+    // DOWNSAMPLE_BODY): 32 samples of single pixels spread over a wide blur
+    // drew sharp detail behind it as dots and rings.
     metrics({options}) {
         const blur = MAX_BLUR * options.blurStrength / 100;
-        return {blur, margin: Math.ceil(blur + 2)};
+        const downsample = blur >= 24 ? 8 : blur >= 12 ? 4 : blur >= 6 ? 2 : 1;
+        return {blur, margin: Math.ceil(blur + 2), downsample};
     },
 
     // In layer pixels: scale is framebuffer pixels per layer pixel.
