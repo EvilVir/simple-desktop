@@ -24,6 +24,7 @@ UNITS=(
     "8 style_subscriptions bar_padding popup_dismissal"
     "1 tray_teardown"
     "2 tray_hit_areas"
+    "31 tray_item_sizes"
     "3 clock_alignment"
     "2 window_scans"
     "1 volume_actions"

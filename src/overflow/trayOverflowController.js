@@ -32,7 +32,7 @@ import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.j
 import {textShadowCss} from '../shared/styleEffects.js';
 import {POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
-import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from '../startMenu/menuItemStyle.js';
+import {itemLabels, itemSurfaceCss, pointerState, realBorderWidth, setItemStyle} from '../startMenu/menuItemStyle.js';
 import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
 import {TrayIconSizer} from './trayIconSizer.js';
 
@@ -738,7 +738,11 @@ export class TrayOverflowController {
         const pointer = cell.hover && !pressed ? 'Hover' : pointerState(indicator, pressed);
         const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
         const surface = elementSurface(this._settings, place);
-        setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) + itemSurfaceCss(cell, surface, {realBorder: true}) +
+        // Every state keeps the border width of the item at rest, so the
+        // menu does not change size under the pointer.
+        const frameBorder = realBorderWidth(elementSurface(this._settings, 'trayItemRest'));
+        setItemStyle(cell, stateFadeCss(this._settings, TRAY_ITEM_PLACES) +
+            itemSurfaceCss(cell, surface, {realBorder: true, frameBorder}) +
             placeRadiusCss(this._settings, place) + placePaddingCss(this._settings, place));
         const effects = elementEffects(this._settings, place);
         syncStyleEffects(cell, effects);
