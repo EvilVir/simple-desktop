@@ -81,6 +81,29 @@ window_preview_styles() {
     test "Check the Alt-Tab icon, paddings and title states"
     check "$(js window_preview_styles_10)"
     sleep 1  # settle
+    # The pointer stays where the units before this one left it, which in
+    # a shard can be the middle of the screen, where the first card opens:
+    # the card then starts hovered. It goes above the list, so the card
+    # starts Normal.
+    check_async 'const {Clutter, GLib} = imports.gi;
+        const list = globalThis.altTabParts.popup._switcherList;
+        const [x, y] = list.get_transformed_position();
+        const monitor = Main.layoutManager.primaryMonitor;
+        const target = [Math.round(x + list.width / 2),
+            Math.round(y - 40 >= monitor.y + 80 ? y - 40 : y + list.height + 40)];
+        const pointer = global.stage.context.get_backend().get_default_seat()
+            .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        // The first motions of a new virtual pointer reach no actor.
+        for (let i = 0; i < 2; i++) {
+            pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...target);
+            await new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 60, () => {
+                resolve();
+                return GLib.SOURCE_REMOVE;
+            }));
+        }
+        const [px, py] = global.get_pointer();
+        const hover = list.cards[0].hover;
+        return (px === target[0] && py === target[1] && !hover) || JSON.stringify({target, pointer: [px, py], hover});'
     check 'globalThis.altTabParts.popup._switcherList.highlight(0);
         return true;'
     sleep 0.3  # settle

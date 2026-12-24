@@ -1937,3 +1937,122 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     if (card.textHalign !== 'left')
         throw new Error(`A stored copy of Dark Acrylic of before aligns the hovered title ${card.textHalign}`);
 }
+
+// A built-in set stores only what the user changed (styles.js:
+// builtinSetChanges), laid over the set as it ships now when read. A full
+// copy stored before keeps only the values no version of the set shipped
+// (builtinSetHistory.json): the user's library of 2026-12-24 held Light
+// Acrylic with 24 values of older versions and one own change (the taskbar
+// Acrylic with grain 30), and Original Light with 90 older values and a
+// Start menu footer style it never shipped.
+{
+    const {StyleSetCapture} = await import('../src/shared/styleSetState.js');
+    const {ORIGINAL_SETS} = await import('../src/shared/builtinOriginalSets.js');
+    const {
+        applySet, builtinSetRef, duplicateSet, exportSet, isBuiltinSetChanged, librarySet, parseLibrary,
+        putSet, restoreSet, serializeLibrary,
+    } = await import('../src/shared/styles.js');
+    const dump = new GLib.KeyFile();
+    dump.load_from_file(`${GLib.get_current_dir()}/tests/fixtures/user-library-2026-12-24.ini`, GLib.KeyFileFlags.NONE);
+    const dumped = key => GLib.Variant.parse(null, dump.get_value('/', key), null, null);
+    main.set_string('style-library', dumped('style-library').deepUnpack());
+    main.set_value('style-assignments', dumped('style-assignments'));
+    createRoutedSettings(main, legacy).destroy();
+    const stored = () => JSON.parse(main.get_string('style-library')).builtinSets;
+    const expectStored = (id, expected, what) => {
+        if (JSON.stringify(stored()[id]) !== JSON.stringify(expected))
+            throw new Error(`${what}: ${JSON.stringify(stored()[id])}`);
+    };
+    const changes = styles => ({changes: 1, partsRevision: SET_PARTS_REVISION, styles});
+    const acrylic = {own: {highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}}}};
+    expectStored('lightAcrylic', changes({'taskbar-bar-normal': acrylic}),
+        'The stored Light Acrylic of the user kept more than the taskbar Acrylic');
+    const footer = stored().originalLight?.styles?.['startMenu-footer-normal']?.own ?? {};
+    if (JSON.stringify(Object.keys(stored().originalLight.styles)) !== '["startMenu-footer-normal"]' ||
+        JSON.stringify(Object.keys(footer)) !== '["background","text"]' || footer.background.color !== 'rgb(154,153,150)')
+        throw new Error(`The stored Original Light of the user: ${JSON.stringify(stored().originalLight)}`);
+    const library = () => parseLibrary(main.get_string('style-library'));
+    const light = builtinSetRef('lightAcrylic');
+    if (!isBuiltinSetChanged(library(), light) || !isBuiltinSetChanged(library(), builtinSetRef('originalLight')) ||
+        isBuiltinSetChanged(library(), builtinSetRef('darkAcrylic')))
+        throw new Error('The sets the user changed do not read as changed');
+
+    // A later change of the shipped set reaches the fields the user never
+    // touched, of a stored copy of before too, even in the style the user
+    // changed.
+    const shippedBar = BUILTIN_SETS.lightAcrylic.styles['taskbar-bar-normal'];
+    const shippedCards = BUILTIN_SETS.lightAcrylic.styles['altTab-cards-normal'];
+    BUILTIN_SETS.lightAcrylic.styles['taskbar-bar-normal'] = {...shippedBar, radius: 21};
+    BUILTIN_SETS.lightAcrylic.styles['altTab-cards-normal'] = {...shippedCards, textHalign: 'right'};
+    try {
+        const bar = librarySet(library(), light).styles['taskbar-bar-normal'];
+        const cards = librarySet(library(), light).styles['altTab-cards-normal'];
+        if (bar.radius !== 21 || bar.highlightEffect?.options.grain !== 30 || cards.textHalign !== 'right')
+            throw new Error(`A shipped change did not reach the changed Light Acrylic: ${JSON.stringify([bar, cards.textHalign])}`);
+        const copy = JSON.parse(JSON.stringify(librarySet(parseLibrary(''), light)));
+        copy.styles['altTab-cards-normal'].textHalign = 'center';
+        copy.styles['taskbar-bar-normal'].radius = 7;
+        const oldCopy = parseLibrary(JSON.stringify({version: 2, sets: {}, builtinSets: {lightAcrylic: copy}}));
+        const read = librarySet(oldCopy, light).styles;
+        if (read['altTab-cards-normal'].textHalign !== 'right' || read['taskbar-bar-normal'].radius !== 7)
+            throw new Error('A stored copy of before kept an older shipped value or lost the own one');
+    } finally {
+        BUILTIN_SETS.lightAcrylic.styles['taskbar-bar-normal'] = shippedBar;
+        BUILTIN_SETS.lightAcrylic.styles['altTab-cards-normal'] = shippedCards;
+    }
+
+    // A field the user turns inherited or own is a change, a removed style
+    // and a removed or changed setting too; changed back, nothing is stored.
+    const edited = JSON.parse(JSON.stringify(librarySet(parseLibrary(''), builtinSetRef('darkAcrylic'))));
+    const hover = edited.styles['appButtons-buttons-hover'];
+    const inheritedField = INHERIT_FIELDS.find(field => hover.inherit?.includes(field));
+    const ownField = INHERIT_FIELDS.find(field => !hover.inherit?.includes(field));
+    hover.inherit = [...hover.inherit.filter(field => field !== inheritedField), ownField];
+    delete edited.styles['tooltips-tooltips-normal'];
+    const [settingKey] = Object.keys(edited.settings);
+    delete edited.settings[settingKey];
+    edited.settings['panel-group-spacing-test'] = "'x'";
+    const dark = builtinSetRef('darkAcrylic');
+    const withEdits = putSet(parseLibrary(''), dark, edited);
+    const darkChanges = JSON.parse(serializeLibrary(withEdits)).builtinSets.darkAcrylic;
+    if (JSON.stringify(darkChanges.styles['appButtons-buttons-hover'].inherit) !== JSON.stringify([ownField]) ||
+        !(inheritedField in darkChanges.styles['appButtons-buttons-hover'].own) ||
+        darkChanges.styles['tooltips-tooltips-normal'] !== null ||
+        JSON.stringify(darkChanges.dropSettings) !== JSON.stringify([settingKey]) ||
+        Object.keys(darkChanges.styles).length !== 2)
+        throw new Error(`Dark Acrylic stored its changes as ${JSON.stringify(darkChanges)}`);
+    const reread = librarySet(parseLibrary(serializeLibrary(withEdits)), dark);
+    if (!sameJson(reread.styles, normalizeSet(edited).styles) || settingKey in reread.settings)
+        throw new Error('The stored changes of Dark Acrylic read back differently');
+    const back = putSet(withEdits, dark, librarySet(parseLibrary(''), dark));
+    if ('darkAcrylic' in JSON.parse(serializeLibrary(back)).builtinSets)
+        throw new Error('Dark Acrylic changed back still stores changes');
+
+    // A duplicate and an export of a changed built-in set are complete.
+    const exported = exportSet(librarySet(library(), light));
+    if (!exported.styles['tooltips-tooltips-normal'] || exported.styles['taskbar-bar-normal'].highlightEffect?.options.grain !== 30)
+        throw new Error('The export of a changed built-in set is not the whole set');
+    const twin = duplicateSet(library(), light, 'Twin');
+    if (!sameJson(librarySet(twin.library, twin.ref).styles, librarySet(library(), light).styles))
+        throw new Error('The duplicate of a changed built-in set is not the whole set');
+
+    // Applying the set as it ships and capturing the desktop into it keeps
+    // it unchanged: nothing is stored.
+    main.set_string('style-library', serializeLibrary(restoreSet(library(), builtinSetRef('originalLight'))));
+    for (const id of ['darkAcrylic', 'lightAcrylic', ...Object.keys(ORIGINAL_SETS)]) {
+        const ref = builtinSetRef(id);
+        main.set_string('style-library', serializeLibrary(restoreSet(library(), ref)));
+        applySet(main, ref, librarySet(library(), ref));
+        const capture = new StyleSetCapture(main);
+        capture.capture();
+        capture.destroy();
+        if (id in stored())
+            throw new Error(`Applying ${id} as shipped stored changes: ${JSON.stringify(stored()[id])}`);
+    }
+    main.reset('style-library');
+    main.reset('style-assignments');
+}
+
+function sameJson(a, b) {
+    return JSON.stringify(a) === JSON.stringify(b);
+}

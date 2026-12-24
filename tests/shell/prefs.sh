@@ -37,6 +37,10 @@ preferences() {
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/normalizePrefs.js
 
+    test "Check that Apply gives a built-in set as it ships, with no restore button"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/builtinApply.js
+
     test "Check that closed style pages are freed"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/stylePagesFreed.js

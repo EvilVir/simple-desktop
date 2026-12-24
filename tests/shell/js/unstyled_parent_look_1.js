@@ -15,6 +15,24 @@ async () => {
         resolve();
         return GLib.SOURCE_REMOVE;
     }));
+    // A loaded session delivers the pointer events of the test and paints
+    // late: a case waits until its element is in the state it reads, and
+    // every read waits for a painted frame, which runs the laters that
+    // restyle on a state change.
+    const until = async (ready, what, report) => {
+        for (let waited = 0; !ready(); waited += 50) {
+            if (waited >= 5000)
+                throw new Error(`${what}: ${JSON.stringify(report())}`);
+            await sleep(50);
+        }
+    };
+    const painted = () => new Promise(resolve => {
+        const id = global.stage.connect("after-paint", () => {
+            global.stage.disconnect(id);
+            resolve();
+        });
+        global.stage.queue_redraw();
+    });
     const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
     const load = path => import(extension.dir.get_child(path).get_uri());
     const [styles, setState, paint] = await Promise.all(["src/shared/styles.js", "src/shared/styleSetState.js",
@@ -363,9 +381,17 @@ async () => {
         "window preview pressed": {state: "windowPopups-cards-pressed", enter: async () => {
             const menu = await openPreview();
             const card = find(menu.box, "simple-taskbar-preview-item");
-            hover(card.get_first_child());
-            await sleep(150);
+            const previewButton = card.get_first_child();
+            const report = () => ({open: menu.isOpen, mapped: card.mapped, hover: card.hover,
+                pressed: previewButton.pressed});
+            // An open menu lays out its cards in a later frame.
+            await until(() => card.mapped && previewButton.has_allocation(), "The window preview was not laid out",
+                report);
+            await painted();
+            hover(previewButton);
+            await until(() => card.hover, "The window preview was not hovered", report);
             button(Clutter.ButtonState.PRESSED);
+            await until(() => card.mapped && previewButton.pressed, "The window preview was not pressed", report);
             return [[card], 2];
         }, leave: async () => {
             const menu = previewMenu();
@@ -401,6 +427,7 @@ async () => {
         await use(raw);
         const [roots, depth] = await enter();
         await sleep(300);
+        await painted();
         const drawn = snapshot(roots, depth);
         await leave?.();
         // Closing the Start menu can leave the overview it shows over.

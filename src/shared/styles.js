@@ -6,6 +6,7 @@ import GLib from 'gi://GLib';
 
 import {BUILTIN_SETS as GENERATED_SETS} from './builtinStyleSets.js';
 import {ORIGINAL_SETS} from './builtinOriginalSets.js';
+import {shippedBefore} from './builtinSetHistory.js';
 import {newSettings, releaseSettings} from './settingsRegistry.js';
 import {appliedInParts} from './settingsUtils.js';
 import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
@@ -984,16 +985,54 @@ export function parseLibrary(text, options = {}) {
     for (const [id, value] of Object.entries(object(raw.sets)))
         library.sets[id] = normalizeSet(value, options);
     for (const [id, value] of Object.entries(object(raw.builtinSets))) {
-        if (id in BUILTIN_SETS) {
-            library.builtinSets[id] = normalizeSet({theme: BUILTIN_SETS[id].theme, ...value,
-                name: BUILTIN_SETS[id].name}, options);
-        }
+        const set = id in BUILTIN_SETS ? builtinSet(id, value, options) : null;
+        if (set)
+            library.builtinSets[id] = set;
     }
     return library;
 }
 
+// The changes of the user to a built-in set laid over the set as it ships
+// now, or null when nothing differs. The set keeps the shipped name and
+// theme. With groups false (styleGroups.js:migrateStyleGroups) a full copy
+// reads as it was stored.
+function builtinSet(id, value, options) {
+    const named = set => ({...set, name: BUILTIN_SETS[id].name, theme: BUILTIN_SETS[id].theme});
+    if (options.groups === false && !isBuiltinChanges(value))
+        return normalizeSet(named({theme: BUILTIN_SETS[id].theme, ...value}), options);
+    const changes = isBuiltinChanges(value) ? value : ownCopyChanges(id, value);
+    if (!changes)
+        return null;
+    const set = normalizeSet(named(layBuiltinChanges(id, changes)));
+    if (sameValue(set, originalBuiltinSet(id)))
+        return null;
+    return options.groups === false ? {...set, partsRevision: changes.partsRevision} : set;
+}
+
+// The own changes of a stored full copy, the last few remembered: reading
+// the library is frequent, and a copy stays until the library is written.
+const copyChanges = new Map();
+
+function ownCopyChanges(id, value) {
+    const key = `${id}\u0000${JSON.stringify(value)}`;
+    if (!copyChanges.has(key)) {
+        if (copyChanges.size >= 8)
+            copyChanges.delete(copyChanges.keys().next().value);
+        copyChanges.set(key, ownChanges(id, normalizeSet({...object(value), name: BUILTIN_SETS[id].name})));
+    }
+    return copyChanges.get(key);
+}
+
+// The library as stored: the user's sets, and of each built-in set only
+// what the user changed.
 export function serializeLibrary(library) {
-    return JSON.stringify({version: STYLE_SET_FORMAT_VERSION, ...library});
+    const builtinSets = {};
+    for (const [id, set] of Object.entries(library.builtinSets ?? {})) {
+        const changes = id in BUILTIN_SETS && set ? builtinSetChanges(id, normalizeSet(set)) : null;
+        if (changes)
+            builtinSets[id] = changes;
+    }
+    return JSON.stringify({version: STYLE_SET_FORMAT_VERSION, ...library, builtinSets});
 }
 
 function cloneLibrary(library) {
@@ -1019,6 +1058,273 @@ export function sameValue(a, b) {
 function originalBuiltinSet(id) {
     const set = BUILTIN_SETS[id];
     return set ? normalizeSet(set) : null;
+}
+
+// The changes of the user to a built-in set. The library stores only what
+// differs from the set as it ships (builtinSetChanges), and reading lays
+// that over the set as this version ships it (layBuiltinChanges), so what
+// the user never touched follows the shipped set. A style is compared by
+// unit: its name, each field of INHERIT_FIELDS and each option key, each
+// own, inherited or (an option) absent. Stored:
+//   {changes: 1, partsRevision, styles: {<id>: {own: {<unit>: value},
+//    inherit: [units], drop: [option keys]} or null for a style the user
+//    removed}, settings: {<key>: printed value}, dropSettings: [keys]}
+// A full copy stored before is read as the changes it holds that no
+// version ever shipped (builtinSetHistory.js).
+const CHANGES_FORMAT = 1;
+const INHERITED = Object.freeze({inherit: true});
+const ABSENT = Object.freeze({absent: true});
+
+function unitNames(...styles) {
+    const keys = new Set();
+    for (const style of styles) {
+        for (const key of [...Object.keys(style.options), ...style.inherit ?? []]) {
+            if (!INHERIT_FIELDS.includes(key))
+                keys.add(key);
+        }
+    }
+    return ['name', ...INHERIT_FIELDS, ...[...keys].sort()];
+}
+
+// A unit of a normalized style: {value}, INHERITED or, for an option the
+// style does not hold, ABSENT.
+export function styleUnit(style, unit) {
+    if (style.inherit?.includes(unit))
+        return INHERITED;
+    if (unit === 'name')
+        return {value: style.name};
+    if (INHERIT_FIELDS.includes(unit))
+        return {value: inheritableValue(style, unit)};
+    return unit in style.options ? {value: style.options[unit]} : ABSENT;
+}
+
+// The style a state has where a set holds none.
+function emptyStyle(styleId) {
+    return normalizeStyle(newStateStyle(styleId));
+}
+
+function styleChanges(style, base) {
+    const changes = {own: {}, inherit: [], drop: []};
+    for (const unit of unitNames(style, base)) {
+        const mine = styleUnit(style, unit);
+        if (sameValue(mine, styleUnit(base, unit)))
+            continue;
+        if (mine === INHERITED)
+            changes.inherit.push(unit);
+        else if (mine === ABSENT)
+            changes.drop.push(unit);
+        else
+            changes.own[unit] = mine.value;
+    }
+    return Object.fromEntries(Object.entries(changes)
+        .filter(([, value]) => Array.isArray(value) ? value.length : Object.keys(value).length));
+}
+
+function withStyleChanges(base, changes) {
+    const style = JSON.parse(JSON.stringify(base));
+    const inherit = new Set(style.inherit ?? []);
+    for (const [unit, value] of Object.entries(object(changes.own))) {
+        inherit.delete(unit);
+        if (unit === 'name')
+            style.name = value;
+        else if (unit === 'textAlign')
+            Object.assign(style, {textHalign: object(value).textHalign, textValign: object(value).textValign});
+        else if (INHERIT_FIELDS.includes(unit) || isOptionKey(unit))
+            setInheritableValue(style, unit, value);
+    }
+    for (const unit of Array.isArray(changes.inherit) ? changes.inherit : [])
+        inherit.add(unit);
+    for (const key of Array.isArray(changes.drop) ? changes.drop : []) {
+        inherit.delete(key);
+        delete style.options[key];
+    }
+    style.inherit = [...inherit];
+    return normalizeStyle(style);
+}
+
+// What a normalized set changes in the built-in set id, or null when it
+// is the set as it ships.
+export function builtinSetChanges(id, set) {
+    const original = originalBuiltinSet(id);
+    const styles = {};
+    for (const styleId of new Set([...Object.keys(original.styles), ...Object.keys(set.styles)])) {
+        if (!set.styles[styleId]) {
+            styles[styleId] = null;
+            continue;
+        }
+        const changes = styleChanges(normalizeStyle(set.styles[styleId]),
+            original.styles[styleId] ? normalizeStyle(original.styles[styleId]) : emptyStyle(styleId));
+        if (Object.keys(changes).length)
+            styles[styleId] = changes;
+    }
+    const settings = Object.fromEntries(Object.entries(set.settings)
+        .filter(([key, value]) => original.settings[key] !== value));
+    const dropSettings = Object.keys(original.settings).filter(key => !(key in set.settings));
+    if (!Object.keys(styles).length && !Object.keys(settings).length && !dropSettings.length)
+        return null;
+    return {
+        changes: CHANGES_FORMAT,
+        partsRevision: SET_PARTS_REVISION,
+        ...Object.keys(styles).length ? {styles} : {},
+        ...Object.keys(settings).length ? {settings} : {},
+        ...dropSettings.length ? {dropSettings} : {},
+    };
+}
+
+function isBuiltinChanges(value) {
+    return value?.changes === CHANGES_FORMAT;
+}
+
+// Moves the changes of a style id to another, unless that one has some.
+function moveChanges(styles, from, to) {
+    if (!(to in styles))
+        styles[to] = styles[from];
+    delete styles[from];
+}
+
+// Gives the changes of an option unit to the style that holds the option,
+// unless that style changes the option itself.
+function relocateChanges(styles) {
+    for (const [id, changes] of Object.entries(styles)) {
+        if (!changes)
+            continue;
+        const units = [...Object.keys(object(changes.own)), ...changes.inherit ?? [], ...changes.drop ?? []];
+        for (const key of units.filter(unit => isOptionKey(unit) && optionStyleId(unit) !== id)) {
+            const owner = optionStyleId(key);
+            const target = styles[owner] ?? {};
+            const taken = [...Object.keys(object(target.own)), ...target.inherit ?? [], ...target.drop ?? []];
+            if (owner && styles[owner] !== null && !taken.includes(key)) {
+                if (key in object(changes.own))
+                    target.own = {...target.own, [key]: changes.own[key]};
+                else if (changes.inherit?.includes(key))
+                    target.inherit = [...target.inherit ?? [], key];
+                else
+                    target.drop = [...target.drop ?? [], key];
+                styles[owner] = target;
+            }
+            if (changes.own)
+                delete changes.own[key];
+            changes.inherit = changes.inherit?.filter(unit => unit !== key);
+            changes.drop = changes.drop?.filter(unit => unit !== key);
+        }
+    }
+}
+
+// The stored changes brought to the parts of this version, as normalizeSet
+// brings a set: parts renamed or split off since (the copy of a split part
+// takes the changes of the part it came from), retired styles and options
+// that moved to another style.
+function upgradeChanges(raw) {
+    const styles = JSON.parse(JSON.stringify(object(raw.styles)));
+    const revision = Number.isInteger(raw.partsRevision) ? raw.partsRevision : 0;
+    for (const [from, to] of RENAMED_PARTS) {
+        for (const id of Object.keys(styles).filter(styleId => styleId.startsWith(`${from}-`)))
+            moveChanges(styles, id, `${to}${id.slice(from.length)}`);
+    }
+    if (OLD_ATTENTION_STYLE in styles)
+        moveChanges(styles, OLD_ATTENTION_STYLE, ATTENTION_STYLE);
+    for (const {from, to, keys = {}} of SPLIT_PARTS.filter(split => split.revision > revision)) {
+        for (const id of Object.keys(styles).filter(styleId => styleId.startsWith(`${from}-`))) {
+            const target = `${to}${id.slice(from.length)}`;
+            if (target in styles)
+                continue;
+            const copy = JSON.parse(JSON.stringify(styles[id]));
+            for (const [key, moved] of Object.entries(keys)) {
+                if (copy && key in object(copy.own) && !(moved in copy.own))
+                    copy.own[moved] = copy.own[key];
+            }
+            styles[target] = copy;
+        }
+    }
+    for (const id of RETIRED_STYLE_IDS.filter(retired => styles[retired])) {
+        const {own = {}} = styles[id];
+        styles[id] = {own: Object.fromEntries(Object.entries(own).filter(([key]) => isOptionKey(key)))};
+    }
+    relocateChanges(styles);
+    for (const id of RETIRED_STYLE_IDS)
+        delete styles[id];
+    return {...raw, styles};
+}
+
+// The built-in set id with the stored changes laid over it, as a raw set.
+function layBuiltinChanges(id, raw) {
+    const original = originalBuiltinSet(id);
+    const styles = {...original.styles};
+    for (const [styleId, changes] of Object.entries(upgradeChanges(raw).styles)) {
+        if (!/^[\w-]+$/.test(styleId))
+            continue;
+        if (changes === null)
+            delete styles[styleId];
+        else
+            styles[styleId] = withStyleChanges(styles[styleId] ?? emptyStyle(styleId), object(changes));
+    }
+    const settings = {...original.settings};
+    for (const [key, value] of Object.entries(object(raw.settings))) {
+        if (typeof value === 'string')
+            settings[key] = value;
+    }
+    for (const key of Array.isArray(raw.dropSettings) ? raw.dropSettings : [])
+        delete settings[key];
+    return {...original, styles, settings};
+}
+
+// The changes a full copy of a built-in set holds that no version of the
+// set shipped (builtinSetHistory.js). A copy stored before the library
+// kept only the changes kept the values of the version it was made of,
+// which would otherwise count as changes and hide every later change of
+// the shipped set.
+function ownChanges(id, set) {
+    const changes = builtinSetChanges(id, set);
+    if (!changes)
+        return null;
+    const styles = {};
+    for (const [styleId, styleChange] of Object.entries(changes.styles ?? {})) {
+        const absentBefore = shippedBefore(id, `style/${styleId}`, ABSENT);
+        if (styleChange === null) {
+            if (!absentBefore)
+                styles[styleId] = null;
+            continue;
+        }
+        const style = normalizeStyle(set.styles[styleId]);
+        const empty = emptyStyle(styleId);
+        const shipped = unit => shippedBefore(id, `style/${styleId}/${unit}`, styleUnit(style, unit)) ||
+            (absentBefore && sameValue(styleUnit(style, unit), styleUnit(empty, unit)));
+        const kept = {
+            own: Object.fromEntries(Object.entries(styleChange.own ?? {}).filter(([unit]) => !shipped(unit))),
+            inherit: (styleChange.inherit ?? []).filter(unit => !shipped(unit)),
+            drop: (styleChange.drop ?? []).filter(unit => !shipped(unit)),
+        };
+        if (Object.keys(kept.own).length || kept.inherit.length || kept.drop.length)
+            styles[styleId] = kept;
+    }
+    const settingShipped = key => shippedBefore(id, `setting/${key}`,
+        key in set.settings ? {value: set.settings[key]} : ABSENT);
+    return {
+        ...changes,
+        styles,
+        settings: Object.fromEntries(Object.entries(changes.settings ?? {}).filter(([key]) => !settingShipped(key))),
+        dropSettings: (changes.dropSettings ?? []).filter(key => !settingShipped(key)),
+    };
+}
+
+// Whether the stored library holds a full copy of a built-in set
+// (migrateBuiltinCopies stores its changes instead, once).
+function storesBuiltinCopies(text) {
+    try {
+        const raw = JSON.parse(text || '{}');
+        return Object.entries(object(raw?.builtinSets))
+            .some(([id, value]) => id in BUILTIN_SETS && !isBuiltinChanges(value));
+    } catch {
+        return false;
+    }
+}
+
+// Stores only the user's changes of the built-in sets stored as full
+// copies.
+export function migrateBuiltinCopies(settings) {
+    const text = settings.get_string(STYLE_LIBRARY_KEY);
+    if (storesBuiltinCopies(text))
+        settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(parseLibrary(text)));
 }
 
 // A set as it is now, with the user's changes to a built-in one.

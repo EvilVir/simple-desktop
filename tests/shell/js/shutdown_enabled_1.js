@@ -29,10 +29,20 @@ async ext => {
     for (let i = 0; i < 4; i++)
         pointer.notify_absolute_motion(GLib.get_monotonic_time(), x + width / 2 + i, y + height / 2);
     const tooltip = () => ext._core.windowPreviews._tooltipController._appTooltip;
-    for (let wait = 0; wait < 40 && !tooltip()?.visible; wait++)
+    // Dark Acrylic magnifies a hovered icon in a clone over it. The clone
+    // shows up under the resting pointer after the icon took the hover, so
+    // the icon gets a leave and an enter, and that enter, on an icon without
+    // windows, closes the open preview of another app as a hover would.
+    // On a loaded session the clone came after the preview below had
+    // opened, so the scene is built once the clone holds the hover.
+    const clones = ext._core.taskbarController._iconHoverAnimationController._cloneController;
+    const settled = () => tooltip()?.visible && clones._hoveredCloneItem === item;
+    for (let wait = 0; wait < 100 && !settled(); wait++)
         await sleep(50);
     if (!tooltip()?.visible)
         return "no tooltip";
+    if (clones._hoveredCloneItem !== item)
+        return "the Magnify clone of the hovered button did not take the hover";
     // A window preview with its anchor, open beside the tooltip.
     ext._settings.set_boolean("window-preview-offset-enabled", true);
     ext._core.windowPreviews.show(editor);

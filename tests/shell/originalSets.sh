@@ -52,7 +52,18 @@ original_look() {
 original_sets() {
     test "Check that Original Dark and Original Light draw the panel like a fresh install"
     toggle EnableExtension 1
-    # A window, so an application button is focused.
+    # The shots are of the desktop, with a window, so an application button
+    # is focused. Shell starts in the Overview, where a new window takes no
+    # focus, and a new virtual pointer can set off the hot corner, which
+    # brings the Overview back (with the Start button checked); in the
+    # single session the units before this one had left the pointer and the
+    # desktop so, in a shard or under FILTER it may run first.
+    check 'const desktop = new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+        global.testOriginalHotCorners = desktop.get_boolean("enable-hot-corners");
+        desktop.set_boolean("enable-hot-corners", false);
+        Main.overview.hide();
+        return true;'
+    wait_until 'return !Main.overview.visible && !Main.overview.animationInProgress;'
     gnome-text-editor --new-window >/dev/null 2>&1 &
     editor=$!
     wait_for_drawn_window
@@ -121,7 +132,11 @@ original_sets() {
     original_look dark originalDark prefer-dark
     original_look light originalLight prefer-light
     gsettings reset org.gnome.desktop.interface color-scheme
-    check 'global.testOriginal.restore(); delete global.testOriginal; return true;'
+    check 'global.testOriginal.restore(); delete global.testOriginal;
+        new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+            .set_boolean("enable-hot-corners", global.testOriginalHotCorners);
+        delete global.testOriginalHotCorners;
+        return true;'
     kill "$editor"
     wait "$editor" 2>/dev/null || :
     sleep 0.5  # settle
