@@ -12,6 +12,14 @@ export function unstyledFields(style) {
     return style?.[UNSTYLED] ?? NO_FIELDS;
 }
 
+// Marks a style that switches nothing on and inherits from no state that
+// does: it leaves its state untouched (styleInheritance.js:effectiveStyle).
+export const UNTOUCHED = Symbol('untouched');
+
+export function isUntouchedStyle(style) {
+    return Boolean(style?.[UNTOUCHED]);
+}
+
 // The style groups of a set: what the style editor shows. A group is a kind
 // of object on the desktop; a part is one kind of thing inside it; a state
 // is how that part looks at rest, under the pointer and so on. Each state

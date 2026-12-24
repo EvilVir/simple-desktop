@@ -18,6 +18,7 @@ import {
 import {
     PANEL_TRANSPARENCY_KEYS,
     SETTING_OVERRIDE_LOCKS,
+    INDICATOR_THEME_COLOR,
     STYLE_PLACES,
     accentColor,
     drawnPlaceStyle,
@@ -200,9 +201,19 @@ export class StyleKeyBackend {
                     overrides.set(target, this._settings.get_default_value(target).deepUnpack());
             }
         }
+        // While a set styles one state of the indicators, the other one
+        // without a style keeps the colour of the theme, though the custom
+        // colours switch of the two is on.
+        const indicatorStyled = places.some(place => place.id.startsWith('indicator') && styleOf(place.id));
         for (const place of places) {
             const style = drawnPlaceStyle(place.id,
                 styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null));
+            if (!style && indicatorStyled && place.id.startsWith('indicator')) {
+                for (const [key] of place.overrides.filter(([, field]) => field === 'bgAlpha')) {
+                    for (const target of overriddenKeys(key))
+                        overrides.set(target, INDICATOR_THEME_COLOR);
+                }
+            }
             if (!style)
                 continue;
 

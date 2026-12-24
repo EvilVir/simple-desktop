@@ -64,6 +64,39 @@ attention_look() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+app_button_states() {
+    # Each state of the application buttons draws its own style, and a state
+    # without one the theme look, never the look of another state (audit
+    # 2026-12-24, F3 to F20): Focused app and Focused hover drew the highlight
+    # settings scaled by the stock focus levels and lost their border and
+    # icon colours, an unstyled Attention mark took the Hover background and
+    # the Focused app border, a Border off of Hover or Attention drew that
+    # of Running, the open Start button drew the border of Hover, a Normal
+    # style with every switch off took the focus highlight away, the switch
+    # of the hover highlight left a styled Hover, and a style of the focused
+    # indicator coloured every running one.
+    test "Check that each state of the application buttons draws its own style and the theme look of the others"
+    toggle EnableExtension 1
+    gnome-calculator >/dev/null 2>&1 &
+    local calculator=$! editor name
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_until 'return global.get_window_actors().length >= 2;' 20
+    check_async "$(js app_button_states_1)"
+    check_async 'return await global.testAppStates.ready();' 15
+    for name in "focused transparency" "focused border from the icon" "focused hover background from the icon" \
+        "focused hover border" "open border" "hover border off" "attention border off" "unstyled attention" \
+        "parked colour" "hover switch off" "focused indicator only" "focused indicator without highlight"; do
+        echo "$name"
+        check_async "return await global.testAppStates.check(\"$name\");" 20
+    done
+    check_async 'return await global.testAppStates.finish();'
+    kill "$calculator" "$editor"
+    wait "$calculator" "$editor" 2>/dev/null || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 state_off_look() {
     # A state whose own Background and Border are off draws neither: the
     # Normal look below it does not show through, as if the state inherited

@@ -523,7 +523,10 @@ if (!isSetInUse('user:mine', migrated, setAssignments('user:mine', normalizeSet(
 
 // The running indicators of a set override their stored colors in both
 // themes and on the GNOME top panel, and leave them alone under the
-// Windows XP and macOS Dock themes and without a style.
+// Windows XP and macOS Dock themes and without a style. A style of Focused
+// app colours only the focused indicator: the running ones keep the colour
+// of the theme (no colour stored), though the switch of the custom colours
+// is on (audit F5, 2026-12-24: every running indicator took it).
 const indicatorSet = (source, color) => JSON.stringify({version: 2, sets: {ind: {
     name: 'Indicators',
     styles: {'appButtons-indicators-active': {background: {source, color, transparency: 0}}},
@@ -550,7 +553,7 @@ main.set_value('style-assignments', new GLib.Variant('a{ss}', {
 let indicators = indicatorKeys();
 if (!indicators.custom || !indicators.customLight || indicators.match ||
     indicators.focused !== 'rgba(10,20,30,1)' || indicators.focusedLight !== 'rgba(10,20,30,1)' ||
-    indicators.unfocused !== 'rgba(10,20,30,1)' || indicators.topPanel !== 'rgba(10,20,30,1)' ||
+    indicators.unfocused !== '' || indicators.topPanel !== 'rgba(10,20,30,1)' ||
     indicators.variant !== 's' || main.get_user_value('focused-indicator-color'))
     throw new Error(`A custom indicator style gave ${JSON.stringify(indicators)}`);
 

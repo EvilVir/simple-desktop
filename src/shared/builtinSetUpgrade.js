@@ -237,8 +237,19 @@ export const BUILTIN_VALUES = Object.freeze({
     'altTab-cards-normal': Object.freeze({textHalign: 'left'}),
 });
 
+// Parts of fields every built-in set made of a set of the user holds. The
+// Focused app highlight drew through the old highlight layers, which painted
+// the 90 % transparent fill of the user's set like about 83 % and its 95 %
+// border like about 92 %. One layer draws a state now, as stored; these
+// values keep the look the sets shipped with.
+export const BUILTIN_FIELD_VALUES = Object.freeze({
+    'appButtons-buttons-active': Object.freeze({background: {transparency: 83}, border: {transparency: 92}}),
+    'appPopups-items-active': Object.freeze({background: {transparency: 83}, border: {transparency: 92}}),
+});
+
 // A set with the fields of BUILTIN_INHERIT_FIELDS inherited and the values
-// of BUILTIN_VALUES. A state without a style inherits every field already.
+// of BUILTIN_VALUES and BUILTIN_FIELD_VALUES. A state without a style
+// inherits every field already.
 export function withBuiltinFields(set) {
     const fresh = newStyle('');
     const styles = {...set.styles};
@@ -253,6 +264,12 @@ export function withBuiltinFields(set) {
     }
     for (const [id, values] of Object.entries(BUILTIN_VALUES))
         styles[id] = {...clone(styles[id] ?? fresh), ...values};
+    for (const [id, fields] of Object.entries(BUILTIN_FIELD_VALUES)) {
+        const style = clone(styles[id] ?? fresh);
+        for (const [field, values] of Object.entries(fields))
+            style[field] = {...style[field], ...values};
+        styles[id] = style;
+    }
     return {...set, styles};
 }
 
