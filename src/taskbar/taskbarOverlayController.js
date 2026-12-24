@@ -8,8 +8,9 @@ import St from 'gi://St';
 
 import {gradientAxis} from '../shared/gradientAngle.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
-import {parseColor, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
-import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
+import {cssRgba, parseColor, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
+import {NEUTRAL_ICON_COLOR} from '../shared/iconColor.js';
+import {gradientBackgroundStyle, paintedBackgroundStyle} from '../shared/gradientStyle.js';
 import {
     hoverRenderScale,
     iconRenderScale,
@@ -102,7 +103,9 @@ function readScaledEffects(settings, keys, renderScale) {
     };
 }
 
-function badgeAppearanceStyle(actor, settings, renderScale, hasStyleShadow = false) {
+// maxBorder is the widest border, in render pixels, the slot of the badge
+// can hold around its content.
+function badgeAppearanceStyle(actor, settings, renderScale, {hasStyleShadow = false, maxBorder = Infinity} = {}) {
     const keys = NOTIFICATION_BADGE_SETTINGS;
     const opacity = 1 - settings.get_int(keys.transparency) / 100;
     const colorText = settings.get_string(keys.color);
@@ -125,7 +128,9 @@ function badgeAppearanceStyle(actor, settings, renderScale, hasStyleShadow = fal
     const gradient = gradientEnabled
         ? overlayColor(settings.get_string(keys.gradientColor), opacity)
         : '';
-    const borderWidth = settings.get_int(keys.borderWidth);
+    // A wider border squashed the digit and the round shape (fix list F17);
+    // the stored width stays.
+    const borderWidth = Math.min(settings.get_int(keys.borderWidth) * renderScale, maxBorder);
     const border = settings.get_boolean(keys.borderEnabled) && borderWidth > 0
         ? overlayColor(settings.get_string(keys.borderColor), 1 - settings.get_int(keys.borderTransparency) / 100)
         : '';
@@ -139,13 +144,14 @@ function badgeAppearanceStyle(actor, settings, renderScale, hasStyleShadow = fal
         const painted = syncSurfaceGradient(actor, {
             start: parseColor(start), end: parseColor(end), gradient: {angle, midpoint},
         });
-        style = painted ? 'background-color: transparent; background-gradient-direction: none;'
+        // The badge's own shadow stays under the painted fill.
+        style = painted ? paintedBackgroundStyle({shadowed: Boolean(shadow)})
             : gradientBackgroundStyle(direction, start, end);
     } else {
         syncSurfaceGradient(actor, null);
     }
     if (border)
-        style += `border: ${borderWidth * renderScale}px solid ${border};`;
+        style += `border: ${borderWidth}px solid ${border};`;
     if (text)
         style += `color: ${text};`;
     return style + shadow;
@@ -389,9 +395,14 @@ export class TaskbarOverlayController {
         const radius = cornerRadius < 0 ? Math.floor(height / 2) : cornerRadius / folderScale;
         const fillRadius = Math.max(0, radius - borderWidth);
         const renderScale = hoverRenderScale(this._settings);
-        const color = this._settings.get_boolean(keys.followIndicatorColors)
-            ? this._appearanceController.indicatorColor(item)
-            : this._settings.get_string(keys.color);
+        // Icon Dominant fills with the colour of the item's icon (fix list
+        // F9), a neutral one where it has none; Running indicators with
+        // that of its running indicators.
+        const color = this._settings.get_boolean(keys.fillIconColor)
+            ? cssRgba(this._appearanceController.dominantColor(item) ?? NEUTRAL_ICON_COLOR)
+            : this._settings.get_boolean(keys.followIndicatorColors)
+                ? this._appearanceController.indicatorColor(item)
+                : this._settings.get_string(keys.color);
         const trackColor = overlayColor(this._settings.get_string(keys.trackColor));
         const trackBorderColor = this._settings.get_string(keys.trackBorderColor);
         const trackBorder = overlayColor(trackBorderColor || (trackTransparency ? 'rgba(0,0,0,0.85)' : ''),
@@ -588,13 +599,18 @@ export class TaskbarOverlayController {
             ? Math.ceil(labelHeight)
             : 0;
         const effects = readScaledEffects(this._settings, BADGE_EFFECT_KEYS, renderScale);
+        // The badge stays inside its slot, as high as the icon: its border
+        // takes at most the room left around the content.
+        const contentHeight = singleDigit ? circleExtent : Math.ceil(labelHeight);
+        const maxBorder = Math.max(0, Math.floor((iconSize * renderScale - contentHeight) / 2));
         item._taskbarNotificationBadge.set_style(
             fontStyle +
             themeTextTransparencyCss(this._settings.get_int('notification-badge-theme-text-transparency'), true) +
             `min-width: ${singleDigit ? circleExtent : pillWidth}px;` +
             `min-height: ${singleDigit ? circleExtent : 0}px;` +
             `padding: 0 ${padding}px;` +
-            badgeAppearanceStyle(item._taskbarNotificationBadge, this._settings, renderScale, Boolean(effects.shadow))
+            badgeAppearanceStyle(item._taskbarNotificationBadge, this._settings, renderScale,
+                {hasStyleShadow: Boolean(effects.shadow), maxBorder})
         );
         syncStyleEffects(item._taskbarNotificationBadge, effects);
         const position = this._settings.get_string(NOTIFICATION_BADGE_SETTINGS.position);

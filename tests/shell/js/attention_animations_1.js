@@ -51,6 +51,17 @@ async () => {
         if (!await plays(item, test))
             still.push(value);
     }
+    // Fix list F21: Roll fades the icon; when the window stops asking in
+    // the middle of a play, the icon is back at full opacity at once, not
+    // half transparent until a whole Roll would have played.
+    settings.set_string("app-attention-animation", "roll");
+    const faded = await plays(item, entry => entry._taskbarIconClickTarget.opacity < 230);
+    control._windowsForItem = () => [];
+    control.syncItem(item);
+    await sleep(40);
+    const rollCut = {faded, opacity: item._taskbarIconClickTarget.opacity};
+    control._windowsForItem = () => [{marked: true}];
+    control.syncItem(item);
     settings.set_string("app-attention-animation", "none");
     await sleep(300);
     const none = !await plays(item, entry => moved(entry._taskbarIconClickTarget));
@@ -130,7 +141,8 @@ async () => {
         settings.reset(key);
     await sleep(300);
     St.Settings.get().inhibit_animations();
-    const result = JSON.stringify({still, none, app, folder, cardPlays, cardRests});
-    return result === JSON.stringify({still: [], none: true, app: {mark: true, spark: true},
-        folder: {spin: true, spark: true, mark: true}, cardPlays: true, cardRests: true}) || result;
+    const result = JSON.stringify({still, rollCut, none, app, folder, cardPlays, cardRests});
+    return result === JSON.stringify({still: [], rollCut: {faded: true, opacity: 255}, none: true,
+        app: {mark: true, spark: true}, folder: {spin: true, spark: true, mark: true}, cardPlays: true,
+        cardRests: true}) || result;
 };

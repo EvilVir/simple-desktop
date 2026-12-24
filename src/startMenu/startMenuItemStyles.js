@@ -13,7 +13,7 @@ import {
     START_MENU_HEADING_RADIUS_KEY,
 } from '../shared/cornerRadius.js';
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
-import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {connectElementStyles, elementEffects, elementSurface} from '../shared/elementStyle.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {shadowOffset, textShadowCss} from '../shared/styleEffects.js';
 import {
@@ -23,8 +23,8 @@ import {
     START_MENU_HEADING_PADDING_KEY,
     stylePaddingCss,
 } from '../shared/stylePadding.js';
-import {APP_RUN_STATES, elementStyleKey, POINTER_STATES} from '../shared/elementStylePlaces.js';
-import {cssRgba, parseColor, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {APP_RUN_STATES, POINTER_STATES} from '../shared/elementStylePlaces.js';
+import {cssRgba, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {parseTextAlign} from '../shared/textAlign.js';
 import {AttentionActorAnimation} from '../taskbar/attentionAnimation.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
@@ -336,14 +336,12 @@ export class StartMenuItemStyles {
             item.attentionAnimation ??= new AttentionActorAnimation(this._settings, item.button,
                 ATTENTION_PLACE_KEYS.startMenuPinnedAttention.animation);
         item.attentionAnimation?.sync(attention);
-        let dominant = null;
-        if (item.app && elementStyleAssigned(this._settings, place) &&
-            ['bgSource', 'gradientSource'].some(field =>
-                this._settings.get_string(elementStyleKey(place, field)) === 'dominant')) {
-            const color = this._colors.getColor(item.app);
-            if (color)
-                dominant = parseColor(color);
-        }
+        // The colour of the item's application icon, or of the icon it
+        // shows (a button of the menu), looked up only for a colour whose
+        // source is the icon: Background, Border and Text alike (fix list
+        // F2).
+        const dominant = () => item.app
+            ? this._colors.getAppColor(item.app) : this._colors.getActorIconColor(item.button);
         const surface = elementSurface(this._settings, place, {dominant});
         const fade = stateFadeCss(this._settings, itemPlaces(item.prefix, item.appStates));
         const radius = placeRadiusCss(this._settings, place);

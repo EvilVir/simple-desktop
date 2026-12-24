@@ -2,8 +2,8 @@
 # Original Dark and Original Light (src/shared/builtinOriginalSets.js) draw
 # the panel like a fresh install under their system theme: at rest, with an
 # application button hovered, with the focused one hovered (Focused hover)
-# and with the clock menu open under the pointer (Open), the screenshots
-# match to the pixel.
+# with the clock menu open under the pointer (Open) and in the Overview, the
+# screenshots match to the pixel.
 
 # original_shots <variant> <kind>: the panel in each state.
 original_shots() {
@@ -20,6 +20,14 @@ original_shots() {
     sleep 1.2  # settle
     screenshot "original-$1-$2-open" >/dev/null
     check 'return global.testOriginal.closeClock();'
+    # Fix list F29: in the Overview, Activities is checked; Original Dark
+    # drew the Open look of the application buttons on it.
+    check 'global.testOriginal.rest(); Main.overview.show(); return true;'
+    wait_until 'return Main.overview.visible && !Main.overview.animationInProgress;'
+    sleep 1.0  # settle
+    screenshot "original-$1-$2-overview" >/dev/null
+    check 'Main.overview.hide(); return true;'
+    wait_until 'return !Main.overview.visible && !Main.overview.animationInProgress;'
 }
 
 # original_look <variant> <set id> <color scheme>: screenshots of the panel
@@ -43,7 +51,7 @@ original_look() {
         return true;'
     sleep 1.0  # settle
     local pairs=() state
-    for state in rest hover focused open; do
+    for state in rest hover focused open overview; do
         pairs+=("$OUT_DIR/original-$1-fresh-$state.png" "$OUT_DIR/original-$1-set-$state.png")
     done
     python3 -I tests/shell/screenshots.py same-look "${pairs[@]}" ${BASH_REMATCH[1]} || exit 1

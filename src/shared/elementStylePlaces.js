@@ -32,6 +32,8 @@ export const ELEMENT_STYLE_FIELDS = Object.freeze({
     // Border is off draws none, not the theme border.
     themeBorder: ['b', true],
     hasText: ['b', false],
+    // Icon Dominant: the text takes the colour of the element's icon.
+    textSource: ['s', 'theme'],
     text: ['s', 'rgb(255,255,255)'],
     themeTextTransparency: ['i', 0],
     font: ['s', ''],
@@ -216,7 +218,7 @@ export function elementPlaceEntries(placeId) {
 // keys of the text fields, so the title of a hovered or selected card draws
 // the text of its style as the other card states draw theirs.
 export const CARD_HOVER_PLACES = Object.freeze(['gridAltTabHighlight', 'previewHighlight']);
-const TEXT_FIELDS = Object.freeze(['hasText', 'text', 'themeTextTransparency', 'font', 'textAlign']);
+const TEXT_FIELDS = Object.freeze(['hasText', 'textSource', 'text', 'themeTextTransparency', 'font', 'textAlign']);
 
 export function elementTextEntries(placeId) {
     return TEXT_FIELDS.map(field => [elementStyleKey(placeId, field), field]);

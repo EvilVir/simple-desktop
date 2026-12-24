@@ -35,6 +35,7 @@ import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {itemLabels, itemSurfaceCss, pointerState, realBorderWidth, setItemStyle} from '../startMenu/menuItemStyle.js';
 import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
 import {TrayIconSizer} from './trayIconSizer.js';
+import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 
 export const TRAY_OVERFLOW_ROLE = 'simple-taskbar-tray-overflow';
 const TRAY_ROLE_PREFIXES = ['appindicator-', 'ubuntu-appindicator-'];
@@ -89,6 +90,7 @@ function activationInput(event) {
 export class TrayOverflowController {
     constructor(settings) {
         this._settings = settings;
+        this._iconColors = new IconDominantColorCache();
         this._outsideClickGesture = null;
         this._menuManager = null;
         this._menu = null;
@@ -225,6 +227,8 @@ export class TrayOverflowController {
     }
 
     destroy() {
+        this._iconColors?.destroy();
+        this._iconColors = null;
         if (this._rescanId) {
             GLib.Source.remove(this._rescanId);
             this._rescanId = 0;
@@ -737,7 +741,10 @@ export class TrayOverflowController {
         const pressed = this._pressedItem?.entry === entry;
         const pointer = cell.hover && !pressed ? 'Hover' : pointerState(indicator, pressed);
         const place = 'trayItem' + (indicator.menu.isOpen ? 'Open' : '') + pointer;
-        const surface = elementSurface(this._settings, place);
+        // Icon Dominant takes the colour of the item's own icon (fix list
+        // F11).
+        const surface = elementSurface(this._settings, place,
+            {dominant: () => this._iconColors?.getActorIconColor(indicator) ?? null});
         // Every state keeps the border width of the item at rest, so the
         // menu does not change size under the pointer.
         const frameBorder = realBorderWidth(elementSurface(this._settings, 'trayItemRest'));

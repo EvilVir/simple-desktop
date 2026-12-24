@@ -4,7 +4,7 @@
 import {isAxisGradient, readGradient} from './gradientAngle.js';
 import {fontDescriptionStyle} from './fontStyle.js';
 import {textAlignCss} from './textAlign.js';
-import {gradientBackgroundStyle} from './gradientStyle.js';
+import {gradientBackgroundStyle, paintedBackgroundStyle} from './gradientStyle.js';
 import {DEFAULT_PANEL_BACKGROUND} from './styleUtils.js';
 import {themedKey} from './themedKeys.js';
 
@@ -256,17 +256,20 @@ export function needsGradientPaint(surface) {
 // A solid fill also sets the gradient direction to none, because
 // background-color alone keeps a gradient set by a stylesheet rule. The scale
 // multiplies the alpha of every colour, so a gradient keeps its proportions.
-export function surfaceCss(surface, {priority = '', scale = 1, painted = false} = {}) {
-    const start = painted ? 'transparent' : cssRgba(withAlpha(surface.start, scale));
-    let style = surface.direction && !painted
-        ? gradientBackgroundStyle(
-            surface.direction,
-            start,
-            cssRgba(withAlpha(surface.end, scale)),
-            priority
-        )
-        : `background-gradient-direction: none${priority}; ` +
-            `background-color: ${start}${priority}; `;
+// A painted surface (gradientPaint.js) leaves St a transparent background;
+// shadowed says the element has a box-shadow (paintedBackgroundStyle).
+export function surfaceCss(surface, {priority = '', scale = 1, painted = false, shadowed = false} = {}) {
+    let style = painted
+        ? paintedBackgroundStyle({priority, shadowed})
+        : surface.direction
+            ? gradientBackgroundStyle(
+                surface.direction,
+                cssRgba(withAlpha(surface.start, scale)),
+                cssRgba(withAlpha(surface.end, scale)),
+                priority
+            )
+            : `background-gradient-direction: none${priority}; ` +
+                `background-color: ${cssRgba(withAlpha(surface.start, scale))}${priority}; `;
     if (surface.border)
         style += `border-color: ${cssRgba(withAlpha(surface.border, scale))}${priority}; `;
     return style + surfaceTextCss(surface);

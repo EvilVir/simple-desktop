@@ -356,6 +356,44 @@ def progress_fill(shot_path, x, y, width, height, *colors):
         sys.exit(f'The progress bar fill is wrong: {", ".join(failed)}')
 
 
+def painted_fill(name, shot_path, x, y, width, height, color):
+    """A painted fill of one colour, 'red,green,blue', at the middle of its
+    left, right and top sides, 3 px inside: within 8 per channel, no shadow
+    over it. (A shadow drawn over the fill covered all of it; the bottom of
+    a popup may hold a footer of its own.)"""
+    image = rgb(shot_path)
+    x, y, width, height = (int(number) for number in (x, y, width, height))
+    expected = [int(value) for value in color.split(',')]
+    points = {'left': (x + 3, y + height // 2), 'right': (x + width - 4, y + height // 2),
+              'top': (x + width // 2, y + 3)}
+    failed = []
+    for side, point in points.items():
+        pixel = image.getpixel(point)
+        print(f'{name} {side} at {point}: {pixel}')
+        if channel_diff(pixel, expected) > 8:
+            failed.append(f'{side} {pixel}')
+    if failed:
+        sys.exit(f'The painted fill of the {name} is not {color}: {", ".join(failed)}')
+
+
+def text_align(align, shot_path, x, y, width, height, text_width):
+    """Where a light label text is drawn in its box of x, y, width, height:
+    the columns with a pixel brighter than 150, against the room the box
+    leaves the text of text_width px, within 4 px."""
+    image = rgb(shot_path)
+    x, y, width, height, text_width = (int(number) for number in (x, y, width, height, text_width))
+    columns = [column for column in range(x, x + width)
+               if any(sum(image.getpixel((column, row))) / 3 > 150 for row in range(y, y + height))]
+    if not columns:
+        sys.exit(f'{align}: no text in {x},{y} {width}x{height}')
+    left, right = columns[0] - x, x + width - 1 - columns[-1]
+    room = width - text_width
+    expected = {'left': 0, 'center': room // 2, 'right': room, 'none': 0}[align]
+    print(f'{align}: text drawn from {left} px to {right} px from the right end; expected left {expected} of {room}')
+    if abs(left - expected) > 4:
+        sys.exit(f'{align}: the text starts {left} px into its box, not {expected}')
+
+
 def same_look(*args):
     """Pairs of screenshots, fresh install then set, alike to the pixel in a box."""
     *paths, x, y, width, height = args
@@ -551,6 +589,8 @@ CASES = {
     'acrylic-tooltip': acrylic_tooltip,
     'acrylic-even-edges': acrylic_even_edges,
     'acrylic-smooth': acrylic_smooth,
+    'painted-fill': painted_fill,
+    'text-align': text_align,
 }
 
 if __name__ == '__main__':

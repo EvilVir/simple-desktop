@@ -18,7 +18,7 @@ import {
     isEmptyStyle,
     isSetInUse,
     librarySet,
-    newStateStyle,
+    newEditedStyle,
     newStyle,
     normalizeStyle,
     originalStyle,
@@ -238,6 +238,10 @@ function unstyledPadding(settings, groupId, partId) {
     }
     if (groupId === 'startMenu' && partId === 'footer')
         return {top: 11, right: 30, bottom: 11, left: 30};
+    // A tooltip is GNOME's dash label: 6 px above and below, 12 px at the
+    // ends (fix list F27).
+    if (groupId === 'tooltips')
+        return {top: 6, right: 12, bottom: 6, left: 12};
     const padding = groupId === 'trayPopups' && partId === 'trayItems' ? TRAY_ITEM_PADDING : DEFAULT_PADDING;
     return {top: padding, right: padding, bottom: padding, left: padding};
 }
@@ -478,7 +482,7 @@ export class GroupPage {
     _style(id) {
         if (!this._styles.has(id)) {
             const stored = librarySet(readLibrary(this._settings), this._setRef)?.styles[id];
-            this._styles.set(id, this._withInherited(id, normalizeStyle(stored ?? newStateStyle(id))));
+            this._styles.set(id, this._withInherited(id, normalizeStyle(stored ?? newEditedStyle(id))));
         }
         return this._styles.get(id);
     }
@@ -597,7 +601,7 @@ export class GroupPage {
                 return;
             }
             writeSet(this._settings, this._setRef, set => {
-                const other = normalizeStyle(set.styles[owner] ?? newStateStyle(owner));
+                const other = normalizeStyle(set.styles[owner] ?? newEditedStyle(owner));
                 other.options[key] = value;
                 set.styles[owner] = other;
             });
@@ -611,7 +615,7 @@ export class GroupPage {
             connectSettings: (object, signal, callback) => this._rowSignals.connect(object, signal, callback),
             style: this._style(id),
             // A state that inherits goes back to the fields it inherits.
-            original: this._withInherited(id, originalStyle(this._setRef, id) ?? newStateStyle(id)),
+            original: this._withInherited(id, originalStyle(this._setRef, id) ?? newEditedStyle(id)),
             inheritance: this._inheritance(id),
             fields: groupStyleFields(id),
             marginShown: ['windowPopups', 'altTab'].includes(this._group.id) || this._barFloats(),

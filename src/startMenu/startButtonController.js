@@ -85,6 +85,7 @@ import {
 import {REFLOW_ANIMATION_TIME} from '../taskbar/reflowAnimation.js';
 import {startButtonVisible} from '../shared/startButtonLocation.js';
 import {startButtonGIcon} from '../shared/startIcons.js';
+import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     applyIconRenderScale,
@@ -169,6 +170,9 @@ export class StartButtonController {
         this._previews = previewController;
         this._highlightBlur = null;
         this._pointerTracker = null;
+        // Icon Dominant takes the colour of the Start button's own icon
+        // (fix list F11): a theme icon, the bundled one or the user's file.
+        this._iconColors = new IconDominantColorCache();
         this._hasElementStyles = START_BUTTON_ELEMENT_PLACES.some(place => elementStyleAssigned(settings, place));
         this._blurMyShellComponentSettings = [];
         this._positionAnimationStart = null;
@@ -346,6 +350,8 @@ export class StartButtonController {
     }
 
     destroy() {
+        this._iconColors.destroy();
+        this._iconColors = null;
         this._pointerTracker?.destroy();
         this._pointerTracker = null;
         this._highlightBlur?.destroy();
@@ -830,6 +836,7 @@ export class StartButtonController {
     _connectVisibilityAndKeybindingSignals() {
         this._settings.connectObject('changed::start-button-custom-icon', () => {
             this._icon.gicon = this._currentGIcon();
+            this._syncHighlight();
         }, this);
         this._settings.connectObject('changed::gnome-start-button-visible', () => {
             this._syncVisibility();
@@ -970,8 +977,9 @@ export class StartButtonController {
         const radius = (place
             ? placeRadius(this._settings, place, highlightRadius)
             : styledRadius(this._settings, APP_BUTTON_RADIUS_KEY, highlightRadius)) * this._highlightRenderScale;
+        const dominant = () => this._iconColors.getIconColor(this._icon?.gicon ?? null);
         const surface = elementFade && place && !place.startsWith('highlight')
-            ? elementSurface(this._settings, place) : null;
+            ? elementSurface(this._settings, place, {dominant}) : null;
         const fade = elementFade || highlightFades(highlightSettings, theme);
         const fadeStyle = panelButtonFadeStyle(elementFade);
         syncButtonStateLayer(this._elementLayer, this._highlightBlur, surface,
@@ -996,6 +1004,8 @@ export class StartButtonController {
             panelButton: true,
             open,
             renderScale: this._highlightRenderScale,
+            // Read only where a source is Icon Dominant.
+            dominant,
         });
         setHighlightLayerStyle(
             this._hover,

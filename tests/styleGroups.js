@@ -287,8 +287,66 @@ ownLength.enable_expansion = lengthOwned;
 await wait(400);
 if (toggled === lengthOwned || ('running-indicator-full-length' in indicatorOptions()) !== lengthOwned)
     throw new Error(`The length switch did not keep and drop the indicator's own values: ${JSON.stringify(indicatorOptions())}`);
+// Fix list F10: switched off, a group parks its values like a colour;
+// switched on again, it has the values it had, not those drawn without it.
+{
+    const runningStyle = () => library().builtinSets.darkAcrylic?.styles['appButtons-indicators-running'] ?? {};
+    ownShape.enable_expansion = true;
+    await wait(100);
+    find(ownShape, widget => widget instanceof Adw.ComboRow && widget.title === 'Style').selected = 4;
+    find(ownShape, widget => widget.title === 'Size' && 'get_adjustment' in widget).set_value(7);
+    await wait(400);
+    const before = ['running-indicator-style', 'running-indicator-size'].map(key => indicatorOptions()[key]);
+    ownShape.enable_expansion = false;
+    await wait(400);
+    const off = runningStyle();
+    ownShape.enable_expansion = true;
+    await wait(400);
+    const after = ['running-indicator-style', 'running-indicator-size'].map(key => indicatorOptions()[key]);
+    if (JSON.stringify(before) !== '["segmented",7]' || 'running-indicator-style' in off.options ||
+        off.parkedOptions?.['running-indicator-size'] !== 7 || JSON.stringify(after) !== JSON.stringify(before) ||
+        runningStyle().parkedOptions?.['running-indicator-size'] !== undefined)
+        throw new Error(`Shape and position switched off and on went ${before} to ${after}: ${JSON.stringify(off)}`);
+}
 navigation.pop();
 await wait(100);
+// Fix list F8: in a set without a folder icon style, changing only an
+// option of the folder icons keeps the stock tile: the new style starts with
+// the tile's Background and Border on, and draws the keys of no style.
+{
+    const {putSet, serializeLibrary} = await import('../src/shared/styles.js');
+    const {libraryEffectiveStyle} = await import('../src/shared/styleInheritance.js');
+    const {drawnPlaceStyle, stylePlace, styleFieldValue} = await import('../src/shared/stylePlaces.js');
+    const {STYLE_KEY_DEFAULTS} = await import('../src/shared/styleKeyDefaults.js');
+    const darkSet = librarySet(library(), 'builtin:darkAcrylic');
+    const styles = Object.fromEntries(Object.entries(darkSet.styles)
+        .filter(([id]) => id !== 'appButtons-folderIcons-normal'));
+    settings.set_string('style-library', serializeLibrary(putSet(library(), 'builtin:darkAcrylic', {...darkSet, styles})));
+    await wait(100);
+    activate('Taskbar app, folder and Start menu buttons');
+    await wait(100);
+    find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.active_name === 'buttons')
+        .active_name = 'folderIcons';
+    await wait(100);
+    const arrangement = find(section('Arrangement'), widget => widget instanceof Adw.ComboRow &&
+        widget.title === 'Arrangement');
+    arrangement.selected = arrangement.selected === 0 ? 1 : 0;
+    await wait(800);
+    const ref = 'builtin:darkAcrylic/appButtons-folderIcons-normal';
+    const stored = library().builtinSets.darkAcrylic?.styles['appButtons-folderIcons-normal'];
+    const place = stylePlace('folderIcon');
+    const drawn = drawnPlaceStyle(place.id, libraryEffectiveStyle(library(), ref));
+    const tileKeys = place.entries.map(([key]) => key).filter(key => /background|border/.test(key));
+    const defaults = new Map(STYLE_KEY_DEFAULTS);
+    const differ = tileKeys.filter(key => {
+        const field = place.entries.find(([entry]) => entry === key)[1];
+        return JSON.stringify(styleFieldValue(drawn, field, 'default')) !== JSON.stringify(defaults.get(key)?.[1]);
+    });
+    if (stored?.background?.source !== 'custom' || stored?.border?.source !== 'custom' || differ.length)
+        throw new Error(`An options-only folder icon style draws ${differ} unlike the stock tile: ${JSON.stringify(stored)}`);
+    navigation.pop();
+    await wait(100);
+}
 // The bar has margins while it floats; the app buttons have padding.
 for (const [key, value] of [['taskbar-dynamic', false], ['windows-xp-theme-enabled', false],
     ['taskbar-floating', false], ['dock-mode', false]])
@@ -546,6 +604,34 @@ await wait(100);
 const trayPadding = find(section('Padding'), widget => widget.title === 'Padding' && 'get_adjustment' in widget);
 if (trayPadding?.get_value() !== 2)
     throw new Error(`Tray items without a style show a padding of ${trayPadding?.get_value()}`);
+navigation.pop();
+await wait(100);
+
+// Fix list F27: a tooltip without a style draws GNOME's dash label padding,
+// 6 px above and below and 12 px at the ends, and its rows show that; moving
+// one side keeps the others as drawn.
+{
+    const {putSet, serializeLibrary} = await import('../src/shared/styles.js');
+    const darkSet = librarySet(library(), 'builtin:darkAcrylic');
+    const styles = Object.fromEntries(Object.entries(darkSet.styles)
+        .filter(([id]) => !id.startsWith('tooltips-')));
+    settings.set_string('style-library', serializeLibrary(putSet(library(), 'builtin:darkAcrylic', {...darkSet, styles})));
+    await wait(100);
+}
+activate('Tooltips');
+await wait(100);
+{
+    const padding = section('Padding');
+    const side = title => find(padding, widget => widget.title === title && 'get_adjustment' in widget);
+    const shown = ['Top', 'Right', 'Bottom', 'Left'].map(title => side(title)?.get_value());
+    if (JSON.stringify(shown) !== '[6,12,6,12]')
+        throw new Error(`An unstyled tooltip shows a padding of ${shown}`);
+    side('Top').set_value(9);
+    await wait(800);
+    const stored = librarySet(library(), 'builtin:darkAcrylic').styles['tooltips-tooltips-normal']?.padding;
+    if (JSON.stringify(stored) !== JSON.stringify({top: 9, right: 12, bottom: 6, left: 12}))
+        throw new Error(`Moving the top padding of a tooltip stored ${JSON.stringify(stored)}`);
+}
 navigation.pop();
 await wait(100);
 

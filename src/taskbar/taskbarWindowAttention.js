@@ -64,8 +64,11 @@ const MOTION_PROPERTIES = [
 ];
 const RETRY_DELAY = 250;
 
+// Back to rest, opacity too: Roll and Dim fade the icon, and a play cut
+// short (the window stops asking) left it half transparent (fix list F21).
 function restActor(actor) {
     actor.set_pivot_point(0.5, 0.5);
+    actor.opacity = 255;
     actor.scale_x = 1;
     actor.scale_y = 1;
     actor.translation_x = 0;

@@ -269,21 +269,36 @@ function optionSettings(value, setOption, isDock) {
 }
 
 // An unfolding row with a switch for the options of keys: on, the style
-// has its own values of them, from the values shown; off, it has none.
+// has its own values of them, from the values it parked or else those
+// shown; off, it has none and parks its values, like a colour switched off
+// (fix list F10: off deleted them).
 function ownValuesRow(title, keys, style, {value, written, queueSave, revert, onRefresh}) {
     const owned = options => keys.some(key => key in (options ?? {}));
     const row = switchFoldRow({title, enable_expansion: owned(style.options)});
     let syncing = false;
     const resync = () => keys.forEach(key => written.get(key)?.forEach(show => show()));
+    const parked = () => style.parkedOptions ?? {};
+    const setParked = values => {
+        if (Object.keys(values).length)
+            style.parkedOptions = values;
+        else
+            delete style.parkedOptions;
+    };
     row.connect('notify::enable-expansion', () => {
         if (syncing)
             return;
+        const values = {...parked()};
         for (const key of keys) {
-            if (!row.enable_expansion)
+            if (!row.enable_expansion) {
+                if (key in style.options)
+                    values[key] = style.options[key];
                 delete style.options[key];
-            else if (!(key in style.options))
-                style.options[key] = value(key);
+            } else if (!(key in style.options)) {
+                style.options[key] = key in values ? values[key] : value(key);
+                delete values[key];
+            }
         }
+        setParked(values);
         resync();
         queueSave();
     });
@@ -293,12 +308,18 @@ function ownValuesRow(title, keys, style, {value, written, queueSave, revert, on
         syncing = false;
     });
     revert(row, before => owned(style.options) !== owned(before.options), before => {
+        const values = {...parked()};
         for (const key of keys) {
             if (before.options && key in before.options)
                 style.options[key] = before.options[key];
             else
                 delete style.options[key];
+            if (before.parkedOptions && key in before.parkedOptions)
+                values[key] = before.parkedOptions[key];
+            else
+                delete values[key];
         }
+        setParked(values);
         resync();
         queueSave();
     });

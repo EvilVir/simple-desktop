@@ -4,6 +4,7 @@
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {PADDING_KEYS} from './stylePadding.js';
 import {EFFECT_FIELDS, readEffect} from './styleEffects.js';
+import {NEUTRAL_ICON_COLOR} from './iconColor.js';
 import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementTextEntries, placeDrawsField} from './elementStylePlaces.js';
 import {gradientAxis} from './gradientAngle.js';
 import {parseColor, withAlpha} from './surfaceStyle.js';
@@ -49,12 +50,18 @@ function color(text) {
     return parseColor(text) ?? [0, 0, 0, 1];
 }
 
+// The colour of a field whose source may be Icon Dominant; dominant gives
+// the colour of the element's icon, or null.
+function fieldColor(source, value, dominant) {
+    return source === 'dominant' ? dominant() ?? NEUTRAL_ICON_COLOR : color(value);
+}
+
 export function elementBorder(settings, placeId, dominant = () => null) {
     const get = name => field(settings, placeId, name);
     if (!placeDrawsField(placeId, 'hasBorder') || !get('hasBorder'))
         return null;
 
-    const base = (get('borderSource') === 'dominant' ? dominant() : null) ?? color(get('border'));
+    const base = fieldColor(get('borderSource'), get('border'), dominant);
     return {color: withAlpha(base, 1 - get('borderTransparency') / 100), width: get('borderWidth')};
 }
 
@@ -73,7 +80,7 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
     // style that uses it.
     let dominantValue = typeof dominant === 'function' ? undefined : dominant;
     const dominantColor = () => (dominantValue === undefined ? (dominantValue = dominant() ?? null) : dominantValue);
-    const sourceColor = (source, value) => source === 'dominant' && dominantColor() ? dominantColor() : color(value);
+    const sourceColor = (source, value) => fieldColor(source, value, dominantColor);
     const custom = get('bgSource') !== 'theme';
     const gradient = custom && get('hasGradient');
     const angle = get('angle');
@@ -108,17 +115,17 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
             mode: get('blurMode'),
             radius: get('blurRadius'),
         } : {enabled: false, mode: 'static', radius: 0},
-        text: elementText(settings, placeId),
+        text: elementText(settings, placeId, dominantColor),
     };
 }
 
 // The text of a place, also of a hover card place that has only its text
 // in element keys (elementStylePlaces.js:CARD_HOVER_PLACES): the colour,
 // null for the theme's, the theme text transparency, font and alignment.
-export function elementText(settings, placeId) {
+export function elementText(settings, placeId, dominant = () => null) {
     const get = name => field(settings, placeId, name);
     return {
-        color: get('hasText') ? color(get('text')) : null,
+        color: get('hasText') ? fieldColor(get('textSource'), get('text'), dominant) : null,
         themeTransparency: get('themeTextTransparency'),
         // A place that draws no text, such as a close button, has no font key.
         font: placeDrawsField(placeId, 'font') ? get('font') : '',

@@ -102,6 +102,12 @@ function toHex({hue, saturation, value}) {
     return `#${channel(red)}${channel(green)}${channel(blue)}`;
 }
 
+// The colour Icon Dominant gives where an element shows no icon colour (no
+// icon, or one that does not load): that of a white or grey icon
+// (iconDominantColor), never the Custom colour parked below the source
+// (fix list F11).
+export const NEUTRAL_ICON_COLOR = Object.freeze([230, 230, 230, 1]);
+
 export function iconDominantColor(pixbuf) {
     const average = averageColor(pixbuf);
     if (!average)

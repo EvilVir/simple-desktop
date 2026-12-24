@@ -67,7 +67,6 @@ import {textShadowCss} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {syncStateEffect} from '../shared/highlightEffectPaint.js';
 import {stateSurfaceEffect} from '../shared/surfaceEffectPlaces.js';
-import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
 import {PADDING_KEYS, readPadding} from '../shared/stylePadding.js';
 import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
@@ -714,10 +713,9 @@ export class TaskbarAppearanceController {
         if (!elementStyleAssigned(settings, place))
             return null;
 
-        const dominant = ['bgSource', 'gradientSource', 'borderSource'].some(field =>
-            settings.get_string(elementStyleKey(place, field)) === 'dominant')
-            ? this.dominantColor(item) : null;
-        return elementSurface(settings, place, {dominant});
+        // Looked up only for a colour whose source is the icon, the text's
+        // too (fix list F2).
+        return elementSurface(settings, place, {dominant: () => this.dominantColor(item)});
     }
 
     // The border of a state with a style over the theme look of its
@@ -1020,10 +1018,12 @@ export class TaskbarAppearanceController {
             item._taskbarLabel.clutter_text.natural_width_set = false;
         } else {
             item._taskbarLabel.set_width(fixedWidth ? maxLabelWidth : -1);
-            item._taskbarLabel.clutter_text.natural_width = fixedWidth
-                ? maxLabelWidth
-                : 0;
-            item._taskbarLabel.clutter_text.natural_width_set = fixedWidth;
+            // The label holds the fixed width itself. Its text keeps its
+            // natural width, so that a style can align the text in the
+            // label (labelTextAlign.js:alignLabel); filling the label, it
+            // draws as before.
+            item._taskbarLabel.clutter_text.natural_width = 0;
+            item._taskbarLabel.clutter_text.natural_width_set = false;
         }
         item._taskbarLabel.visible = hasLabel;
         if (window)

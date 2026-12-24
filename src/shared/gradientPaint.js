@@ -51,7 +51,67 @@ const FRAGMENT = `
     cogl_color_out = color * (coverage * gradient_opacity);
 `;
 
-function createPipeline() {
+// The box-shadow of the element, which St leaves out over the transparent
+// gradient of a painted background (gradientStyle.js:
+// paintedBackgroundStyle): a Gaussian blur of the shape (sigma half the
+// blur radius, as St's), its corners grown by the spread, moved by the
+// offset. The fill is drawn over it, as St draws a background over its
+// shadow.
+const SHADOW_DECLARATIONS = `
+    uniform vec2 shadow_size;
+    uniform vec2 shadow_origin;
+    uniform vec2 shadow_rect;
+    uniform vec4 shadow_radii;
+    uniform vec4 shadow_color;
+    uniform float shadow_sigma;
+    uniform float shadow_opacity;
+
+    vec2 shadow_erf(vec2 x) {
+        vec2 s = sign(x);
+        vec2 a = abs(x);
+        x = 1.0 + (0.278393 + (0.230389 + 0.078108 * (a * a)) * a) * a;
+        x *= x;
+        return s - s / (x * x);
+    }
+
+    float shadow_row(float x, float y, float sigma, float corner, vec2 half_size) {
+        float delta = min(half_size.y - corner - abs(y), 0.0);
+        float curved = half_size.x - corner + sqrt(max(0.0, corner * corner - delta * delta));
+        vec2 integral = 0.5 + 0.5 * shadow_erf((x + vec2(-curved, curved)) * (0.7071068 / sigma));
+        return integral.y - integral.x;
+    }
+`;
+const SHADOW_FRAGMENT = `
+    vec2 half_size = shadow_size * 0.5;
+    vec2 position = shadow_origin + cogl_tex_coord0_in.st * shadow_rect - half_size;
+    float corner = position.y < 0.0
+        ? (position.x < 0.0 ? shadow_radii.x : shadow_radii.y)
+        : (position.x < 0.0 ? shadow_radii.w : shadow_radii.z);
+    corner = min(corner, min(half_size.x, half_size.y));
+    float alpha;
+    if (shadow_sigma < 0.25) {
+        vec2 q = abs(position) - half_size + vec2(corner);
+        float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - corner;
+        alpha = 1.0 - smoothstep(-0.5, 0.5, edge);
+    } else {
+        float low = position.y - half_size.y;
+        float high = position.y + half_size.y;
+        float start = clamp(-3.0 * shadow_sigma, low, high);
+        float end = clamp(3.0 * shadow_sigma, low, high);
+        float step = (end - start) / 4.0;
+        float y = start + step * 0.5;
+        alpha = 0.0;
+        for (int i = 0; i < 4; i++) {
+            float g = exp(-(y * y) / (2.0 * shadow_sigma * shadow_sigma)) / (2.5066283 * shadow_sigma);
+            alpha += shadow_row(position.x, position.y - y, shadow_sigma, corner, half_size) * g * step;
+            y += step;
+        }
+    }
+    alpha *= shadow_color.a * shadow_opacity;
+    cogl_color_out = vec4(shadow_color.rgb * alpha, alpha);
+`;
+
+function createPipeline(declarations = DECLARATIONS, fragment = FRAGMENT) {
     // Paint the fill directly without allocating a child or redirecting the actor.
     const context = (global.stage.context?.get_backend() ?? global.backend).get_cogl_context();
     const result = Cogl.Pipeline.new(context);
@@ -59,11 +119,29 @@ function createPipeline() {
     // A texture layer keeps the normalized coordinates in the rectangle.
     result.set_layer_texture(0, Cogl.Texture2D.new_from_data(
         context, 1, 1, Cogl.PixelFormat.RGBA_8888_PRE, 4, new Uint8Array([255, 255, 255, 255])));
-    result.add_snippet(fragmentSnippet(DECLARATIONS, FRAGMENT));
+    result.add_snippet(fragmentSnippet(declarations, fragment));
     return result;
 }
 
 let template;
+let shadowTemplate;
+
+// The outer box-shadow St leaves to the painter: the element has one and its
+// background is a gradient of transparent stops (paintedBackgroundStyle).
+function paintedShadow(theme) {
+    const shadow = theme.get_box_shadow();
+    if (!shadow || shadow.inset)
+        return null;
+    const [type, start, end] = theme.get_background_gradient();
+    return type !== St.GradientType.NONE && start.alpha === 0 && end.alpha === 0 ? shadow : null;
+}
+
+// Whether the element has an outer box-shadow of its own, which a painted
+// background has to keep under its fill (paintedBackgroundStyle).
+export function hasOuterShadow(actor) {
+    const shadow = actor.peek_theme_node?.()?.get_box_shadow() ?? null;
+    return Boolean(shadow && !shadow.inset);
+}
 
 function rgba(color, scale) {
     const [red, green, blue, alpha] = withAlpha(color, scale);
@@ -112,11 +190,39 @@ class GradientEffect extends Clutter.Effect {
                 gradient_border_width: [this.surface.insetBorder ? this.surface.borderWidth * themeScale : 0],
                 gradient_opacity: [actor.get_paint_opacity() / 255],
             }, template);
+            const shadow = paintedShadow(theme);
+            if (shadow)
+                node.add_child(this._shadowNode(shadow, width, height, radii, actor.get_paint_opacity() / 255));
             const fill = Clutter.PipelineNode.new(pipeline);
             fill.add_texture_rectangle(new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height}), 0, 0, 1, 1);
             node.add_child(fill);
         }
         super.vfunc_paint_node(node, paintContext, flags);
+    }
+
+    _shadowNode(shadow, width, height, radii, opacity) {
+        shadowTemplate ??= createPipeline(SHADOW_DECLARATIONS, SHADOW_FRAGMENT);
+        const pipeline = this._shadowPipeline ??= shadowTemplate.copy();
+        const {spread, blur, xoffset, yoffset} = shadow;
+        const sigma = blur / 2;
+        const reach = Math.ceil(3 * sigma) + 1;
+        const [shapeWidth, shapeHeight] = [width + 2 * spread, height + 2 * spread];
+        const x1 = xoffset - spread - reach;
+        const y1 = yoffset - spread - reach;
+        const rect = [shapeWidth + 2 * reach, shapeHeight + 2 * reach];
+        const {red, green, blue, alpha} = shadow.color;
+        setUniforms(pipeline, {
+            shadow_size: [shapeWidth, shapeHeight],
+            shadow_origin: [-reach, -reach],
+            shadow_rect: rect,
+            shadow_radii: radii.map(radius => radius > 0 ? radius + spread : 0),
+            shadow_color: [red / 255, green / 255, blue / 255, alpha / 255],
+            shadow_sigma: [sigma],
+            shadow_opacity: [opacity],
+        }, shadowTemplate);
+        const result = Clutter.PipelineNode.new(pipeline);
+        result.add_texture_rectangle(new Clutter.ActorBox({x1, y1, x2: x1 + rect[0], y2: y1 + rect[1]}), 0, 0, 1, 1);
+        return result;
     }
 }
 
@@ -140,11 +246,13 @@ export function syncSurfaceGradient(actor, surface, scale = 1) {
 // Lets the template go, when the extension is disabled.
 export function clearGradientPaint() {
     template = null;
+    shadowTemplate = null;
 }
 
 export function paintSurfaceCss(actor, surface, options = {}) {
     const painted = syncSurfaceGradient(actor, surface, options.scale);
-    return surfaceCss(surface, {...options, painted});
+    const shadowed = painted && (options.shadowed ?? hasOuterShadow(actor));
+    return surfaceCss(surface, {...options, painted, shadowed});
 }
 
 export function highlightCss(actor, look) {

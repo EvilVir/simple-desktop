@@ -1010,3 +1010,76 @@ tooltip_follow() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+painted_gradient_shadow() {
+    # Fix list F16 (2026-12-24): a gradient St cannot draw itself (an angle
+    # off the axes, a mid point off 50) is painted under the element
+    # (gradientPaint.js), and St then drew the element's box-shadow over its
+    # whole shape: the badge showed its gradient at 55 % and the tray popup
+    # at about 80 %. Every surface with a shadow and a painted fill keeps the
+    # colour of its fill.
+    test "Check that a painted gradient keeps its colour under the shadow of its element"
+    toggle EnableExtension 1
+    check_async "$(js painted_gradient_shadow_1)"
+    local surface box
+    for surface in badge tray startMenu folder; do
+        check_async "return await global.testPaintedShadow.show(\"$surface\");"
+        box=$(shell_eval 'global.testPaintedShadow.box')
+        [[ $box =~ ^\(true,\ \'\"([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+)\"\'\)$ ]] || { echo "$surface: $box" >&2; exit 1; }
+        box=${BASH_REMATCH[1]}
+        screenshot "painted-shadow-$surface" >/dev/null
+        check_async "return await global.testPaintedShadow.hide(\"$surface\");"
+        python3 -I tests/shell/screenshots.py painted-fill "$surface" "$OUT_DIR/painted-shadow-$surface.png" \
+            $box 0,200,0 || exit 1
+    done
+    test "Check that a badge border wider than its slot keeps the badge round and its digit whole"
+    check_async 'return await global.testPaintedShadow.badgeBorder();' 20
+    check 'return global.testPaintedShadow.finish();'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+text_align_labels() {
+    # Fix list F1 (2026-12-24): Right drew the window titles at the left,
+    # and Center did too after another alignment. Clutter paints a text that
+    # fits from its unconstrained layout, which has no line alignment, and a
+    # new line alignment keeps its cached layouts; the text actor now takes
+    # the alignment itself (labelTextAlign.js:alignLabel).
+    test "Check that each Horizontal alignment draws the window titles where it says, in any order"
+    toggle EnableExtension 1
+    gnome-calculator >/dev/null 2>&1 &
+    local calculator=$! align box index=0
+    wait_until 'return global.get_window_actors().length >= 1;' 20
+    check_async "$(js text_align_labels_1)"
+    for align in right left right center right none; do
+        index=$((index + 1))
+        check_async "return await global.testTextAlign.show(\"$align\");" 20
+        box=$(shell_eval 'global.testTextAlign.box')
+        [[ $box =~ ^\(true,\ \'\"([0-9]+\ [0-9]+\ [0-9]+\ [0-9]+\ [0-9]+)\"\'\)$ ]] || { echo "$align: $box" >&2; exit 1; }
+        box=${BASH_REMATCH[1]}
+        screenshot "text-align-$index-$align" >/dev/null
+        python3 -I tests/shell/screenshots.py text-align "$align" "$OUT_DIR/text-align-$index-$align.png" $box || exit 1
+    done
+    check 'return global.testTextAlign.finish();'
+    kill "$calculator"
+    wait "$calculator" 2>/dev/null || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+icon_dominant_sources() {
+    # Fix list F2, F9 and F11 (2026-12-24): Icon Dominant drew the Custom
+    # colour parked below it on the text of the app buttons, the Start
+    # button and the tray items, and the progress fill took the colour of
+    # the running indicators. Each takes the colour of its own icon.
+    test "Check that Icon Dominant draws the colour of the own icon of each element"
+    toggle EnableExtension 1
+    check_async "$(js icon_dominant_sources_1)"
+    local name
+    for name in "app label text" "progress fill" "start button" "tray item" "icon lookups"; do
+        check_async "return await global.testIconDominant.run(\"$name\");" 20
+    done
+    check 'return global.testIconDominant.finish();'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
