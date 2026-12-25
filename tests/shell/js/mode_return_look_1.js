@@ -38,6 +38,23 @@ async ext => {
         return `${rect(Main.panel)} ${rect(Main.panel.statusArea.dateMenu)}`;
     };
     state.unchanged = () => stored() === state.before || `The set in use or its styles changed: ${state.before} then ${stored()}`;
+    // Whether the mode is in use without the Overview, and every application
+    // icon of the bar is measured, enlarged (Normalize icon sizes) and drawn
+    // from an image of its size.
+    state.drawn = mode => {
+        if (settings().get_string("active-panel-mode") !== mode)
+            return "Another mode is in use";
+        if (Main.overview.visible || Main.overview.animationInProgress)
+            return "The Overview shows";
+        const taskbar = extension.stateObj._core?.taskbarController;
+        const waiting = (taskbar?.getOrderedApplicationItems() ?? []).filter(item => {
+            const icon = item._taskbarIcon;
+            const normalized = taskbar._iconNormalization._icons.get(item);
+            return icon?.get_first_child()?.content?.get_preferred_size()[1] !== icon?.icon_size ||
+                normalized?._enabled && (!normalized._seen.size || normalized.scale !== 1 && !icon.child_transform_set);
+        });
+        return waiting.length === 0 || `Not drawn: ${waiting.map(item => item._taskbarApp?.get_id())}`;
+    };
     state.finish = async () => {
         Main.overview.hide();
         return true;

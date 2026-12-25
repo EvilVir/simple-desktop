@@ -18,7 +18,6 @@ import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
-    applySet,
     deleteSet,
     duplicateSet,
     exportSet,
@@ -28,14 +27,12 @@ import {
     librarySet,
     listSets,
     newSet,
-    restoreSet,
     setElementStyle,
     splitStyleRef,
 } from '../shared/styles.js';
 import {
     STYLE_PREVIEW_KEY,
-    captureSetInUse,
-    dropPreview,
+    applyPreviewedSet,
     endPreview,
     inUseAssignments,
     readPreview,
@@ -363,15 +360,9 @@ class SetPage {
     // Applies the set, a built-in one without the user's changes; savedName
     // names the set that keeps them.
     _applyShown(savedName = null) {
-        // The Shell stores a change in the set in use only a moment after
-        // the last one (StyleSetCapture), and a rebuild of the bar waits
-        // again: a change made just before Apply goes into that set first,
-        // while the preview still names it, or the other set overwrites it.
-        captureSetInUse(this._settings);
-        dropPreview(this._settings);
-        if (this._builtin)
-            writeLibrary(this._settings, restoreSet(readLibrary(this._settings), this._setRef));
-        applySet(this._settings, this._setRef, this._set());
+        // (A change made just before goes into the set in use first:
+        // styleSetState.js:applyPreviewedSet.)
+        applyPreviewedSet(this._settings, this._setRef, this._builtin);
         toast(this._window, savedName
             ? _('Your changes are saved as “%s”; the original set is applied').replace('%s', savedName)
             : _('Style set applied'));

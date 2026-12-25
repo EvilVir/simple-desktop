@@ -502,6 +502,16 @@ bar_theme_text() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+# The bar of the mode as it stays: no rebuild and no store into the set in use
+# left, the Overview hidden and the icons drawn at their size.
+mode_return_drawn() {
+    wait_until "return ext._settings.get_string('active-panel-mode') === '$1';" 30
+    check_async 'return await global.testModeReturn.finish();'
+    styles_settled
+    wait_until "return global.testModeReturn.drawn('$1');" 30
+    sleep 0.3  # frames
+}
+
 mode_return_look() {
     # The Windows XP, Windows 10 and macOS Dock cards and the way back to
     # Taskbar, chosen as the preferences choose them
@@ -521,17 +531,15 @@ mode_return_look() {
     for mode in windows-xp windows-10 macos-dock; do
         check_async 'return await global.testModeReturn.apply("lightAcrylic");' 20
         check_async 'return await global.testModeReturn.apply("darkAcrylic");' 20
+        mode_return_drawn taskbar
         rects=$(shell_eval 'global.testModeReturn.rects()')
         [[ $rects =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "No bar shown: $rects"; exit 1; }
         before=${BASH_REMATCH[1]}
-        sleep 5  # the icons take their size over a few seconds
         screenshot "mode-return-$mode-before" >/dev/null
         for shot in "$mode" taskbar; do
             GI_TYPELIB_PATH="$shell_lib/girepository-1.0" LD_LIBRARY_PATH="$shell_lib" \
                 gjs -m tests/fixtures/modeChange.js card "$shot"
-            sleep 3  # the rebuild, the set capture after 500 ms
-            check_async 'return await global.testModeReturn.finish();'
-            sleep 5  # the icons take their size over a few seconds
+            mode_return_drawn "$shot"
             screenshot "mode-return-$mode-$shot" >/dev/null
         done
         rects=$(shell_eval 'global.testModeReturn.rects()')

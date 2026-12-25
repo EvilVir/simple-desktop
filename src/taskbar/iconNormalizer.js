@@ -363,10 +363,13 @@ export class NormalizedIcon {
             this._transformed = false;
             return;
         }
-        if (!icon.has_allocation())
+        // The box of the last layout, also while the next one is queued: that
+        // one signals notify::allocation only when it changes the box. An
+        // icon never laid out has none yet and gets the signal.
+        const [width, height] = icon.allocation.get_size();
+        if (!(width > 0 && height > 0))
             return;
 
-        const [width, height] = icon.get_size();
         let box = new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height});
         box = icon.peek_theme_node()?.get_content_box(box) ?? box;
         const side = Math.min(box.get_width(), box.get_height());

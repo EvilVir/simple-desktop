@@ -24,9 +24,9 @@ const {applyMode} = await import('../src/prefs/panelModeGroup.js');
 const {createRoutedSettings} = await import('../src/shared/routedSettings.js');
 const {setPanelAxisProfilesEnabled, setPanelPosition} = await import('../src/shared/panelModeProfiles.js');
 const {writeChanges} = await import('../src/shared/settingsUtils.js');
-const {captureSetInUse, dropPreview, setInUse, startPreview} = await import('../src/shared/styleSetState.js');
+const {captureSetInUse, dropPreview, endPreview, setInUse, startPreview} = await import('../src/shared/styleSetState.js');
 const {
-    addSet, applySet, builtinSetRef, librarySet, parseLibrary, serializeLibrary,
+    addSet, applySet, builtinSetRef, librarySet, parseLibrary, serializeLibrary, setAssignments,
 } = await import('../src/shared/styles.js');
 
 const SCHEMA = 'org.gnome.shell.extensions.simple-taskbar';
@@ -349,6 +349,45 @@ for (const [name, makeRef] of sets) {
         }
     }
 }
+
+// The preview marker of the preferences belongs to no mode (N44): one that
+// a profile saved, while a set page was open at a mode card, or one that an
+// older profile holds came back with the profile, and the next end of the
+// preview (the close of the preferences, or their next opening) put the
+// set from before it back over the set applied since.
+const DARK = builtinSetRef('darkAcrylic');
+const LIGHT = builtinSetRef('lightAcrylic');
+const sorted = object => JSON.stringify(Object.keys(object).sort().map(key => [key, object[key]]));
+function previewCase(name, steps) {
+    fresh();
+    startWith(DARK);
+    steps();
+    const stored = sorted(main.get_value('style-assignments').deepUnpack());
+    const inUse = setInUse(shell, library())?.ref ?? 'none';
+    if (stored !== sorted(setAssignments(LIGHT, librarySet(library(), LIGHT))) || main.get_string('style-preview'))
+        failures.push(`${name}: the stored styles are those of ${inUse}, the preview marker '${main.get_string('style-preview').slice(0, 80)}'`);
+}
+previewCase('a card while Light Acrylic is previewed, Light Acrylic applied later, the card back', () => {
+    startPreview(prefs, LIGHT, librarySet(library(), LIGHT));
+    card('windows-10');
+    endPreview(prefs);
+    applySet(prefs, LIGHT, librarySet(library(), LIGHT));
+    card('taskbar');
+    endPreview(prefs);
+});
+previewCase('a profile of an earlier version that holds a preview marker', () => {
+    card('windows-10');
+    card('taskbar');
+    const profile = main.get_value('windows-10-mode-settings').deepUnpack();
+    profile['style-preview'] = new GLib.Variant('s', JSON.stringify({ref: LIGHT,
+        restore: main.get_value('style-assignments').deepUnpack()}));
+    main.set_value('windows-10-mode-settings', new GLib.Variant('a{sv}', profile));
+    applySet(prefs, LIGHT, librarySet(library(), LIGHT));
+    card('windows-10');
+    endPreview(prefs);
+    card('taskbar');
+    endPreview(prefs);
+});
 
 if (failures.length) {
     printerr(failures.join('\n'));
