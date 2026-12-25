@@ -19,6 +19,7 @@ import {setBarCrossPadding} from './panelLayout.js';
 import {PanelButtonCornerRadiusController} from './panelButtonCornerRadiusController.js';
 import {PanelButtonHighlightLayer} from './panelButtonHighlightLayer.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
+import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {
     MENU_BUTTON_ELEMENT_PLACES,
     PLAIN_BUTTON_ELEMENT_PLACES,
@@ -137,10 +138,8 @@ export class PanelButtonPaddingController {
     }
 
     enable() {
-        for (const key of paddingKeysOf(BAR_PADDING_KEY))
-            this._settings.connectObject(`changed::${key}`, () => this._onBarPaddingChanged(), this);
-        for (const key of paddingKeysOf(OTHER_BUTTON_PADDING_KEY))
-            this._settings.connectObject(`changed::${key}`, () => this.sync(), this);
+        connectChangesOnce(this._settings, paddingKeysOf(BAR_PADDING_KEY), () => this._onBarPaddingChanged(), this);
+        connectChangesOnce(this._settings, paddingKeysOf(OTHER_BUTTON_PADDING_KEY), () => this.sync(), this);
         this._settings.connectObject(
             'changed::panel-button-padding', () => this.sync(),
             'changed::taskbar-dynamic-panel-button-padding', () => this.sync(),

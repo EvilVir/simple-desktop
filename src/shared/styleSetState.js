@@ -153,6 +153,20 @@ export function restoreOriginalSet(settings, ref) {
         applySet(settings, ref, librarySet(next, ref), sizes);
 }
 
+// Stores every carried setting in the set in use, when they differ from
+// what the set holds.
+export function captureSetInUse(settings) {
+    const library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
+    const entry = setInUse(settings, library);
+    if (!entry)
+        return;
+    const values = captureSettings(settings);
+    if (sameValue(values, entry.set.settings))
+        return;
+    const next = putSet(library, entry.ref, {...entry.set, settings: values});
+    settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(next));
+}
+
 // Stores every carried setting in the set in use, so the set always holds
 // the look the desktop has. Changes are gathered for a moment and written
 // only when they differ from what the set holds. The theme settings a
@@ -174,7 +188,10 @@ export class StyleSetCapture {
     _queue() {
         if (this._timeoutId)
             GLib.Source.remove(this._timeoutId);
-        this._timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, CAPTURE_DELAY, () => {
+        // Default priority, not idle: while the desktop redraws every frame
+        // (a loaded machine, an animated effect) idle sources below the
+        // redraw can wait without end, and the change never reaches the set.
+        this._timeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, CAPTURE_DELAY, () => {
             this._timeoutId = 0;
             this.capture();
             return GLib.SOURCE_REMOVE;
@@ -182,15 +199,7 @@ export class StyleSetCapture {
     }
 
     capture() {
-        const library = parseLibrary(this._settings.get_string(STYLE_LIBRARY_KEY));
-        const entry = setInUse(this._settings, library);
-        if (!entry)
-            return;
-        const values = captureSettings(this._settings);
-        if (sameValue(values, entry.set.settings))
-            return;
-        const next = putSet(library, entry.ref, {...entry.set, settings: values});
-        this._settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(next));
+        captureSetInUse(this._settings);
     }
 
     destroy() {

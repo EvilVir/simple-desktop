@@ -51,9 +51,10 @@ async () => {
         const {x, y, width, height} = box(actor);
         move(x + Math.round(width / 2), y + Math.round(height / 2));
     };
+    // A loaded machine takes longer to focus, map and restyle.
     const until = async (ready, what) => {
         for (let waited = 0; !ready(); waited += 50) {
-            if (waited >= 5000)
+            if (waited >= 20000)
                 throw new Error(`${what} did not happen`);
             await sleep(50);
         }

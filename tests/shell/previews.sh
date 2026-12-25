@@ -64,8 +64,10 @@ window_preview_styles() {
     test "Check all Alt-Tab title alignments against the title box"
     check_async "$(js window_preview_styles_8)"
 
-    # As in Alt-Tab, a vertical alignment gives the preview title the height of
-    # the preview icon (shown or not) to move in; without one the title keeps
+    # As in Alt-Tab, a vertically aligned preview title moves in its row and
+    # the gap below it, which it takes from the card, so the miniature stays
+    # where it is (fix list F34, F41; before, the title took the height of a
+    # hidden icon and the row grew). Without an alignment the title keeps
     # its height. The alignment of a card reaches its title too.
     test "Check all window preview title vertical alignments"
     check_async "$(js window_preview_styles_9)"
@@ -116,6 +118,46 @@ window_preview_styles() {
     check "$(js window_preview_styles_11)"
     # Hidden, the icon is not made at all.
     check_async "$(js window_preview_styles_12)"
+}
+
+window_card_look() {
+    # The titles and cards of Alt-Tab and the window previews draw what their
+    # pages set: the Text of the popup (fix list F30, F38), Icon Dominant of a
+    # hovered card (F33, F43), a title alignment and a miniature border that
+    # move nothing else (F34, F35), Emboss on the Alt-Tab popup (F32), and
+    # the borders of titles and cards (F31, F40, F42), read from a screenshot,
+    # and the start value of the Padding rows of every window, Start menu and
+    # bar part, whose storing moves nothing (F39).
+    # Two editor windows give Alt-Tab a second card for the choice to move to.
+    test "Check that window titles and cards draw what their pages set"
+    toggle EnableExtension 1
+    local editor boxes popup title card
+    gnome-text-editor >/dev/null 2>&1 &
+    editor=$!
+    wait_for_drawn_window
+    gnome-text-editor --new-window >/dev/null 2>&1
+    poll 'global.display.get_tab_list(0, null).filter(window => !window.is_hidden() &&
+        window.get_compositor_private()?.get_size().every(size => size > 0)).length === 2' 20 ||
+        { echo "No second editor window: $last_poll" >&2; exit 1; }
+    check_async "$(js window_card_look_1)"
+    check_async 'return await globalThis.cardLook.measure();' 60
+    check_async 'return await globalThis.cardLook.paddings();' 180
+    for popup in altTab preview; do
+        check_async "return await globalThis.cardLook.borders(\"$popup\");" 15
+        boxes=$(shell_eval 'globalThis.cardLook.boxes')
+        [[ $boxes =~ title:([0-9,]+)\ card:([0-9,]+) ]] || { echo "No boxes: $boxes" >&2; exit 1; }
+        # screenshot matches a pattern of its own, which resets BASH_REMATCH.
+        title=${BASH_REMATCH[1]} card=${BASH_REMATCH[2]}
+        screenshot "card-look-$popup" >/dev/null
+        python3 -I tests/shell/screenshots.py edge-colors "$OUT_DIR/card-look-$popup.png" \
+            "title:$title:255,0,0" "card:$card:0,0,255" || exit 1
+    done
+    check_async 'return await globalThis.cardLook.finish();' 10
+    kill "$editor"
+    wait "$editor" 2>/dev/null || :
+    poll 'global.display.get_tab_list(0, null).length === 0' 10 || { echo "Editor windows left: $last_poll" >&2; exit 1; }
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
 preview_volume() {

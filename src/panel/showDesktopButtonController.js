@@ -4,7 +4,6 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
@@ -74,13 +73,27 @@ export function showDesktopPanelCorner({
     };
 }
 
+// Where the button sits in the panel: its allocation and the allocations
+// of the boxes it sits in, with their shifts. Not the transformation
+// matrix: while the extension rebuilds the bar the stage waits for a new
+// layout, the matrix then gives NaN and the corner drew at NaN.
+function originInPanel(button, panel) {
+    const origin = {x: 0, y: 0};
+    for (let actor = button; actor && actor !== panel; actor = actor.get_parent()) {
+        const box = actor.get_allocation_box();
+        origin.x += box.x1 + actor.translation_x;
+        origin.y += box.y1 + actor.translation_y;
+    }
+    return origin;
+}
+
 // The corner the button rounds on a bar with padding: the curve of the bar
 // shrunk by the room between the button and the edges of the bar, so the
 // button follows it. The button is measured where it is drawn, shifted to
 // the edge of the bar included.
 function paddedCorner(corner, button, vertical) {
     const panel = corner.padded;
-    const origin = button.apply_relative_transform_to_point(panel, new Graphene.Point3D({x: 0, y: 0}));
+    const origin = originInPanel(button, panel);
     // The last allocation: after a style change the size reads the
     // preferred size until the next allocation.
     const box = button.get_allocation_box();

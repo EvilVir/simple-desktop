@@ -4,6 +4,7 @@
 import GLib from 'gi://GLib';
 
 import {
+    INSET_BORDER_FILL,
     SURFACE_KEYS,
     cssRgba,
     needsGradientPaint,
@@ -21,6 +22,7 @@ import {
     highlightStateKeys,
 } from './highlightStyleScopes.js';
 import {surfaceEffectKeys} from './surfaceEffectPlaces.js';
+import {elementStyleKey} from './elementStylePlaces.js';
 import {NEUTRAL_ICON_COLOR} from './iconColor.js';
 import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, radiusKeysOf} from './cornerRadius.js';
 import {FOLDER_POPUP_CELL_KEYS} from './folderPopupCellStyle.js';
@@ -157,6 +159,20 @@ function resolveHighlightSurface(settings, keys, prefix, light, dominant) {
     const start = startDominant ? color : surface.start;
     const end = endDominant ? color : surface.direction ? surface.end : start;
     return {...surface, start, end, translucent: Math.min(start[3], end[3]) < 1, dominant: true};
+}
+
+// The surface of a hover card place (elementStylePlaces.js:
+// CARD_HOVER_PLACES) from its keys with the prefix, null without a colour of
+// its own. Each colour whose source is Icon Dominant is that of the
+// window's icon (fix list F33, F43): dominant gives it, for one card.
+export function cardHoverSurface(settings, placeId, keys, prefix, light, dominant) {
+    const surface = resolveHighlightSurface(settings, keys, prefix, light, dominant);
+    if (!surface?.border || settings.get_string(elementStyleKey(placeId, 'borderSource')) !== 'dominant')
+        return surface;
+
+    const iconColor = typeof dominant === 'function' ? dominant() : dominant;
+    const opacity = settingsOpacity(settings, themedKey(keys.borderTransparency, light));
+    return {...surface, border: withAlpha(iconColor ?? NEUTRAL_ICON_COLOR, opacity)};
 }
 
 function customHighlightSurface(settings, light, dominant = null) {
@@ -507,11 +523,13 @@ const PREVIEW_HIGHLIGHT_SCALE = Object.freeze({
 // The highlight of a hovered or keyboard-focused window preview, drawn like a
 // popup background: the preview color, or else the fill of the custom
 // application icon highlight color. Null keeps the stylesheet look.
-export function previewHighlightLook(settings, state, light = false) {
+// dominant gives the colour of the card's window icon.
+export function previewHighlightLook(settings, state, light = false, dominant = null) {
     // A style whose Background comes from states without a style keeps the
     // look of the theme (stylePlaces.js:drawnPlaceStyle).
     const own = settings.get_string('window-preview-highlight-color-source') === 'theme' ? null
-        : resolveSurface(settings, SURFACE_KEYS.previewHighlight, {fallback: null, light});
+        : cardHoverSurface(settings, 'previewHighlight', SURFACE_KEYS.previewHighlight,
+            'window-preview-highlight-', light, dominant);
     const surface = own ?? customHighlightSurface(settings, light);
     if (!surface)
         return null;
@@ -520,8 +538,11 @@ export function previewHighlightLook(settings, state, light = false) {
     // The preview item has no border width of its own, so its custom border
     // is drawn inside it and the window thumbnail does not move.
     const painted = needsGradientPaint(surface);
+    // Over a fill of alpha 0 the border needs one St can see.
+    const unseenFill = !surface.direction && surface.start[3] === 0;
     const border = own?.border && !painted
-        ? `box-shadow: inset 0 0 0 ${own.borderWidth}px ${cssRgba(withAlpha(own.border, scale))}; `
+        ? (unseenFill ? INSET_BORDER_FILL : '') +
+            `box-shadow: inset 0 0 0 ${own.borderWidth}px ${cssRgba(withAlpha(own.border, scale))}; `
         : '';
     return {
         style: surfaceCss({...surface, border: null}, {scale, painted}) + border,

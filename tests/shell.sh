@@ -77,6 +77,7 @@ UNITS=(
     "22 background_off_surfaces"
     "69 acrylic_set_surfaces"
     "131 window_preview_styles surface_effects alt_tab_close"
+    "110 window_card_look"
     "5 app_grid_empty_click"
     "9 app_grid_scroll"
     "9 app_grid_layout_redisplay"

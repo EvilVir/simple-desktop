@@ -34,6 +34,7 @@ import {
     syncButtonStateLayer,
 } from '../panel/panelButtonStateStyle.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {syncStateEffect} from '../shared/highlightEffectPaint.js';
 import {stateSurfaceEffect} from '../shared/surfaceEffectPlaces.js';
@@ -781,13 +782,7 @@ export class StartButtonController {
                 this
             );
         }
-        for (const key of TASKBAR_HIGHLIGHT_SETTING_KEYS) {
-            this._settings.connectObject(
-                `changed::${key}`,
-                () => this._syncHighlight(),
-                this
-            );
-        }
+        connectChangesOnce(this._settings, TASKBAR_HIGHLIGHT_SETTING_KEYS, () => this._syncHighlight(), this);
         for (const key of PANEL_BUTTON_FOLLOW_KEYS) {
             if (key !== 'windows-xp-theme-enabled')
                 this._settings.connectObject(`changed::${key}`, () => this._syncHighlight(), this);
@@ -883,19 +878,13 @@ export class StartButtonController {
             () => this._forEachMenu(menu => menu.syncTheme(true)),
             this
         );
-        for (const key of withThemedSiblings([
+        connectChangesOnce(this._settings, withThemedSiblings([
             'start-menu-follow-panel-transparency',
             'transparency-enabled',
             'transparency-level',
             ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.startMenu),
             ...GLOBAL_POPUP_STYLE_KEYS,
-        ])) {
-            this._settings.connectObject(
-                `changed::${key}`,
-                () => this._forEachMenu(menu => menu.syncTransparency()),
-                this
-            );
-        }
+        ]), () => this._forEachMenu(menu => menu.syncTransparency()), this);
         Main.panel.connectObject('notify::style-class', () => {
             if (this._settings.get_boolean(
                 'start-menu-follow-panel-theme'

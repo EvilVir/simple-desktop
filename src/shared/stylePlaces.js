@@ -8,7 +8,7 @@ import {FOLDER_POPUP_CELL_PREFIX} from './folderPopupCellStyle.js';
 import {plainStyleEntries} from './plainStyle.js';
 import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES, TEXT_ALIGN_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
-import {ELEMENT_STATE_PLACES, elementPlaceEntries, elementTextEntries} from './elementStylePlaces.js';
+import {cardHoverEntries, ELEMENT_STATE_PLACES, elementPlaceEntries} from './elementStylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {MARGIN_KEYS, PADDING_KEYS, paddingText} from './stylePadding.js';
 import {DEFAULT_ICON_SIZE, ICON_SIZE_KEYS} from './styleIconSize.js';
@@ -213,6 +213,7 @@ function previewHighlightEntries(prefix) {
         [key('border-width'), 'borderWidth'],
         [key('blur-enabled'), 'blurEnabled'],
         [key('blur-radius'), 'blurRadius'],
+        [key('blur-mode'), 'blurMode'],
         ...colorSourceEntries(prefix),
     ];
 }
@@ -415,9 +416,9 @@ export const STYLE_PLACES = Object.freeze([
     place('folderIcon', N_('Folder Icon'), folderIconEntries()),
     place('folderPopupIcon', N_('Folder Popup Icons'), plainStyleEntries(FOLDER_POPUP_CELL_PREFIX)),
     place('previewHighlight', N_('Window Preview Highlight'), [...previewHighlightEntries('window-preview-highlight-'),
-        ...elementTextEntries('previewHighlight')]),
+        ...cardHoverEntries('previewHighlight')]),
     place('gridAltTabHighlight', N_('Alt-Tab Switcher Highlight'), [...previewHighlightEntries('grid-alt-tab-highlight-'),
-        [GRID_ALT_TAB_THEME_BORDER_KEY, 'themeBorder'], ...elementTextEntries('gridAltTabHighlight')]),
+        [GRID_ALT_TAB_THEME_BORDER_KEY, 'themeBorder'], ...cardHoverEntries('gridAltTabHighlight')]),
     ...Object.entries(POPUP_STYLE_SCOPES).map(([scope, prefix]) =>
         place(popupPlaceId(scope), POPUP_TITLES[scope], [...popupScopeEntries(prefix),
             // A tooltip is its text; other popups hold labels of their own.
@@ -812,15 +813,24 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
 // Windows XP theme keeps it opaque with any style.
 // A touching style whose Background comes from no style keeps the bar's
 // transparency, touched or not.
-export function panelTransparencyValues(keys, panelStyle, touchedStyle, dynamic, defaults, opaque,
+export function panelTransparencyValues(keys, drawnPanelStyle, touchedStyle, dynamic, defaults, opaque,
     lockedOpaque = false) {
+    // Options, corners and shadows are no look: a Normal style of only
+    // those keeps the theme's level, as without a style (fix list F46).
+    const panelStyle = drawnPanelStyle?.background.source === 'theme' && isShapeOnlyStyle(drawnPanelStyle)
+        ? null : drawnPanelStyle;
     const level = panelStyle?.background.transparency ?? defaults.level;
     const keepsLevel = unstyledFields(touchedStyle).has('background');
     const touchedLevel = keepsLevel ? level : touchedStyle?.background.transparency ?? level;
+    // A Normal without a style keeps the look of the theme while a window
+    // touching state has one (fix list F45): the bar's default level, or
+    // none where the theme or the default draws it opaque. The default
+    // untouched level of dynamic transparency is fully transparent.
+    const normalLevel = panelStyle ? level : !opaque && defaults.enabled ? defaults.level : 0;
     return {
         [keys.enabled]: !lockedOpaque &&
             (panelStyle || (touchedStyle && !keepsLevel) ? true : !opaque && defaults.enabled),
         [keys.level]: dynamic ? touchedLevel : level,
-        [keys.dynamicLevel]: dynamic && (panelStyle || keepsLevel) ? level : defaults.dynamicLevel,
+        [keys.dynamicLevel]: dynamic ? normalLevel : defaults.dynamicLevel,
     };
 }

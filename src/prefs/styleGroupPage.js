@@ -33,11 +33,11 @@ import {decodePinnedFolder, knownFolderLayout, pinnedFolderIsValid} from '../sha
 import {inUseAssignments, readPreview} from '../shared/styleSetState.js';
 import {APP_HIGHLIGHT_SETTINGS} from '../shared/highlightSettings.js';
 import {partRadiusKey} from '../shared/cornerRadius.js';
-import {barShows, optionStyleId, partOptionPages} from '../shared/styleOptions.js';
-import {barUnstyledMargin, barUnstyledPadding} from '../shared/barShape.js';
+import {barShows, optionStyleId, partOptionPages, stateOptionPages} from '../shared/styleOptions.js';
+import {barUnstyledMargin} from '../shared/barShape.js';
+import {unstyledPadding} from '../shared/unstyledPadding.js';
 import {dockFloatingEnabled, floatingTaskbarEnabled, taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
-import {appButtonUnstyledPadding} from '../shared/appButtonShape.js';
 import {
     GROUP_STYLES,
     STYLE_STATES,
@@ -203,47 +203,9 @@ const UNSTYLED_RADIUS = {
     'tooltip-corner-radius': 40,
     'grid-alt-tab-popup-corner-radius': 12,
 };
-const DEFAULT_PADDING = 8;
-// stylesheet.css: .simple-taskbar-tray-overflow-cell.
-const TRAY_ITEM_PADDING = 2;
-
 // The bar of the panel mode in use.
 export function currentBar(settings) {
     return settings.get_boolean('dock-mode') ? 'dock' : 'taskbar';
-}
-
-// The padding a part has without a style.
-function unstyledPadding(settings, groupId, partId) {
-    if (groupId === 'taskbar' || groupId === 'dock')
-        return barUnstyledPadding(settings);
-    if (groupId === 'appButtons' && partId === 'buttons')
-        return appButtonUnstyledPadding(settings);
-    if (groupId === 'otherButtons' && partId === 'buttons') {
-        const dynamic = settings.get_boolean('taskbar-dynamic') && !settings.get_boolean('windows-xp-theme-enabled');
-        const key = dynamic ? 'taskbar-dynamic-panel-button-padding' : 'panel-button-padding';
-        const configured = settings.get_int(key);
-        const padding = configured < 0 ? 3 : configured;
-        const vertical = ['left', 'right'].includes(settings.get_string('panel-position'));
-        const [along, across] = vertical ? [0, padding] : [padding, 0];
-        return {top: across, right: along, bottom: across, left: along};
-    }
-    if (groupId === 'windowPopups' && ['popups', 'cards', 'miniatures'].includes(partId)) {
-        const padding = partId === 'popups' && settings.get_boolean('window-preview-enhanced-style') ? 7 : 0;
-        return {top: padding, right: padding, bottom: padding, left: padding};
-    }
-    // The stylesheet pads the Alt-Tab switcher and its cards by 10 px.
-    if (groupId === 'altTab') {
-        const padding = ['popups', 'cards'].includes(partId) ? 10 : 0;
-        return {top: padding, right: padding, bottom: padding, left: padding};
-    }
-    if (groupId === 'startMenu' && partId === 'footer')
-        return {top: 11, right: 30, bottom: 11, left: 30};
-    // A tooltip is GNOME's dash label: 6 px above and below, 12 px at the
-    // ends (fix list F27).
-    if (groupId === 'tooltips')
-        return {top: 6, right: 12, bottom: 6, left: 12};
-    const padding = groupId === 'trayPopups' && partId === 'trayItems' ? TRAY_ITEM_PADDING : DEFAULT_PADDING;
-    return {top: padding, right: padding, bottom: padding, left: padding};
 }
 
 function unstyledRadius(settings, placeId) {
@@ -741,10 +703,7 @@ export class GroupPage {
         const id = groupStyleId(this._group.id, this._part.id, this._state);
         const fields = groupStyleFields(id);
         const looks = LOOK_PAGES.filter(look => look.fields.some(field => fields.has(field)));
-        // A page of another state than the first one shows only while that
-        // state is edited.
-        const pages = optionPages.filter(page => !page.lead &&
-            (page.state === states[0] || page.state === this._state));
+        const pages = stateOptionPages(this._group.id, this._part.id, this._state);
         // A page with look shows in the Look list: first, last or in the
         // section of that look; one whose look section is not shown stays
         // among the options.

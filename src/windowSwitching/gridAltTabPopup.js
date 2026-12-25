@@ -16,7 +16,7 @@ import {
 import {popupSurfaceStyle} from '../panel/menuPopupStyler.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {HighlightBlur} from '../panel/highlightBlur.js';
-import {popupPadding} from '../panel/popupSurfaceStyle.js';
+import {popupEffects, popupPadding} from '../panel/popupSurfaceStyle.js';
 import {ALT_TAB_GRID_SPACING, gridSpacing, spacingStyle} from '../shared/popupSpacing.js';
 import {
     ALT_TAB_CARD_RADIUS_KEY,
@@ -41,24 +41,23 @@ import {
     ALT_TAB_MAX_WIDTH_KEY,
 } from '../shared/styleOptionPages/windowPopups.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
-import {connectElementStyles, elementEffects, elementText, elementTextKeys} from '../shared/elementStyle.js';
-import {elementStyleKey} from '../shared/elementStylePlaces.js';
+import {cardHoverKeys, connectElementStyles, elementEffects, elementText} from '../shared/elementStyle.js';
 import {GRID_ALT_TAB_THEME_BORDER_KEY} from '../shared/stylePlaces.js';
-import {parseTextAlign} from '../shared/textAlign.js';
 import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';
 import {GLOBAL_POPUP_STYLE_KEYS, POPUP_STYLE_SCOPES, popupStyleOverrideKeys} from '../shared/popupStyleSettings.js';
 import {
     cssRgba,
     needsGradientPaint,
-    resolveSurface,
     SURFACE_KEYS,
     surfaceCss,
     surfaceTextCss,
 } from '../shared/surfaceStyle.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
+import {cardHoverSurface} from '../shared/highlightSettings.js';
 import {
     alignCloseButton,
     closeButtonCorner,
+    popupTitleText,
     stateFadeCss,
     syncMiniatureStyle,
     syncTitleStyle,
@@ -68,6 +67,8 @@ import {
     thumbnailState,
     thumbnailSurface,
     thumbnailSurfaceCss,
+    syncTitleRoom,
+    titleAlignedVertically,
     watchCloseButtonStyle,
     watchThumbnailPress,
 } from './windowThumbnailStyle.js';
@@ -106,11 +107,13 @@ const HOVER_EFFECT_KEYS = STYLE_EFFECT_KEYS.gridAltTabHighlight;
 const HOVER_BLUR_KEYS = {
     enabled: 'grid-alt-tab-highlight-blur-enabled',
     radius: 'grid-alt-tab-highlight-blur-radius',
+    mode: 'grid-alt-tab-highlight-blur-mode',
 };
 const HOVER_SURFACE_KEYS = {
     ...SURFACE_KEYS.gridAltTabHighlight,
     blurEnabled: HOVER_BLUR_KEYS.enabled,
     blurRadius: HOVER_BLUR_KEYS.radius,
+    blurMode: HOVER_BLUR_KEYS.mode,
 };
 const HOVER_COLOR_SOURCE_KEY = 'grid-alt-tab-highlight-color-source';
 const NO_CARD_BLUR = {enabled: false};
@@ -132,9 +135,10 @@ const ENHANCED_MINIATURE_RADIUS = 12;
 
 // The highlight of the selected window from its own style. Null keeps the
 // stylesheet look. A border of the style is drawn inside the card, so the
-// card keeps its size.
-function selectedCardLook(settings, light) {
-    const surface = resolveSurface(settings, HOVER_SURFACE_KEYS, {fallback: null, light});
+// card keeps its size. dominant gives the colour of the card's window icon.
+function selectedCardLook(settings, light, dominant) {
+    const surface = cardHoverSurface(settings, HOVER_PLACE, HOVER_SURFACE_KEYS, 'grid-alt-tab-highlight-', light,
+        dominant);
     if (!surface)
         return null;
 
@@ -600,6 +604,7 @@ class GridAltTabCard extends St.Button {
             style_class: 'simple-taskbar-grid-alt-tab-card-content',
             orientation: Clutter.Orientation.VERTICAL,
         });
+        this._content = content;
         content.add_child(header);
         content.add_child(this._miniature);
         this.set_child(content);
@@ -647,16 +652,19 @@ class GridAltTabCard extends St.Button {
         });
     }
 
-    syncStyle(settings, selectedStyle, iconColors) {
+    syncStyle(settings, light, iconColors, popupText) {
         const selected = this.has_style_pseudo_class('selected');
         const state = {pressed: this.pointerPressed, highlighted: selected || this.hover};
         const stateName = thumbnailState(this.window, state);
         const hovered = stateName === 'hover';
-        const fallback = hovered ? selectedStyle : null;
+        // Every state and part takes the colour of the card's own window
+        // icon where a colour of it is Icon Dominant.
+        const dominant = () => iconColors.getAppColor(Shell.WindowTracker.get_default().get_window_app(this.window));
+        const fallback = hovered ? selectedCardLook(settings, light, dominant) : null;
         const surface = thumbnailSurface(settings, ALT_TAB_ITEM_PLACES, this.window, {
             pressed: this.pointerPressed,
             highlighted: selected || this.hover,
-            getDominant: () => iconColors.getAppColor(Shell.WindowTracker.get_default().get_window_app(this.window)),
+            getDominant: dominant,
         });
         const cardStyle = thumbnailSurfaceCss(this, surface, fallback);
         const shapePlace = thumbnailShapePlace(ALT_TAB_ITEM_PLACES, this.window, state, HOVER_PLACE);
@@ -685,16 +693,21 @@ class GridAltTabCard extends St.Button {
         // The hovered card's text is the hover place's, the others' that of
         // their surface.
         const text = hovered
-            ? elementText(settings, HOVER_PLACE,
-                () => iconColors.getAppColor(Shell.WindowTracker.get_default().get_window_app(this.window)))
+            ? elementText(settings, HOVER_PLACE, dominant)
             : surface?.text;
         syncTitleStyle(settings, this._title, titlePlace, {shapePlace: titlePlace, fallbackEffects: effects,
-            fallbackText: text ? surfaceTextCss({text}) : ''});
-        // Give the label room to move even when the icon is smaller than the title.
-        const {valign} = parseTextAlign(settings.get_string(elementStyleKey(titlePlace, 'textAlign')));
-        this._titleBox.set_style(valign ? `min-height: ${CARD_HEADER_HEIGHT}px;` : null);
-        this._syncMiniature(settings, ALT_TAB_MINIATURE_PLACES[stateName],
-            () => iconColors.getAppColor(Shell.WindowTracker.get_default().get_window_app(this.window)));
+            fallbackText: text ? surfaceTextCss({text}) : '',
+            popupText: popupText.css, popupTextShadow: popupText.textShadow});
+        // A vertically aligned title moves in its row and the gap below it.
+        // The Cards page has no vertical alignment (styleGroupData.js).
+        const header = this._titleBox.get_parent();
+        const besideIcon = this._icon?.get_parent() === header ? this._icon : null;
+        syncTitleRoom(this, this._content, header, titleAlignedVertically(settings, titlePlace), (room, gap) => {
+            this._titleBox.set_style(room ? `min-height: ${room}px;` : null);
+            besideIcon?.set_style(placePaddingCss(settings, ALT_TAB_ICON_PLACE) +
+                (gap ? `margin-bottom: ${gap}px;` : '') || null);
+        });
+        this._syncMiniature(settings, ALT_TAB_MINIATURE_PLACES[stateName], dominant);
     }
 
     // The padding of the miniature, and the corners and shadow of the window
@@ -709,6 +722,8 @@ class GridAltTabCard extends St.Button {
         this.window.disconnectObject(this);
         this.window = null;
         this._title = null;
+        this._titleBox = null;
+        this._content = null;
         this._icon = null;
         this._miniature = null;
         this._preview = null;
@@ -746,7 +761,7 @@ const GridAltTabList = GObject.registerClass({
             height,
         });
         this._syncPopupStyle(settings, light);
-        this._selectedCardStyle = selectedCardLook(settings, light);
+        this._light = light;
         this._settings = settings;
         this._iconColors = new IconDominantColorCache();
 
@@ -821,7 +836,7 @@ const GridAltTabList = GObject.registerClass({
         connectElementStyles(settings, [...Object.values(ALT_TAB_ITEM_PLACES), ...Object.values(ALT_TAB_TITLE_PLACES),
             ALT_TAB_ICON_PLACE, ...Object.values(ALT_TAB_MINIATURE_PLACES)], syncCardStyles, this);
         for (const key of [ALT_TAB_CARD_RADIUS_KEY, ALT_TAB_TITLE_RADIUS_KEY, ALT_TAB_MINIATURE_RADIUS_KEY].flatMap(radiusKeysOf)
-            .concat(elementTextKeys(HOVER_PLACE)))
+            .concat(cardHoverKeys(HOVER_PLACE)))
             settings.connectObject(`changed::${key}`, syncCardStyles, this);
         connectHighlightMaterial(settings, 'altTabCards', syncCardStyles, this);
         const styleKeys = withThemedSiblings([
@@ -835,7 +850,6 @@ const GridAltTabList = GObject.registerClass({
         for (const key of [...styleKeys, GRID_ALT_TAB_THEME_BORDER_KEY, HOVER_COLOR_SOURCE_KEY]) {
             settings.connectObject(`changed::${key}`, () => {
                 this._syncPopupStyle(settings, light);
-                this._selectedCardStyle = selectedCardLook(settings, light);
                 for (const card of this.cards)
                     this._syncCardStyle(card);
             }, this);
@@ -878,7 +892,10 @@ const GridAltTabList = GObject.registerClass({
     }
 
     _syncPopupStyle(settings, light) {
-        const {css, blur} = popupSurfaceStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, this);
+        const {css, blur, surface} = popupSurfaceStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, this);
+        // The theme colours the cards (item-box), so the popup's text
+        // reaches the titles only through their style.
+        this._popupText = popupTitleText(surface, popupEffects(settings, POPUP_STYLE_SCOPES.gridAltTab).textShadow);
         const enhanced = settings.get_boolean(ALT_TAB_ENHANCED_KEY) &&
             !popupPadding(settings, POPUP_STYLE_SCOPES.gridAltTab) ? `padding: ${ENHANCED_PADDING}px; ` : '';
         this.set_style(css + enhanced + styleMarginCss(settings, ALT_TAB_POPUP_MARGIN_KEY) || null);
@@ -886,7 +903,7 @@ const GridAltTabList = GObject.registerClass({
     }
 
     _syncCardStyle(card) {
-        card.syncStyle(this._settings, this._selectedCardStyle, this._iconColors);
+        card.syncStyle(this._settings, this._light, this._iconColors, this._popupText);
     }
 
     // The close button sits over the card in its slot, in the corner of

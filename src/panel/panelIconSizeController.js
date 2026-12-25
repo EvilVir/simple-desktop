@@ -5,6 +5,7 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import {GeneratedStylesheet} from '../shared/generatedStylesheet.js';
+import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {HIGHLIGHT_FADE_DURATION} from '../shared/highlightFadeDuration.js';
 import {DEFAULT_ICON_SIZE, OTHER_BUTTON_ICON_SIZE_KEY, iconSizeKeys} from '../shared/styleIconSize.js';
 import {TrayIconSizer, iconsOf, isAppIndicatorIcon, isLegacyTrayIcon} from '../overflow/trayIconSizer.js';
@@ -61,8 +62,7 @@ export class PanelIconSizeController {
     }
 
     enable() {
-        for (const key of iconSizeKeys())
-            this._settings.connectObject(`changed::${key}`, () => this.sync(), this);
+        connectChangesOnce(this._settings, iconSizeKeys(), () => this.sync(), this);
         for (const box of this._boxes) {
             box.connectObject(
                 'child-added', (_box, actor) => {

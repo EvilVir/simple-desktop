@@ -34,6 +34,7 @@ import {
 } from '../shared/styles.js';
 import {
     STYLE_PREVIEW_KEY,
+    captureSetInUse,
     dropPreview,
     endPreview,
     inUseAssignments,
@@ -362,6 +363,11 @@ class SetPage {
     // Applies the set, a built-in one without the user's changes; savedName
     // names the set that keeps them.
     _applyShown(savedName = null) {
+        // The Shell stores a change in the set in use only a moment after
+        // the last one (StyleSetCapture), and a rebuild of the bar waits
+        // again: a change made just before Apply goes into that set first,
+        // while the preview still names it, or the other set overwrites it.
+        captureSetInUse(this._settings);
         dropPreview(this._settings);
         if (this._builtin)
             writeLibrary(this._settings, restoreSet(readLibrary(this._settings), this._setRef));

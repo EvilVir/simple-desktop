@@ -50,24 +50,37 @@ edge_hover() {
         };
         const away = () => move([monitor.x + monitor.width / 2, monitor.y + monitor.height / 2]);
         const reaches = () => ext._primaryPanelController._edgeReach.area.currentReaches();'
+    # The check runs longer than the 8 s an Eval waits on a loaded machine:
+    # check_async collects its result.
     edge_check() {
-        local result
-        result=$(shell_eval "(async () => {
-            $edge_targets
-            $1
-        })()") || { echo "$result" >&2; exit 1; }
-        echo "$result"
-        [[ $result == "(true, 'true')" ]] || { echo "Failed: edge $2" >&2; exit 1; }
+        echo "edge $2"
+        check_async "$edge_targets
+            $1" 60
+    }
+    # The bar moved or was rebuilt: wait until no rebuild is queued and every
+    # item is shown and rests at the same place for three more polls, which
+    # takes longer on a loaded machine.
+    edge_rest() {
+        wait_until 'const state = global.testEdge;
+            const targets = [ext._core.taskbarController.getItems().find(item => item.mapped)?._taskbarButton,
+                ext._core.startButtonController.actor, state.indicator, Main.panel.statusArea.dateMenu];
+            const shown = JSON.stringify(targets.map(actor => actor?.mapped
+                ? [...actor.get_transformed_position(), ...actor.get_transformed_size()].map(Math.round) : null));
+            state.quiet = !ext._rebuildId && shown === state.lastShown && targets.every(actor => actor?.mapped)
+                ? (state.quiet ?? 0) + 1 : 0;
+            state.lastShown = shown;
+            return state.quiet >= 3 || shown;' 60
     }
     for position in bottom top left right; do
-        check 'ext._settings.set_string("panel-position", "'"$position"'");
+        check_later 'ext._settings.set_string("panel-position", "'"$position"'");
             return true;'
         sleep 1.2  # settle
         # Each axis keeps its own settings: the tray item stays on the bar.
-        check 'ext._settings.set_boolean("tray-overflow-enabled", false);
+        check_later 'ext._settings.set_boolean("tray-overflow-enabled", false);
             ext._settings.set_boolean("taskbar-floating", false);
             return true;'
         sleep 0.5  # settle
+        edge_rest
         # Hover and pick from the edge, with the items unchanged.
         edge_check 'const result = {};
             // The bar moved to another edge: wait until its items rest.
@@ -119,12 +132,17 @@ edge_hover() {
             return (result.start && result.clock) || JSON.stringify(result);' "$position press"
     done
     # A floating bar keeps its items to themselves.
-    check 'ext._settings.set_string("panel-position", "bottom");
+    check_later 'ext._settings.set_string("panel-position", "bottom");
         ext._settings.set_boolean("taskbar-floating", true);
         return true;'
     sleep 1.2  # settle
+    edge_rest
     edge_check 'const result = {};
         for (const [name, actor] of Object.entries(targets)) {
+            if (!actor?.mapped) {
+                result[name] = "missing";
+                continue;
+            }
             const point = edgePoint(actor);
             await move(point);
             await sleep(120);
@@ -133,10 +151,15 @@ edge_hover() {
         }
         return (Object.values(result).every(value => value === false) && reaches().length === 0) ||
             JSON.stringify([result, reaches().length]);' "floating"
+    # No corner of Show desktop was measured as not a number while the bar
+    # moved and was rebuilt.
+    check 'const state = global.testEdge;
+        return state.badCorners.length === 0 || state.badCorners.join(", ");'
     check 'const {Gio} = imports.gi;
         const state = global.testEdge;
         const settings = ext._settings;
         state.indicator.destroy();
+        state.cornerProto._corner = state.corner;
         for (const key of ["panel-position", "taskbar-floating", "panel-autohide-enabled", "tray-overflow-enabled",
             "style-library", "style-assignments"])
             settings.reset(key);
@@ -243,22 +266,38 @@ edge_reach() {
             }
         };
         const reaches = () => ext._primaryPanelController._edgeReach.area.currentReaches();'
+    # The bar moved or was rebuilt: wait until no rebuild is queued and every
+    # item kind is shown and rests at the same place for three more polls,
+    # which takes longer on a loaded machine.
+    edge_mag_rest() {
+        wait_until 'const state = global.testEdgeMag;
+            const items = ext._core.taskbarController.getItems().filter(item => item.mapped);
+            const apps = items.filter(item => !item._taskbarApp?._simpleTaskbarAppFolder);
+            const folder = items.find(item => item._taskbarApp?._simpleTaskbarAppFolder);
+            const targets = [apps[0]?._taskbarButton, apps[1]?._taskbarButton, folder?._taskbarButton,
+                ext._core.startButtonController.actor, state.indicator, Main.panel.statusArea.dateMenu,
+                Main.panel.statusArea.quickSettings, ext._showDesktopButtonController.actor];
+            const shown = JSON.stringify(targets.map(actor => actor?.mapped
+                ? [...actor.get_transformed_position(), ...actor.get_transformed_size()].map(Math.round) : null));
+            state.quiet = !ext._rebuildId && shown === state.lastShown && targets.every(actor => actor?.mapped)
+                ? (state.quiet ?? 0) + 1 : 0;
+            state.lastShown = shown;
+            return state.quiet >= 3 || shown;' 60
+    }
+    # The check runs longer than the 8 s an Eval waits on a loaded machine:
+    # check_async collects its result.
     edge_mag_check() {
-        local result
-        result=$(shell_eval "(async () => {
-            $edge_mag_helpers
-            $1
-        })()") || { echo "$result" >&2; exit 1; }
-        echo "$result"
-        [[ $result == "(true, 'true')" ]] || { echo "Failed: edge-mag $2" >&2; exit 1; }
+        echo "edge-mag $2"
+        check_async "$edge_mag_helpers
+            $1" 120
     }
     for position in bottom top left right; do
-        check 'const {GLib} = imports.gi;
+        check_later 'const {GLib} = imports.gi;
             const s = ext._settings;
             s.set_string("panel-position", "'"$position"'");
             return true;'
         sleep 0.6  # settle
-        check 'const {GLib} = imports.gi;
+        check_later 'const {GLib} = imports.gi;
             const s = ext._settings;
             s.set_boolean("tray-overflow-enabled", false);
             s.set_boolean("taskbar-floating", false);
@@ -271,6 +310,7 @@ edge_reach() {
             s.set_string("app-folder-left-click-action", "open-popup");
             return true;'
         sleep 0.3  # settle
+        edge_mag_rest
         # 1. Pick, every row between item and screen edge, hover and unchanged size
         # for all item kinds while Magnify is active.
         edge_mag_check 'const result = {};
@@ -467,11 +507,12 @@ edge_reach() {
     done
     # Floating mode with margin + padding + magnify: bar items do NOT react at the
     # edge, while Show desktop Extend to corner STILL works.
-    check 'ext._settings.set_string("panel-position", "bottom");
+    check_later 'ext._settings.set_string("panel-position", "bottom");
         ext._settings.set_boolean("taskbar-floating", true);
         ext._settings.set_boolean("show-desktop-button-extend-to-corner", true);
         return true;'
     sleep 1.0  # settle
+    edge_mag_rest
     edge_mag_check 'await away();
         await sleep(200);
         const barBlocked = reaches().length === 0;

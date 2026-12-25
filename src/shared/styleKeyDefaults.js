@@ -589,6 +589,9 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ['grid-alt-tab-highlight-blur-enabled', ['b', false]],
     ['window-preview-highlight-blur-radius', ['i', 12]],
     ['grid-alt-tab-highlight-blur-radius', ['i', 12]],
+    // The hover cards drew only the dynamic blur before they had a Blur Mode.
+    ['window-preview-highlight-blur-mode', ['s', 'dynamic']],
+    ['grid-alt-tab-highlight-blur-mode', ['s', 'dynamic']],
     ['app-folder-icon-background-color', ['s', 'rgb(255,255,255)']],
     ['app-folder-icon-background-color-light', ['s', 'rgb(255,255,255)']],
     ['app-folder-icon-background-transparency', ['i', 88]],

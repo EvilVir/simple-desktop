@@ -332,14 +332,46 @@ wait_until() {
     echo "$last_poll"
 }
 
+# check_later '<js body>' [whole seconds]: as check_async, with the body run
+# from the main loop after the Eval has answered. A body that writes many
+# settings keeps the Shell busy, on a loaded machine longer than an Eval
+# waits for its answer. 60 s by default.
+check_later() {
+    check_async 'await new Promise(resolve => imports.gi.GLib.idle_add(imports.gi.GLib.PRIORITY_DEFAULT, () => {
+            resolve();
+            return imports.gi.GLib.SOURCE_REMOVE;
+        }));
+        '"$1" "${2:-60}"
+}
+
+# styles_settled [whole seconds]: waits until the extension has no rebuild of
+# the bar and no store into the set in use queued (styleSetState.js:
+# StyleSetCapture, 500 ms after the last change and again after each
+# rebuild), and the library and the styles stay the same for five more
+# polls. A loaded machine takes longer. 60 s by default.
+styles_settled() {
+    wait_until 'const state = global.testStylesSettled ??= {};
+        const busy = ext._rebuildId ? "rebuild queued" : ext._styleSetCapture?._timeoutId ? "store queued" : "";
+        const now = ext._settings.get_string("style-library") + ext._settings.get_value("style-assignments").print(true);
+        state.quiet = !busy && now === state.stored ? (state.quiet ?? 0) + 1 : 0;
+        state.stored = now;
+        if (state.quiet < 5)
+            return busy || "changed";
+        delete global.testStylesSettled;
+        return true;' "${1:-60}"
+}
+
 # check_async '<js body>' [whole seconds]: runs the body as an async function with
 # `ext` bound and passes when its promise resolves to true. Shell Eval answers
 # before a promise settles, so the outcome waits in global.shellTestResults
 # under a generated key until a poll collects it.
+# A busy Shell may answer an Eval later than the 8 s it is waited for, and
+# still runs it (shell_eval kills a Shell that stops answering), so the
+# outcome is polled for either way and read before it is removed.
 async_checks=0
 check_async() {
-    local key=r$((++async_checks)) result
-    if shell_eval "(() => {
+    local key=r$((++async_checks)) result end=$(( ${EPOCHREALTIME/./} + ${2:-10} * 1000000 ))
+    shell_eval "(() => {
         const ext = Main.extensionManager.lookup('$UUID').stateObj;
         const results = global.shellTestResults ??= {};
         (async () => {
@@ -350,12 +382,12 @@ check_async() {
             results.$key = {value: String(error) + (error?.stack ? ' ' + error.stack : '')};
         });
         return true;
-    })()" >/dev/null && poll "'$key' in (global.shellTestResults ?? {})" "${2:-10}"; then
-        result=$(shell_eval "(() => {
-            const {value} = global.shellTestResults.$key;
-            delete global.shellTestResults.$key;
-            return value;
-        })()") || :
+    })()" >/dev/null || :
+    if poll "'$key' in (global.shellTestResults ?? {})" "${2:-10}"; then
+        until result=$(shell_eval "global.shellTestResults.$key.value"); do
+            (( ${EPOCHREALTIME/./} < end )) || break
+        done
+        shell_eval "delete global.shellTestResults.$key" >/dev/null || :
     else
         result="No result: $last_poll"
     fi

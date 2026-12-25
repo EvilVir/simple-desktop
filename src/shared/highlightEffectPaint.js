@@ -243,9 +243,12 @@ class HighlightEffect extends Clutter.Effect {
         return `simple-taskbar-${this.definition.name}-rim`;
     }
 
+    // The child the rim is drawn with: one that shows something. A scroll
+    // view (the Alt-Tab list) puts its scroll bars first, unallocated while
+    // they are not needed, so its rim went nowhere (fix list F32).
     _contentActor(actor) {
         const owner = this.content?.visible ? this.content
-            : actor.get_children().find(child => child.visible) ?? null;
+            : actor.get_children().find(child => child.visible && child.width > 0 && child.height > 0) ?? null;
         return owner?.get_effect(this.rimEffectName) ? owner : null;
     }
 

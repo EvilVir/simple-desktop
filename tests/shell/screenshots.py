@@ -502,6 +502,28 @@ def background_off(out, *entries):
 
 
 
+def edge_colors(path, *entries):
+    """Each entry is name:x,y,w,h:red,green,blue, the box of an element with
+    a border of its own, 3 px, drawn inside it. The middle of its top and
+    right edges, 2 px inside, shows the colour of the border (fix list F31,
+    F40, F42: borders of titles and cards that drew nothing). The Alt-Tab
+    card draws it inside the 2 px transparent border of the theme; the left
+    edge of a title is under its text."""
+    image = rgb(path)
+    failed = []
+    for entry in entries:
+        name, numbers, color = entry.split(':')
+        x, y, width, height = map(int, numbers.split(','))
+        expected = [int(value) for value in color.split(',')]
+        for side, point in (('top', (x + width // 2, y + 2)), ('right', (x + width - 3, y + height // 2))):
+            pixel = image.getpixel(point)
+            print(f'{name} {side} at {point}: {pixel}')
+            if channel_diff(pixel, expected) > 60:
+                failed.append(f'{name} {side} {pixel}')
+    if failed:
+        sys.exit(f'Borders not drawn in their colour: {", ".join(failed)}')
+
+
 def acrylic_tooltip(black_path, white_path, box, shift):
     """The Dark Acrylic tooltip (x,y,w,h) over black, then moved along x by
     shift over white: its translucent dark background shows its Acrylic, so
@@ -591,6 +613,7 @@ CASES = {
     'acrylic-smooth': acrylic_smooth,
     'painted-fill': painted_fill,
     'text-align': text_align,
+    'edge-colors': edge_colors,
 }
 
 if __name__ == '__main__':

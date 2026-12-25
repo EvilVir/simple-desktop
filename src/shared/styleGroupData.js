@@ -274,7 +274,10 @@ export const STYLE_GROUPS = Object.freeze([
         {id: 'icons', title: N_('Icons'), hiddenFields: ['themeTextTransparency'],
             states: {normal: ['altTabIcon']}},
         windowCardPart('miniatures', N_('Window miniature'), 'altTabMiniature', ['themeTextTransparency']),
-        {id: 'cards', title: N_('Window cards'), states: {
+        // The title is the card's only text and moves only by its own
+        // vertical alignment (gridAltTabPopup.js:syncStyle): the built-in
+        // Acrylic sets store one here that never moved it (fix list F34).
+        {id: 'cards', title: N_('Window cards'), hiddenFields: ['textValign'], states: {
             normal: ['altTabItemRest'],
             hover: ['gridAltTabHighlight'],
             pressed: ['altTabItemPressed'],

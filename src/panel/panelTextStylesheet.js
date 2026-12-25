@@ -5,6 +5,7 @@ import {DOCK_BOX_NAME} from '../integration/blurMyShellRuntime.js';
 import {GeneratedStylesheet} from '../shared/generatedStylesheet.js';
 import {themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
+import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {
     PANEL_TEXT_LOOK_KEYS,
     PANEL_TOUCHED_CLASS,
@@ -58,8 +59,7 @@ export class PanelTextStylesheet {
     constructor(settings) {
         this._settings = settings;
         this._stylesheet = new GeneratedStylesheet('panel-text.css');
-        for (const key of PANEL_TEXT_KEYS)
-            this._settings.connectObject(`changed::${key}`, () => this._sync(), this);
+        connectChangesOnce(this._settings, PANEL_TEXT_KEYS, () => this._sync(), this);
         this._sync();
     }
 

@@ -34,7 +34,13 @@ async () => {
         label.text = "Hi";
         await wait(100);
         const plain = label.height;
-        const results = [plain];
+        // The miniature below the title, and the gap between them.
+        const content = label.get_parent();
+        const miniature = content.get_children().at(-1);
+        const place = () => miniature.get_transformed_position()[1];
+        const below = place();
+        const gap = content.get_theme_node().get_length("spacing");
+        const results = [plain, below, gap];
         const cases = [
             ["windowPopups-titles-normal", "top", 0], ["windowPopups-titles-normal", "center", 0.5],
             ["windowPopups-titles-normal", "bottom", 1], ["windowPopups-cards-normal", "bottom", 1],
@@ -48,8 +54,8 @@ async () => {
             const edge = side => node.get_padding(side) + node.get_border_width(side);
             const top = edge(St.Side.TOP);
             const free = label.height - top - edge(St.Side.BOTTOM) - text.get_height();
-            results.push([text.y1 - top, free]);
-            if (free < 20 || Math.abs(text.y1 - top - free * fraction) > 1)
+            results.push([text.y1 - top, free, place()]);
+            if (gap < 6 || free < gap || place() !== below || Math.abs(text.y1 - top - free * fraction) > 1)
                 return JSON.stringify(results);
         }
         style({"windowPopups-titles-normal": "previewTitle"}, {"windowPopups-titles-normal": {textHalign: "right"}});
