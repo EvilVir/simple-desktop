@@ -1,9 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-// Labels that wrap onto more lines, by word and then by character, where
-// GTK and libadwaita would cut or overflow them: no text of the
-// preferences is cut (tests/textCrop.js checks it).
+// Labels that wrap onto more lines, between words only, where GTK and
+// libadwaita would cut or overflow them: no text of the preferences is cut
+// or broken inside a word (tests/textCrop.js checks both). A label that
+// wraps by word and then by character asks for the width of one character,
+// so a row squeezes it to a letter a line (Acrylic drawn as A-cr-yli-c);
+// wrapped between words it asks for its longest word.
 
 import Adw from 'gi://Adw';
 import GLib from 'gi://GLib';
@@ -14,7 +17,7 @@ import Pango from 'gi://Pango';
 export function wrappingLabel(props = {}) {
     return new Gtk.Label({
         wrap: true,
-        wrap_mode: Pango.WrapMode.WORD_CHAR,
+        wrap_mode: Pango.WrapMode.WORD,
         natural_wrap_mode: Gtk.NaturalWrapMode.NONE,
         ...props,
     });
@@ -121,7 +124,9 @@ export function wrappingHeaderBar(page, props = {}) {
 // mode asks for little more than its longest word, and a centred button
 // row gave "Restore original" two lines in a full-width row. Entry rows and
 // the placeholder of an entry keep their single line, which the entry lays
-// out itself.
+// out itself. The labels libadwaita wraps itself (the titles and subtitles
+// of rows) wrap by word and then by character: they wrap between words
+// only, as wrappingLabel does.
 export function wrapCutLabels(root) {
     const visit = widget => {
         if (widget instanceof Adw.EntryRow || widget instanceof Gtk.Text)
@@ -129,8 +134,10 @@ export function wrapCutLabels(root) {
         if (widget instanceof Gtk.Label && widget.ellipsize !== Pango.EllipsizeMode.NONE) {
             widget.ellipsize = Pango.EllipsizeMode.NONE;
             widget.wrap = true;
-            widget.wrap_mode = Pango.WrapMode.WORD_CHAR;
+            widget.wrap_mode = Pango.WrapMode.WORD;
             widget.natural_wrap_mode = Gtk.NaturalWrapMode.NONE;
+        } else if (widget instanceof Gtk.Label && widget.wrap && widget.wrap_mode === Pango.WrapMode.WORD_CHAR) {
+            widget.wrap_mode = Pango.WrapMode.WORD;
         }
         for (let child = widget.get_first_child(); child; child = child.get_next_sibling())
             visit(child);

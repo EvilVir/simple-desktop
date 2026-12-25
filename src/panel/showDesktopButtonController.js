@@ -10,7 +10,7 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {HIGHLIGHT_THEME, highlightTheme} from '../shared/highlightSettings.js';
-import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {NO_EFFECTS, connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -19,10 +19,7 @@ import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 import {
     PANEL_BUTTON_FOLLOW_KEYS,
-    PLAIN_BUTTON_ELEMENT_PLACES,
     panelButtonFadeStyle,
-    panelButtonsFollowAppHighlight,
-    pointerState,
     syncButtonStateLayer,
 } from './panelButtonStateStyle.js';
 import {ShowDesktopCornerArea} from './showDesktopCornerArea.js';
@@ -157,8 +154,7 @@ export class ShowDesktopButtonController {
             if (key !== 'windows-xp-theme-enabled')
                 this._settings.connectObject(`changed::${key}`, () => this._syncStyle(), this);
         }
-        connectElementStyles(this._settings, [...PLAIN_BUTTON_ELEMENT_PLACES, ...SHOW_DESKTOP_PLACES],
-            () => this._syncStyle(), this);
+        connectElementStyles(this._settings, SHOW_DESKTOP_PLACES, () => this._syncStyle(), this);
     }
 
     destroy() {
@@ -352,30 +348,31 @@ export class ShowDesktopButtonController {
             return;
         }
 
-        // The style of the button wins over the look of the other buttons.
+        // The button draws its own part only: a state the part leaves
+        // unstyled shows the theme look, whatever the other buttons set
+        // (it has a part of its own, styleGroupData.js showDesktop).
         const ownPlace = this._ownPlace();
-        const own = elementStyleAssigned(this._settings, ownPlace)
-            ? elementSurface(this._settings, ownPlace) : null;
-        const fade = !own && panelButtonsFollowAppHighlight(this._settings) &&
-            PLAIN_BUTTON_ELEMENT_PLACES.some(place => elementStyleAssigned(this._settings, place));
-        const surface = own ?? (fade ? this._elementSurface() : null);
-        const effects = elementEffects(this._settings, own ? ownPlace : this._elementPlace());
+        const assigned = elementStyleAssigned(this._settings, ownPlace);
+        const own = assigned ? elementSurface(this._settings, ownPlace) : null;
+        const surface = own;
+        const effects = assigned ? elementEffects(this._settings, ownPlace) : NO_EFFECTS;
         // The highlight must stay mapped through states with no visible fill.
-        this._syncIcon(Boolean(own || effects.shadow || effects.glow) || fade, Boolean(this._panelCorner));
+        this._syncIcon(Boolean(own || effects.shadow || effects.glow), Boolean(this._panelCorner));
         const fill = surface?.custom ? CLEAR_BUTTON_FILL : '';
-        const fadeStyle = panelButtonFadeStyle(fade);
-        // A styled button takes the padding of its state along the bar, also
-        // where only that state has a style, and the margin of its Normal
-        // style instead of the gap of the stylesheet.
+        // The button takes the padding of its state along the bar, also from
+        // a style that sets only a padding (which counts as no style: it
+        // leaves the look), and the margin its Normal style sets instead of
+        // the gap of the stylesheet; a style without one keeps the gap, so
+        // a Background or Border switched on moves nothing.
         const styled = elementStyleAssigned(this._settings, 'showDesktopRest');
-        const padding = styled || own ? placePadding(this._settings, ownPlace) : null;
+        const padding = placePadding(this._settings, ownPlace);
         const width = this._settings.get_int('show-desktop-button-width') +
             (padding ? vertical ? padding.top + padding.bottom : padding.left + padding.right : 0);
         const dimension = vertical
             ? `height: ${width}px; min-height: ${width}px;`
             : `width: ${width}px; min-width: ${width}px;`;
-        const margin = readMargin(this._settings, SHOW_DESKTOP_MARGIN_KEY) ?? {top: 0, right: 0, bottom: 0, left: 0};
-        const marginStyle = styled
+        const margin = styled ? readMargin(this._settings, SHOW_DESKTOP_MARGIN_KEY) : null;
+        const marginStyle = margin
             ? ` margin: ${margin.top}px ${margin.right}px ${margin.bottom}px ${margin.left}px;` : '';
         const customLineColor = this._settings.get_boolean(
             themedKey('show-desktop-button-custom-line-color-enabled', light)
@@ -391,18 +388,21 @@ export class ShowDesktopButtonController {
         this._button.y_expand = !vertical;
         const corner = this._corner();
         if (corner) {
-            this._button.set_style(`${dimension} border-width: 0;${marginStyle}${fill || ' background-color: transparent;'}${fadeStyle}`);
-            this._syncCornerVisual(corner, width, vertical, lineColor, surface, fade, lineWidth, effects);
+            this._button.set_style(`${dimension} border-width: 0;${marginStyle}${fill || ' background-color: transparent;'}`);
+            this._syncCornerVisual(corner, width, vertical, lineColor, surface, false, lineWidth, effects);
             return;
         }
 
         const left = this._button.has_style_class_name('simple-taskbar-show-desktop-left');
         this._lineLeft = left;
         const side = vertical ? left ? 'bottom' : 'top' : left ? 'right' : 'left';
-        const lineStyle = lineWidth !== 1 ? ` border-${side}-width: ${lineWidth}px;` : '';
+        // Border off draws no line in the room the theme line takes, so
+        // nothing beside the button moves.
+        const lineStyle = lineWidth === 0 ? ' border-color: transparent;'
+            : lineWidth !== 1 ? ` border-${side}-width: ${lineWidth}px;` : '';
         this._button.set_style(dimension + (lineColor ? ` border-color: ${lineColor};` : '') + lineStyle +
-            marginStyle + fill + fadeStyle);
-        this._syncElementLayer(surface, 'border-radius: 0;', fade, effects);
+            marginStyle + fill);
+        this._syncElementLayer(surface, 'border-radius: 0;', false, effects);
     }
 
     _syncElementLayer(surface, radiusStyle, fade, effects) {
@@ -445,15 +445,6 @@ export class ShowDesktopButtonController {
         if (button.checked)
             return 'showDesktopShown';
         return button.hover || button.has_style_pseudo_class('focus') ? 'showDesktopHover' : 'showDesktopRest';
-    }
-
-    _elementPlace() {
-        const hovered = this._button.hover || this._button.has_style_pseudo_class('focus');
-        return `plainButton${pointerState(this._button.pressed, hovered)}`;
-    }
-
-    _elementSurface() {
-        return elementSurface(this._settings, this._elementPlace());
     }
 
     _syncCornerVisual(corner, width, vertical, lineColor, surface, fade, lineWidth, effects) {

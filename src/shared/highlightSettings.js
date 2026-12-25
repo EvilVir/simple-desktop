@@ -25,7 +25,6 @@ import {surfaceEffectKeys} from './surfaceEffectPlaces.js';
 import {elementStyleKey} from './elementStylePlaces.js';
 import {NEUTRAL_ICON_COLOR} from './iconColor.js';
 import {APP_BUTTON_RADIUS_KEY, FOLDER_ITEM_RADIUS_KEY, radiusKeysOf} from './cornerRadius.js';
-import {FOLDER_POPUP_CELL_KEYS} from './folderPopupCellStyle.js';
 import {highlightFadeCss} from './highlightFadeDuration.js';
 import {themedKey, withThemedSiblings} from './themedKeys.js';
 
@@ -584,5 +583,4 @@ export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     'highlight-gradient-color-source',
     ...HIGHLIGHT_STATE_SETTING_KEYS,
     ...HIGHLIGHT_SCOPE_SETTING_KEYS,
-    ...FOLDER_POPUP_CELL_KEYS,
 ]));

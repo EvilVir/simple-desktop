@@ -83,11 +83,16 @@ assert(hoverColor('originalLight').startsWith('rgba(0,0,0,'), `Light hover is ${
 
 // The focused hover and open looks of the stylesheet have styles of their
 // own, as a focused button under the pointer and an open menu draw them.
+// The other buttons draw the theme with their menu open, so the sets have
+// no style for it (their Open state went, N8).
 for (const id of Object.keys(ORIGINAL_SETS)) {
     const styles = normalizeSet(ORIGINAL_SETS[id]).styles;
     for (const styleId of ['appButtons-buttons-focusedHover', 'appButtons-buttons-open',
-        'otherButtons-buttons-open', 'appPopups-items-focusedHover'])
+        'appPopups-items-focusedHover'])
         assert(styles[styleId], `${id} has no ${styleId}`);
+    assert(!ORIGINAL_SETS[id].styles['otherButtons-buttons-open'] && !styles['otherButtons-buttons-open'] &&
+        !Object.keys(styles).some(styleId => styleId.startsWith('otherButtons-buttons-')),
+    `${id} styles the other buttons: ${Object.keys(styles).filter(styleId => styleId.startsWith('otherButtons-'))}`);
 }
 
 // Unlike a fresh install, the folder icon draws no tile behind its member

@@ -7,12 +7,15 @@ import St from 'gi://St';
 
 import {gridSpacing, spacingStyle, START_MENU_GRID_SPACING} from '../shared/popupSpacing.js';
 
+// The label of an application. In a row its width sets that of the row, so
+// _rowWidth keeps it for the padding of a style (startMenuItemStyles.js).
 export function createAppLabel(text, width) {
     const label = new St.Label({
         text,
         width,
         y_align: Clutter.ActorAlign.CENTER,
     });
+    label._rowWidth = width;
     label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
     return label;
 }
@@ -76,7 +79,7 @@ export class StartMenuListViewBuilder {
             leading: this._runningIndicatorController.createIconStack(app, icon),
             label,
         });
-        this._itemStyles.add(button, 'startMenuApp', {app});
+        this._itemStyles.add(button, 'startMenuApp', {app, kind: compact ? 'recommendedApp' : null});
         this._tooltipController.add(button, app, label, !compact);
         button._startMenuAppId = app.get_id();
         button._startMenuAppIcon = icon;

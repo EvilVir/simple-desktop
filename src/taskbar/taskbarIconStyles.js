@@ -23,6 +23,9 @@ export const ICON_STYLE_PLACES = Object.freeze([TASKBAR, TOP_PANEL, FOLDER]
     .flatMap(({statePlaces, highlight, attention}) =>
         [...statePlaces, ...highlightPlaceIds(highlight), ...(attention ? [attention] : [])]));
 
+// The places a folder member draws other than its attention mark.
+export const FOLDER_ITEM_PLACES = Object.freeze([...FOLDER.statePlaces, ...highlightPlaceIds(FOLDER.highlight)]);
+
 function itemStyleFamily(item, settings) {
     if (item._taskbarAppFolderId)
         return FOLDER;
@@ -54,6 +57,18 @@ export function iconStylePlace(item, settings) {
         ? pointer === 'Rest' ? highlight : highlightStatePlaceId(highlight, focusedState)
         : `${prefix}${pointer}${run}`;
     return {place, focused, rest: pointer === 'Rest'};
+}
+
+// The places the pointer takes an item through while its running and focused
+// states stay: at rest, hovered and pressed.
+export function pointerStylePlaces(item, settings) {
+    const {prefix, highlight} = itemStyleFamily(item, settings);
+    if (item._taskbarFocused) {
+        return [highlight, ...['focus-hover', 'pressed'].map(state =>
+            highlightStatePlaceId(highlight, state))];
+    }
+    const run = item._taskbarIconStyleRunning ? 'Running' : 'Idle';
+    return POINTER_STATES.map(pointer => `${prefix}${pointer}${run}`);
 }
 
 export function iconSurfaceCss(surface, renderScale, painted = false) {

@@ -111,6 +111,32 @@ export function paddingCss(padding, important = false) {
     return `padding: ${sides}${important ? ' !important' : ''}; `;
 }
 
+// Some Padding rows style a second kind of element, whose padding in the
+// stylesheet differs from the one the row shows (unstyledPadding.js): the
+// application overflow beside the tray popup, the Recommended rows beside
+// the application lists, the Spotlight search box and the tooltips of the
+// Start menu. Such a kind keeps that difference (above and below, at both
+// ends) at every value, so storing the value the row shows moves neither.
+const KIND_DIFFERENCES = Object.freeze({
+    overflowPopup: [-6, 0],
+    recommendedApp: [1, -2],
+    spotlightSearch: [0, 2],
+    startMenuTooltip: [1, -2],
+});
+
+// The padding a second kind draws for a padding of its row, or null.
+export function kindPadding(padding, kind) {
+    if (!padding || !kind)
+        return padding;
+    const [across, along] = KIND_DIFFERENCES[kind];
+    return {
+        top: Math.max(0, padding.top + across),
+        right: Math.max(0, padding.right + along),
+        bottom: Math.max(0, padding.bottom + across),
+        left: Math.max(0, padding.left + along),
+    };
+}
+
 // The padding a place draws: that of its state, else that of the normal
 // state of its part, or null.
 export function placePadding(settings, placeId) {

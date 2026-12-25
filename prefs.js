@@ -295,8 +295,10 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         ]);
         window._preferencesLayout.attach();
         // No text of the preferences is cut: what libadwaita would cut
-        // wraps (tests/textCrop.js).
+        // wraps (tests/textCrop.js), and the window is never narrower than
+        // the wrapped texts need.
         wrapCutLabels(window);
+        window._preferencesLayout.fitNarrowestWidth();
         connectRequestedPage(window, {settings, connectSettings, startMenuPage, size});
     }
 }

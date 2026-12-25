@@ -35,7 +35,7 @@ import {
     PREVIEW_HIGHLIGHT_STYLE_KEYS,
     previewHighlightLook,
 } from '../shared/highlightSettings.js';
-import {cardHoverKeys, connectElementStyles, elementEffects, elementText} from '../shared/elementStyle.js';
+import {cardHoverKeys, connectElementStyles, elementEffects, elementText, titleTextAlign} from '../shared/elementStyle.js';
 import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
@@ -52,6 +52,7 @@ import {
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
+import {previewTitlePadding} from '../shared/unstyledPadding.js';
 import {
     connectPanelThemeChanged,
     disconnectPanelThemeChanged,
@@ -1955,6 +1956,9 @@ export class WindowPreviewController {
             thumbnail.add_child(icon.actor);
             content.add_child(label);
         } else if (icon) {
+            // The row is as tall as the icon with its padding, and the
+            // title stays in one line with the icon (audit item N22).
+            label.y_align = Clutter.ActorAlign.CENTER;
             const header = new St.BoxLayout();
             header.add_child(icon.actor);
             header.add_child(label);
@@ -2065,6 +2069,11 @@ export class WindowPreviewController {
                 fallbackEffects: effects,
                 popupText: popupText.css,
                 popupTextShadow: popupText.textShadow,
+                // The room for a close button switched off, else that of the
+                // stylesheet.
+                themePadding: this._settings.get_boolean(WINDOW_CLOSE_BUTTON_KEYS.visible) ? null
+                    : previewTitlePadding(this._settings,
+                        titleTextAlign(this._settings, titlePlace, text?.align).halign),
             };
             // A vertically aligned title, by its own style or the card's,
             // moves in its row and the gap below it.

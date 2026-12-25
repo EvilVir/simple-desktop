@@ -8,7 +8,6 @@ import {
     HIGHLIGHT_STYLE_SCOPES,
     highlightStateKey,
 } from './highlightStyleScopes.js';
-import {FOLDER_POPUP_CELL_DEFAULTS} from './folderPopupCellStyle.js';
 import {MENU_ITEM_STYLE_DEFAULTS} from './menuItemStyleScopes.js';
 import {PANEL_LOOK_KEYS, touchedKey} from './panelTouchedKeys.js';
 import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementStyleKeyDefaults} from './elementStylePlaces.js';
@@ -668,7 +667,6 @@ export const STYLE_KEY_DEFAULTS = new Map([
         .map(([key]) => [key, ['i', 0]])),
     ...highlightStateDefaults(),
     ...MENU_ITEM_STYLE_DEFAULTS,
-    ...FOLDER_POPUP_CELL_DEFAULTS,
     ...elementStyleKeyDefaults(),
     ...[...APP_HIGHLIGHT_ELEMENT_PLACES, ATTENTION_PLACE].flatMap(placeId =>
         Object.entries(ELEMENT_STYLE_FIELDS).map(([field, value]) => [elementStyleKey(placeId, field), value])),

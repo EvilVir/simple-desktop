@@ -202,6 +202,18 @@ start_menu_border_sizes() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+start_menu_app_rows() {
+    # Audit item N17: the padding of the right side moved the left one, since
+    # the row shrank around its middle. Fix list F48 on the Running and
+    # Attention rows: their border made them taller. N23: the selected search
+    # result draws Hover.
+    test "Check the padding, the borders and the selected row of the Start menu applications"
+    toggle EnableExtension 1
+    check_async "$(js start_menu_app_rows_1)" 90
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 start_menu_button_align() {
     # The Start menu buttons are as tall and as wide as their text; the user
     # button of the footer moves along it with Horizontal alignment, as its

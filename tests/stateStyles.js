@@ -36,12 +36,14 @@ function assert(condition, message) {
 
 // 1. The states exist, with their titles, and inherit the look each drew
 // before: Hover, and Pressed in a part without Running (the panel buttons).
+// The other buttons have no Open state: an open menu draws their Menu open
+// state or the theme (N8, styleGroupData.js:scopeHighlightStates).
 assert(STYLE_STATES.focusedHover === 'Focused hover' && STYLE_STATES.open === 'Open',
     `The new states are titled ${STYLE_STATES.focusedHover} and ${STYLE_STATES.open}`);
 const stateIds = state => GROUP_STYLES.filter(entry => entry.state === state).map(entry => entry.id);
 assert(stateIds('focusedHover').join() === 'appButtons-buttons-focusedHover,appPopups-items-focusedHover',
     `Focused hover is a state of ${stateIds('focusedHover')}`);
-assert(stateIds('open').join() === 'appButtons-buttons-open,otherButtons-buttons-open',
+assert(stateIds('open').join() === 'appButtons-buttons-open',
     `Open is a state of ${stateIds('open')}`);
 const parents = Object.fromEntries([...stateIds('focusedHover'), ...stateIds('open')]
     .map(id => [id, parentStyleId(id)]));
@@ -49,7 +51,6 @@ assert(JSON.stringify(parents) === JSON.stringify({
     'appButtons-buttons-focusedHover': 'appButtons-buttons-hover',
     'appPopups-items-focusedHover': 'appPopups-items-hover',
     'appButtons-buttons-open': 'appButtons-buttons-hover',
-    'otherButtons-buttons-open': 'otherButtons-buttons-pressed',
 }), `The new states inherit from ${JSON.stringify(parents)}`);
 
 // 2. Each new place has the fields of its Hover sibling, the surface effect
@@ -77,7 +78,9 @@ for (const [id, hover] of [
 }
 
 // 3. A set styling the new states draws them, and while it leaves them
-// unstyled they draw the style of the state they inherit from.
+// unstyled they draw the style of the state they inherit from. A set still
+// holding the retired Open style of the other buttons (an older copy of an
+// Original set) draws their Pressed style there: the style is dropped.
 const schema = 'org.gnome.shell.extensions.simple-taskbar';
 const settings = createRoutedSettings(new Gio.Settings({schema_id: schema}),
     new Gio.Settings({schema_id: `${schema}.legacy`}));
@@ -128,7 +131,7 @@ apply({
     'appPopups-items-focusedHover': fill(70),
 });
 expectLooks({hover: 10, focusedHover: 20, focusedPressed: 15, folderItem: 70, startOpen: 30,
-    clockOpen: 50, systemOpen: 50, trayOpen: 50, folderMenuOpen: 50}, 'A set styling the new states');
+    clockOpen: 40, systemOpen: 40, trayOpen: 40, folderMenuOpen: 40}, 'A set styling the new states');
 
 apply({
     'appButtons-buttons-hover': fill(10),

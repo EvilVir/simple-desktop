@@ -443,9 +443,11 @@ export function giveOption(styles, key, value) {
 
 // A set as a group set (see styleGroups.js); with groups false, as it was
 // stored.
-// The styles of groups that are gone. Their options move to the styles
-// that hold them now.
-const RETIRED_STYLE_IDS = Object.freeze(['menus-popups-normal']);
+// The styles of groups and states that are gone. Their options move to the
+// styles that hold them now, the rest is dropped. The Open state of the other
+// buttons could never draw (styleGroupData.js:scopeHighlightStates); older
+// copies of Original Dark and Light still hold it.
+const RETIRED_STYLE_IDS = Object.freeze(['menus-popups-normal', 'otherButtons-buttons-open']);
 
 function retireStyles(styles) {
     for (const id of RETIRED_STYLE_IDS.filter(retired => retired in styles)) {

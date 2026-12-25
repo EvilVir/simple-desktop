@@ -106,8 +106,13 @@ const rgba = text => {
     return color;
 };
 check(!button(fillColor).visible, 'Running indicators shows no color');
+// The fill takes the indicators' colour only while their style sets one
+// (audit item N10), which the row says while that choice is on.
+check(fillColor.subtitle === 'Background of the Indicators, or blue while it is off',
+    `Running indicators says "${fillColor.subtitle}"`);
 fillColor.selected = 0;
 await wait(800);
+check(fillColor.subtitle === '', `Icon Dominant says "${fillColor.subtitle}"`);
 check(!button(fillColor).visible && options()['progress-bar-fill-icon-color'] === true &&
     options()['progress-bar-follow-indicator-colors'] === false,
     `Icon Dominant wrote ${options()['progress-bar-fill-icon-color']} ${options()['progress-bar-follow-indicator-colors']}`);

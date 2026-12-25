@@ -39,6 +39,70 @@ folder_item_halo() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+folder_item_attention_orders() {
+    # A folder item asking for attention shows it whether its window asks
+    # before the popup opens, while it is open or still does when the popup
+    # opens again; in its cell and where Magnify pushes it, which is beside
+    # its cell and can be outside the popup (acceptance item A9).
+    test "Check that a folder item in attention is drawn in every order, in its cell and pushed by Magnify"
+    local calculator editor look where step points
+    # The windows open first: one that asks within 5 s of being created is
+    # activated instead of marked, unless it is older than the extension.
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_until 'return global.display.get_tab_list(0, null).length === 2;' 20
+    toggle EnableExtension 1
+    check_async "$(js folder_item_attention_orders_1)" 20
+    for look in own theme; do
+        check_async "return await global.testAttentionOrders.use(\"$look\");" 20
+        for where in cell magnify; do
+            for step in off open reopened before; do
+                check_async "return await global.testAttentionOrders.step(\"$step\", \"$where\");" 20
+                points=$(shell_eval 'global.testAttentionOrders.points.join(" ")')
+                [[ $points =~ ^\(true,\ \'\"([0-9\ ]+)\"\'\)$ ]] || { echo "No points: $points" >&2; exit 1; }
+                points=${BASH_REMATCH[1]}
+                screenshot "attention-order-$look-$where-$step" >/dev/null
+                [[ $step == off ]] && continue
+                # shellcheck disable=SC2086
+                python3 -I tests/shell/screenshots.py attention-order "$look" "$where" "$step" \
+                    "$OUT_DIR/attention-order-$look-$where" $points || exit 1
+            done
+        done
+    done
+    check_async 'return await global.testAttentionOrders.finish();' 20
+    kill "$calculator" "$editor"
+    wait "$calculator" "$editor" || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+folder_item_fonts() {
+    # A larger Pressed font made the popup grow and move the item from under
+    # the pointer. That dropped the press, the popup shrank back and the press
+    # returned, over and over, with the popup off its place (N33).
+    test "Check that a folder item with a larger font in one state keeps its press and the popup its place"
+    local calculator editor position layout
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_until 'return global.display.get_tab_list(0, null).length === 2;' 20
+    toggle EnableExtension 1
+    check_async "$(js folder_item_fonts_1)" 20
+    for position in bottom left; do
+        for layout in grid list; do
+            check_async "return await global.testItemFonts(\"$position\", \"$layout\");" 40
+        done
+    done
+    check_async 'return await global.testItemFonts.finish();' 20
+    kill "$calculator" "$editor"
+    wait "$calculator" "$editor" || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 folder_member_neighbour() {
     # With a large hover zoom the enlarged member holds the hover, and the pointer
     # hands it straight to the neighbour it reaches. The leave of the old member
@@ -99,6 +163,40 @@ folder_icon_color() {
     test "Check that a single-icon folder takes its icon colors from the app it shows"
     toggle EnableExtension 1
     check_async "$(js folder_icon_color_1)" 60
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+folder_popup_look() {
+    # Audit items N12 to N15: the Padding rows of the popup and its title
+    # started from values neither draws; the Normal look of an item was drawn
+    # by two layers, so half see-through showed as a quarter; a pressed item
+    # showed no surface effect, since the enlarged copy that stands in for it
+    # took only the effect it began with.
+    test "Check the padding, the transparency of Normal and the pressed surface effect of the folder popup"
+    toggle EnableExtension 1
+    check_async "$(js folder_popup_look_1)" 30
+    check_async 'return await global.testFolderLook.paddings();' 60
+    local field transparency points
+    for field in background border; do
+        for transparency in 0 50 100; do
+            check_async "return await global.testFolderLook.seeThrough(\"$field\", $transparency);" 20
+            points=$(shell_eval 'global.testFolderLook.points.join(" ")')
+            [[ $points =~ ^\(true,\ \'\"([0-9\ ]+)\"\'\)$ ]] || { echo "No points: $points" >&2; exit 1; }
+            points=${BASH_REMATCH[1]}
+            sleep 0.3  # frames
+            screenshot "folder-look-$field-$transparency" >/dev/null
+            # shellcheck disable=SC2086
+            python3 -I tests/shell/screenshots.py see-through "$field" "$transparency" \
+                "$OUT_DIR/folder-look-$field-$transparency.png" $points || exit 1
+        done
+    done
+    check_async 'return await global.testFolderLook.pressed();' 60
+    # A press on the enlarged icon started its application wherever the
+    # pointer was let go.
+    check_async 'return await global.testFolderLook.release();' 30
+    check_async 'return await global.testFolderLook.attention();' 60
+    check_async 'return await global.testFolderLook.finish();' 20
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }

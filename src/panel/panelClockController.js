@@ -8,11 +8,13 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {fontDescriptionStyle} from '../shared/fontStyle.js';
+import {connectElementStyles, elementStyleAssigned, elementText} from '../shared/elementStyle.js';
+import {fontDescriptionStyle, namedFont} from '../shared/fontStyle.js';
 import {PANEL_TOUCHED_CLASS, touchedKey} from '../shared/panelTouchedKeys.js';
 import {clockPatternHasSeconds} from '../shared/clockFormat.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {sharedSettings} from '../shared/settingsRegistry.js';
+import {MENU_BUTTON_ELEMENT_PLACES} from './panelButtonStateStyle.js';
 import {
     clockLayoutCandidates,
     customClockEnabled,
@@ -40,9 +42,11 @@ const WINDOWS_STACKED_FONT = {size: '9.75pt', weight: '500'};
 const WINDOWS_SINGLE_LINE_FONT = {size: '10.5pt', weight: '600'};
 const TABULAR_FONT = 'font_features="tnum"';
 
-// The markup of a Windows clock font. Markup wins over the stylesheet, so
-// the size and the weight the text style of the bar sets (panel-text.css)
-// replace those of the Windows clock: a font field the style sets.
+// The markup of a Windows clock font. Markup wins over the stylesheet and
+// the font of the label, so the size and the weight the text style of the
+// bar (panel-text.css) or a style of the clock's button sets
+// (panelButtonHighlightLayer.js:_applyLabelStyle) replace those of the
+// Windows clock: a font field a style sets.
 function windowsFontMarkup({size, weight}, styledFields) {
     return [
         styledFields & Pango.FontMask.SIZE ? '' : `size="${size}"`,
@@ -120,6 +124,7 @@ export class PanelClockController {
             `changed::${touchedKey('panel-font')}`, () => this.sync(),
             this
         );
+        connectElementStyles(this._settings, MENU_BUTTON_ELEMENT_PLACES, () => this.sync(), this);
         // The font of the text style follows the state of the bar: a window
         // touching it or not.
         this._touched = this._barTouched();
@@ -302,10 +307,15 @@ export class PanelClockController {
         return Main.panel.has_style_class_name(PANEL_TOUCHED_CLASS);
     }
 
-    // The fields of the font of the bar's text style (Pango.FontMask).
+    // The fields of the font of the bar's text style and of the styles of
+    // the clock's button in any state (Pango.FontMask).
     _styledFontFields() {
-        const font = this._settings.get_string(this._barTouched() ? touchedKey('panel-font') : 'panel-font');
-        return font ? Pango.FontDescription.from_string(font).get_set_fields() : 0;
+        const fonts = [this._settings.get_string(this._barTouched() ? touchedKey('panel-font') : 'panel-font')];
+        for (const place of MENU_BUTTON_ELEMENT_PLACES) {
+            if (elementStyleAssigned(this._settings, place))
+                fonts.push(elementText(this._settings, place).font);
+        }
+        return fonts.filter(Boolean).reduce((fields, font) => fields | namedFont(font).get_set_fields(), 0);
     }
 
     _clockLayouts(windows, vertical) {

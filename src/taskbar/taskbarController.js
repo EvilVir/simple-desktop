@@ -764,6 +764,10 @@ export class TaskbarController {
         this._syncHighlight(item);
     }
 
+    folderMemberFontStyles(item) {
+        return this._appearanceController.pointerFontStyles(item);
+    }
+
     syncAppFolderMemberItem(item, animate = false) {
         this._syncButtonState(
             item,

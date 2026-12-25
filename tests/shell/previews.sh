@@ -126,8 +126,9 @@ window_card_look() {
     # hovered card (F33, F43), a title alignment and a miniature border that
     # move nothing else (F34, F35), Emboss on the Alt-Tab popup (F32), and
     # the borders of titles and cards (F31, F40, F42), read from a screenshot,
-    # and the start value of the Padding rows of every window, Start menu and
-    # bar part, whose storing moves nothing (F39).
+    # the gradient of a close button without its style (audit item N21), and
+    # the padding of an icon beside its title (N22), and the room a title
+    # keeps for the close button (Q1).
     # Two editor windows give Alt-Tab a second card for the choice to move to.
     test "Check that window titles and cards draw what their pages set"
     toggle EnableExtension 1
@@ -140,8 +141,10 @@ window_card_look() {
         window.get_compositor_private()?.get_size().every(size => size > 0)).length === 2' 20 ||
         { echo "No second editor window: $last_poll" >&2; exit 1; }
     check_async "$(js window_card_look_1)"
-    check_async 'return await globalThis.cardLook.measure();' 60
-    check_async 'return await globalThis.cardLook.paddings();' 180
+    check_async 'return await globalThis.cardLook.measure();' 150
+    check_async 'return await globalThis.cardLook.closeButtons();' 40
+    check_async 'return await globalThis.cardLook.iconLine();' 40
+    check_async 'return await globalThis.cardLook.titleEnds();' 100
     for popup in altTab preview; do
         check_async "return await globalThis.cardLook.borders(\"$popup\");" 15
         boxes=$(shell_eval 'globalThis.cardLook.boxes')
@@ -156,6 +159,61 @@ window_card_look() {
     kill "$editor"
     wait "$editor" 2>/dev/null || :
     poll 'global.display.get_tab_list(0, null).length === 0' 10 || { echo "Editor windows left: $last_poll" >&2; exit 1; }
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+padding_rows() {
+    # Every part and state with a Padding row: storing what the row shows
+    # moves nothing (fix list F27, F39, audit items N12, N18, N22). The parts
+    # come from the style groups.
+    test "Check that storing the padding each Padding row shows moves nothing"
+    toggle EnableExtension 1
+    local editor part failed=0
+    gnome-text-editor >/dev/null 2>&1 &
+    editor=$!
+    wait_for_drawn_window
+    check_async "$(js padding_rows_1)" 20
+    for part in $(shell_value 'globalThis.paddingRows.rows()'); do
+        [[ $part =~ ${PARTS:-.} ]] || continue
+        (check_async "return await globalThis.paddingRows.check(\"$part\");" 120) || failed=1
+    done
+    check_async 'return await globalThis.paddingRows.finish();' 10
+    ((!failed)) || exit 1
+    kill "$editor"
+    wait "$editor" 2>/dev/null || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+miniature_border() {
+    # Audit item N20: the border of a miniature in a window preview started
+    # in its middle. Every state, 1, 3 and 20 px, with and without corners,
+    # read on all four sides, at the scale of a monitor at 100 % and 200 %.
+    # At 200 % the cards of Alt-Tab cut off their miniatures (their sizes do
+    # not follow the scale), so there only the box of the frame is checked.
+    test "Check that the border of a window miniature is drawn on all four sides"
+    toggle EnableExtension 1
+    local editor scale popup jobs
+    gnome-text-editor >/dev/null 2>&1 &
+    editor=$!
+    wait_for_drawn_window
+    for scale in 1 2; do
+        check "imports.gi.St.ThemeContext.get_for_stage(global.stage).scale_factor = $scale; return true;"
+        sleep 0.5  # settle
+        check_async "$(js miniature_border_1)" 20
+        for popup in windowPopups altTab; do
+            check_async "return await globalThis.miniatureBorder.shoot(\"$popup\", \"$OUT_DIR\");" 60
+            jobs=$(shell_value 'globalThis.miniatureBorder.jobs')
+            [[ $popup$scale != altTab2 ]] || continue
+            # shellcheck disable=SC2086
+            python3 -I tests/shell/screenshots.py miniature-border "$OUT_DIR" $jobs || exit 1
+        done
+        check_async 'return await globalThis.miniatureBorder.finish();' 10
+    done
+    check 'imports.gi.St.ThemeContext.get_for_stage(global.stage).scale_factor = 1; return true;'
+    kill "$editor"
+    wait "$editor" 2>/dev/null || :
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }

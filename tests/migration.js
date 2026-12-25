@@ -1980,6 +1980,40 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         isBuiltinSetChanged(library(), builtinSetRef('darkAcrylic')))
         throw new Error('The sets the user changed do not read as changed');
 
+    // The stored copy of Original Light holds the Open style of the other
+    // buttons, a state that went (N8): it is dropped quietly when the set is
+    // read, applied, exported and imported, and an older full copy of an
+    // Original set that differs from the shipped one only in that style
+    // reads as unchanged.
+    if (!dumped('style-library').deepUnpack().includes('"otherButtons-buttons-open"'))
+        throw new Error('The user library no longer holds the Open style of the other buttons');
+    {
+        const {importSet} = await import('../src/shared/styles.js');
+        const retiredId = 'otherButtons-buttons-open';
+        const originalLight = builtinSetRef('originalLight');
+        const read = librarySet(library(), originalLight);
+        const exportedOriginal = exportSet(read);
+        const imported = importSet(parseLibrary(''), JSON.parse(JSON.stringify({
+            ...exportedOriginal, styles: {...exportedOriginal.styles, [retiredId]: {background: {source: 'custom', color: 'rgb(255,0,0)'}}},
+        })));
+        applySet(main, originalLight, read);
+        const assigned = Object.values(main.get_value('style-assignments').deepUnpack());
+        if (retiredId in read.styles || retiredId in exportedOriginal.styles ||
+            retiredId in librarySet(imported.library, imported.ref).styles || assigned.some(ref => ref.endsWith(retiredId)))
+            throw new Error('The Open style of the other buttons stayed in a set read, exported, imported or applied');
+        for (const id of Object.keys(ORIGINAL_SETS)) {
+            const ref = builtinSetRef(id);
+            const copy = JSON.parse(JSON.stringify(librarySet(parseLibrary(''), ref)));
+            copy.styles[retiredId] = {background: {source: 'custom', color: 'rgba(255,255,255,0.2785)'}};
+            const old = parseLibrary(JSON.stringify({version: 2, sets: {}, builtinSets: {[id]: copy}}));
+            if (isBuiltinSetChanged(old, ref) || retiredId in librarySet(old, ref).styles)
+                throw new Error(`An older copy of ${id} with the Open style of the other buttons reads as changed`);
+        }
+        main.set_string('style-library', dumped('style-library').deepUnpack());
+        main.set_value('style-assignments', dumped('style-assignments'));
+        createRoutedSettings(main, legacy).destroy();
+    }
+
     // The stored copy held the blur of the bars and popups and their empty
     // surface effects, values Light Acrylic shipped before (user report
     // 2026-12-24): read now, it draws Acrylic and no blur on every surface

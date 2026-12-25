@@ -4,7 +4,6 @@
 import {HIGHLIGHT_STYLE_SCOPES, highlightStateKey} from './highlightStyleScopes.js';
 import {MENU_ITEM_STYLE_SCOPES} from './menuItemStyleScopes.js';
 import {TOUCHED_PREFIX} from './panelTouchedKeys.js';
-import {FOLDER_POPUP_CELL_PREFIX} from './folderPopupCellStyle.js';
 import {plainStyleEntries} from './plainStyle.js';
 import {POPUP_STYLE_SCOPES, SYSTEM_POPUP_SCOPES, TEXT_ALIGN_SCOPES} from './popupStyleSettings.js';
 import {parseColor} from './surfaceStyle.js';
@@ -414,7 +413,10 @@ export const STYLE_PLACES = Object.freeze([
     place(ATTENTION_PLACE, N_('Window Attention'), attentionEntries()),
     place('showDesktop', N_('Show Desktop Button'), showDesktopEntries()),
     place('folderIcon', N_('Folder Icon'), folderIconEntries()),
-    place('folderPopupIcon', N_('Folder Popup Icons'), plainStyleEntries(FOLDER_POPUP_CELL_PREFIX)),
+    // Holds the corners of the folder items; their Normal look is that of
+    // folderItemRestIdle. A second layer drew it here too, below the first,
+    // so half a transparency showed as a quarter (audit item N14).
+    place('folderPopupIcon', N_('Folder Popup Icons'), []),
     place('previewHighlight', N_('Window Preview Highlight'), [...previewHighlightEntries('window-preview-highlight-'),
         ...cardHoverEntries('previewHighlight')]),
     place('gridAltTabHighlight', N_('Alt-Tab Switcher Highlight'), [...previewHighlightEntries('grid-alt-tab-highlight-'),

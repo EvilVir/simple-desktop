@@ -231,7 +231,9 @@ function colorSourceChanged(field, original) {
 
 // Gives each row a button that puts back the original value, shown while
 // the value differs from it. restored() runs after each restore.
-function revertButtons(original, restored = () => {}) {
+// restored(before) runs after a row is restored, with what before()
+// returned just before it.
+function revertButtons(original, restored = () => {}, before = () => null) {
     const syncs = [];
     const sync = () => syncs.forEach(update => update());
     const add = (row, changed, restore) => {
@@ -239,8 +241,9 @@ function revertButtons(original, restored = () => {}) {
             return;
 
         const button = iconButton('edit-undo-symbolic', _('Restore Default'), () => {
+            const previous = before();
             restore(original);
-            restored();
+            restored(previous);
             sync();
         });
         row.add_suffix(button);
@@ -460,11 +463,13 @@ function createStyleEditing(sink, {connectSettings, style, original, fields, onC
     const marks = [];
     const syncMarks = () => marks.forEach(update => update());
     // A field restored to the value the original inherits is inherited
-    // again.
-    const reverts = revertButtons(original, () => {
-        if (inheritance?.restore(original))
+    // again; only the fields the row restored, so the other fields keep what
+    // they draw (N9: restoring Font Family made an untouched Background
+    // inherit the theme highlight again).
+    const reverts = revertButtons(original, previous => {
+        if (inheritance?.restore(original, previous))
             queueSave();
-    });
+    }, () => JSON.parse(JSON.stringify(style)));
     const queueSave = () => {
         queue();
         reverts.sync();
@@ -798,7 +803,7 @@ function addTextSection({connectSettings, style, fields, queueSave, revert, edit
 // are shown. onEdit runs after each change. onPaste is called after a paste
 // to rebuild the style UI. Returns a flush of the pending save.
 export function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
-    sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption,
+    sections = null, optionPage = null, bar, settings, storedSettings, setValue, ownsKey, writeOption,
     marginShown = true, radiusShown = true, paddingSides = null, textAxes = null, fontSizeShown = true,
     onPaste = null, inheritance = null, lookTitles = {}, lookSubtitles = {}}) {
     const editing = createStyleEditing(sink, {connectSettings, style, original, fields, onChanged, onEdit, onPaste,
@@ -806,7 +811,7 @@ export function addStyleSections(sink, {connectSettings, style, original, fields
     const {flush, queueSave, revert} = editing;
     if (optionPage) {
         addOptionPage(sink, optionPage,
-            {style, bar, connectSettings, queueSave, revert, storedSettings, setValue, ownsKey, writeOption});
+            {style, bar, connectSettings, queueSave, revert, settings, storedSettings, setValue, ownsKey, writeOption});
         return {flush};
     }
     const want = section => !sections || sections.includes(section);

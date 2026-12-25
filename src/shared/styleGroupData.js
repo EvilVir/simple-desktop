@@ -88,6 +88,8 @@ const FOCUSED_APP = Object.freeze({active: N_('Focused app')});
 // panelButtonHighlightLayer.js:_elementPlace), so the shape rows the first
 // place of each state gets (styleStateKeys.js) are hidden there.
 const OPEN_SHAPELESS = Object.freeze({open: ['radius', 'padding', 'margin', 'iconSize']});
+const SHOW_DESKTOP_LINE_FIELDS = Object.freeze(['hasBorder', 'border', 'borderSource', 'borderTransparency',
+    'borderWidth', 'themeBorder']);
 
 const appStates = (...prefixes) => ({
     normal: prefixes.map(prefix => `${prefix}RestIdle`),
@@ -103,12 +105,13 @@ const pointerStates = (...prefixes) => ({
 });
 
 // The highlight of a panel button with a menu. Its own look shows under the
-// pointer while the hover state has no style; an open menu shows the open
-// look, which follows the pressed one.
+// pointer while the hover state has no style. An open menu draws the Menu
+// open state (menuButtonOpen*) or the theme, never the open look of the
+// highlight (panelButtonHighlightLayer.js:_syncState themeOnly), so the
+// part has no Open state (N8, 2026-12-25; styles.js:RETIRED_STYLE_IDS).
 const scopeHighlightStates = (...scopes) => ({
     hover: scopes.flatMap(scope => [`${scope}HighlightHover`, `${scope}Highlight`]),
     pressed: scopes.map(scope => `${scope}HighlightPressed`),
-    open: scopes.map(scope => `${scope}HighlightOpen`),
 });
 
 const openStates = prefix => ['Rest', 'Hover', 'Pressed'].map(pointer => `${prefix}Open${pointer}`);
@@ -191,7 +194,12 @@ export const STYLE_GROUPS = Object.freeze([
     {id: 'otherButtons', title: N_('Taskbar other buttons'), parts: [
         // A button is as long as its label along the bar, so its text moves
         // only across the bar (textAlignAxes, see styleGroupPage.js).
-        {id: 'buttons', title: N_('Buttons'), textAlignAxes: 'across', states: joinStates(
+        // Across a vertical bar a button is centred in its thickness, so
+        // Left and Right could only move both sides: there it pads Top and
+        // Bottom only (paddingSides 'vertical', N26).
+        {id: 'buttons', title: N_('Buttons'), textAlignAxes: 'across', paddingSides: 'vertical',
+            // The look of a button while its menu is open.
+            stateTitles: {active: N_('Menu open')}, states: joinStates(
             pointerStates('menuButton', 'plainButton'),
             {active: openStates('menuButton')},
             scopeHighlightStates('clock', 'system', 'tray', 'folderMenu')), stateHiddenFields: OPEN_SHAPELESS},
@@ -201,6 +209,11 @@ export const STYLE_GROUPS = Object.freeze([
             // The button has no text, and its padding widens it along the
             // bar only.
             hiddenFields: ['text', 'hasText', 'themeTextTransparency', 'font'], paddingSides: 'along',
+            // Only Normal draws the line, in its own colour and width
+            // (elementStylePlaces.js:UNDRAWN_FIELDS): the other states have
+            // no Border rows (N11, 2026-12-25).
+            stateHiddenFields: Object.fromEntries(['hover', 'pressed', 'active'].map(state =>
+                [state, SHOW_DESKTOP_LINE_FIELDS])),
             states: {
                 normal: ['showDesktop', 'showDesktopRest'],
                 hover: ['showDesktopHover'],
@@ -238,7 +251,7 @@ export const STYLE_GROUPS = Object.freeze([
     ]},
     {id: 'startMenu', title: N_('Start menu and Spotlight popups'), parts: [
         {id: 'popups', title: N_('Popups'), states: {normal: ['startMenuPopup', 'spotlightPopup']}},
-        {id: 'apps', title: N_('Applications'), states: joinStates(startMenuApps, {
+        {id: 'apps', title: N_('Applications'), stateTitles: FOCUSED_APP, states: joinStates(startMenuApps, {
             hover: startMenuAppPrefixes.map(prefix => `${prefix}HoverFocused`),
             pressed: startMenuAppPrefixes.map(prefix => `${prefix}PressedFocused`),
             active: startMenuAppPrefixes.map(prefix => `${prefix}RestFocused`),

@@ -326,8 +326,12 @@ class RunningIndicator extends St.Widget {
                     return parsed;
             }
             if (!theme) {
-                theme = this._colorSource.get_theme_node()
-                    .get_background_color();
+                // Off the stage (a mode switch rebuilds the taskbar) the
+                // source has no style: get_theme_node() would log an
+                // St-CRITICAL and answer an empty node, so the fallback.
+                theme = this._colorSource.get_stage()
+                    ? this._colorSource.get_theme_node().get_background_color()
+                    : FALLBACK_COLOR;
                 if (!theme.alpha)
                     theme = FALLBACK_COLOR;
             }

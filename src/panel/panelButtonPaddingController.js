@@ -20,6 +20,7 @@ import {PanelButtonCornerRadiusController} from './panelButtonCornerRadiusContro
 import {PanelButtonHighlightLayer} from './panelButtonHighlightLayer.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {connectChangesOnce} from '../shared/settingsUtils.js';
+import {surfaceEffectKeys} from '../shared/surfaceEffectPlaces.js';
 import {
     MENU_BUTTON_ELEMENT_PLACES,
     PLAIN_BUTTON_ELEMENT_PLACES,
@@ -134,6 +135,9 @@ export class PanelButtonPaddingController {
         this._shapeClass = `simple-taskbar-other-button-padding-${++paddingStylesheetId}`;
         this._shapes = new Map();
         this._shapeActors = new Map();
+        // The children of panel buttons that a style padding pads
+        // (_syncShapeChild).
+        this._shapeChildren = new Set();
         this._iconSizes = new PanelIconSizeController(settings, panelBoxes);
     }
 
@@ -155,6 +159,10 @@ export class PanelButtonPaddingController {
         // Re-sync the corner radius controller (which controls highlight tracking)
         // when element style assignments change, so effects work without followAppHighlight.
         connectElementStyles(this._settings, [...MENU_BUTTON_ELEMENT_PLACES, ...PLAIN_BUTTON_ELEMENT_PLACES],
+            () => this._cornerRadiusController.sync(), this);
+        // A surface effect alone tracks the buttons too (N31); the layer
+        // reads it first, as it connected first.
+        connectChangesOnce(this._settings, [...surfaceEffectKeys('otherButtons'), 'windows-10-theme-enabled'],
             () => this._cornerRadiusController.sync(), this);
         Main.layoutManager.uiGroup.connectObject(
             'notify::style-class', () => this.sync(),
@@ -293,17 +301,19 @@ export class PanelButtonPaddingController {
                     this._trackShapeActor(actor);
                 const target = this._paddingTarget(actor, vertical);
                 const sp = target ? this._currentShapePaddingOf(target) : null;
-                if (target === null || (padding === null && !sp))
+                if (target === null || (padding === null && !sp)) {
                     this._restoreButton(actor);
-                else
+                } else {
                     this._applyToActor(target, padding ?? 0, vertical);
+                    this._syncShapeChild(actor, vertical);
+                }
             } else if (this._padsClockLabel(vertical) && this._isClockLabel(actor)) {
                 // Apply even when global padding is null if shape padding is set.
                 const sp = this._currentShapePaddingOf(actor);
                 if (padding !== null || sp)
                     this._applyToActor(actor, padding ?? 0, vertical);
             } else if (padding !== null && actor.has_style_class_name(STATUS_ICON_CLASS) &&
-                !this._isPaddingTarget(actor, vertical)) {
+                !this._isPaddingTarget(actor, vertical) && !this._shapeChildren.has(actor)) {
                 this._normalizeIconSpacing(actor, vertical);
             }
         }
@@ -384,19 +394,25 @@ export class PanelButtonPaddingController {
         if (!child)
             return actor;
 
-        return child === this._getQuickSettingsIndicators()
+        // The System menu indicators keep their own spacing, but take the
+        // padding of a style (N26).
+        return child === this._getQuickSettingsIndicators() && !this._currentShapePaddingOf(actor)
             ? null
             : child;
     }
 
     // Returns the per-state shape padding for a button (from the style), or for a
-    // clock label its parent button's shape padding. Returns null when no shape
-    // padding is set for the current state.
+    // clock label or a padded child its parent button's shape padding. Returns
+    // null when no shape padding is set for the current state.
     _currentShapePaddingOf(actor) {
         if (this._isClockLabel(actor)) {
             const button = actor.get_parent()?.get_parent();
             return button ? this._currentShapePaddingOf(button) : null;
         }
+        // On a vertical bar the child of a panel button takes its padding
+        // (_paddingTarget), so it takes the padding of the button's state.
+        if (this._isShapeChild(actor) || (panelIsVertical(this._settings) && this._isPaddingTarget(actor, true)))
+            return this._currentShapePaddingOf(actor.get_parent());
         const shapeClass = this._shapeActors.get(actor);
         if (!shapeClass) return null;
         for (const [state, cls] of this._shapes) {
@@ -404,6 +420,36 @@ export class PanelButtonPaddingController {
                 return placePadding(this._settings, OTHER_BUTTON_PLACES[state]);
         }
         return null;
+    }
+
+    // The child of a panel button whose state has a style padding, on a
+    // horizontal bar. Shell's ButtonBox pads both sides of its child by one
+    // -natural-hpadding and gives it the whole height, so what a style sets
+    // beyond the smaller of left and right, and the top and bottom, go on the
+    // child as a CSS margin: each side moves only its own side (N7,
+    // 2026-12-25; _paddingStyle). An St.Button lays its child out in its own
+    // CSS padding instead.
+    _isShapeChild(actor) {
+        const parent = actor?.get_parent();
+        return !panelIsVertical(this._settings) && parent instanceof St.Widget &&
+            !(parent instanceof St.Button) && parent.has_style_class_name('panel-button') &&
+            parent.get_first_child() === actor && Boolean(this._shapeActors.get(parent));
+    }
+
+    _syncShapeChild(button, vertical) {
+        const child = vertical ? null : button.get_first_child();
+        if (!(child instanceof St.Widget))
+            return;
+        if (this._isShapeChild(child)) {
+            // A status icon child gave up its icon spacing to the padding.
+            if (!this._shapeChildren.has(child)) {
+                this._restoreActor(child);
+                this._shapeChildren.add(child);
+            }
+            this._applyToActor(child, 0, vertical);
+        } else if (this._shapeChildren.delete(child)) {
+            this._restoreActor(child);
+        }
     }
 
     _isClockLabel(actor) {
@@ -422,9 +468,40 @@ export class PanelButtonPaddingController {
     _paddingStyle(actor, padding, vertical) {
         const sp = this._currentShapePaddingOf(actor);
         if (vertical) {
+            // The child takes Top and Bottom in place of the bar padding;
+            // centred across the bar, it has no Left and Right (the editor
+            // hides them, styleGroupData.js paddingSides 'vertical', N26).
             const top = sp?.top ?? padding;
             const bottom = sp?.bottom ?? padding;
             return `padding-top: ${top}px; padding-bottom: ${bottom}px;`;
+        }
+        // A button without a menu (St.Button) lays its child out inside its
+        // borders, the 3 px transparent sides of the theme that inset its
+        // highlight, so it takes as CSS padding what each side sets beyond
+        // its border: 3 draws it as unstyled, less than 3 as 3.
+        if (sp && actor instanceof St.Button) {
+            const node = actor.peek_theme_node();
+            const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+            const [top, right, bottom, left] = [
+                [sp.top, St.Side.TOP], [sp.right, St.Side.RIGHT], [sp.bottom, St.Side.BOTTOM], [sp.left, St.Side.LEFT],
+            ].map(([value, side]) => Math.max(0, value - (node ? node.get_border_width(side) / scale : 0)));
+            return `padding: ${top}px ${right}px ${bottom}px ${left}px;`;
+        }
+        // A panel button keeps the smaller of left and right as its
+        // -natural-hpadding and its child takes the rest of each side and
+        // the top and bottom as a margin, which adds to the padding of its
+        // theme (the Activities dots pad 3 px each side), so each side moves
+        // only its own side and an even padding draws as before.
+        const even = sp ? Math.min(sp.left, sp.right) : 0;
+        if (sp && this._isShapeChild(actor)) {
+            // The clock label takes the left and right (below).
+            if (this._padsClockLabel(vertical) && actor.has_style_class_name('clock-display-box'))
+                return `margin-top: ${sp.top}px; margin-bottom: ${sp.bottom}px;`;
+            return `margin: ${sp.top}px ${sp.right - even}px ${sp.bottom}px ${sp.left - even}px;`;
+        }
+        if (sp && actor.has_style_class_name('panel-button')) {
+            const hpad = this._padsClockLabel(vertical) && actor.has_style_class_name('clock-display') ? 0 : even;
+            return `-natural-hpadding: ${hpad}px; -minimum-hpadding: ${hpad}px;`;
         }
         // Shell's ButtonBox pads both sides by its -natural-hpadding and
         // ignores CSS padding, so a style's left and right meet halfway.
@@ -457,8 +534,10 @@ export class PanelButtonPaddingController {
     _restoreButton(actor) {
         this._restoreActor(actor);
         const child = actor.get_first_child();
-        if (child)
+        if (child) {
             this._restoreActor(child);
+            this._shapeChildren.delete(child);
+        }
     }
 
     _styleWithoutMargin(style) {
@@ -681,6 +760,7 @@ export class PanelButtonPaddingController {
     _restoreAll() {
         for (const actor of [...this._styledActors.keys()])
             this._restoreActor(actor);
+        this._shapeChildren.clear();
         this._appliedVertical = null;
     }
 }
