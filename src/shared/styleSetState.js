@@ -156,6 +156,13 @@ export function restoreOriginalSet(settings, ref) {
 // Stores every carried setting in the set in use, when they differ from
 // what the set holds.
 export function captureSetInUse(settings) {
+    // The Windows XP and macOS Dock looks write settings of their own; the
+    // set keeps those of the mode it was used in, and takes them again
+    // after the return (N38). Before, the macOS Dock indicator colours went
+    // into the set and from there into its indicator styles
+    // (stylePartMigration.js:migrateStyleParts).
+    if (SETTING_OVERRIDE_LOCKS.some(key => settings.get_boolean(key)))
+        return;
     const library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
     const entry = setInUse(settings, library);
     if (!entry)

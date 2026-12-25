@@ -1,0 +1,46 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+/* global Main */
+// Set up the check that the Windows 10 card and the way back to Taskbar
+// leave the bar and the set in use as they were (N38)
+async ext => {
+    const {GLib} = imports.gi;
+    const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
+        resolve();
+        return GLib.SOURCE_REMOVE;
+    }));
+    const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
+    const styles = await import(extension.dir.get_child("src/shared/styles.js").get_uri());
+    const settings = () => extension.stateObj._settings;
+    const state = global.testModeReturn = {};
+    // The set as the library holds it and the styles in use: the library
+    // text itself may be written again in another form.
+    const stored = () => JSON.stringify([
+        styles.librarySet(styles.parseLibrary(settings().get_string("style-library")), state.ref),
+        settings().get_value("style-assignments").deepUnpack(),
+    ]);
+    // Applies the set as Apply does and keeps what it stored.
+    state.apply = async id => {
+        const ref = state.ref = styles.builtinSetRef(id);
+        styles.applySet(settings(), ref, styles.librarySet(styles.parseLibrary(settings().get_string("style-library")), ref));
+        await sleep(1500);
+        Main.overview.hide();
+        await sleep(800);
+        state.before = stored();
+        return true;
+    };
+    // The bar and its clock button, each as x y width height.
+    state.rects = () => {
+        const rect = actor => {
+            const [x, y] = actor.get_transformed_position();
+            const [width, height] = actor.get_transformed_size();
+            return [x, y, width, height].map(Math.round).join(" ");
+        };
+        return `${rect(Main.panel)} ${rect(Main.panel.statusArea.dateMenu)}`;
+    };
+    state.unchanged = () => stored() === state.before || `The set in use or its styles changed: ${state.before} then ${stored()}`;
+    state.finish = async () => {
+        Main.overview.hide();
+        return true;
+    };
+    return true;
+}

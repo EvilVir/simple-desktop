@@ -23,7 +23,7 @@ import {
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
 } from '../shared/highlightSettings.js';
 import {placeRadius} from '../shared/cornerRadius.js';
-import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
+import {ATTENTION_PLACE, INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
@@ -143,6 +143,7 @@ export class TaskbarWindowAttentionController {
             'match-icon-color',
             'focused-indicator-color',
             'unfocused-indicator-color',
+            ...Object.values(INDICATOR_SOURCE_KEYS),
         ])) {
             this._settings.connectObject(
                 `changed::${key}`, () => this._syncHighlights(), this

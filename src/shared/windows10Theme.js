@@ -11,7 +11,6 @@ import {
     setInteger,
     setString,
 } from './settingsUtils.js';
-import {setElementStyle} from './styles.js';
 
 const WINDOWS_10_PANEL_HEIGHT = 44;
 const WINDOWS_10_ICON_SIZE = 24;
@@ -65,7 +64,5 @@ export function applyWindows10ThemeDefaults(settings) {
     setString(settings, 'start-button-custom-icon', 'builtin:ten');
     setInteger(settings, 'start-button-padding', 0);
     setBoolean(settings, 'activities-button-visible', false);
-    // An opaque taskbar, until the user gives it a style.
-    setElementStyle(settings, 'taskbar', null);
     applyWindows10ThemeSettings(settings);
 }

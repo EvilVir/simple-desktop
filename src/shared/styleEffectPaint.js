@@ -30,7 +30,7 @@ import {STYLE_PLACES} from './stylePlaces.js';
 
 const EFFECT_NAME = 'simple-taskbar-style-effects';
 const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT];
-const DECLARATIONS = `
+const UNIFORMS = `
     uniform vec2 effect_rect;
     uniform vec2 effect_size;
     uniform vec2 effect_origin;
@@ -41,8 +41,10 @@ const DECLARATIONS = `
     uniform vec2 effect_offset;
     uniform float effect_inside;
     uniform float effect_opacity;
-
-    float effect_edge(vec2 position, vec2 half_size) {
+`;
+// The distance of a point to the edge of a rounded box, negative inside.
+const boxEdge = name => `
+    float ${name}(vec2 position, vec2 half_size) {
         float radius = position.y < 0.0
             ? (position.x < 0.0 ? effect_radii.x : effect_radii.y)
             : (position.x < 0.0 ? effect_radii.w : effect_radii.z);
@@ -69,16 +71,44 @@ const FRAGMENT = `
     alpha *= effect_color.a * effect_opacity;
     cogl_color_out = vec4(effect_color.rgb * alpha, alpha);
 `;
+const DECLARATIONS = UNIFORMS + boxEdge('effect_edge');
+// A shape at the rounded end of a bar (syncStyleEffects), with a shader of
+// its own, so every other shape is drawn as before. It is a box cut from the
+// end of a longer one: effect_end points to that end, whose curve may be
+// longer than the box. effect_radii are the corners of the bar, whose box
+// effect_bar (from the corner of the shape) holds the shadow.
+const END_DECLARATIONS = `${UNIFORMS}
+    uniform vec2 effect_end;
+    uniform float effect_end_radius;
+    uniform vec4 effect_bar;
+${boxEdge('effect_bar_edge')}
+    float effect_edge(vec2 position, vec2 half_size) {
+        vec2 along = vec2(dot(position, effect_end), abs(dot(position, effect_end.yx)));
+        vec2 extent = effect_end.x != 0.0 ? half_size : half_size.yx;
+        vec2 corner = along - extent + vec2(effect_end_radius);
+        float curve = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - effect_end_radius;
+        vec2 cut = vec2(curve, -along.x - extent.x);
+        return length(max(cut, 0.0)) + min(max(cut.x, cut.y), 0.0);
+    }
+`;
+const END_FRAGMENT = `${FRAGMENT}
+    if (effect_inside < 0.5) {
+        vec2 half_bar = effect_bar.zw * 0.5;
+        float bar_edge = effect_bar_edge(position + half_size - effect_bar.xy - half_bar, half_bar);
+        cogl_color_out *= 1.0 - smoothstep(-aa, 0.0, bar_edge);
+    }
+`;
 
 let template = null;
+let endTemplate = null;
 
-function createPipeline() {
+function createPipeline(declarations, fragment) {
     const context = (global.stage.context?.get_backend() ?? global.backend).get_cogl_context();
     const pipeline = Cogl.Pipeline.new(context);
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
     pipeline.set_layer_texture(0, Cogl.Texture2D.new_from_data(
         context, 1, 1, Cogl.PixelFormat.RGBA_8888_PRE, 4, new Uint8Array([255, 255, 255, 255])));
-    pipeline.add_snippet(fragmentSnippet(DECLARATIONS, FRAGMENT));
+    pipeline.add_snippet(fragmentSnippet(declarations, fragment));
     return pipeline;
 }
 
@@ -91,11 +121,14 @@ class StyleEffect extends Clutter.Effect {
         GObject.registerClass(this);
     }
 
-    sync(shadow, glow, shape) {
+    sync(shadow, glow, shape, end) {
         this._shadow = shadow;
         this._shadowOffset = shadow ? shadowOffset(shadow) : [0, 0];
         this._glow = glow;
         this._shape = shape;
+        if (Boolean(end) !== Boolean(this._end))
+            this._pipelines = null;
+        this._end = end;
         // The paint volume grows and shrinks with the shadow.
         this.get_actor()?.queue_redraw();
         this.queue_repaint();
@@ -135,7 +168,7 @@ class StyleEffect extends Clutter.Effect {
                 new Graphene.Point3D({x, y, z: 0}));
             const start = point(0, 0);
             const end = point(width, height);
-            return {
+            const box = {
                 x: start.x,
                 y: start.y,
                 width: end.x - start.x,
@@ -143,18 +176,51 @@ class StyleEffect extends Clutter.Effect {
                 scale: width > 0 ? (end.x - start.x) / width : 1,
                 node: shape,
             };
+            return this._end ? this._shownBox(actor, box) : box;
         }
         const [width, height] = actor.get_size();
         return {x: 0, y: 0, width, height, scale: 1, node: actor};
     }
 
+    // The part of the box that the parent of the shape, which clips it, shows.
+    _shownBox(actor, box) {
+        const clip = this._shape.get_parent();
+        const {x, y} = clip.apply_relative_transform_to_point(actor, new Graphene.Point3D());
+        const [width, height] = clip.get_size();
+        const left = Math.max(box.x, x);
+        const top = Math.max(box.y, y);
+        return {
+            ...box,
+            x: left,
+            y: top,
+            width: Math.min(box.x + box.width, x + width) - left,
+            height: Math.min(box.y + box.height, y + height) - top,
+        };
+    }
+
+    _endUniforms({x, y}) {
+        const {direction, radius, bar} = this._end;
+        const [width, height] = bar.get_size();
+        const origin = this.get_actor().apply_relative_transform_to_point(bar, new Graphene.Point3D());
+        const theme = bar.get_theme_node();
+        return {
+            effect_end: direction,
+            effect_end_radius: [radius],
+            effect_bar: [-origin.x - x, -origin.y - y, width, height],
+            effect_radii: CORNERS.map(corner =>
+                Math.min(theme.get_border_radius(corner), width / 2, height / 2)),
+        };
+    }
+
     _node(effect, inside, {x, y, width, height}, reach, radii, opacity) {
         const scale = themeScale();
-        template ??= createPipeline();
+        const source = this._end
+            ? endTemplate ??= createPipeline(END_DECLARATIONS, END_FRAGMENT)
+            : template ??= createPipeline(DECLARATIONS, FRAGMENT);
         // A copy of the template for the shadow and one for the glow, kept
         // and given the uniforms of each paint.
         this._pipelines ??= {};
-        const pipeline = this._pipelines[inside] ??= template.copy();
+        const pipeline = this._pipelines[inside] ??= source.copy();
         const [red, green, blue, alpha] = effect.color;
         setUniforms(pipeline, {
             effect_rect: [width + 2 * reach, height + 2 * reach],
@@ -167,7 +233,8 @@ class StyleEffect extends Clutter.Effect {
             effect_offset: inside ? [0, 0] : this._shadowOffset.map(value => value * scale),
             effect_inside: [inside ? 1 : 0],
             effect_opacity: [opacity],
-        }, template);
+            ...this._end ? this._endUniforms({x, y}) : {},
+        }, source);
         const node = Clutter.PipelineNode.new(pipeline);
         node.add_texture_rectangle(new Clutter.ActorBox({
             x1: x - reach, y1: y - reach, x2: x + width + reach, y2: y + height + reach,
@@ -216,8 +283,12 @@ function touch(actor) {
 
 // Gives the actor the shadow and the glow, or takes them away when both are
 // null. With a shape, a descendant of the actor, they follow the box and corners
-// of that descendant, so they show while the child itself is faded out.
-export function syncStyleEffects(actor, {shadow = null, glow = null} = {}, shape = null) {
+// of that descendant, so they show while the child itself is faded out. A
+// shape at the rounded end of a bar ({direction, radius, bar}: the unit vector
+// to that end, the radius of its two corners and the actor of the bar) counts
+// only as far as its parent, which clips it, shows it, and its shadow stays
+// inside the bar.
+export function syncStyleEffects(actor, {shadow = null, glow = null} = {}, shape = null, end = null) {
     if (!shadow && shadowRedirects.delete(actor))
         releaseCachingRedirect(actor);
     const effect = actor.get_effect(EFFECT_NAME);
@@ -233,7 +304,7 @@ export function syncStyleEffects(actor, {shadow = null, glow = null} = {}, shape
     const painter = effect ?? new StyleEffect();
     if (!effect)
         actor.add_effect_with_name(EFFECT_NAME, painter);
-    painter.sync(shadow, glow, shape);
+    painter.sync(shadow, glow, shape, end);
 }
 
 function scaleStyleEffect(effect, scale) {
@@ -692,6 +763,7 @@ export function clearStyleEffects() {
     stylesheet?.unload();
     stylesheet = null;
     template = null;
+    endTemplate = null;
     contentTemplate = null;
     iconTemplate = null;
 }

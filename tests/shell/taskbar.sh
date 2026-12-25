@@ -1115,6 +1115,24 @@ text_align_labels() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+indicator_sources() {
+    # Audit item N42: match-icon-color is one setting for both states of the
+    # indicators, so Icon Dominant on Focused app also coloured the running
+    # ones. Each state draws the source of its own style, or of the state it
+    # inherits from; the progress fill and the attention spark follow.
+    test "Check that the focused and the running indicators each draw their own colour source"
+    toggle EnableExtension 1
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    local editor=$! calculator
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    check_async "$(js indicator_sources_1)" 60
+    kill "$editor" "$calculator"
+    wait "$editor" "$calculator" 2>/dev/null || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 icon_dominant_sources() {
     # Fix list F2, F9 and F11 (2026-12-24): Icon Dominant drew the Custom
     # colour parked below it on the text of the app buttons, the Start

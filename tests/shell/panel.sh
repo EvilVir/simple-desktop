@@ -502,6 +502,62 @@ bar_theme_text() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+mode_return_look() {
+    # The Windows XP, Windows 10 and macOS Dock cards and the way back to
+    # Taskbar, chosen as the preferences choose them
+    # (tests/fixtures/modeChange.js), leave the bar of the set in use as it
+    # was to the pixel, clock aside, and the set and its styles unchanged.
+    # Light Acrylic goes first each time: its light theme stayed after macOS
+    # Dock (N40). The next settings of the preferences moved the values a
+    # mode had stored (the Windows 10 Start logo, highlight sizes) into the
+    # set in use, the profiles skipped the keys a set styles (Windows XP
+    # left a thinner, see-through bar), and Windows XP and Windows 10 took
+    # the style off the taskbar (N38, N39).
+    test "Check that the bar looks the same after the Windows XP, Windows 10 and macOS Dock cards and back"
+    toggle EnableExtension 1
+    check_async "$(js mode_return_look_1)"
+    local shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell} rects before after mode shot failed=0
+    local x y width height clock_x clock_y clock_width clock_height
+    for mode in windows-xp windows-10 macos-dock; do
+        check_async 'return await global.testModeReturn.apply("lightAcrylic");' 20
+        check_async 'return await global.testModeReturn.apply("darkAcrylic");' 20
+        rects=$(shell_eval 'global.testModeReturn.rects()')
+        [[ $rects =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "No bar shown: $rects"; exit 1; }
+        before=${BASH_REMATCH[1]}
+        sleep 5  # the icons take their size over a few seconds
+        screenshot "mode-return-$mode-before" >/dev/null
+        for shot in "$mode" taskbar; do
+            GI_TYPELIB_PATH="$shell_lib/girepository-1.0" LD_LIBRARY_PATH="$shell_lib" \
+                gjs -m tests/fixtures/modeChange.js card "$shot"
+            sleep 3  # the rebuild, the set capture after 500 ms
+            check_async 'return await global.testModeReturn.finish();'
+            sleep 5  # the icons take their size over a few seconds
+            screenshot "mode-return-$mode-$shot" >/dev/null
+        done
+        rects=$(shell_eval 'global.testModeReturn.rects()')
+        [[ $rects =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "$mode: no bar shown after the return: $rects"; exit 1; }
+        after=${BASH_REMATCH[1]}
+        if [[ $after != "$before" ]]; then
+            echo "$mode: the bar or its clock moved: $before, then $after"
+            failed=1
+        fi
+        # The bar on both sides of the clock button.
+        read -r x y width height clock_x clock_y clock_width clock_height <<<"$before"
+        python3 -I tests/shell/screenshots.py same-look \
+            "$OUT_DIR/mode-return-$mode-before.png" "$OUT_DIR/mode-return-$mode-taskbar.png" \
+            "$x" "$y" $((clock_x - x)) "$height" || failed=1
+        python3 -I tests/shell/screenshots.py same-look \
+            "$OUT_DIR/mode-return-$mode-before.png" "$OUT_DIR/mode-return-$mode-taskbar.png" \
+            $((clock_x + clock_width)) "$y" $((x + width - clock_x - clock_width)) "$height" || failed=1
+        # In a subshell: a failed check ends it, and the next card still runs.
+        (check_async 'return global.testModeReturn.unchanged();') || failed=1
+    done
+    check 'delete global.testModeReturn; return true;'
+    toggle DisableExtension 2
+    ((failed == 0)) || exit 1
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 show_desktop_styled() {
     # A styled Show desktop button draws what its style says: Border off draws
     # no line in the room the line takes, a margin of its style replaces the
@@ -532,6 +588,25 @@ show_desktop_floating() {
     test "Check that the Show desktop button follows the corner of a padded floating bar"
     toggle EnableExtension 1
     check_async "$(js show_desktop_floating_1)"
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+show_desktop_effects() {
+    # Audit item N41: at the round end of a bar the button is narrower than
+    # the curve. The Glow and the Shadow follow the part of it the Background
+    # fills, in each state, and draw nothing outside the bar. Read from
+    # screenshots, with the button at each end, on a bar at the left, and on
+    # the taskbar.
+    test "Check that the Glow and Shadow of the Show desktop button follow its Background"
+    toggle EnableExtension 1
+    local jobs
+    check_async "$(js show_desktop_effects_1)" 20
+    check_async "return await globalThis.desktopEffects.shoot(\"$OUT_DIR\");" 60
+    jobs=$(shell_value 'globalThis.desktopEffects.jobs')
+    # shellcheck disable=SC2086
+    python3 -I tests/shell/screenshots.py show-desktop-effects "$OUT_DIR" $jobs || exit 1
+    check_async 'return await globalThis.desktopEffects.finish();' 15
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }

@@ -66,7 +66,7 @@ import {textShadowCss} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {syncStateEffect} from '../shared/highlightEffectPaint.js';
 import {stateSurfaceEffect} from '../shared/surfaceEffectPlaces.js';
-import {ATTENTION_PLACE} from '../shared/stylePlaces.js';
+import {ATTENTION_PLACE, INDICATOR_SOURCE_KEYS, SETTING_OVERRIDE_LOCKS} from '../shared/stylePlaces.js';
 import {PADDING_KEYS, readPadding} from '../shared/stylePadding.js';
 import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 
@@ -741,20 +741,29 @@ export class TaskbarAppearanceController {
         return highlightTheme(item) !== HIGHLIGHT_THEME.DARK;
     }
 
-    indicatorColor(item) {
-        const light = this._indicatorLight(item);
-        const custom = this._settings.get_boolean(
-            themedKey('custom-indicator-colors-enabled', light)
-        );
-        if (!custom && this._settings.get_boolean('match-icon-color')) {
-            const iconColor = this._iconColors.getColor(
-                this._colorSourceApp(item)
-            );
-            if (iconColor)
-                return iconColor;
+    // Where the indicator of an item takes its colour from: 'dominant' (its
+    // icon), 'custom' (the colour of its state) or 'theme'. Once a style
+    // draws one of the two states, each takes the source of its own; without
+    // one, and under the themes that store settings of their own, both take
+    // the stored settings.
+    _indicatorSource(item) {
+        if (!SETTING_OVERRIDE_LOCKS.some(key => this._settings.get_boolean(key))) {
+            const {focused, running} = INDICATOR_SOURCE_KEYS;
+            const [own, other] = (item._taskbarFocused ? [focused, running] : [running, focused])
+                .map(key => this._settings.get_string(key));
+            if (own || other)
+                return !own || own === 'theme' ? 'theme' : own === 'dominant' ? own : 'custom';
         }
+        if (this._settings.get_boolean(themedKey('custom-indicator-colors-enabled', this._indicatorLight(item))))
+            return 'custom';
+        return this._settings.get_boolean('match-icon-color') ? 'dominant' : 'theme';
+    }
 
-        if (!custom)
+    indicatorColor(item) {
+        const source = this._indicatorSource(item);
+        if (source === 'dominant')
+            return this._iconColors.getColor(this._colorSourceApp(item)) || null;
+        if (source === 'theme')
             return null;
 
         // A state without a style of its own stores no colour: the theme's.
@@ -762,7 +771,7 @@ export class TaskbarAppearanceController {
             item._taskbarFocused
                 ? 'focused-indicator-color'
                 : 'unfocused-indicator-color',
-            light
+            this._indicatorLight(item)
         )) || null;
     }
 
@@ -774,12 +783,7 @@ export class TaskbarAppearanceController {
 
     indicatorColors(item) {
         const app = item._taskbarApp;
-        if (!app._simpleTaskbarAppFolder ||
-            this._settings.get_boolean(themedKey(
-                'custom-indicator-colors-enabled',
-                this._indicatorLight(item)
-            )) ||
-            !this._settings.get_boolean('match-icon-color'))
+        if (!app._simpleTaskbarAppFolder || this._indicatorSource(item) !== 'dominant')
             return null;
 
         const windows = new Set(this._getInterestingWindows(app));

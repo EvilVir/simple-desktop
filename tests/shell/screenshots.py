@@ -659,6 +659,57 @@ def bar_border(folder, *jobs):
         sys.exit(f'Bar borders not drawn in their colour: {", ".join(failed)}')
 
 
+def show_desktop_effects(folder, *jobs):
+    """Each job is name:x,y,w,h:end, the area around the Show desktop button
+    and the side of it that ends the bar, in the pictures <name>-fill
+    (magenta), -glow (a solid yellow ring of 4 px inside it) and -shadow
+    (6 px outside it). All three follow one box: the Glow covers the edges of
+    the Background and nothing beside it, and the Shadow lies right beside
+    its inner side and nowhere else, also not outside the round end of the
+    bar (audit item N41). A bar at the side clips each button to its box
+    (panelVerticalItemsController.js), so there no Shadow shows."""
+    failed = []
+    for job in jobs:
+        name, area, end = job.split(':')
+        x, y, width, height = map(int, area.split(','))
+        images = {look: rgb(f'{folder}/desktop-effects-{name}-{look}.png') for look in ('fill', 'glow', 'shadow')}
+        size = images['fill'].size
+
+        def pixels(look, color):
+            image = images[look]
+            return {(px, py) for px in range(max(x, 0), min(x + width, size[0]))
+                    for py in range(max(y, 0), min(y + height, size[1]))
+                    if channel_diff(image.getpixel((px, py)), color) <= 40}
+
+        def out(px, py):
+            """How far a pixel is towards the end of the bar."""
+            return {'right': px, 'left': -px, 'bottom': py}[end]
+
+        fill = pixels('fill', (230, 0, 230))
+        if not fill:
+            sys.exit(f'{name}: no Background of the Show desktop button in {area}')
+        left_over = pixels('glow', (230, 0, 230))
+        glow, shadow = pixels('glow', (255, 220, 0)), pixels('shadow', (255, 220, 0))
+
+        def around(px, py):
+            return {(px - 1, py), (px + 1, py), (px, py - 1), (px, py + 1)}
+
+        edges = {pixel for pixel in fill if not around(*pixel) <= fill}
+        inner = min(out(*pixel) for pixel in fill)
+        band = {out(*pixel) for pixel in shadow}
+        wrong = {
+            'glow beside the fill': sum(not around(*pixel) & fill for pixel in glow - fill),
+            'edge without glow': len(edges & left_over),
+            'shadow not beside the inner side': sum(not inner - 6 <= out(*pixel) < inner for pixel in shadow),
+            'shadow columns missing': 0 if end == 'bottom' else len(set(range(inner - 6, inner)) - band),
+        }
+        print(f'{name}: fill {len(fill)}, glow {len(glow)}, shadow {len(shadow)} px, {wrong}')
+        if not glow or any(wrong.values()):
+            failed.append(name)
+    if failed or not jobs:
+        sys.exit(f'Show desktop effects not on the box of the Background: {", ".join(failed)}')
+
+
 def acrylic_tooltip(black_path, white_path, box, shift):
     """The Dark Acrylic tooltip (x,y,w,h) over black, then moved along x by
     shift over white: its translucent dark background shows its Acrylic, so
@@ -748,6 +799,7 @@ CASES = {
     'icon-shadow': icon_shadow,
     'background-off': background_off,
     'bar-border': bar_border,
+    'show-desktop-effects': show_desktop_effects,
     'acrylic-tooltip': acrylic_tooltip,
     'acrylic-even-edges': acrylic_even_edges,
     'acrylic-smooth': acrylic_smooth,
