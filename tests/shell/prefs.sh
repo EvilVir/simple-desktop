@@ -49,6 +49,10 @@ preferences() {
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/builtinApply.js
 
+    test "Check that Apply keeps a change just made in the set in use"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/applyStoresChanges.js
+
     test "Check that closed style pages are freed"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/stylePagesFreed.js
@@ -95,26 +99,26 @@ style_set_sizes() {
             }};
         global.setSizes.apply(ext._settings, global.setSizes.dark);
         return true;'
-    sleep 1  # settle
+    styles_settled
     # Saved in the edited Dark Acrylic. A size stored long ago (30 px, as
     # a user had) stays hidden while the set holds its own.
-    check 'const {edit, dark, sizeChanges, saved, shown} = global.setSizes;
+    check_later 'const {edit, dark, sizeChanges, saved, shown} = global.setSizes;
         ext._settings.set_int("icon-size", 30);
         edit(ext._settings, dark, sizeChanges);
         return shown(ext._settings, {...saved, "other-button-style-icon-size": 24});'
-    sleep 1  # settle
+    styles_settled
     # Restore Original gives the sizes the original holds (taskbar, minimum
     # and tray popup icons) and keeps the others as shown.
-    check 'const {state, dark, saved, shown} = global.setSizes;
+    check_later 'const {state, dark, saved, shown} = global.setSizes;
         state.restoreOriginalSet(ext._settings, dark);
         return shown(ext._settings, {...saved, "icon-size": 34, "dock-min-icon-size": 24,
             "tray-overflow-menu-icon-size": 20});'
-    sleep 1  # settle
+    styles_settled
     # Apply: a set that records the sizes gives them back, one that leaves
     # them out keeps them as shown, and its preview shows what Apply gives.
     # Plain holds no sizes, only a bar that follows the icon size: under the
     # default bar (51 px, not following) the Shell shrinks the icons to fit.
-    check_async 'const {styles, state, edit, apply, dark, sizeChanges, saved, shown, library} = global.setSizes;
+    check_later 'const {styles, state, edit, apply, dark, sizeChanges, saved, shown, library} = global.setSizes;
         const created = styles.addSet(library(ext._settings), {name: "Big"});
         const plain = styles.addSet(created.library, {name: "Plain"});
         ext._settings.set_string("style-library", styles.serializeLibrary(plain.library));
@@ -138,18 +142,18 @@ style_set_sizes() {
         apply(ext._settings, created.ref);
         results.push(shown(ext._settings, big));
         return results.every(result => result === true) || JSON.stringify(results);'
-    sleep 1  # settle
+    styles_settled
     # The size corrections of the Shell store nothing a style sets: the
     # stored value would show later, under a set without that size. Here a
     # changed stored icon size meets the fixed bar of the set, then the bar
     # turns thinner than the icons of the set.
-    check 'const {edit, big} = global.setSizes;
+    check_later 'const {edit, big} = global.setSizes;
         ext._settings.reset("icon-size");
         ext._settings.reset("panel-height");
         edit(ext._settings, big, {"taskbar-bar-normal": {options: {"panel-height": 40,
             "panel-height-follow-icon-size": false}}});
         return true;'
-    sleep 1  # settle
+    styles_settled
     check 'const stored = ["icon-size", "panel-height"].map(key => ext._settings.get_user_value(key)?.print(true));
         return stored.every(value => value === undefined) || JSON.stringify(stored);'
     check 'delete global.setSizes; return true;'
@@ -179,12 +183,12 @@ style_set_round_trip() {
         global.roundTrip.saved = values.addFullSet(context, ext._settings, "Saved", 1);
         const set = values.setOf(context, ext._settings, global.roundTrip.saved);
         styles.applySet(ext._settings, global.roundTrip.saved, set);
-        return true;'
-    sleep 1  # settle
-    check 'const {values, context} = global.roundTrip;
+        return true;' 120
+    styles_settled 120
+    check_later 'const {values, context} = global.roundTrip;
         values.writeKeys(context, ext._settings, 1);
-        return true;'
-    sleep 2  # settle: the corrections, then the capture into the set in use
+        return true;' 120
+    styles_settled 120
     check 'const {values, context, live, saved} = global.roundTrip;
         const set = values.setOf(context, ext._settings, saved);
         global.roundTrip.problems.push(...values.unsaved(context, ext._settings, set), ...values.unsavedStyles(context, set, 1));
@@ -200,17 +204,17 @@ style_set_round_trip() {
     shell_eval 'global.roundTrip.changed.join(" ")' | sed 's/^/Changed by the Shell after writing: /'
     # All of them change: another set with the other styles, then the
     # other value of every key.
-    check 'const {values, context} = global.roundTrip;
+    check_later 'const {values, context} = global.roundTrip;
         global.roundTrip.other = values.addFullSet(context, ext._settings, "Other", 2);
         context.modules.styles.applySet(ext._settings, global.roundTrip.other,
             values.setOf(context, ext._settings, global.roundTrip.other));
-        return true;'
-    sleep 1  # settle
-    check 'const {values, context} = global.roundTrip;
+        return true;' 120
+    styles_settled 120
+    check_later 'const {values, context} = global.roundTrip;
         values.writeKeys(context, ext._settings, 2);
-        return true;'
-    sleep 2  # settle
-    check 'const {values, context, live, saved, savedLook} = global.roundTrip;
+        return true;' 120
+    styles_settled 120
+    check_later 'const {values, context, live, saved, savedLook} = global.roundTrip;
         const other = live();
         // The live readings tell the two looks apart, so the checks after
         // Apply mean something.
@@ -218,8 +222,8 @@ style_set_round_trip() {
             return `The other values left the look as saved: ${JSON.stringify([savedLook, other])}`;
         context.modules.state.dropPreview(ext._settings);
         context.modules.styles.applySet(ext._settings, saved, values.setOf(context, ext._settings, saved));
-        return true;'
-    sleep 2  # settle
+        return true;' 120
+    styles_settled 120
     check 'const {values, context, live, saved, savedLook, wanted, problems} = global.roundTrip;
         problems.push(...values.differences(context, ext._settings, saved, wanted).map(text => `Apply: ${text}`));
         // Every place draws the surface effect of its state, the bars a
@@ -236,24 +240,24 @@ style_set_round_trip() {
     # while it is in use, then Restore Original. The sizes the original
     # leaves out stay as shown (styles.js:keepSizes); its own icon size
     # comes back.
-    check 'const {values, context, live} = global.roundTrip;
+    check_later 'const {values, context, live} = global.roundTrip;
         const dark = context.modules.styles.builtinSetRef("darkAcrylic");
         global.roundTrip.dark = dark;
         context.modules.styles.applySet(ext._settings, dark, values.setOf(context, ext._settings, dark));
-        return true;'
-    sleep 1  # settle
-    check 'const {values, context, live, dark} = global.roundTrip;
+        return true;' 120
+    styles_settled 120
+    check_later 'const {values, context, live, dark} = global.roundTrip;
         global.roundTrip.originalLook = live();
         values.giveStyles(context, ext._settings, dark, 2);
         values.writeKeys(context, ext._settings, 2);
-        return true;'
-    sleep 2  # settle
-    check 'const {values, context, dark} = global.roundTrip;
+        return true;' 120
+    styles_settled 120
+    check_later 'const {values, context, dark} = global.roundTrip;
         const {styles, state} = context.modules;
         global.roundTrip.kept = styles.shownSizes(ext._settings);
         state.restoreOriginalSet(ext._settings, dark);
-        return true;'
-    sleep 2  # settle
+        return true;' 120
+    styles_settled 120
     check 'const {values, context, live, dark, kept, originalLook, problems} = global.roundTrip;
         const {styles} = context.modules;
         const original = styles.librarySet(styles.parseLibrary(""), dark);

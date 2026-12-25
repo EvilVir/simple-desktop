@@ -22,5 +22,17 @@ ext => {
     state.pointer = global.stage.context.get_backend().get_default_seat()
         .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
     state.from = global.get_pointer();
+    // Every corner Show desktop rounds while the bar moves and is rebuilt,
+    // with a value that is not a number: the corner then drew at NaN.
+    const proto = Object.getPrototypeOf(ext._showDesktopButtonController);
+    state.cornerProto = proto;
+    state.corner = proto._corner;
+    state.badCorners = [];
+    proto._corner = function () {
+        const corner = state.corner.call(this);
+        if (corner && ![corner.radius, corner.border, corner.thickness].every(Number.isFinite))
+            state.badCorners.push(`${corner.edge} radius ${corner.radius} border ${corner.border} thickness ${corner.thickness}`);
+        return corner;
+    };
     return true;
 };

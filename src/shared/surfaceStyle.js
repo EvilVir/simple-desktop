@@ -253,6 +253,13 @@ export function needsGradientPaint(surface) {
     return Boolean(gradient && !isAxisGradient(gradient.angle, gradient.midpoint));
 }
 
+// St draws an inset box-shadow (the border a card draws inside itself)
+// only over a border width of its own, a gradient or a fill it can see
+// (st-theme-node-drawing.c, the prerender condition). A transparent
+// gradient lets it draw on an element that has none of them.
+export const INSET_BORDER_FILL = 'background-gradient-direction: vertical; ' +
+    'background-gradient-start: rgba(0, 0, 0, 0); background-gradient-end: rgba(0, 0, 0, 0); ';
+
 // A solid fill also sets the gradient direction to none, because
 // background-color alone keeps a gradient set by a stylesheet rule. The scale
 // multiplies the alpha of every colour, so a gradient keeps its proportions.

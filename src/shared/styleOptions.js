@@ -88,6 +88,14 @@ export function partOptionPages(groupId, partId) {
     return (PART_PAGES[`${groupId}-${partId}`] ?? []).map(page => ({state: 'normal', bars: false, ...page}));
 }
 
+// The option pages a state of a part shows after its look: only those of
+// that state, as the style of the state holds what their rows write, so
+// its Reset to Defaults undoes them all. A page of Normal on the other
+// states wrote into Normal from there (fix list F46).
+export function stateOptionPages(groupId, partId, state) {
+    return partOptionPages(groupId, partId).filter(page => !page.lead && page.state === state);
+}
+
 // The place whose style holds the options of a state of a part: the first
 // place of the state.
 function optionPlace(groupId, partId, state) {

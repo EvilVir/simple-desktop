@@ -2,6 +2,8 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
 import St from 'gi://St';
 
 import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
@@ -12,8 +14,10 @@ import {
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
 import {placePaddingCss, stylePaddingCss} from '../shared/stylePadding.js';
+import {elementStyleKey} from '../shared/elementStylePlaces.js';
+import {parseTextAlign} from '../shared/textAlign.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
-import {cssRgba, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {cssRgba, INSET_BORDER_FILL, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {clipPreviewThumbnail} from '../taskbar/previewThumbnailClip.js';
 
 const MINIATURE_CLIP_EFFECT = 'simple-taskbar-preview-round-clip';
@@ -88,7 +92,11 @@ export function thumbnailSurface(settings, places, window, {pressed, highlighted
     return elementSurface(settings, place, {dominant: getDominant});
 }
 
-export function thumbnailSurfaceCss(actor, surface, fallback = null) {
+// The look of a window card or title from the surface of its style, else
+// from fallback. bare says the theme fills nothing under the element (a
+// title or a window preview card at rest): its border then draws over a
+// transparent gradient when the style or fallback gives it no fill.
+export function thumbnailSurfaceCss(actor, surface, fallback = null, {bare = false} = {}) {
     const background = surface?.custom
         ? paintSurfaceCss(actor, {...surface, insetBorder: surface.border, border: null, text: null})
         : highlightCss(actor, fallback);
@@ -98,8 +106,13 @@ export function thumbnailSurfaceCss(actor, surface, fallback = null) {
     if (surface.borderWidth <= 0 || needsGradientPaint(surface))
         return surface.custom ? background + 'border-color: transparent; ' : background;
 
+    // A border alone, or one over a fill of alpha 0, would draw nothing
+    // (fix list F31, F40, F42).
+    const unseenFill = surface.custom
+        ? !surface.direction && surface.start[3] === 0
+        : bare && !background;
     // Drawing the border inside the card keeps the thumbnail's allocation.
-    return background +
+    return background + (unseenFill ? INSET_BORDER_FILL : '') +
         `border-color: transparent; box-shadow: inset 0 0 0 ${surface.borderWidth}px ${cssRgba(surface.border)}; `;
 }
 
@@ -155,12 +168,12 @@ function syncMiniatureBorder(settings, thumbnail, placeId, radius, dominant) {
     }
 
     if (!thumbnail._miniatureBorder) {
-        thumbnail._miniatureBorder = new St.Widget({
-            x_expand: true,
-            y_expand: true,
-        });
         // The Alt-Tab window lays its children out at their own size, so the
-        // border takes the size of the thumbnail from a constraint.
+        // border takes the size of the thumbnail from a constraint. It does
+        // not expand: Clutter passes expand up to the parents, and the card
+        // row then took the spare height of the popup, so a border of one
+        // state moved the other titles and the next row (fix list F35).
+        thumbnail._miniatureBorder = new St.Widget();
         thumbnail._miniatureBorder.add_constraint(new Clutter.BindConstraint({
             source: thumbnail,
             coordinate: Clutter.BindCoordinate.SIZE,
@@ -172,30 +185,100 @@ function syncMiniatureBorder(settings, thumbnail, placeId, radius, dominant) {
         thumbnail._miniatureBorder.set_style(style);
 }
 
-// Styles a title label from the style of its own place. Without a look
-// there (no style, or one of only shape or shadows) it keeps the text the
-// card or popup around it gives, and the card's text shadow unless it has
-// one; with a look, its own state's or the one it inherits, it draws only
-// the text shadow of that style, as an app label does. With shapePlace, a
-// title with states takes the corners and padding of that place's state
-// (placeRadiusCss) instead of the two keys. A minHeight gives a vertically
-// aligned title room to move in.
+// Styles a title label from the style of its own place. Each text value
+// and the text shadow the title's style does not set comes from
+// fallbackText and fallbackEffects: the card and popup around it, the card
+// winning (fix list F30, F38). With shapePlace, a title with states takes
+// the corners and padding of that place's state (placeRadiusCss) instead
+// of the two keys. A minHeight gives a vertically aligned title room to
+// move in.
 export function syncTitleStyle(settings, label, placeId,
-    {radiusKey, paddingKey, shapePlace = null, fallbackText = '', fallbackEffects = NO_EFFECTS, minHeight = 0}) {
+    {radiusKey, paddingKey, shapePlace = null, fallbackText = '', fallbackEffects = NO_EFFECTS,
+        popupText = '', popupTextShadow = null, minHeight = 0}) {
     const surface = elementSurface(settings, placeId);
     const effects = elementEffects(settings, placeId);
     syncStyleEffects(label, effects);
-    const look = surface
-        ? thumbnailSurfaceCss(label, surface) + surfaceTextCss(surface)
-        : thumbnailSurfaceCss(label, null) + fallbackText;
+    // The Text of the popup reaches its titles for every value the title
+    // does not set itself (fix list F30, F38): surfaceTextCss writes only
+    // the values a style sets, so the title's own come after the popup's. A
+    // styled title takes nothing from its card.
+    const look = thumbnailSurfaceCss(label, surface, null, {bare: true}) + popupText +
+        (surface ? surfaceTextCss(surface) : fallbackText);
     const shape = shapePlace
         ? placeRadiusCss(settings, shapePlace) + placePaddingCss(settings, shapePlace)
         : radiusCss(settings, radiusKey) + stylePaddingCss(settings, paddingKey);
     const style = look + shape +
-        textShadowCss(effects.textShadow ?? (surface ? null : fallbackEffects.textShadow)) +
+        textShadowCss(effects.textShadow ?? (surface ? null : fallbackEffects.textShadow) ?? popupTextShadow) +
         (minHeight > 0 ? `min-height: ${minHeight}px; ` : '');
     if ((label.get_style() || null) !== (style || null))
         label.set_style(style || null);
+}
+
+// Whether a title is aligned vertically: by its own style, else, while it
+// has none, by the card text it falls back to (syncTitleStyle).
+export function titleAlignedVertically(settings, titlePlace, cardText = null) {
+    const own = parseTextAlign(settings.get_string(elementStyleKey(titlePlace, 'textAlign'))).valign;
+    if (own || elementSurface(settings, titlePlace))
+        return Boolean(own);
+    return Boolean(parseTextAlign(cardText?.align).valign);
+}
+
+const titleRoomWaits = new WeakMap();
+
+function cancelTitleRoom(owner) {
+    const wait = titleRoomWaits.get(owner);
+    if (!wait)
+        return;
+    titleRoomWaits.delete(owner);
+    owner.disconnect(wait.mapped);
+    owner.disconnect(wait.destroy);
+    if (wait.later)
+        global.compositor.get_laters().remove(wait.later);
+}
+
+// A vertically aligned title moves in its row and in the gap below it (fix
+// list F34, F41): the vertical content box holding the row drops its
+// spacing, and apply(room, gap) gives the row that much more height (room,
+// in logical pixels) while what sits beside the title keeps its own, so
+// neither the row nor anything below it moves. apply(0, 0) takes it back.
+// The gap and the row are measured with the theme, which St gives the
+// labels of the card (owner) only once it is shown, so before that the
+// room waits for the first redraw after it is mapped.
+export function syncTitleRoom(owner, content, row, aligned, apply) {
+    cancelTitleRoom(owner);
+    if (content.get_style())
+        content.set_style(null);
+    apply(0, 0);
+    if (!aligned)
+        return;
+    if (!owner.mapped) {
+        const wait = {later: 0};
+        wait.destroy = owner.connect('destroy', () => cancelTitleRoom(owner));
+        wait.mapped = owner.connect('notify::mapped', () => {
+            if (!owner.mapped || wait.later)
+                return;
+            wait.later = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
+                wait.later = 0;
+                syncTitleRoom(owner, content, row, aligned, apply);
+                return GLib.SOURCE_REMOVE;
+            });
+        });
+        titleRoomWaits.set(owner, wait);
+        return;
+    }
+
+    const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    const gap = Math.round(content.get_theme_node().get_length('spacing') / scale);
+    if (!gap)
+        return;
+    content.set_style('spacing: 0px;');
+    apply(row.get_preferred_height(-1)[1] / scale + gap, gap);
+}
+
+// The text a popup gives the titles of its cards: its text values and its
+// text shadow, below those of the card (syncTitleStyle).
+export function popupTitleText(surface, textShadow) {
+    return {css: surface?.text ? surfaceTextCss(surface) : '', textShadow: textShadow ?? null};
 }
 
 // The corner of a window card the close button sits in, and its offsets

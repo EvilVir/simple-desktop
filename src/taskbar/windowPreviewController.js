@@ -18,7 +18,7 @@ import {HighlightBlur} from '../panel/highlightBlur.js';
 import {applyPopupCss, MenuPopupBlur, popupSurfaceStyle} from '../panel/menuPopupStyler.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {panelArrowSide} from '../panel/panelMenuPositioner.js';
-import {popupPadding} from '../panel/popupSurfaceStyle.js';
+import {popupEffects, popupPadding} from '../panel/popupSurfaceStyle.js';
 import {placeRadiusCss} from '../shared/cornerRadius.js';
 import {
     paddingKeysOf, placePaddingCss, readMargin, readPadding, styleMarginCss, WINDOW_CARD_MARGIN_KEY,
@@ -31,11 +31,11 @@ import {
     openPopupMenu,
 } from '../popupMenuUtils.js';
 import {
+    HIGHLIGHT_BLUR_SETTINGS,
     PREVIEW_HIGHLIGHT_STYLE_KEYS,
     previewHighlightLook,
 } from '../shared/highlightSettings.js';
-import {connectElementStyles, elementEffects, elementSurface, elementText, elementTextKeys} from '../shared/elementStyle.js';
-import {elementStyleKey} from '../shared/elementStylePlaces.js';
+import {cardHoverKeys, connectElementStyles, elementEffects, elementText} from '../shared/elementStyle.js';
 import {closeButtonPlaces, windowPartPlaces} from '../shared/styleGroupData.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
@@ -51,7 +51,6 @@ import {
 } from '../shared/styleOptionPages/windowPopups.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
-import {parseTextAlign} from '../shared/textAlign.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     connectPanelThemeChanged,
@@ -77,6 +76,7 @@ import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
     alignCloseButton,
     closeButtonCorner,
+    popupTitleText,
     stateFadeCss,
     syncMiniatureStyle,
     syncTitleStyle,
@@ -87,6 +87,8 @@ import {
     thumbnailState,
     thumbnailSurface,
     thumbnailSurfaceCss,
+    syncTitleRoom,
+    titleAlignedVertically,
     watchCloseButtonStyle,
     watchThumbnailPress,
 } from '../windowSwitching/windowThumbnailStyle.js';
@@ -349,7 +351,7 @@ export class WindowPreviewController {
                 this._syncScrollHeight(menu);
         };
         for (const key of [...PREVIEW_HIGHLIGHT_STYLE_KEYS, ...Object.values(HOVER_EFFECT_KEYS),
-            ...elementTextKeys(PREVIEW_HOVER_PLACE)])
+            ...cardHoverKeys(PREVIEW_HOVER_PLACE)])
             settings.connectObject(`changed::${key}`, syncHighlights, this);
         connectElementStyles(settings, [...Object.values(PREVIEW_ITEM_PLACES), ...Object.values(PREVIEW_TITLE_PLACES),
             ...Object.values(PREVIEW_MINIATURE_PLACES), PREVIEW_ICON_PLACE], syncHighlights, this);
@@ -1472,6 +1474,10 @@ export class WindowPreviewController {
         const {css, blur, surface} = popupSurfaceStyle(
             this._settings, POPUP_STYLE_SCOPES.preview, menu.previewLight, menu.box);
         const style = css + margin;
+        // The stylesheet colours the titles, so the popup's text reaches
+        // them only through their style.
+        menu.previewTitleText = popupTitleText(surface,
+            popupEffects(this._settings, POPUP_STYLE_SCOPES.preview).textShadow);
         if (applyPopupCss(menu.box, menu.previewBoxStyle, [style], menu.previewStyled)) {
             menu.previewStyled = Boolean(style);
             menu.previewTrackSurface = surface ? {...surface, border: null} : null;
@@ -1482,8 +1488,11 @@ export class WindowPreviewController {
 
     _syncPreviewStyle() {
         const menu = this._previewMenus.get(this._previewItem?._taskbarButton);
-        if (menu)
-            menu.previewBlur?.sync(this._applyPreviewStyle(menu));
+        if (!menu)
+            return;
+        menu.previewBlur?.sync(this._applyPreviewStyle(menu));
+        for (const syncHighlight of this._previewHighlights)
+            syncHighlight();
     }
 
     // An open preview takes a new theme of its panel, with its values.
@@ -1786,15 +1795,6 @@ export class WindowPreviewController {
         return popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.spacing, 'spacing') || null;
     }
 
-    // As in Alt-Tab, a vertically aligned title gets the height of the
-    // preview icon, shown or not, to move in. The title takes the alignment
-    // of its own style, else that of its card (syncTitleStyle).
-    _titleAlignHeight(titlePlace, cardText) {
-        const titleSurface = elementSurface(this._settings, titlePlace);
-        const align = titleSurface ? titleSurface.text.align : cardText?.align;
-        return parseTextAlign(align).valign ? this._settings.get_int(WINDOW_PREVIEW_ICON_KEYS.size) : 0;
-    }
-
     // The padding of the window cards and of their titles adds to their
     // height, so the scroll view of the box grows by it before it scrolls.
     _syncScrollHeight(menu) {
@@ -1807,10 +1807,8 @@ export class WindowPreviewController {
                 .map(stateKey => extraHeight(readPadding(this._settings, stateKey)))), 0);
         const margins = extraHeight(readMargin(this._settings, WINDOW_CARD_MARGIN_KEY));
         const size = this._settings.get_int(WINDOW_MINIATURE_HEIGHT_KEY);
-        const aligned = [...Object.values(PREVIEW_TITLE_PLACES), ...Object.values(PREVIEW_ITEM_PLACES)]
-            .some(place => parseTextAlign(this._settings.get_string(elementStyleKey(place, 'textAlign'))).valign);
-        const titleRoom = aligned ? this._settings.get_int(WINDOW_PREVIEW_ICON_KEYS.size) : 0;
-        const room = padding + margins + titleRoom + Math.max(0, size - PREVIEW_HEIGHT);
+        // A vertically aligned title takes no room of its own (takeTitleGap).
+        const room = padding + margins + Math.max(0, size - PREVIEW_HEIGHT);
         const base = menu.actor.has_style_class_name(MEDIA_STYLE_CLASS) ? MEDIA_SCROLL_MAX_HEIGHT : SCROLL_MAX_HEIGHT;
         scrollView.set_style(menu.previewScrollBaseStyle + (room ? `max-height: ${base + room}px;` : ''));
     }
@@ -2001,7 +1999,9 @@ export class WindowPreviewController {
         preview.add_child(previewButton);
         const getLight = () => menu.actor.has_style_class_name('simple-taskbar-preview-light');
         const blurSettings = new PreviewHighlightBlurSettings(this._settings, getLight);
-        const itemBlur = new HighlightBlur({settings: blurSettings, targets: [preview]});
+        // The hovered card blurs in the Blur Mode of its style.
+        const itemBlur = new HighlightBlur({settings: blurSettings, targets: [preview],
+            keys: {...HIGHLIGHT_BLUR_SETTINGS, mode: 'window-preview-highlight-blur-mode'}});
         itemBlur.enable();
         new HighlightBlur({
             settings: blurSettings,
@@ -2022,16 +2022,18 @@ export class WindowPreviewController {
             attentionAnimation.sync(thumbnailPlace(PREVIEW_ITEM_PLACES, window,
                 {pressed, highlighted: preview.hover || focused}) === PREVIEW_ITEM_PLACES.attention);
             const light = getLight();
-            const focusLook = focused ? previewHighlightLook(this._settings, 'focus', light) : null;
+            const dominant = () => this._iconColors.getAppColor(app);
+            const focusLook = focused ? previewHighlightLook(this._settings, 'focus', light, dominant) : null;
             const hoverLook = preview.hover && !focusLook
-                ? previewHighlightLook(this._settings, 'hover', light) : null;
+                ? previewHighlightLook(this._settings, 'hover', light, dominant) : null;
             const surface = thumbnailSurface(this._settings, PREVIEW_ITEM_PLACES, window, {
                 pressed,
                 highlighted: preview.hover || focused,
-                getDominant: () => this._iconColors.getAppColor(app),
+                getDominant: dominant,
             });
             const clear = {style: 'background-color: transparent;'};
-            const itemStyle = thumbnailSurfaceCss(preview, surface, focusLook && preview.hover ? clear : hoverLook);
+            const itemStyle = thumbnailSurfaceCss(preview, surface, focusLook && preview.hover ? clear : hoverLook,
+                {bare: true});
             const focusStyle = highlightCss(previewButton, surface?.custom && focused ? clear : focusLook) || null;
             itemBlur.setTargetOverride(preview, surface?.custom ? surface.blur : null);
             const fade = stateFadeCss(this._settings, Object.values(PREVIEW_ITEM_PLACES));
@@ -2054,17 +2056,28 @@ export class WindowPreviewController {
             // The hovered card's text is the hover place's, the others'
             // that of their surface.
             const text = stateName === 'hover'
-                ? elementText(this._settings, PREVIEW_HOVER_PLACE, () => this._iconColors.getAppColor(app))
+                ? elementText(this._settings, PREVIEW_HOVER_PLACE, dominant)
                 : surface?.text;
-            syncTitleStyle(this._settings, label, titlePlace, {
+            const popupText = menu.previewTitleText;
+            const titleStyle = {
                 shapePlace: titlePlace,
                 fallbackText: text ? surfaceTextCss({text}) : '',
                 fallbackEffects: effects,
-                minHeight: this._titleAlignHeight(titlePlace, text),
-            });
+                popupText: popupText.css,
+                popupTextShadow: popupText.textShadow,
+            };
+            // A vertically aligned title, by its own style or the card's,
+            // moves in its row and the gap below it.
+            const row = label.get_parent() === content ? label : label.get_parent();
+            const besideIcon = icon && !icon.overPreview ? icon.actor : null;
+            syncTitleRoom(preview, content, row, titleAlignedVertically(this._settings, titlePlace, text),
+                (room, gap) => {
+                    syncTitleStyle(this._settings, label, titlePlace, {...titleStyle, minHeight: room});
+                    besideIcon?.set_style(placePaddingCss(this._settings, PREVIEW_ICON_PLACE) +
+                        (gap ? `margin-bottom: ${gap}px;` : '') || null);
+                });
             syncMiniatureStyle(this._settings, miniature, thumbnail, PREVIEW_MINIATURE_PLACES[stateName],
-                enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0,
-                () => this._iconColors.getAppColor(app));
+                enhanced ? ENHANCED_THUMBNAIL_RADIUS : 0, dominant);
         };
         previewButton.connect('key-focus-in', () => {
             focused = true;

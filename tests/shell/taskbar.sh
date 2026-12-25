@@ -81,14 +81,19 @@ app_button_states() {
     local calculator=$! editor name
     gnome-text-editor --new-window >/dev/null 2>&1 &
     editor=$!
-    wait_until 'return global.get_window_actors().length >= 2;' 20
+    # Both windows, each known as its application: the focus of the
+    # calculator waits for its window, which maps late on a loaded machine.
+    wait_until 'const tracker = imports.gi.Shell.WindowTracker.get_default();
+        const ids = global.get_window_actors().map(actor => tracker.get_window_app(actor.meta_window)?.get_id());
+        return ["org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop"].every(id => ids.includes(id)) ||
+            JSON.stringify(ids);' 60
     check_async "$(js app_button_states_1)"
-    check_async 'return await global.testAppStates.ready();' 15
+    check_async 'return await global.testAppStates.ready();' 60
     for name in "focused transparency" "focused border from the icon" "focused hover background from the icon" \
         "focused hover border" "open border" "hover border off" "attention border off" "unstyled attention" \
         "parked colour" "hover switch off" "focused indicator only" "focused indicator without highlight"; do
         echo "$name"
-        check_async "return await global.testAppStates.check(\"$name\");" 20
+        check_async "return await global.testAppStates.check(\"$name\");" 60
     done
     check_async 'return await global.testAppStates.finish();'
     kill "$calculator" "$editor"

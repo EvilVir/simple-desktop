@@ -4,6 +4,7 @@
 import {BAR_RADIUS_KEY, radiusKeysOf} from '../shared/cornerRadius.js';
 import {PANEL_BUTTON_PADDING_KEYS, START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
 import {APP_BUTTON_PADDING_KEY, BAR_MARGIN_KEY} from '../shared/stylePadding.js';
+import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {TOUCHED_PANEL_LOOK_KEYS} from '../shared/panelTouchedKeys.js';
 import {BAR_EFFECT_KEYS, BAR_TOUCHED_EFFECT_KEYS} from '../shared/styleEffects.js';
@@ -77,16 +78,19 @@ export function connectPanelAppearanceSignals({
     onBorderChanged = onBackgroundChanged,
     onThemeChanged = onBackgroundChanged,
 }) {
+    // One reaction for each change event, however many of its keys it
+    // changes (a set applied at once changes them all).
+    const reactions = new Map();
     for (const [keys, reaction] of [
         [[...PANEL_BACKGROUND_KEYS, ...BAR_APPEARANCE_KEYS, cornerRadiusKey, ...radiusKeysOf(BAR_RADIUS_KEY)],
             onBackgroundChanged],
         [PANEL_BORDER_KEYS, onBorderChanged],
         [PANEL_THEME_KEYS, onThemeChanged],
         [TOUCHED_PANEL_LOOK_KEYS, onBackgroundChanged],
-    ]) {
-        for (const key of keys)
-            settings.connectObject(`changed::${key}`, () => reaction(), owner);
-    }
+    ])
+        reactions.set(reaction, [...reactions.get(reaction) ?? [], ...keys]);
+    for (const [reaction, keys] of reactions)
+        connectChangesOnce(settings, keys, () => reaction(), owner);
 }
 
 export function connectPanelSizingSignals({
@@ -170,12 +174,10 @@ export function connectPanelSettingsSignals({
     core.taskbarController.actor.connectObject('child-added', updateWidth, 'child-removed', updateWidth, owner);
     settings.connectObject('changed::hide-app-labels', updateWidth, owner);
     if (onButtonPaddingChanged) {
-        for (const key of PANEL_BUTTON_PADDING_KEYS) {
-            settings.connectObject(`changed::${key}`, () => {
-                onButtonPaddingChanged();
-                updateWidth();
-            }, owner);
-        }
+        connectChangesOnce(settings, PANEL_BUTTON_PADDING_KEYS, () => {
+            onButtonPaddingChanged();
+            updateWidth();
+        }, owner);
     }
     settings.connectObject(
         'changed::quick-settings-icon-spacing', syncQuickSettings,
@@ -186,8 +188,7 @@ export function connectPanelSettingsSignals({
         onAppAlignmentChanged();
         applyLayout();
     }, owner);
-    for (const key of [...PANEL_LAYOUT_KEYS, ...extraLayoutKeys])
-        settings.connectObject(`changed::${key}`, applyLayout, owner);
+    connectChangesOnce(settings, [...PANEL_LAYOUT_KEYS, ...extraLayoutKeys], () => applyLayout(), owner);
     settings.connectObject('changed::activities-button-visible', () => {
         syncActivitiesVisibility();
         updateWidth();

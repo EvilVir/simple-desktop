@@ -89,7 +89,8 @@ export class HighlightBlur {
     }
 
     enable() {
-        const watchedKeys = [this._keys.enabled, this._keys.radius, 'windows-xp-theme-enabled'];
+        const watchedKeys = [this._keys.enabled, this._keys.radius, this._keys.mode, 'windows-xp-theme-enabled']
+            .filter(Boolean);
         if (this._transparencyKey)
             watchedKeys.push(this._transparencyKey);
         for (const key of watchedKeys) {
@@ -180,7 +181,8 @@ export class HighlightBlur {
         return {
             enabled: this._enabled(),
             radius: this._settings.get_int(this._keys.radius),
-            mode: 'dynamic',
+            // The highlights of the buttons have no mode of their own.
+            mode: this._keys.mode ? this._settings.get_string(this._keys.mode) : 'dynamic',
         };
     }
 

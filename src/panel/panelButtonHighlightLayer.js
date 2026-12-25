@@ -30,6 +30,7 @@ import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from './highlightLaye
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {EFFECT_FIELDS} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {taskbarHighlightCrossRect} from '../shared/panelSizing.js';
@@ -145,8 +146,7 @@ class PanelButtonHighlightLayer extends St.Widget {
             if (this._hasMenuElementStyles || this._hasPlainElementStyles)
                 this._syncState(this._entries.get(button));
         });
-        for (const key of WATCHED_KEYS)
-            this._settings.connectObject(`changed::${key}`, () => this.sync(), this);
+        connectChangesOnce(this._settings, WATCHED_KEYS, () => this.sync(), this);
         connectElementStyles(this._settings, [...MENU_BUTTON_ELEMENT_PLACES, ...PLAIN_BUTTON_ELEMENT_PLACES], () => {
             this._readElementAssignments();
             this.sync();

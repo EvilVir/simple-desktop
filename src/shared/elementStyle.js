@@ -5,8 +5,9 @@ import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {PADDING_KEYS} from './stylePadding.js';
 import {EFFECT_FIELDS, readEffect} from './styleEffects.js';
 import {NEUTRAL_ICON_COLOR} from './iconColor.js';
-import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementTextEntries, placeDrawsField} from './elementStylePlaces.js';
+import {cardHoverEntries, ELEMENT_STYLE_FIELDS, elementStyleKey, placeDrawsField} from './elementStylePlaces.js';
 import {gradientAxis} from './gradientAngle.js';
+import {connectChangesOnce} from './settingsUtils.js';
 import {parseColor, withAlpha} from './surfaceStyle.js';
 
 // Reads the style of an element state place (see elementStylePlaces.js)
@@ -42,8 +43,7 @@ function elementStyleKeys(placeIds) {
 // until the owner disconnects its handlers with disconnectObject.
 export function connectElementStyles(settings, placeIds, callback, owner) {
     const shapeKeys = placeIds.flatMap(placeId => [CORNER_RADIUS_KEYS[placeId], PADDING_KEYS[placeId]]).filter(Boolean);
-    for (const key of [...elementStyleKeys(placeIds), ...shapeKeys])
-        settings.connectObject(`changed::${key}`, () => callback(), owner);
+    connectChangesOnce(settings, [...elementStyleKeys(placeIds), ...shapeKeys], () => callback(), owner);
 }
 
 function color(text) {
@@ -133,7 +133,8 @@ export function elementText(settings, placeId, dominant = () => null) {
     };
 }
 
-// The keys of elementText, for change handlers.
-export function elementTextKeys(placeId) {
-    return elementTextEntries(placeId).map(([key]) => key);
+// The element keys of a hover card place (its text and border source),
+// for change handlers.
+export function cardHoverKeys(placeId) {
+    return cardHoverEntries(placeId).map(([key]) => key);
 }

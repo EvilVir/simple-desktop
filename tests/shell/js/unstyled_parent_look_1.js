@@ -459,11 +459,15 @@ async () => {
         },
         // An Alt-Tab hover card draws the accent border of the stylesheet
         // only with a Border from states without a style; Border off draws
-        // none, its own or inherited from a styled Normal.
+        // none, its own or inherited from a styled Normal, also under a fill of
+        // its own.
         async altTabBorder() {
             const results = [];
             for (const [raw, accent] of [[{"altTab-cards-hover": corners(4)}, true],
                 [{"altTab-cards-hover": corners(4, {border: OFF_BORDER})}, false],
+                // The audit case (F36): a Background of its own, Border off.
+                [{"altTab-cards-hover": corners(4, {border: OFF_BORDER, background: {source: "custom",
+                    color: "rgb(60, 60, 200)", transparency: 0}})}, false],
                 [{"altTab-cards-normal": {radius: 2}, "altTab-cards-hover": corners(4)}, false]]) {
                 await use(raw);
                 const card = altTabCard();

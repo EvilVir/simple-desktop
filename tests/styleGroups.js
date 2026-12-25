@@ -30,12 +30,17 @@ const popupOnlyKeys = new Set([
     // Window previews occupy a single row. The switcher wraps into rows.
     'grid-alt-tab-spacing-vertical',
 ]);
+// Rows only the window previews show. The Alt-Tab Cards page hides Vertical
+// alignment: its title moves only by its own, and the built-in Acrylic sets
+// store one on the cards that never moved it (fix list F34,
+// styleGroupData.js).
+const previewOnlyFields = new Map([['cards', ['textValign']]]);
 function windowEditorContents(groupId) {
     return GROUP_STYLES.filter(({group}) => group.id === groupId).map(({id, part, state}) => ({
         part: part.id,
         title: part.title,
         state,
-        look: [...groupStyleFields(id)].sort(),
+        look: [...groupStyleFields(id)].filter(field => !previewOnlyFields.get(part.id)?.includes(field)).sort(),
         options: partOptionPages(groupId, part.id).filter(page => page.state === state)
             .flatMap(page => page.groups.flatMap(group => group.options.flatMap(option => optionKeys(option)
                 .filter(key => !popupOnlyKeys.has(key))

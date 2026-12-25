@@ -81,6 +81,7 @@ import {
 } from './taskbarSeparator.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
+import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
@@ -1114,12 +1115,10 @@ export class TaskbarController {
             },
             this
         );
-        for (const key of TASKBAR_HIGHLIGHT_SETTING_KEYS) {
-            this._settings.connectObject(`changed::${key}`, () => {
-                for (const item of this._appItems())
-                    this._syncHighlight(item);
-            }, this);
-        }
+        connectChangesOnce(this._settings, TASKBAR_HIGHLIGHT_SETTING_KEYS, () => {
+            for (const item of this._appItems())
+                this._syncHighlight(item);
+        }, this);
         connectElementStyles(this._settings, ICON_STYLE_PLACES, () => {
             for (const item of this._appItems()) {
                 this._syncHighlight(item);

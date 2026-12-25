@@ -19,6 +19,33 @@ export function extensionEnabled(shellSettings, uuid) {
         extensionInstalled(uuid);
 }
 
+// Calls back on a change of any of the keys, once for each change event of
+// the settings, until the owner disconnects its handlers with
+// disconnectObject. Every settings object here emits change-event before
+// the changed:: signals of one write (Gio.Settings, StyleKeyBackend._update),
+// and every key of that write is readable by then, so the first changed
+// key of the event finds all of them. A set applied at once changes
+// thousands of style keys; a handler for each key restyled the same
+// element for each of them, and the Shell stopped for seconds. A later
+// event of other settings, also one inside the callback, calls back again.
+// Settings that never emit change-event call back for every key.
+export function connectChangesOnce(settings, keys, callback, owner) {
+    let event = 0;
+    let calledIn = -1;
+    settings.connectObject('change-event', () => {
+        event++;
+        return false;
+    }, owner);
+    const changed = () => {
+        if (event && calledIn === event)
+            return;
+        calledIn = event;
+        callback();
+    };
+    for (const key of new Set(keys))
+        settings.connectObject(`changed::${key}`, changed, owner);
+}
+
 export function setInteger(settings, key, value) {
     if (settings.get_int(key) !== value)
         settings.set_int(key, value);
