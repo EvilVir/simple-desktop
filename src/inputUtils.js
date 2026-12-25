@@ -26,6 +26,20 @@ export function modifierClickActionKey(event) {
     return null;
 }
 
+// Whether a pointer event is on one of the actors, as drawn. The release of a
+// press goes to the actor that took the press, wherever the pointer is by
+// then.
+export function eventIsOn(event, ...actors) {
+    const [x, y] = event.get_coords();
+    return actors.some(actor => {
+        if (!actor?.get_stage())
+            return false;
+        const extents = actor.get_transformed_extents();
+        return x >= extents.get_x() && x < extents.get_x() + extents.get_width() &&
+            y >= extents.get_y() && y < extents.get_y() + extents.get_height();
+    });
+}
+
 export function dispatchItemButtonPress(event, {modifierClick, middleClick, secondaryClick, primaryPress}) {
     const mouseButton = event.get_button();
     const actionKey = modifierClickActionKey(event);

@@ -110,7 +110,11 @@ export function panelBorderStyle(settings, light, borderEnabled,
             left: 'right',
             right: 'left',
         }[position];
-        borderStyle += `border-${borderEdge}: ${width}px solid ${borderColor}${priority}; `;
+        // St paints every border in the colour of the top side, so on a bar
+        // at another edge the colour of the style has to be there as well
+        // (audit item N25).
+        borderStyle += `border-${borderEdge}: ${width}px solid ${borderColor}${priority}; ` +
+            `border-color: ${borderColor}${priority}; `;
     }
     return borderStyle;
 }

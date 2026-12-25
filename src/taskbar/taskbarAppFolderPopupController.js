@@ -11,7 +11,7 @@ import St from 'gi://St';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {dispatchItemButtonPress} from '../inputUtils.js';
+import {dispatchItemButtonPress, eventIsOn} from '../inputUtils.js';
 import {
     closePopupMenu,
     pinnedPopupSource,
@@ -34,6 +34,7 @@ import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
+import {FOLDER_ITEM_PLACES} from './taskbarIconStyles.js';
 import {connectPanelThemeChanged, disconnectPanelThemeChanged} from '../themeUtils.js';
 import {POPUP_SPACING_KEYS} from '../shared/popupSpacing.js';
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
@@ -54,6 +55,7 @@ import {
     arrangeGrid,
     buildSurface,
     destroyBlur,
+    reserveNames,
     syncStyle,
 } from './taskbarAppFolderPopupSurface.js';
 
@@ -198,6 +200,8 @@ export class TaskbarAppFolderPopupController {
             hoverHovered: null,
             heldMember: null,
             raisedPress: null,
+            pressPoint: null,
+            heldPress: null,
             blur: null,
             scrollView: null,
             members: [],
@@ -414,6 +418,7 @@ export class TaskbarAppFolderPopupController {
             );
         }
         connectElementStyles(this._settings, [FOLDER_TITLE_PLACE], () => syncStyle(this, surface), this);
+        connectElementStyles(this._settings, FOLDER_ITEM_PLACES, () => reserveNames(this, surface), this);
     }
 
     _disconnectOpenSignals(surface) {
@@ -505,6 +510,7 @@ export class TaskbarAppFolderPopupController {
             return Clutter.EVENT_STOP;
         }
 
+        this._trackPress(surface, event);
         const raisedResult = this._routeRaisedMemberInput(surface, event);
         if (raisedResult !== null)
             return raisedResult;
@@ -548,6 +554,38 @@ export class TaskbarAppFolderPopupController {
 
         this.close();
         return Clutter.EVENT_PROPAGATE;
+    }
+
+    // Where the primary button went down, until the pointer moves or lets go.
+    _trackPress(surface, event) {
+        const type = event.type();
+        if (type === Clutter.EventType.BUTTON_PRESS && event.get_button() === Clutter.BUTTON_PRIMARY) {
+            surface.pressPoint = event.get_coords();
+            return;
+        }
+        const point = surface.pressPoint;
+        if (!point || (type === Clutter.EventType.MOTION
+            ? event.get_coords().every((value, index) => value === point[index])
+            : type !== Clutter.EventType.BUTTON_RELEASE))
+            return;
+
+        surface.pressPoint = null;
+        const held = surface.heldPress;
+        surface.heldPress = null;
+        if (held) {
+            held.item._taskbarFolderCellPressed = held.pressed();
+            this._taskbarController.syncAppFolderMemberHighlight(held.item);
+        }
+    }
+
+    // Whether a member that lost its press keeps the Pressed look: the popup
+    // moved, as when it grows, while the button is held and the pointer rests.
+    // pressed tells whether the cell is still pressed once the pointer moves.
+    holdPress(surface, item, pressed = () => false) {
+        if (!surface.pressPoint || surface !== this._surface)
+            return false;
+        surface.heldPress = {item, pressed};
+        return true;
     }
 
     // A popup that closes with the pointer on its folder icon, after a click
@@ -1583,7 +1621,8 @@ export class TaskbarAppFolderPopupController {
         }
         case Clutter.EventType.BUTTON_RELEASE:
             if (event.get_button() === Clutter.BUTTON_PRIMARY &&
-                !this._consumedCopyPresses.has(clone) && !surface.dragging)
+                !this._consumedCopyPresses.has(clone) && !surface.dragging &&
+                eventIsOn(event, clone, item._taskbarSlot ?? item))
                 this._taskbarController.activateItem(item);
             this._consumedCopyPresses.delete(clone);
             return Clutter.EVENT_STOP;

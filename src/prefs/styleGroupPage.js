@@ -345,7 +345,7 @@ export class GroupPage {
                 return;
             shown = shape();
             if (this._group.mode || ['across', 'folderLayout'].includes(this._part.textAlignAxes) ||
-                this._part.paddingSides === 'along')
+                ['along', 'vertical'].includes(this._part.paddingSides))
                 this._showStyle();
         }));
         // A group of no bar of its own follows the panel mode.
@@ -507,10 +507,12 @@ export class GroupPage {
                 style().inherit = [...new Set([...style().inherit ?? [], field])];
             },
             // Inherits again each field the original inherits and the style
-            // holds at the original's value; whether any did.
-            restore: original => {
+            // holds at the original's value, of the fields that changed since
+            // previous (the style before a row was restored); whether any did.
+            restore: (original, previous = null) => {
                 const fields = (original.inherit ?? []).filter(field => !style().inherit?.includes(field) &&
-                    sameValue(inheritableValue(style(), field), inheritableValue(original, field)));
+                    sameValue(inheritableValue(style(), field), inheritableValue(original, field)) &&
+                    (!previous || !sameValue(inheritableValue(previous, field), inheritableValue(style(), field))));
                 if (fields.length)
                     style().inherit = [...style().inherit ?? [], ...fields];
                 return fields.length > 0;
@@ -570,6 +572,7 @@ export class GroupPage {
         };
         this._editors.push(addStyleSections(sink, {
             inherited: this._inherited(id),
+            settings: this._settings,
             storedSettings: this._storedSettings(),
             setValue: key => this._value(key),
             ownsKey: key => optionStyleId(key) === id,
@@ -616,7 +619,8 @@ export class GroupPage {
         return {
             radiusShown: this._group.mode !== 'taskbar' || taskbarGeometryEnabled(settings),
             paddingSides: this._part.paddingSides === 'along'
-                ? vertical ? ['top', 'bottom'] : ['left', 'right'] : null,
+                ? vertical ? ['top', 'bottom'] : ['left', 'right']
+                : this._part.paddingSides === 'vertical' && vertical ? ['top', 'bottom'] : null,
             textAxes: axes === 'across' ? [vertical ? 'textHalign' : 'textValign']
                 : axes === 'folderLayout' ? this._folderListShown() ? null : ['textHalign']
                     : axes ?? null,

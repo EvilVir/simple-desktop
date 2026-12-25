@@ -24,13 +24,14 @@ import {
     setHighlightLayerStyle,
 } from '../shared/highlightSettings.js';
 import {syncStateEffect} from '../shared/highlightEffectPaint.js';
-import {stateSurfaceEffect, surfaceEffectKeys} from '../shared/surfaceEffectPlaces.js';
+import {placeSurfaceEffect, stateSurfaceEffect, surfaceEffectKeys} from '../shared/surfaceEffectPlaces.js';
 import {HighlightBlur} from './highlightBlur.js';
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from './highlightLayerFade.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {connectChangesOnce} from '../shared/settingsUtils.js';
+import {namedFont} from '../shared/fontStyle.js';
 import {EFFECT_FIELDS} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {taskbarHighlightCrossRect} from '../shared/panelSizing.js';
@@ -54,6 +55,10 @@ const STYLED_BUTTON_CLASS = 'simple-taskbar-styled-panel-button';
 const HOVER_PSEUDO_CLASSES = ['hover', 'focus'];
 const OPEN_PSEUDO_CLASSES = ['active', 'checked'];
 const HIDE_LEGACY_BORDER = 'border-color: transparent;';
+
+// Pango reads a foreground alpha of 0 as unset and draws the text opaque, so
+// a text at 100 % transparency takes the lowest alpha that is set.
+const pangoAlpha = value => Math.max(1, Math.round(value));
 const WATCHED_KEYS = [
     'taskbar-highlight-edge-gap',
     'icon-edge-padding',
@@ -146,7 +151,10 @@ class PanelButtonHighlightLayer extends St.Widget {
             if (this._hasMenuElementStyles || this._hasPlainElementStyles)
                 this._syncState(this._entries.get(button));
         });
-        connectChangesOnce(this._settings, WATCHED_KEYS, () => this.sync(), this);
+        connectChangesOnce(this._settings, WATCHED_KEYS, () => {
+            this._readElementAssignments();
+            this.sync();
+        }, this);
         connectElementStyles(this._settings, [...MENU_BUTTON_ELEMENT_PLACES, ...PLAIN_BUTTON_ELEMENT_PLACES], () => {
             this._readElementAssignments();
             this.sync();
@@ -284,9 +292,13 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._hasPlainElementStyles = PLAIN_BUTTON_ELEMENT_PLACES.some(assigned);
         // Track when effects (shadow, glow, iconShadow, textShadow) are set even
         // without a surface assignment (assigned=false). Effects need tracking too.
+        // A surface effect as the only change of a state needs the layer
+        // too: without it the button was not tracked where it does not
+        // follow the app highlight (Dock and GNOME panel modes, N31).
         const hasAnyEffect = place => {
             const effects = elementEffects(this._settings, place);
-            return EFFECT_FIELDS.some(field => effects[field] !== null);
+            return EFFECT_FIELDS.some(field => effects[field] !== null) ||
+                Boolean(placeSurfaceEffect(this._settings, place));
         };
         this._hasMenuElementEffects = this._hasMenuElementStyles ||
             MENU_BUTTON_ELEMENT_PLACES.some(hasAnyEffect);
@@ -457,7 +469,10 @@ class PanelButtonHighlightLayer extends St.Widget {
             if (!state) {
                 state = {};
                 labels.set(label, state);
+                // St sets the font and the attributes of the theme in its
+                // own style-changed handler, which runs last: apply after it.
                 label.connectObject('style-changed', () => this._applyLabelStyle(label, state, entry.text),
+                    GObject.ConnectFlags.AFTER,
                     'notify::mapped', () => this._applyLabelStyle(label, state, entry.text),
                     'destroy', () => labels.delete(label), entry.item);
             }
@@ -480,24 +495,30 @@ class PanelButtonHighlightLayer extends St.Widget {
             const [red, green, blue, alpha] = text.color;
             const channels = [red, green, blue].map(channel => Math.min(channel, 255) * 257);
             attributes.change(Pango.attr_foreground_new(...channels));
-            attributes.change(Pango.attr_foreground_alpha_new(Math.round(alpha * 65535)));
+            attributes.change(Pango.attr_foreground_alpha_new(pangoAlpha(alpha * 65535)));
         }
         if (text?.themeTransparency && label.get_stage()) {
             const {alpha} = label.get_theme_node().get_foreground_color();
             attributes = attributes?.copy() ?? new Pango.AttrList();
-            attributes.change(Pango.attr_foreground_alpha_new(Math.round(alpha * 257 *
+            attributes.change(Pango.attr_foreground_alpha_new(pangoAlpha(alpha * 257 *
                 (1 - text.themeTransparency / 100))));
         }
         state.appliedAttributes = attributes?.to_string();
         if (currentKey !== state.appliedAttributes)
             actor.set_attributes(attributes);
 
+        // The theme font is known only on the stage; the label gets the
+        // font when it is mapped. Never read ClutterText.get_font_description:
+        // its transfer annotation is wrong and the read frees the font of the
+        // label (a crash of the Shell).
         if (text?.font) {
-            const base = label.get_stage() ? label.get_theme_node().get_font() : actor.get_font_description();
-            state.font ??= base.copy();
-            const font = base.copy();
-            font.merge(Pango.FontDescription.from_string(text.font), true);
-            actor.set_font_description(font);
+            if (label.get_stage()) {
+                const base = label.get_theme_node().get_font();
+                state.font ??= base.copy();
+                const font = base.copy();
+                font.merge(namedFont(text.font), true);
+                actor.set_font_description(font);
+            }
         } else if (state.font) {
             actor.set_font_description(label.get_stage() ? label.get_theme_node().get_font() : state.font);
             state.font = null;

@@ -10,7 +10,7 @@ import {highlightCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {IconDominantColorCache} from './iconDominantColor.js';
 import {TaskbarAppFolderIcon} from './taskbarAppFolderIcon.js';
 import {
-    FOLDER_ITEM_ATTENTION, iconStateStylesAssigned, iconStylePlace, iconSurfaceCss,
+    FOLDER_ITEM_ATTENTION, iconStateStylesAssigned, iconStylePlace, iconSurfaceCss, pointerStylePlaces,
 } from './taskbarIconStyles.js';
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -58,7 +58,6 @@ import {
 } from '../shared/applicationAnimations.js';
 import {windows10IndicatorInset} from '../shared/windows10Theme.js';
 import {themedKey} from '../shared/themedKeys.js';
-import {folderPopupCellStyle, folderPopupCellSurface} from '../shared/folderPopupCellStyle.js';
 import {APP_BUTTON_RADIUS_KEY, placeRadius, styledRadius} from '../shared/cornerRadius.js';
 import {fontDescriptionStyle} from '../shared/fontStyle.js';
 import {textAlignCss} from '../shared/textAlign.js';
@@ -597,16 +596,11 @@ export class TaskbarAppearanceController {
         const stateFadeDuration = iconStateStylesAssigned(item, this._settings) ? HIGHLIGHT_FADE_DURATION : 0;
         const surface = item._taskbarApp?._simpleTaskbarLocation || attention
             ? null : this.iconStateSurface(item, state.place);
-        // The cell of a folder popup item draws the Normal look, so it shows
-        // only while the item is in that state: any other state draws its own
-        // look, which takes from Normal only what it inherits.
-        const normal = state.rest && !state.focused && !item._taskbarIconStyleRunning && !attention;
         // Every state draws its own style, the focused ones too: they drew
         // the highlight settings, scaled by the stock focus levels, which
         // missed the border of the Focused hover state and the icon colour
         // of a border.
-        const target = this._syncHighlightLayers(item, surface, stateFadeDuration, state.place,
-            {attention, normal});
+        const target = this._syncHighlightLayers(item, surface, stateFadeDuration, state.place, attention);
         for (const layer of item._taskbarHighlightLayers)
             item._taskbarHighlightBlur.setTargetOverride(layer, layer === target ? surface.blur : null);
         this._syncStateEffects(item, state.place, attention);
@@ -636,7 +630,7 @@ export class TaskbarAppearanceController {
             item._taskbarIcon.setIconShadow(effects.iconShadow);
     }
 
-    _syncHighlightLayers(item, surface, stateFadeDuration, place, {attention = false, normal = true} = {}) {
+    _syncHighlightLayers(item, surface, stateFadeDuration, place, attention = false) {
         const windowsXpTheme = this._settings.get_boolean(
             'windows-xp-theme-enabled'
         );
@@ -644,14 +638,6 @@ export class TaskbarAppearanceController {
         const settings = item._taskbarHighlightSettings ?? this._settings;
         const fade = highlightFades(settings, theme, stateFadeDuration);
         item._taskbarHighlightTheme = theme;
-        // The look behind each application of a folder popup in its Normal
-        // state, below its highlight.
-        if (item._taskbarAppFolderId) {
-            const host = item._taskbarHighlightHost;
-            const cell = normal ? folderPopupCellSurface(this._settings) : null;
-            const painted = syncSurfaceGradient(host, cell);
-            host.set_style(folderPopupCellStyle(cell, this.highlightCornerRadius(item), painted));
-        }
         item._taskbarHighlightTexture.visible = !surface?.custom;
         item._taskbarHighlightBorder.visible = !surface?.custom;
         // Highlight Hovered Apps off draws no highlight under the pointer
@@ -716,6 +702,14 @@ export class TaskbarAppearanceController {
         // Looked up only for a colour whose source is the icon, the text's
         // too (fix list F2).
         return elementSurface(settings, place, {dominant: () => this.dominantColor(item)});
+    }
+
+    // The font declarations of the states the pointer takes an item through.
+    pointerFontStyles(item) {
+        return pointerStylePlaces(item, this._settings).map(place => {
+            const font = this.iconStateSurface(item, place)?.text?.font;
+            return font ? fontDescriptionStyle(font) : '';
+        });
     }
 
     // The border of a state with a style over the theme look of its

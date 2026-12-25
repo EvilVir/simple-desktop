@@ -394,6 +394,23 @@ export class TaskbarWindowAttentionController {
             [field, this._settings.styled?.(key) ? key : app[field]]));
     }
 
+    // The shadows and the surface effect of the mark. A folder member whose
+    // Attention style sets only some of these has no look of its own, so
+    // place is that of the application buttons: it draws the ones it sets
+    // and takes the others from there (audit item N15).
+    _effects(item, place) {
+        const effects = elementEffects(this._settings, place);
+        if (!item._taskbarAppFolderId || place === FOLDER_ITEM_ATTENTION)
+            return effects;
+        const own = elementEffects(this._settings, FOLDER_ITEM_ATTENTION);
+        return Object.fromEntries(Object.entries(effects).map(([name, effect]) => [name, own[name] ?? effect]));
+    }
+
+    _surfaceEffect(item, place) {
+        const own = item._taskbarAppFolderId ? placeSurfaceEffect(this._settings, FOLDER_ITEM_ATTENTION) : null;
+        return own ?? placeSurfaceEffect(this._settings, place);
+    }
+
     // The mark is the Attention style drawn on the icon: without a style, the
     // highlight of the chosen highlight style. With the spark on, the border
     // is drawn by the spark's layer.
@@ -414,7 +431,7 @@ export class TaskbarWindowAttentionController {
             this._appearanceController.iconStateSurface(item, ATTENTION_PLACE);
         this._appearanceController.syncAttentionLabelStyle(item, surface);
         this._appearanceController.syncAttentionShown(item, true);
-        const effects = elementEffects(this._settings, place);
+        const effects = this._effects(item, place);
         syncStyleEffects(mark, effects);
         // A halo past the item is clipped by the panel unless drawn above it.
         item._taskbarAttentionHalo = Boolean(effects.shadow || effects.glow);
@@ -466,7 +483,7 @@ export class TaskbarWindowAttentionController {
         // The surface effect of the Attention style, below the mark; the
         // Windows XP theme draws none.
         syncStateEffect(mark, this._settings.get_boolean('windows-xp-theme-enabled') ? null
-            : placeSurfaceEffect(this._settings, place), {
+            : this._surfaceEffect(item, place), {
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
         });

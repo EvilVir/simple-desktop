@@ -718,6 +718,28 @@ item_state() {
         return (menus.length > 0 && left.length === 0) || JSON.stringify({opened: menus.length, left});'
 }
 
+running_indicator_off_stage() {
+    # Off the stage (a mode switch rebuilds the taskbar) the colour source
+    # has no style: get_theme_node() logged an St-CRITICAL there
+    # (runningIndicator.js:_resolveColors).
+    test "Check that a running indicator off the stage reads no theme"
+    toggle EnableExtension 1
+    check_async "$(js running_indicator_off_stage_1)" 10
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+badge_font_weight() {
+    # A badge style with only a Font Family or only Italic keeps the bold of
+    # the theme badge: Pango reads a font text without a weight as Normal
+    # (fontStyle.js:namedFont); a weight of the style still draws.
+    test "Check that a badge font family or italic keeps the bold of the badge"
+    toggle EnableExtension 1
+    check_async "$(js badge_font_weight_1)" 20
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 badge_and_icon_shadows() {
     # The notification badge border keeps its configured on-screen width while
     # icons scale during taskbar hover (Magnify, Simple), folder popup hover,
@@ -943,6 +965,27 @@ progress_geometry() {
         track=("${default[@]:item+4:4}")
         progress_box progress-offset "$item" "${track[0]}" $((track[1] - 6)) "${track[2]}" "${track[3]}"
     done
+    # At either end of Vertical position the bar stops at the edges of its
+    # button, on the taskbar and in the folder popup; the stored value
+    # stays (taskbarOverlayController.js:_progressBarRange, A11).
+    local offset
+    for offset in 32 -32; do
+        check "global.progressOffsetY = $offset; ext._settings.set_int('progress-bar-offset-y', $offset); return true;"
+        sleep 0.3  # frames
+        check 'const box = actor => {
+                const [x, y] = actor.get_transformed_position();
+                const [width, height] = actor.get_transformed_size();
+                return [x, y, x + width, y + height];
+            };
+            const outside = global.progressItems.map(item => {
+                const button = box(item), track = box(item._taskbarProgressBarTrack);
+                return track[1] >= button[1] - 0.5 && track[3] <= button[3] + 0.5 ? null
+                    : "track " + track.map(Math.round).join(",") + " outside the button " + button.map(Math.round).join(",");
+            }).filter(Boolean);
+            const stored = ext._settings.get_int("progress-bar-offset-y");
+            return outside.length ? "offset " + global.progressOffsetY + ": " + outside.join("; ")
+                : stored === global.progressOffsetY || "stored " + stored;'
+    done
     test "Check the progress bar fill color, Icon Dominant and gradient on the taskbar and in the folder popup"
     # A long, high bar: its fill is half of it.
     progress_shot progress-dominant 'settings.reset("progress-bar-offset-y"); settings.set_int("progress-bar-length", 100);
@@ -971,7 +1014,7 @@ progress_geometry() {
     sleep 0.3  # settle
     check 'ext._core.taskbarController.getAppFolderModel().removeFolder(global.progressFolder);
         ext._overlayModel._removeLauncherSender("progress-test");
-        for (const name of ["progressFolder", "progressItems", "progressBoxes", "progressFills", "progressDominant"])
+        for (const name of ["progressFolder", "progressItems", "progressBoxes", "progressFills", "progressDominant", "progressOffsetY"])
             delete global[name];
         return true;'
     toggle DisableExtension 2

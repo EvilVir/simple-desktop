@@ -3,6 +3,7 @@ import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk?version=4.0';
 import {GROUP_STYLES, groupStyleFields, STYLE_GROUPS} from '../src/shared/styleGroups.js';
+import {stateTitle} from '../src/shared/styleGroupData.js';
 import {HIGHLIGHT_EFFECT_CHOICES, NO_HIGHLIGHT_EFFECT} from '../src/shared/highlightEffects/index.js';
 import {optionKeys, partOptionPages} from '../src/shared/styleOptions.js';
 import {find, openPreferences, wait} from './prefsWindow.js';
@@ -75,6 +76,14 @@ for (const groupId of ['windowPopups', 'altTab']) {
         throw new Error(`${groupId} close button options: ${JSON.stringify(keys)}`);
 }
 
+// Where the Active state is the app whose window has the focus, it says so:
+// the entry the keyboard stands on takes Hover (audit item N23).
+for (const {id, part, state, places} of GROUP_STYLES) {
+    if (state === 'active' && places.some(place => place.endsWith('RestFocused')) &&
+        stateTitle(part, state) !== 'Focused app')
+        throw new Error(`${id} is titled ${stateTitle(part, state)}`);
+}
+
 // Start menu headings are text-only labels with no icon, so they offer no Icon shadow.
 {
     const look = groupStyleFields('startMenu-headings-normal');
@@ -108,7 +117,7 @@ for (const groupId of ['windowPopups', 'altTab']) {
     ];
     if (JSON.stringify([...effectStyles].sort()) !== JSON.stringify([...expected].sort()))
         throw new Error(`The Surface effect is a field of ${JSON.stringify(effectStyles)}`);
-    const openShape = ['appButtons-buttons-open', 'otherButtons-buttons-open'].flatMap(id =>
+    const openShape = ['appButtons-buttons-open'].flatMap(id =>
         ['radius', 'padding', 'margin', 'iconSize'].filter(field => groupStyleFields(id).has(field))
             .map(field => `${id} ${field}`));
     if (openShape.length)
@@ -612,6 +621,29 @@ if (trayPadding?.get_value() !== 2)
 navigation.pop();
 await wait(100);
 
+// Audit items N12, N13: the folder popup and its title without a padding of
+// their own show the one they are drawn with, and moving one side keeps the
+// others as drawn.
+activate('Folder popups');
+await wait(100);
+for (const [part, drawn] of [['popups', [10, 10, 10, 10]], ['titles', [5, 8, 4, 8]]]) {
+    find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
+        ['popups', 'titles'].includes(widget.active_name)).active_name = part;
+    await wait(100);
+    const side = title => find(section('Padding'), widget => widget.title === title && 'get_adjustment' in widget);
+    const shown = ['Top', 'Right', 'Bottom', 'Left'].map(title => side(title)?.get_value());
+    if (JSON.stringify(shown) !== JSON.stringify(drawn))
+        throw new Error(`The unstyled folder popup ${part} show a padding of ${shown}`);
+    side('Right').set_value(3);
+    await wait(800);
+    const stored = librarySet(library(), 'builtin:darkAcrylic').styles[`appPopups-${part}-normal`]?.padding;
+    const [top, , bottom, left] = drawn;
+    if (JSON.stringify(stored) !== JSON.stringify({top, right: 3, bottom, left}))
+        throw new Error(`Moving the right padding of the folder popup ${part} stored ${JSON.stringify(stored)}`);
+}
+navigation.pop();
+await wait(100);
+
 // Fix list F27: a tooltip without a style draws GNOME's dash label padding,
 // 6 px above and below and 12 px at the ends, and its rows show that; moving
 // one side keeps the others as drawn.
@@ -662,6 +694,53 @@ await wait(400);
 const thinIcon = setStyles()['appButtons-buttons-normal']?.options['icon-size'];
 if (thinIcon !== MIN_ICON_SIZE)
     throw new Error(`The thinnest bar left icons of ${thinIcon} px`);
+// The default GNOME panel never takes the size of its icons: the switch for
+// it is not shown there, also when the mode changes while the page is open,
+// and does not lock the thickness, which that panel draws (audit item M1).
+{
+    const follow = find(section('Thickness'), widget => widget instanceof Adw.SwitchRow &&
+        widget.title === 'Match Thickness to Icon Size');
+    follow.active = true;
+    const state = () => [follow.visible, thickness.sensitive, thickness.subtitle].join();
+    const taskbar = state();
+    settings.set_boolean('default-gnome-panel', true);
+    await wait(100);
+    const gnomePanel = state();
+    settings.set_boolean('default-gnome-panel', false);
+    await wait(100);
+    if (taskbar !== 'true,false,Set by Match Thickness to Icon Size' || gnomePanel !== 'false,true,' ||
+        state() !== taskbar)
+        throw new Error(`Thickness on the taskbar ${taskbar}, the GNOME panel ${gnomePanel}, back ${state()}`);
+    follow.active = false;
+    await wait(400);
+}
+// The Thickness section shows just where the thickness changes the bar: a
+// dynamic taskbar always takes the size of its icons (audit item N32). The
+// mode changes while the page is open, from a floating taskbar too, whose
+// page is not built again for it.
+{
+    const {taskbarPanelHeight} = await import('../src/shared/panelSizing.js');
+    const row = section('Thickness');
+    const height = settings.get_int('panel-height');
+    const wrong = [];
+    for (const [floating, dynamic, defaultPanel] of [[false, false, false], [true, false, false], [true, true, false],
+        [true, true, true], [true, false, false], [false, true, false], [false, false, false]]) {
+        settings.set_boolean('taskbar-floating', floating);
+        settings.set_boolean('taskbar-dynamic', dynamic);
+        settings.set_boolean('default-gnome-panel', defaultPanel);
+        await wait(100);
+        const heights = [height + 20, height + 60].map(value => taskbarPanelHeight({
+            get_boolean: key => settings.get_boolean(key), get_string: key => settings.get_string(key),
+            get_int: key => key === 'panel-height' ? value : settings.get_int(key)}, 32));
+        const shown = find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
+            widget.title === 'Thickness')?.is_visible() ?? false;
+        if (shown !== (heights[0] !== heights[1]))
+            wrong.push(`floating ${floating}, dynamic ${dynamic}, GNOME panel ${defaultPanel}: ` +
+                `the rows ${shown ? 'show' : 'are hidden'}, the bar is ${heights} px`);
+    }
+    if (wrong.length || !row)
+        throw new Error(`Thickness: ${wrong.join('; ')}`);
+}
 // The Hover and Focus Effect of the bar is gone: the effect is a row of
 // the look of the places that draw one (the bar among them).
 const surfaceRow = () => find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
@@ -861,7 +940,7 @@ await wait(100);
 // A row shows only where its element gives it room (styleGroupPage.js:
 // GroupPage._shapeShown). The other buttons are as long as their labels
 // along the taskbar, so their text aligns across it, and the Show desktop
-// button pads along it; both follow the taskbar position while the editor
+// button pads along it, the Buttons across a horizontal one only; all follow the taskbar position while the editor
 // is open. Tray items align their text vertically, tooltips horizontally,
 // the Dock shows no text of its own size, the taskbar draws corners
 // only while it floats or fits its contents, and folder popup items align
@@ -893,6 +972,16 @@ await wait(100);
     await wait(100);
     section('Text');
     shows(align, ['Horizontal alignment'], 'Other buttons on a vertical taskbar');
+    // Across a vertical taskbar a button is centred in the thickness of the
+    // bar, so Left and Right could only move both sides (N26).
+    section('Padding');
+    shows(sides, ['Top', 'Bottom'], 'The Buttons padding on a vertical taskbar');
+    settings.set_string('panel-position', 'bottom');
+    await wait(100);
+    section('Padding');
+    shows(sides, sides, 'The Buttons padding on a horizontal taskbar');
+    settings.set_string('panel-position', 'left');
+    await wait(100);
     await toPart('buttons', 'showDesktop');
     section('Padding');
     shows(sides, ['Top', 'Bottom'], 'The Show desktop padding on a vertical taskbar');

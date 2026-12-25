@@ -39,7 +39,8 @@
 // - any other kind: a row of styleOptionRows.js's registered kinds, with a
 //   valid(value) function of the option checking a value. A row can edit
 //   relatedKeys ({key, valid} descriptors) alongside its main key.
-// Optional fields: dock ({key, enabledKey, followKey} on a page with bars),
+// Optional fields: visible(value), whether the row shows, with the stored
+// settings it reads that other pages change (visibleKeys); dock ({key, enabledKey, followKey} on a page with bars),
 // bars (['taskbar'] or ['dock'] to show the option on one bar only).
 
 import {STYLE_GROUPS} from './styleGroupData.js';

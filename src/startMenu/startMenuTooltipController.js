@@ -8,7 +8,10 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+import {popupPadding} from '../panel/popupSurfaceStyle.js';
 import {connectTooltipStyles, TooltipBlur, tooltipLook} from '../panel/tooltipStyle.js';
+import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {kindPadding, paddingCss} from '../shared/stylePadding.js';
 
 const TOOLTIP_DELAY = 500;
 const TOOLTIP_SHOW_TIME = 120;
@@ -211,7 +214,8 @@ export class StartMenuTooltipController {
     }
     _syncLook() {
         const look = tooltipLook(this._settings, this._usesLightTheme(), this.actor);
-        this.actor.set_style(look.style);
+        const padding = kindPadding(popupPadding(this._settings, POPUP_STYLE_SCOPES.tooltip), 'startMenuTooltip');
+        this.actor.set_style((look.style ?? '') + paddingCss(padding) || null);
         this._blur.sync(look.blur);
     }
 

@@ -176,7 +176,8 @@ other_buttons() {
     check 'const qs = Main.panel.statusArea.quickSettings;
         const style = qs.get_style() ?? "";
         return style.includes("natural-hpadding: 25px") || style;'
-    # A panel button pads both sides alike, so uneven sides meet halfway.
+    # Uneven sides stay uneven: the button pads both sides by the smaller,
+    # its child takes the rest (Shell's ButtonBox ignores CSS padding).
     check 'const settings = ext._settings;
         const library = JSON.parse(settings.get_string("style-library"));
         library.sets.t.styles["otherButtons-buttons-normal"].padding = {top: 0, right: 30, bottom: 0, left: 10};
@@ -184,8 +185,8 @@ other_buttons() {
         settings.set_string("style-library", JSON.stringify(library));
         return true;'
     wait_until 'const qs = Main.panel.statusArea.quickSettings;
-        const style = qs.get_style() ?? "";
-        return style.includes("natural-hpadding: 20px") || style;'
+        const style = (qs.get_style() ?? "") + (qs.get_first_child().get_style() ?? "");
+        return (style.includes("natural-hpadding: 10px") && style.includes("margin: 0px 20px 0px 0px")) || style;'
     # The Normal icon size comes in a stylesheet of its own.
     wait_until 'const icons = [];
         const walk = actor => {
@@ -300,12 +301,131 @@ show_desktop_border() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+show_desktop_own_part() {
+    # The Show desktop button has a part of its own: a style of the other
+    # buttons (background, border, gradient, glow, hover) leaves it to the
+    # theme look, and its own Normal style still draws.
+    test "Check that a style of the other buttons leaves the Show desktop button alone"
+    toggle EnableExtension 1
+    check_async "$(js show_desktop_own_part_1)" 20
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+clock_button_font() {
+    # The text of a style of the other buttons reaches the clock: St sets
+    # the theme font and attributes in its own style-changed handler, so the
+    # style applies after it, also the first time; a size alone keeps the
+    # bold of the theme; the Windows clock markup leaves out the size a
+    # style of its button sets.
+    test "Check that the font and colour of a Buttons style reach the clock"
+    toggle EnableExtension 1
+    check_async "$(js clock_button_font_1)" 25
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+clock_text_transparency() {
+    # A text transparency of 100 % hides the clock text in every state, for
+    # a custom and a theme text colour: Pango reads a foreground alpha of 0
+    # as unset, so the alpha never goes below 1.
+    test "Check that a fully transparent Buttons text hides the clock text"
+    toggle EnableExtension 1
+    check_async "$(js clock_text_transparency_1)" 25
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+button_style_positions() {
+    # The stylesheet zeroes only the borders across the bar of a styled
+    # panel button: the theme gaps along the bar (the clock label has 6/3/6/3)
+    # stay, so a background or border of a Buttons style moves neither the
+    # clock nor the System menu, and nothing stays moved after it.
+    test "Check that a Buttons style moves neither the clock nor the System menu"
+    toggle EnableExtension 1
+    check_async "$(js button_style_positions_1)" 25
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+show_desktop_switch_positions() {
+    # Switching the Background or the Border of the Show desktop button on
+    # keeps its theme line room and the stylesheet gap, so neither it nor
+    # the clock beside it moves, and nothing stays moved after.
+    test "Check that a Show desktop Background or Border moves nothing"
+    toggle EnableExtension 1
+    check_async "$(js show_desktop_switch_positions_1)" 25
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+button_padding_sides() {
+    # A style padding of the other buttons pads the panel button by the
+    # smaller of left and right (Shell's ButtonBox pads both sides by one
+    # -natural-hpadding) and its child by the rest, so an even 3 moves
+    # nothing and each side moves only its own side, Top and Bottom too; a
+    # button without a menu (St.Button) takes its Pressed padding as CSS
+    # padding; a Show desktop state with only a padding takes it.
+    test "Check that each side of a Buttons padding moves only its side, also Pressed and Show desktop Hover"
+    toggle EnableExtension 1
+    check_async "$(js button_padding_sides_1)" 25
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+vertical_padding_sides() {
+    # On a taskbar at the left the child of a panel button takes Top and
+    # Bottom of its state in place of the bar padding (it took only the bar
+    # padding), the System menu too; Left and Right, hidden there, draw
+    # nothing.
+    test "Check that Top and Bottom of a Buttons padding move their side on a taskbar at the left"
+    toggle EnableExtension 1
+    check_async "$(js vertical_padding_sides_1)" 30
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+surface_effect_alone() {
+    # A surface effect as the only change of a state draws at once in each
+    # mode: the other buttons were tracked by the highlight layer only for
+    # a look, a shadow or the app highlight, which the Dock and GNOME panel
+    # modes do not follow (panelButtonHighlightLayer.js:_readElementAssignments,
+    # N31). Each part is shot without a style and with only Iridescent.
+    # Show desktop and the tray items have no surface effect place, and the
+    # editor shows them no Surface effect row.
+    test "Check that a surface effect as the only change of a state draws in every mode"
+    toggle EnableExtension 1
+    check_async "$(js surface_effect_alone_1)"
+    local mode part rect failed=0
+    for mode in taskbar macos-dock default-panel; do
+        check_async "return await global.testEffectAlone.mode(\"$mode\");" 20
+        for part in buttons appButtons bar; do
+            check_async 'return await global.testEffectAlone.reset();'
+            rect=$(shell_eval "global.testEffectAlone.rect(\"$part\")")
+            [[ $rect =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "$mode $part: not shown"; continue; }
+            rect=${BASH_REMATCH[1]}
+            sleep 0.3  # frames
+            screenshot "effect-alone-$mode-$part-plain" >/dev/null
+            check_async "return await global.testEffectAlone.apply(\"$part\");" 15
+            sleep 0.3  # frames
+            screenshot "effect-alone-$mode-$part-effect" >/dev/null
+            python3 -I tests/shell/screenshots.py effect-drawn "$OUT_DIR/effect-alone-$mode-$part-plain.png" \
+                "$OUT_DIR/effect-alone-$mode-$part-effect.png" "$mode $part" $rect || failed=1
+        done
+    done
+    check_async 'return await global.testEffectAlone.finish();' 20
+    toggle DisableExtension 2
+    ((failed == 0)) || exit 1
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 show_desktop_styled() {
     # A styled Show desktop button draws what its style says: Border off draws
-    # no line, its margin replaces the gap of the stylesheet, its padding widens
-    # it, and Desktop shown without a style of its own inherits Normal, where
-    # Background off draws no theme background.
-    test "Check that a styled Show desktop button draws no theme line, gap or background"
+    # no line in the room the line takes, a margin of its style replaces the
+    # gap of the stylesheet (none keeps it, so a switch moves nothing beside
+    # it), its padding widens it, and Desktop shown without a style of its own
+    # inherits Normal, where Background off draws no theme background.
+    test "Check that a styled Show desktop button draws no theme line or background and keeps its gap"
     toggle EnableExtension 1
     check_async "$(js show_desktop_styled_1)"
     toggle DisableExtension 2
@@ -445,6 +565,29 @@ show_desktop_corner() {
         delete global.testCorner;
         return true;'
     sleep 0.5  # settle
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+bar_border_color() {
+    # Audit item N25: the border of a bar that does not float is one edge,
+    # and only at the bottom of the screen that edge took the colour and the
+    # transparency of the style. Read from screenshots, Normal and Window
+    # touching.
+    test "Check that the border of a bar draws its colour and transparency at every edge of the screen"
+    toggle EnableExtension 1
+    local editor jobs
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_for_drawn_window
+    check_async "$(js bar_border_color_1)"
+    check_async "return await globalThis.barBorder.shoot(\"$OUT_DIR\");" 90
+    jobs=$(shell_value 'globalThis.barBorder.jobs')
+    # shellcheck disable=SC2086
+    python3 -I tests/shell/screenshots.py bar-border "$OUT_DIR" $jobs || exit 1
+    check_async 'return await globalThis.barBorder.finish();' 15
+    kill "$editor"
+    wait "$editor" 2>/dev/null || :
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }

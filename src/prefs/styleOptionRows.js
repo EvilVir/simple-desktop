@@ -196,7 +196,7 @@ function connectOptionRange(option, adjustment, context, {shown, write, resync, 
 }
 
 export function optionRow(style, option, context) {
-    const {connectSettings, queueSave, revert, storedSettings} = context;
+    const {connectSettings, queueSave, revert, settings, storedSettings} = context;
     const {key, kind} = option;
     const keys = optionKeys(option);
     const stored = name => storedSettings.get_value(name).deepUnpack();
@@ -226,7 +226,7 @@ export function optionRow(style, option, context) {
     // parts: the rows inside an unfolding row, each with the keys it sets,
     // so each can be put back on its own.
     const {row, show, adjustment = null, parts = []} = build(option, {
-        title, shown, shownOf, write, writeAll, connectSettings, bar,
+        title, shown, shownOf, write, writeAll, connectSettings, settings, bar,
         childRow: child => optionRow(style, barOption(child, bar), context),
     });
     setOptionSubtitle(row, option, context);
@@ -386,8 +386,13 @@ export function addOptionPage(sink, optionPage, {style, bar, ...context}) {
             tracked.add(widget);
             onRefresh(() => (widget.visible = groupShown && rowVisible(value)));
         };
-        for (const option of shownOptions)
-            group.add(optionRow(style, barOption(option, bar), {...context, track}));
+        for (const option of shownOptions) {
+            const shown = barOption(option, bar);
+            group.add(optionRow(style, shown, {...context, track}));
+            // A mode chosen on another page while this one is open.
+            for (const key of shown.visibleKeys ?? [])
+                context.connectSettings(context.settings, `changed::${key}`, refresh);
+        }
     }
     refresh();
 }

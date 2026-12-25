@@ -146,6 +146,8 @@ export function buildSurface(controller, surface) {
                 controller._syncHoverAnimation(surface);
         };
         const cell = createCell(controller, surface, item, app);
+        // Its own handler, connected first, has synced the running state.
+        app.connectObject('windows-changed', () => reserveNames(controller, surface), surface.wrapper);
         surface.members.push({
             item,
             cell,
@@ -154,6 +156,7 @@ export function buildSurface(controller, surface) {
     }
     controller._taskbarController.syncAppFolderMemberOverlays();
     layoutCells(controller, surface, list);
+    reserveNames(controller, surface);
     const queueRaisedSync = () => controller._queueRaisedSync(surface);
     for (const actor of [surface.content, surface.scrollView, list])
         actor.connect('notify::allocation', queueRaisedSync);
@@ -253,11 +256,56 @@ function createCell(controller, surface, item, app) {
     item._taskbarHoverHighlightHidden = !grid;
     item._taskbarFocusHighlightHidden = false;
     controller._taskbarController.syncAppFolderMemberHighlight(item);
+    item._taskbarButton.connect('notify::pressed', button => {
+        if (!button.pressed && controller.holdPress(surface, item)) {
+            item._taskbarFolderCellPressed = true;
+            controller._taskbarController.syncAppFolderMemberHighlight(item);
+        }
+    });
     cell.connect('notify::hover', () => {
-        item._taskbarFolderCellPressed = pressed && cell.hover;
+        // The press of the icon can be held already when the row leaves too.
+        item._taskbarFolderCellPressed = surface.heldPress?.item === item || (pressed &&
+            (cell.hover || controller.holdPress(surface, item, () => pressed && cell.hover)));
         controller._syncMemberPointer(surface, item);
     });
     return cell;
+}
+
+// Each cell keeps room for the largest font its name takes while the pointer
+// is on it. A larger Hover or Pressed font made the popup grow and move the
+// item from under the pointer, which dropped the state, so the popup shrank
+// back and the state returned, over and over (N33).
+export function reserveNames(controller, surface) {
+    for (const {item, cell} of surface.members) {
+        const label = item._taskbarFolderLabel;
+        const fonts = label ? new Set(controller._taskbarController.folderMemberFontStyles(item)) : null;
+        const style = fonts?.size > 1 ? reservedSize(surface, cell, label, fonts) : null;
+        if ((cell.get_style() ?? null) !== style)
+            cell.set_style(style);
+    }
+}
+
+function reservedSize(surface, cell, label, fonts) {
+    const shown = label.get_style();
+    cell.set_style(null);
+    let width = 0;
+    let height = 0;
+    for (const font of fonts) {
+        label.set_style(font || null);
+        label.ensure_style();
+        width = Math.max(width, cell.get_preferred_width(-1)[1]);
+        height = Math.max(height, cell.get_preferred_height(-1)[1]);
+    }
+    label.set_style(shown);
+    label.ensure_style();
+    // The lengths of a style leave out the padding and the theme scale.
+    const node = cell.get_theme_node();
+    const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    const length = (size, padding) => `${Math.ceil((size - padding) / scale)}px`;
+    const tall = length(height, node.get_vertical_padding());
+    // The cells of a grid have a width of their own.
+    return `min-height: ${tall}; height: ${tall};${surface.layout === 'grid'
+        ? '' : ` width: ${length(width, node.get_horizontal_padding())};`}`;
 }
 
 function layoutCells(controller, surface, list) {

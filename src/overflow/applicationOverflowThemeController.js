@@ -8,7 +8,9 @@ import {getPopupBlur} from '../integration/blurMyShellRuntime.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
 import {panelTransparencyOpacity} from '../panel/dynamicTransparency.js';
 import {MenuPopupBlur, popupSurfaceStyle} from '../panel/menuPopupStyler.js';
+import {popupPadding} from '../panel/popupSurfaceStyle.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {kindPadding, paddingCss} from '../shared/stylePadding.js';
 
 const LIGHT_MENU_CLASS = 'simple-taskbar-application-overflow-light';
 const DARK_MENU_CLASS = 'simple-taskbar-application-overflow-dark';
@@ -63,9 +65,10 @@ export class ApplicationOverflowThemeController {
         const popupStyle = popupSurfaceStyle(this._settings, POPUP_STYLE_SCOPES.overflow, light, this._menu.box,
             {important: true});
         this._blur.sync(popupStyle.blur);
-        this._partShape = popupStyle.shape;
-        const corners = popupStyle.shape
-            ? (radiusDeclaration ? `${radiusDeclaration}; ` : '') + popupStyle.shape
+        const padding = kindPadding(popupPadding(this._settings, POPUP_STYLE_SCOPES.overflow), 'overflowPopup');
+        this._partShape = popupStyle.shape + paddingCss(padding, true);
+        const corners = this._partShape
+            ? (radiusDeclaration ? `${radiusDeclaration}; ` : '') + this._partShape
             : radiusDeclaration;
         if (popupStyle.style) {
             this._menu.box.set_style(popupStyle.style + corners);

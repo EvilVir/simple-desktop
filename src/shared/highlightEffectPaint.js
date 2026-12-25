@@ -680,8 +680,25 @@ function syncRims(layer, material, enabled = true) {
 // Each layer with an effect: the effect, the ancestors whose caching
 // redirect it holds while it shows (an effect with a backdrop only: the
 // framebuffer below an actor painted into a cached offscreen buffer holds
-// nothing of the backdrop), its rim effects and the copies that mirror it.
+// nothing of the backdrop) and its rim effects.
 const materials = new Map();
+
+// The copies that draw a layer in its place (mirrorHighlightEffect), while
+// they live. They sync by themselves only when the layer moves or restyles,
+// so the layer gives them every change of its effect: a state often differs
+// from the one before only in its effect (audit item N15: a pressed folder
+// item drew none, as its enlarged copy took only the effect it began with).
+const layerCopies = new WeakMap();
+
+function syncCopies(layer) {
+    const effect = materials.get(layer)?.effect;
+    for (const copy of layerCopies.get(layer) ?? []) {
+        syncHighlightEffect(copy, effect ? {definition: effect.definition, options: effect.options} : null, {
+            active: effect?._target === 1,
+            blurRadius: effect?._blurRadius ?? 0,
+        });
+    }
+}
 
 function syncShown(layer, material) {
     const {effect} = material;
@@ -726,6 +743,7 @@ function removeMaterial(layer) {
     // A destroyed actor already let go of its effects.
     if (material.effect.get_actor() === layer)
         layer.remove_effect(material.effect);
+    syncCopies(layer);
 }
 
 // Gives a highlight layer a surface effect, or takes it away at once with
@@ -746,7 +764,7 @@ export function syncHighlightEffect(layer, chosen, {active = false, fade = false
         return;
     const {definition} = chosen;
     if (!material) {
-        material = {effect: new HighlightEffect(definition), held: null, rims: new Map(), mirrors: new Set()};
+        material = {effect: new HighlightEffect(definition), held: null, rims: new Map()};
         material.effect.changed = () => syncShown(layer, material);
         materials.set(layer, material);
         layer.add_effect_with_name(`simple-taskbar-${definition.name}-material`, material.effect);
@@ -769,17 +787,7 @@ export function syncHighlightEffect(layer, chosen, {active = false, fade = false
     material.effect.setOptions(options);
     material.effect.setActive(active, fade);
     syncShown(layer, material);
-    // The copies that draw the layer elsewhere take its new values now:
-    // they sync only when the layer moves or restyles.
-    for (const copy of material.mirrors) {
-        const mirrored = materials.get(copy)?.effect;
-        if (mirrored?.definition !== definition) {
-            material.mirrors.delete(copy);
-            continue;
-        }
-        mirrored.setBlur(blurRadius);
-        mirrored.setOptions(options);
-    }
+    syncCopies(layer);
 }
 
 // Gives a layer the effect of the state its element is in
@@ -799,19 +807,20 @@ export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, co
     material.release = true;
     material.effect.setActive(false, fade);
     syncShown(layer, material);
+    syncCopies(layer);
 }
 
 // Gives a copy that draws a layer in its place (taskbarCloneHighlight.js)
 // the effect of the layer, in the same state.
 export function mirrorHighlightEffect(layer, copy) {
-    const material = materials.get(layer);
-    const effect = material?.effect;
-    syncHighlightEffect(copy, effect ? {definition: effect.definition, options: effect.options} : null, {
-        active: effect?._target === 1,
-        blurRadius: effect?._blurRadius ?? 0,
-    });
-    if (effect)
-        material.mirrors.add(copy);
+    let copies = layerCopies.get(layer);
+    if (!copies)
+        layerCopies.set(layer, copies = new Set());
+    if (!copies.has(copy)) {
+        copies.add(copy);
+        copy.connect('destroy', () => copies.delete(copy));
+    }
+    syncCopies(layer);
 }
 
 // The effect drawing on a layer, or null.

@@ -28,7 +28,8 @@ export function realBorderWidth(surface, {realBorder = true} = {}) {
 // frameBorder is the realBorderWidth of the item at rest (Normal): a state
 // with another border draws it inside that frame, so a border that only one
 // state has cannot resize the item under the pointer (fix list F48).
-export function itemSurfaceCss(actor, surface, {realBorder = false, frameBorder} = {}) {
+// bare says the theme fills nothing under the item in this state.
+export function itemSurfaceCss(actor, surface, {realBorder = false, frameBorder, bare = false} = {}) {
     const own = realBorderWidth(surface, {realBorder});
     const keepFrame = frameBorder !== undefined && own !== frameBorder;
     if (!surface)
@@ -46,10 +47,11 @@ export function itemSurfaceCss(actor, surface, {realBorder = false, frameBorder}
     if (clear && !surface.border)
         border = 'border-color: transparent; ';
     if (keepFrame) {
-        // Over Background off and a frame without width St would not draw
-        // the inset line (surfaceStyle.js:INSET_BORDER_FILL; the tray items
-        // drew none, fix list F64).
-        const unseen = own && clear && !(frameBorder > 0);
+        // Over Background off, or a theme background that fills nothing, and
+        // a frame without width St would not draw the inset line
+        // (surfaceStyle.js:INSET_BORDER_FILL; the tray items and the running
+        // rows of the Start menu drew none, fix list F64, F48).
+        const unseen = own && (clear || bare && !surface.custom) && !(frameBorder > 0);
         border = frameCss(frameBorder) + (own
             ? (unseen ? INSET_BORDER_FILL : '') + `box-shadow: inset 0 0 0 ${own}px ${cssRgba(surface.border)}; `
             : '');

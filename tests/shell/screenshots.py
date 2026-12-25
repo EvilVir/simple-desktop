@@ -184,6 +184,16 @@ def effect_none(before_path, after_path, *rect):
         sys.exit(f'None drew the hovered app button differently after the effects: {largest} at {difference.getbbox()}')
 
 
+def effect_drawn(plain_path, effect_path, name, *rect):
+    """A surface effect as the only change of a state draws over its element."""
+    plain, effect = rgb(plain_path), rgb(effect_path)
+    x, y, width, height = map(int, rect)
+    largest = box_diff(plain, effect, (x, y, x + width, y + height))
+    print(f'{name}: effect changed the element by {largest}')
+    if largest <= 8:
+        sys.exit(f'{name}: the surface effect alone drew nothing (largest change {largest})')
+
+
 def frosted_edge(*paths):
     first, second, flat = map(rgb, paths)
     def edge_cols(image):
@@ -441,6 +451,58 @@ def icon_shadow(path, *numbers):
     icon_content(path, *numbers, matches=lambda r, g, b: g - max(r, b) > 110)
 
 
+def see_through(field, transparency, path, *points):
+    """The Normal look of a folder item over a black popup shows its colour at
+    the transparency of its style once, not through two layers of it, on an
+    item at rest and on one whose state inherits Normal alike."""
+    image = rgb(path)
+    colour = {'background': (200, 0, 200), 'border': (0, 200, 0)}[field]
+    wanted = tuple(value * (100 - int(transparency)) / 100 for value in colour)
+    shown = [image.getpixel((int(x), int(y))) for x, y in zip(points[::2], points[1::2])]
+    print(f'{field} at {transparency} %: at rest and running {shown}, wanted {wanted}')
+    if any(channel_diff(pixel, wanted) > 3 for pixel in shown):
+        sys.exit(f'{field} at {transparency} %: {shown}, wanted {wanted}')
+
+
+def miniature_border(folder, *jobs):
+    """Each job is file:width:radius:around, the picture of a window
+    miniature with so many pixels around it. A magenta border of the width runs along all four sides,
+    starts at the edge of the miniature and is nowhere else; the corners are
+    drawn without a radius and cut with one (audit item N20)."""
+    failed = []
+    for job in jobs:
+        name, *numbers = job.split(':')
+        width, radius, around = map(int, numbers)
+        image = rgb(f'{folder}/{name}')
+        right, bottom = image.width - around - 1, image.height - around - 1
+
+        def drawn(x, y):
+            red, green, blue = image.getpixel((x, y))
+            return red > 200 and green < 60 and blue > 200
+
+        wrong = []
+        for part in (0.3, 0.5, 0.7):
+            x, y = (round(around + (end - around) * part) for end in (right, bottom))
+            # Each run starts outside the miniature and ends in its middle.
+            for side, points in (
+                ('top', [(x, step) for step in range(0, image.height // 2)]),
+                ('right', [(step, y) for step in range(image.width - 1, image.width // 2, -1)]),
+                ('bottom', [(x, step) for step in range(image.height - 1, image.height // 2, -1)]),
+                ('left', [(step, y) for step in range(0, image.width // 2)]),
+            ):
+                shown = [index - around for index, point in enumerate(points) if drawn(*point)]
+                if shown != list(range(width)):
+                    wrong.append(f'{side} at {part:.0%}: {len(shown)} px from {shown[0] if shown else None}')
+        for corner in ((around, around), (right, around), (around, bottom), (right, bottom)):
+            if drawn(*corner) != (radius == 0):
+                wrong.append(f'corner {corner} {"drawn" if radius else "not drawn"}')
+        if wrong:
+            failed.append(f'{name}: {"; ".join(wrong)}')
+    print(f'{len(jobs) - len(failed)} of {len(jobs)} miniature borders right')
+    if failed:
+        sys.exit('\n'.join(failed))
+
+
 def state_look(case, path, *points):
     """A state draws its own look, not the look of the state below it: an
     own fill, border and round corners show (case `*-own`: red, blue), a
@@ -466,6 +528,23 @@ def state_look(case, path, *points):
                   for name, color in [('green fill', green), ('yellow border', yellow)] if near(pixel, color)]
     if wrong:
         sys.exit(f'{case}: {", ".join(wrong)}')
+
+
+def attention_order(look, where, step, shots, *points):
+    """A folder item asking for attention draws its look between its border
+    and its icon and on its border: red and blue with the style (own), or
+    another colour than without attention (theme)."""
+    fill, edge = [(int(points[i]), int(points[i + 1])) for i in (0, 2)]
+    off, shot = rgb(f'{shots}-off.png'), rgb(f'{shots}-{step}.png')
+    print(f'{look} {where} {step}: fill {shot.getpixel(fill)} was {off.getpixel(fill)}, '
+          f'edge {shot.getpixel(edge)} was {off.getpixel(edge)}')
+    if look == 'own':
+        shown = channel_diff(shot.getpixel(fill), (220, 20, 20)) < 40 and channel_diff(shot.getpixel(edge), (20, 20, 220)) < 40
+    else:
+        shown = channel_diff(shot.getpixel(fill), off.getpixel(fill)) >= 8
+    if not shown:
+        print('across the edge:', *(shot.getpixel((edge[0] + dx, edge[1])) for dx in range(-4, 8)))
+        sys.exit(f'{look} {where} {step}: the attention look is not drawn')
 
 
 def background_off(out, *entries):
@@ -522,6 +601,29 @@ def edge_colors(path, *entries):
                 failed.append(f'{name} {side} {pixel}')
     if failed:
         sys.exit(f'Borders not drawn in their colour: {", ".join(failed)}')
+
+
+def bar_border(folder, *jobs):
+    """Each job is name:x,y, a point on the line of a bar with a border on
+    one edge, in the pictures <name>-yellow, -blue (0 % transparent),
+    -faint-yellow and -faint-blue (80 %). St paints a border in the colour of
+    its top side, so a line at another edge kept the colour of the
+    stylesheet (audit item N25)."""
+    failed = []
+    for job in jobs:
+        name, point = job.split(':')
+        x, y = map(int, point.split(','))
+        yellow, blue, faint_yellow, faint_blue = (rgb(f'{folder}/bar-border-{name}-{look}.png').getpixel((x, y))
+                                                  for look in ('yellow', 'blue', 'faint-yellow', 'faint-blue'))
+        print(f'{name} at {x},{y}: {yellow} {blue}, faint {faint_yellow} {faint_blue}')
+        solid = channel_diff(yellow, (255, 220, 0)) <= 4 and channel_diff(blue, (0, 0, 255)) <= 4
+        # A fifth of the difference between the two colours is left.
+        faint = all(abs((a - b) / 5 - (c - d)) <= 4
+                    for a, b, c, d in zip(yellow, blue, faint_yellow, faint_blue))
+        if not (solid and faint):
+            failed.append(name)
+    if failed or not jobs:
+        sys.exit(f'Bar borders not drawn in their colour: {", ".join(failed)}')
 
 
 def acrylic_tooltip(black_path, white_path, box, shift):
@@ -595,19 +697,24 @@ CASES = {
     'reveal-panel': reveal_panel,
     'iridescent': iridescent,
     'effect-none': effect_none,
+    'effect-drawn': effect_drawn,
     'frosted-edge': frosted_edge,
     'mica-wallpaper': mica_wallpaper,
     'mica-blur': mica_blur,
     'aurora': aurora,
     'sharp-shadow': sharp_shadow,
     'folder-shadow': folder_shadow,
+    'miniature-border': miniature_border,
     'progress-bar': progress_bar,
     'progress-fill': progress_fill,
     'same-look': same_look,
+    'see-through': see_through,
     'state-look': state_look,
+    'attention-order': attention_order,
     'icon-content': icon_content,
     'icon-shadow': icon_shadow,
     'background-off': background_off,
+    'bar-border': bar_border,
     'acrylic-tooltip': acrylic_tooltip,
     'acrylic-even-edges': acrylic_even_edges,
     'acrylic-smooth': acrylic_smooth,

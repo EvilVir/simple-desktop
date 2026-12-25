@@ -4,6 +4,7 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
+import St from 'gi://St';
 
 import {
     placeRadiusCss,
@@ -17,7 +18,10 @@ import {connectElementStyles, elementEffects, elementSurface} from '../shared/el
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {shadowOffset, textShadowCss} from '../shared/styleEffects.js';
 import {
+    kindPadding,
+    paddingCss,
     paddingKeysOf,
+    placePadding,
     placePaddingCss,
     START_MENU_APP_PADDING_KEY,
     START_MENU_HEADING_PADDING_KEY,
@@ -26,6 +30,7 @@ import {
 import {APP_RUN_STATES, POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {cssRgba, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {parseTextAlign} from '../shared/textAlign.js';
+import {drawnPadding} from '../shared/unstyledPadding.js';
 import {AttentionActorAnimation} from '../taskbar/attentionAnimation.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
@@ -46,6 +51,26 @@ const SEARCH_THEME_BORDER = 1;
 // The border width the search box draws with surface.
 function searchBorderWidth(surface) {
     return surface?.border && surface.borderWidth > 0 ? surface.borderWidth : SEARCH_THEME_BORDER;
+}
+
+// stylesheet.css: .simple-taskbar-windows-start-recommended, without its
+// padding.
+const RECOMMENDED_MIN_WIDTH = 260;
+
+// Keeps an application row as wide as without a style while a style pads it:
+// the labels are as wide as they are made and set the width of the row, so
+// they give or take what the padding adds at the ends. Before, the row grew
+// or shrank around its middle, and the padding of one end moved the other
+// (audit item N17). Returns the CSS the row needs for it.
+function fitRow({labels, kind}, padding, start) {
+    const change = padding ? padding.left + padding.right - start.left - start.right : 0;
+    const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    for (const label of labels) {
+        if (label._rowWidth)
+            label.width = Math.max(1, label._rowWidth - change * scale);
+    }
+    return change && kind === 'recommendedApp'
+        ? `min-width: ${Math.max(0, RECOMMENDED_MIN_WIDTH - change)}px; ` : '';
 }
 
 // The look of a style on the search box: the stylesheet draws its border, so
@@ -117,12 +142,12 @@ export class StartMenuItemStyles {
         this._tracker.connectObject('notify::focus-app', () => this._sync(), this);
     }
 
-    add(button, prefix, {app = null, surface = button, footerName = false} = {}) {
+    add(button, prefix, {app = null, surface = button, footerName = false, kind = null} = {}) {
         if (this._spotlight && prefix !== 'spotlightResult')
             return;
 
         const appStates = this._spotlight || START_MENU_APPS.includes(prefix);
-        const item = {button, prefix, app, surface, appStates, footerName, labels: itemLabels(button)};
+        const item = {button, prefix, app, surface, appStates, footerName, kind, labels: itemLabels(button)};
         this._items.set(button, item);
         button.connectObject(
             'notify::pressed', () => this._syncItem(item),
@@ -280,8 +305,8 @@ export class StartMenuItemStyles {
         syncContentShadows(entry, {iconShadow: effects.iconShadow});
         const frame = searchBorderWidth(elementSurface(this._settings, SEARCH_PLACES[0]));
         setItemStyle(entry, base + stateFadeCss(this._settings, SEARCH_PLACES) + searchSurfaceCss(entry, look, frame) +
-            placeRadiusCss(this._settings, place) + placePaddingCss(this._settings, place) +
-            textShadowCss(effects.textShadow));
+            placeRadiusCss(this._settings, place) + paddingCss(kindPadding(placePadding(this._settings, place),
+                this._spotlight ? 'spotlightSearch' : null)) + textShadowCss(effects.textShadow));
     }
 
     _syncFooter() {
@@ -363,12 +388,20 @@ export class StartMenuItemStyles {
         const fade = stateFadeCss(this._settings, itemPlaces(item.prefix, item.appStates));
         const radius = placeRadiusCss(this._settings, place);
         // A pinned tile has a fixed size, so padding would only squeeze it.
-        const padding = item.surface === item.button ? placePaddingCss(this._settings, place) : '';
+        const padding = item.surface === item.button
+            ? kindPadding(placePadding(this._settings, place), item.kind) : null;
+        const width = item.appStates && item.surface === item.button
+            ? fitRow(item, padding, kindPadding(drawnPadding(this._settings, 'startMenu', 'apps'), item.kind)) : '';
         // Every state keeps the border width of Normal, so a border of one
         // state moves no other row (fix list F48).
         const rest = item.prefix + (item.appStates ? 'RestIdle' : 'Rest');
         const frameBorder = realBorderWidth(elementSurface(this._settings, rest), {realBorder: false});
-        setItemStyle(item.surface, fade + itemSurfaceCss(item.surface, surface, {frameBorder}) + radius + padding);
+        // The stylesheet fills an item under the pointer, focused, selected
+        // or checked.
+        const bare = !['hover', 'active', 'focus', 'selected', 'checked']
+            .some(name => item.button.has_style_pseudo_class(name));
+        setItemStyle(item.surface, fade + itemSurfaceCss(item.surface, surface, {frameBorder, bare}) + radius +
+            paddingCss(padding) + width);
         // The stylesheet rounds the button under a tile surface as well.
         if (item.surface !== item.button)
             setItemStyle(item.button, radius);

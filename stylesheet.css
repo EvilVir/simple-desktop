@@ -518,9 +518,23 @@
     -minimum-hpadding: 3px;
 }
 
-#panel .panel-button.simple-taskbar-styled-panel-button,
-#panel .panel-button.simple-taskbar-styled-panel-button.clock-display .clock {
-    border-width: 0;
+/* A styled highlight spans the thickness of the bar: the inset across the
+ * bar goes. The transparent border along the bar stays, so a styled state
+ * moves no icon or text (the clock keeps its 3 px sides). */
+#panel.simple-taskbar-panel-top .panel-button.simple-taskbar-styled-panel-button,
+#panel.simple-taskbar-panel-top .panel-button.simple-taskbar-styled-panel-button.clock-display .clock,
+#panel.simple-taskbar-panel-bottom .panel-button.simple-taskbar-styled-panel-button,
+#panel.simple-taskbar-panel-bottom .panel-button.simple-taskbar-styled-panel-button.clock-display .clock {
+    border-top-width: 0;
+    border-bottom-width: 0;
+}
+
+#panel.simple-taskbar-panel-left .panel-button.simple-taskbar-styled-panel-button,
+#panel.simple-taskbar-panel-left .panel-button.simple-taskbar-styled-panel-button.clock-display .clock,
+#panel.simple-taskbar-panel-right .panel-button.simple-taskbar-styled-panel-button,
+#panel.simple-taskbar-panel-right .panel-button.simple-taskbar-styled-panel-button.clock-display .clock {
+    border-left-width: 0;
+    border-right-width: 0;
 }
 
 .simple-taskbar-panel-button-hover-inset-3 .panel-button,

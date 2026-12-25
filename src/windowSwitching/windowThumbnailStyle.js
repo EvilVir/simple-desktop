@@ -3,6 +3,7 @@
 
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
@@ -10,12 +11,11 @@ import {highlightCss, paintSurfaceCss} from '../shared/gradientPaint.js';
 import {placeRadius, placeRadiusCss, radiusCss} from '../shared/cornerRadius.js';
 import {
     connectElementStyles, elementBorder, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS,
+    titleTextAlign,
 } from '../shared/elementStyle.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {textShadowCss} from '../shared/styleEffects.js';
-import {placePaddingCss, stylePaddingCss} from '../shared/stylePadding.js';
-import {elementStyleKey} from '../shared/elementStylePlaces.js';
-import {parseTextAlign} from '../shared/textAlign.js';
+import {paddingCss, placePaddingCss, stylePaddingCss} from '../shared/stylePadding.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
 import {cssRgba, INSET_BORDER_FILL, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {clipPreviewThumbnail} from '../taskbar/previewThumbnailClip.js';
@@ -168,12 +168,17 @@ function syncMiniatureBorder(settings, thumbnail, placeId, radius, dominant) {
     }
 
     if (!thumbnail._miniatureBorder) {
-        // The Alt-Tab window lays its children out at their own size, so the
-        // border takes the size of the thumbnail from a constraint. It does
-        // not expand: Clutter passes expand up to the parents, and the card
-        // row then took the spare height of the popup, so a border of one
-        // state moved the other titles and the next row (fix list F35).
+        // The border takes the size the thumbnail is given from a constraint.
+        // That only stretches it from where the layout puts it, and the bin
+        // of a preview puts a child that does not expand in its middle
+        // (audit item N20), so it has the size of the thumbnail to begin
+        // with too. It does not expand: Clutter passes expand up to the
+        // parents, and the card row then took the spare height of the popup,
+        // so a border of one state moved the other titles and the next row
+        // (fix list F35).
         thumbnail._miniatureBorder = new St.Widget();
+        for (const size of ['min-width', 'natural-width', 'min-height', 'natural-height'])
+            thumbnail.bind_property(size, thumbnail._miniatureBorder, size, GObject.BindingFlags.SYNC_CREATE);
         thumbnail._miniatureBorder.add_constraint(new Clutter.BindConstraint({
             source: thumbnail,
             coordinate: Clutter.BindCoordinate.SIZE,
@@ -190,11 +195,11 @@ function syncMiniatureBorder(settings, thumbnail, placeId, radius, dominant) {
 // fallbackText and fallbackEffects: the card and popup around it, the card
 // winning (fix list F30, F38). With shapePlace, a title with states takes
 // the corners and padding of that place's state (placeRadiusCss) instead
-// of the two keys. A minHeight gives a vertically aligned title room to
-// move in.
+// of the two keys; themePadding is drawn while no style sets one. A minHeight, with the padding of the title, gives a
+// vertically aligned title room to move in.
 export function syncTitleStyle(settings, label, placeId,
     {radiusKey, paddingKey, shapePlace = null, fallbackText = '', fallbackEffects = NO_EFFECTS,
-        popupText = '', popupTextShadow = null, minHeight = 0}) {
+        popupText = '', popupTextShadow = null, themePadding = null, minHeight = 0}) {
     const surface = elementSurface(settings, placeId);
     const effects = elementEffects(settings, placeId);
     syncStyleEffects(label, effects);
@@ -205,22 +210,28 @@ export function syncTitleStyle(settings, label, placeId,
     const look = thumbnailSurfaceCss(label, surface, null, {bare: true}) + popupText +
         (surface ? surfaceTextCss(surface) : fallbackText);
     const shape = shapePlace
-        ? placeRadiusCss(settings, shapePlace) + placePaddingCss(settings, shapePlace)
+        ? placeRadiusCss(settings, shapePlace) + (placePaddingCss(settings, shapePlace) || paddingCss(themePadding))
         : radiusCss(settings, radiusKey) + stylePaddingCss(settings, paddingKey);
     const style = look + shape +
-        textShadowCss(effects.textShadow ?? (surface ? null : fallbackEffects.textShadow) ?? popupTextShadow) +
-        (minHeight > 0 ? `min-height: ${minHeight}px; ` : '');
-    if ((label.get_style() || null) !== (style || null))
-        label.set_style(style || null);
+        textShadowCss(effects.textShadow ?? (surface ? null : fallbackEffects.textShadow) ?? popupTextShadow);
+    const setStyle = css => {
+        if ((label.get_style() || null) !== (css || null))
+            label.set_style(css || null);
+    };
+    setStyle(style);
+    if (minHeight <= 0)
+        return;
+    // min-height leaves the padding of the label out, and counting it twice
+    // made the row taller by it (audit item N19).
+    const node = label.get_theme_node();
+    const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    setStyle(`${style}min-height: ${Math.max(0, minHeight - node.get_vertical_padding() / scale)}px; `);
 }
 
 // Whether a title is aligned vertically: by its own style, else, while it
 // has none, by the card text it falls back to (syncTitleStyle).
 export function titleAlignedVertically(settings, titlePlace, cardText = null) {
-    const own = parseTextAlign(settings.get_string(elementStyleKey(titlePlace, 'textAlign'))).valign;
-    if (own || elementSurface(settings, titlePlace))
-        return Boolean(own);
-    return Boolean(parseTextAlign(cardText?.align).valign);
+    return Boolean(titleTextAlign(settings, titlePlace, cardText?.align).valign);
 }
 
 const titleRoomWaits = new WeakMap();
@@ -308,7 +319,10 @@ export function alignCloseButton(actor, corner) {
 export function syncCloseButtonStyle(settings, button, places) {
     const place = button.hover ? places.hover : places.normal;
     const surface = elementSurface(settings, place);
-    const style = surface ? thumbnailSurfaceCss(button, surface) + surfaceTextCss({text: {color: surface.text.color}}) : '';
+    // Without a surface this takes the gradient off that a style painted
+    // (audit item N21).
+    const style = thumbnailSurfaceCss(button, surface) +
+        (surface ? surfaceTextCss({text: {color: surface.text.color}}) : '');
     if ((button.get_style() || null) !== (style || null))
         button.set_style(style || null);
     // The stylesheet's white hover icon belongs to its red hover fill: over

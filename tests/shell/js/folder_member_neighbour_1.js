@@ -9,6 +9,10 @@ async () => {
     }));
     const ext = Main.extensionManager.lookup("simple-taskbar@sultech").stateObj;
     const settings = ext._settings;
+    // A session starts in the overview, over which no preview opens.
+    Main.overview.hide();
+    while (Main.overview.visible)
+        await sleep(50);
     const zoomKey = "app-folder-popup-appicon-hover-animation-zoom";
     const zoom = settings.get_value(zoomKey);
     settings.set_string("app-folder-popup-appicon-hover-animation-type", "simple");

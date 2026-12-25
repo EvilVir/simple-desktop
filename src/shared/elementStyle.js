@@ -9,6 +9,7 @@ import {cardHoverEntries, ELEMENT_STYLE_FIELDS, elementStyleKey, placeDrawsField
 import {gradientAxis} from './gradientAngle.js';
 import {connectChangesOnce} from './settingsUtils.js';
 import {parseColor, withAlpha} from './surfaceStyle.js';
+import {parseTextAlign} from './textAlign.js';
 
 // Reads the style of an element state place (see elementStylePlaces.js)
 // from the settings that answer the style keys. A place without a style
@@ -131,6 +132,13 @@ export function elementText(settings, placeId, dominant = () => null) {
         font: placeDrawsField(placeId, 'font') ? get('font') : '',
         align: placeDrawsField(placeId, 'textAlign') ? get('textAlign') : '',
     };
+}
+
+// The alignment (textAlign.js:parseTextAlign) of a title on a card: its
+// own, or while it has no style that of the text of the card, as text.
+export function titleTextAlign(settings, titlePlace, cardAlign = '') {
+    const own = field(settings, titlePlace, 'textAlign');
+    return parseTextAlign(own || elementStyleAssigned(settings, titlePlace) ? own : cardAlign);
 }
 
 // The element keys of a hover card place (its text and border source),

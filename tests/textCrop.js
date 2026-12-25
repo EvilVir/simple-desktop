@@ -3,9 +3,9 @@
 // style group with each part and state, unfolding row, drop-down, menu,
 // dialog, toast and search result of the preferences window, at the
 // default and at the narrowest width, and lists every shown text that is
-// ellipsized, wider or taller than its room, clipped by a widget around
-// it, or drawn past its drawing (Cairo previews), with the page, the
-// widget and the text.
+// ellipsized, wider or taller than its room, broken inside a word, clipped
+// by a widget around it, or drawn past its drawing (Cairo previews), with
+// the page, the widget and the text.
 //
 // Environment: CROP_LOCALE_DIR (compiled catalogues to use), CROP_NAME
 // (the name of the run in the report), CROP_SCOPE=main (only the pages of
@@ -162,6 +162,28 @@ function checkLabel(label, root) {
         note(describe(label), text, `taller than its room (${logical.height} > ${label.get_height()})`);
     checkClipped(label, root, text);
     checkWrapped(label, layout, text);
+    checkWordBreaks(label, layout, text);
+}
+
+// A text wraps only between words: a line that starts inside a word (with
+// or without the hyphen Pango adds there) breaks the word, as a drop-down
+// that shows Acrylic as A-cr-yli-c did.
+const WORD_CHARACTER = /[\p{L}\p{N}]/u;
+function checkWordBreaks(label, layout, text) {
+    if (layout.get_line_count() < 2)
+        return;
+    const bytes = new TextEncoder().encode(layout.get_text());
+    const decoder = new TextDecoder();
+    const iter = layout.get_iter();
+    while (iter.next_line()) {
+        const index = iter.get_index();
+        const before = Array.from(decoder.decode(bytes.slice(0, index))).at(-1) ?? '';
+        const after = Array.from(decoder.decode(bytes.slice(index)))[0] ?? '';
+        if (WORD_CHARACTER.test(before) && WORD_CHARACTER.test(after)) {
+            note(describe(label), text, `breaks inside a word (${layout.get_line_count()} lines)`);
+            return;
+        }
+    }
 }
 
 // A text wraps only where its row is too narrow for its texts on one line:

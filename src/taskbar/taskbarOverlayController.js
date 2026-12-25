@@ -7,6 +7,7 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {gradientAxis} from '../shared/gradientAngle.js';
+import {namedFont} from '../shared/fontStyle.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {cssRgba, parseColor, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
 import {NEUTRAL_ICON_COLOR} from '../shared/iconColor.js';
@@ -55,8 +56,10 @@ const PROGRESS_BAR_SIDE_GAP_RATIO = 0.2;
 // The fill of stylesheet.css:.simple-taskbar-progress-bar-fill.
 const PROGRESS_BAR_STYLESHEET_FILL = '#3584e4';
 
+// Only what the font text names: a style with only a family or Italic
+// keeps the bold of the theme badge (from_string reads 'Serif' as Normal).
 function badgeFontStyle(description) {
-    const font = Pango.FontDescription.from_string(description);
+    const font = namedFont(description);
     const fields = font.get_set_fields();
     let style = '';
     if (fields & Pango.FontMask.FAMILY) {
@@ -408,10 +411,13 @@ export class TaskbarOverlayController {
         const trackBorder = overlayColor(trackBorderColor || (trackTransparency ? 'rgba(0,0,0,0.85)' : ''),
             1 - trackTransparency / 100);
         // The offset moves the bar by screen pixels, as in the popup, which
-        // scales the whole button.
+        // scales the whole button. The bar stops at the edges of its button
+        // at both ends; the stored offset stays (A11).
+        const y = iconSize - height - bottomGap + this._settings.get_int(keys.offsetY) / folderScale;
+        const range = this._progressBarRange(item, height);
         item._taskbarProgressBarTrack.set_position(
             x,
-            iconSize - height - bottomGap + this._settings.get_int(keys.offsetY) / folderScale
+            range && (y < range.top || y > range.bottom) ? Math.round(Math.max(range.top, Math.min(range.bottom, y))) : y
         );
         item._taskbarProgressBarTrack.set_scale(
             1 / renderScale,
@@ -492,6 +498,27 @@ export class TaskbarOverlayController {
         const scale = Math.min(1, folderScale);
         const height = Math.round(iconSize * scale * PROGRESS_BAR_FILL_HEIGHT_RATIO);
         return Math.clamp(height, PROGRESS_BAR_MINIMUM_FILL_HEIGHT, PROGRESS_BAR_MAXIMUM_FILL_HEIGHT) / scale;
+    }
+
+    // The tops the track of the progress bar of an allocated item may take
+    // in the bar's coordinates for the track to stay inside the item. The
+    // allocation property, as get_allocation_box() may lay out the stage
+    // again, here in the middle of a layout (the Shell crashed).
+    _progressBarRange(item, height) {
+        if (!item.has_allocation())
+            return null;
+        // An item point y of the bar: offset + factor * y.
+        let offset = 0, factor = 1;
+        let actor = item._taskbarProgressBar;
+        for (; actor && actor !== item; actor = actor.get_parent()) {
+            offset = actor.allocation.y1 + actor.scale_y * offset;
+            factor *= actor.scale_y;
+        }
+        if (actor !== item || factor <= 0)
+            return null;
+        const top = -offset / factor;
+        const bottom = (item.allocation.get_height() - offset) / factor - height;
+        return Number.isFinite(top) && Number.isFinite(bottom) && bottom >= top ? {top, bottom} : null;
     }
 
     _itemIconSize(item = null) {

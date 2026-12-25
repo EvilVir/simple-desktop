@@ -16,8 +16,8 @@
 //
 // Parts a style cannot draw like the stock look stay unstyled and keep the
 // theme: the bars (any bar style switches on full-height highlights), the
-// other panel buttons apart from their Open highlight (a style of their
-// other states changes their borders), tooltips (one style
+// other panel buttons (a style of their states changes their borders; an
+// open menu draws the theme there, so their Open style went, N8), tooltips (one style
 // for the taskbar and the Start menu tooltips, which differ), the Alt-Tab
 // cards (the style draws the accent border inside the card's own border),
 // the Start menu buttons and footer, and progress bars (off by default).
@@ -192,25 +192,6 @@ const ORIGINAL_DARK_STYLES = {
             color: 'rgb(255,255,255)',
             transparency: 0,
         },
-    },
-    'otherButtons-buttons-open': {
-        background: {
-            source: 'custom',
-            color: 'rgba(255,255,255,0.2785)',
-            transparency: 0,
-            gradient: {
-                enabled: true,
-                source: 'custom',
-                color: 'rgba(255,255,255,0.1177)',
-            },
-        },
-        border: {
-            source: 'custom',
-            color: 'rgba(255,255,255,0.2197)',
-            width: 1,
-            transparency: 0,
-        },
-        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'otherButtons-showDesktop-normal': {
         background: {
@@ -782,25 +763,6 @@ const ORIGINAL_LIGHT_STYLES = {
             color: 'rgb(0,0,0)',
             transparency: 0,
         },
-    },
-    'otherButtons-buttons-open': {
-        background: {
-            source: 'custom',
-            color: 'rgba(255,255,255,0.702)',
-            transparency: 0,
-            gradient: {
-                enabled: true,
-                source: 'custom',
-                color: 'rgba(255,255,255,0.702)',
-            },
-        },
-        border: {
-            source: 'custom',
-            color: 'rgba(255,255,255,0.702)',
-            width: 1,
-            transparency: 0,
-        },
-        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     // No tile behind the member icons (user decision 2026-12-21), unlike
     // a fresh install: Background and Border are switched off, keeping the

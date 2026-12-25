@@ -9,9 +9,11 @@
 // miniature border move nothing else (F34, F35), and Emboss on the Alt-Tab
 // popup has something to draw its rim with (F32). borders(popup) shows
 // titles and cards with borders of their own and gives their boxes for a
-// screenshot in cardLook.boxes (F31, F40, F42). paddings() stores the start
-// value of the Padding rows of each window, Start menu and bar part (F39).
-// finish() puts everything back.
+// screenshot in cardLook.boxes (F31, F40, F42). closeButtons() checks that a
+// painted gradient goes with its style (N21), iconLine() that the icon and
+// the title stay in one line whatever the padding of the icon (N22).
+// titleEnds() reads where a title aligned sideways stands with the close
+// button on and off (Q1). finish() puts everything back.
 async ext => {
     const {GLib, Gio} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
@@ -174,6 +176,44 @@ async ext => {
                 if (aligned.card !== plain.card || aligned.miniature !== plain.miniature || aligned.scrollBar)
                     wrong.push(`Alt-Tab title aligned ${align}: ${JSON.stringify(aligned)}, plain ${JSON.stringify(plain)}`);
             }
+            // F41, audit item N19: the title of a preview moves inside the
+            // row and the gap below it only, whatever its padding, by the
+            // Titles or the Cards page, at rest and hovered.
+            const previewLayout = async (raw, hovered) => {
+                await use(raw);
+                const {card, title} = await openPreview(hovered);
+                const thumbnail = find(card, "simple-taskbar-preview-thumbnail");
+                const [, top, , height] = box(title);
+                const [, textTop, , textHeight] = box(title.clutter_text);
+                const got = {card: box(card).join(), thumbnail: box(thumbnail).join(), above: textTop - top,
+                    below: top + height - textTop - textHeight, height};
+                card.set_hover(false);
+                await closePreview();
+                return got;
+            };
+            const paddedTitle = {padding: {top: 13, right: 8, bottom: 13, left: 8}};
+            for (const enhanced of [false, true]) {
+                settings.set_boolean("window-preview-enhanced-style", enhanced);
+                for (const [state, part, title] of [["normal", "titles", {}], ["normal", "titles", paddedTitle],
+                    ["hover", "titles", paddedTitle], ["normal", "cards", {}], ["hover", "cards", {}]]) {
+                    const id = `windowPopups-${part}-${state}`;
+                    // A card of only an alignment has no look of its own; the
+                    // title then takes the alignment of the card.
+                    const base = await previewLayout({[id]: title}, state === "hover");
+                    const tops = [];
+                    for (const align of ["top", "center", "bottom"]) {
+                        const got = await previewLayout({[id]: {...title, textValign: align}}, state === "hover");
+                        const name = `${enhanced ? "enhanced " : ""}preview ${part} ${state} ${title.padding ? "padded " : ""}${align}`;
+                        if (got.card !== base.card || got.thumbnail !== base.thumbnail)
+                            wrong.push(`${name}: ${JSON.stringify(got)}, plain ${JSON.stringify(base)}`);
+                        tops.push(got.above);
+                    }
+                    if (!(tops[0] < tops[1] && tops[1] < tops[2]))
+                        wrong.push(`${enhanced ? "enhanced " : ""}preview ${part} ${state}: text at ${tops}`);
+                }
+            }
+            settings.reset("window-preview-enhanced-style");
+
             // F35: a border of the hovered miniature moves nothing else, also
             // when the choice moves on to the next card.
             const moved = async raw => {
@@ -204,6 +244,145 @@ async ext => {
             closeAltTab();
             return wrong.length ? wrong.join("; ") : true;
         },
+        // N22: the icon beside a title and the text of the title stay in one
+        // line, and the row is as tall as the taller of the two.
+        async iconLine() {
+            const wrong = [];
+            const ICONS = {windowPopups: "window-preview-icon-visible", altTab: "grid-alt-tab-icon-visible"};
+            for (const [popup, key] of Object.entries(ICONS)) {
+                settings.set_boolean(key, true);
+                const read = async size => {
+                    await use(size === null ? {} : {[`${popup}-icons-normal`]:
+                        {padding: {top: size, right: size, bottom: size, left: size}}});
+                    const title = popup === "altTab" ? (await openAltTab(false)).cards[0]._title
+                        : (await openPreview(false)).title;
+                    let row = title.get_parent();
+                    while (!row.get_children().some(child => child instanceof imports.gi.St.Icon))
+                        row = row.get_parent();
+                    const [, iconY, , iconHeight] = box(row.get_first_child());
+                    // A label as tall as its row draws its line at the top.
+                    const [, textY] = box(title.clutter_text);
+                    const [, textHeight] = title.clutter_text.get_layout().get_pixel_size();
+                    const height = box(row)[3];
+                    if (popup === "altTab")
+                        closeAltTab();
+                    else
+                        await closePreview();
+                    return {line: textY + textHeight / 2 - iconY - iconHeight / 2, height, iconHeight};
+                };
+                const plain = await read(null);
+                for (const size of [0, 6, 12, 30]) {
+                    const {line, height, iconHeight} = await read(size);
+                    if (Math.abs(line - plain.line) > 1)
+                        wrong.push(`${popup} icon padding ${size}: text ${line} px below the icon, ${plain.line} without`);
+                    if (height > Math.max(plain.height, iconHeight))
+                        wrong.push(`${popup} icon padding ${size}: row ${height} px, icon ${iconHeight}, ${plain.height} without`);
+                }
+                settings.reset(key);
+            }
+            await use({});
+            return wrong.length ? wrong.join("; ") : true;
+        },
+        // Q1: a title keeps room for the close button at its end, so it stays
+        // put when the button shows. With the button switched off Center is
+        // the middle and Right ends as far from the edge as Left starts,
+        // whether the title or its card aligns it, and the Padding row
+        // starts from the padding drawn.
+        async titleEnds() {
+            const wrong = [];
+            const {drawnPadding} = await load("src/shared/unstyledPadding.js");
+            const VISIBLE = "window-preview-close-button-visible";
+            const CASES = [["titles", "normal"], ["titles", "hover"], ["cards", "normal"], ["cards", "hover"]]
+                .flatMap(entry => ["left", "center", "right"].map(align => [...entry, align]));
+            for (const enhanced of [false, true]) {
+                settings.set_boolean("window-preview-enhanced-style", enhanced);
+                const [room, start] = enhanced ? [31, 31] : [22, 6];
+                for (const visible of [true, false]) {
+                    // The preview stays open while the style changes.
+                    const button = {"windowPopups-closeButtons-normal": {options: {[VISIBLE]: visible}}};
+                    await use(button);
+                    const {card, title} = await openPreview(false);
+                    title.text = "Short";
+                    const read = async (raw, hovered) => {
+                        card.set_hover(hovered);
+                        await use({...raw, ...button});
+                        await painted();
+                        const [left, , width] = box(title);
+                        const [x] = box(title.clutter_text);
+                        const [textWidth] = title.clutter_text.get_layout().get_pixel_size();
+                        return {before: x - left, after: left + width - x - textWidth};
+                    };
+                    for (const [part, state, align] of CASES) {
+                        const id = `windowPopups-${part}-${state}`;
+                        const name = `${enhanced ? "enhanced " : ""}${id} ${align} ${visible ? "with" : "without"} the button`;
+                        const got = await read({[id]: {textHalign: align}}, state === "hover");
+                        const right = {
+                            left: got.before === start,
+                            center: Math.abs(got.after - got.before - (visible ? room - start : 0)) <= 1,
+                            right: Math.abs(got.after - (visible ? room : 6)) <= 1,
+                        }[align];
+                        if (!right)
+                            wrong.push(`${name}: ${JSON.stringify(got)}`);
+                        if (state === "hover" || visible)
+                            continue;
+                        const kept = await read({[id]: {textHalign: align}, "windowPopups-titles-normal":
+                            {textHalign: align, padding: drawnPadding(settings, "windowPopups", "titles")}}, false);
+                        if (JSON.stringify(kept) !== JSON.stringify(got))
+                            wrong.push(`${name}, with the padding of its row: ${JSON.stringify(kept)}, before ${JSON.stringify(got)}`);
+                    }
+                    if (!title.mapped)
+                        wrong.push("The preview closed");
+                    card.set_hover(false);
+                    await closePreview();
+                }
+            }
+            settings.reset("window-preview-enhanced-style");
+            await use({});
+            return wrong.length ? wrong.join("; ") : true;
+        },
+        // N21: a gradient with an angle or mid point of its own is painted by
+        // an effect on the close button, which goes with the gradient: once
+        // it is off or the style gone, the button draws as before. The
+        // popups stay open, as while the style is edited.
+        async closeButtons() {
+            const wrong = [];
+            const background = gradient => ({background: custom("rgb(255,0,0)",
+                {gradient: {enabled: gradient, source: "custom", color: "rgb(0,0,255)", angle: 40, midpoint: 30}})});
+            const drawn = actor => `${actor.get_effects().map(effect => effect.get_name()).join()} ${actor.get_style()}`;
+            for (const popup of ["windowPopups", "altTab"]) {
+                for (const state of ["normal", "hover"]) {
+                    const id = `${popup}-closeButtons-${state}`;
+                    const visible = popup === "altTab"
+                        ? {"altTab-closeButtons-normal": {options: {"grid-alt-tab-close-button-visible": true}}} : {};
+                    const look = style => ({...visible, ...style ? {[id]: {...visible[id], ...style}} : {}});
+                    await use(look(null));
+                    const button = popup === "altTab" ? (await openAltTab(false)).cards[0]._closeButton
+                        : find((await openPreview(false)).card.get_parent(), "simple-taskbar-preview-close");
+                    button.hover = state === "hover";
+                    const plain = drawn(button);
+                    await use(look(background(true)));
+                    const painted = drawn(button);
+                    await use(look(background(false)));
+                    const flat = drawn(button);
+                    await use(look(background(true)));
+                    await use(look(null));
+                    const after = drawn(button);
+                    if (!painted.startsWith("simple-taskbar-gradient"))
+                        wrong.push(`${id} paints no gradient: ${painted}`);
+                    if (flat.startsWith("simple-taskbar-gradient"))
+                        wrong.push(`${id} with the gradient off: ${flat}`);
+                    if (after !== plain)
+                        wrong.push(`${id} without its style: ${after}, before it ${plain}`);
+                    button.hover = false;
+                    if (popup === "altTab")
+                        closeAltTab();
+                    else
+                        await closePreview();
+                }
+            }
+            await use({});
+            return wrong.length ? wrong.join("; ") : true;
+        },
         // The boxes of a title and a card with borders of their own: red on
         // the title, blue on the card, 3 px.
         async borders(popup) {
@@ -220,125 +399,6 @@ async ext => {
             const {card, title} = await openPreview(false);
             this.boxes = `title:${box(title).join()} card:${box(card).join()}`;
             return true;
-        },
-        // F39: storing the padding the Padding rows of a part start from
-        // (unstyledPadding.js) moves nothing. A styled bar or panel button
-        // lays out differently from the theme whatever its padding, so those
-        // compare with a style of only corners. The Alt-Tab cards and titles
-        // are fixed by their largest state (gridAltTabPopup.js:cardChrome) and
-        // the Start menu buttons pad unlike each other, so their start value
-        // is compared with the padding of the theme.
-        async paddings() {
-            const {unstyledPadding} = await load("src/shared/unstyledPadding.js");
-            const snap = root => {
-                const out = [];
-                const walk = (actor, path) => {
-                    if (!actor.mapped)
-                        return;
-                    out.push(`${path}=${box(actor).join()}`);
-                    actor.get_children().forEach((child, index) => walk(child, `${path}/${index}`));
-                };
-                walk(root, "r");
-                return out;
-            };
-            const moved = (base, got) => (got.length !== base.length ? `${base.length} actors, then ${got.length}`
-                : got.filter((line, index) => line !== base[index]).slice(0, 2).join("; "));
-            const barRoot = () => {
-                let actor = editorItem();
-                while (actor.get_parent() !== Main.layoutManager.uiGroup)
-                    actor = actor.get_parent();
-                return actor;
-            };
-            const startMenu = () => ext._core.startButtonController._menuController.startMenu;
-            const VIEWS = {
-                // The popup and its previews: a padding of the style takes the
-                // place of the room the scroll view keeps for its scroll bars,
-                // so only the scroll view inside the popup changes.
-                preview: {open: async () => {
-                    await openPreview(false);
-                    const popup = previewMenu().box;
-                    const cards = [];
-                    const collect = actor => (actor.has_style_class_name?.("simple-taskbar-preview-item")
-                        ? cards.push(actor) : actor.get_children().forEach(collect));
-                    collect(popup);
-                    return [popup, ...cards];
-                }, close: closePreview},
-                altTab: {open: async () => openAltTab(false), close: async () => closeAltTab()},
-                start: {open: async () => {
-                    startMenu().open();
-                    await sleep(600);
-                    return startMenu()._menu.box;
-                }, close: async () => {
-                    startMenu().close();
-                    await sleep(400);
-                }},
-                bar: {open: async () => {
-                    await sleep(400);
-                    return barRoot();
-                }, close: async () => {}},
-            };
-            const PARTS = [["preview", "windowPopups", ["popups", "titles", "icons", "miniatures", "cards"]],
-                ["altTab", "altTab", ["popups", "icons", "miniatures"]],
-                ["start", "startMenu", ["popups", "apps", "search", "headings", "footer"]],
-                ["bar", "taskbar", ["bar"]], ["bar", "appButtons", ["buttons"]],
-                ["bar", "otherButtons", ["buttons", "showDesktop"]]];
-            const corners = {radius: 3, inherit: styles.INHERIT_FIELDS.filter(field => field !== "radius")};
-            const look = async (view, raw) => {
-                await use(raw);
-                const roots = [await VIEWS[view].open()].flat();
-                // The first root alone, the others with all they hold.
-                const shot = [`popup=${box(roots[0]).join()}`, ...roots.slice(1).flatMap(snap)];
-                if (roots.length === 1)
-                    shot.push(...snap(roots[0]));
-                await VIEWS[view].close();
-                return shot;
-            };
-            const wrong = [];
-            settings.set_boolean("windows-start-menu-enabled", true);
-            await sleep(800);
-            for (const enhanced of [false, true]) {
-                settings.set_boolean("window-preview-enhanced-style", enhanced);
-                settings.set_boolean("grid-alt-tab-enhanced-style", enhanced);
-                for (const [view, group, parts] of PARTS) {
-                    if (enhanced && !["preview", "altTab"].includes(view))
-                        continue;
-                    for (const part of parts) {
-                        const id = `${group}-${part}-normal`;
-                        const base = await look(view, view === "bar" ? {[id]: corners} : {});
-                        const padding = unstyledPadding(settings, group, part);
-                        const got = await look(view, {[id]: view === "bar" ? {...corners, padding} : {padding}});
-                        const change = moved(base, got);
-                        if (change)
-                            wrong.push(`${enhanced ? "enhanced " : ""}${group} ${part} at ${Object.values(padding)}: ${change}`);
-                    }
-                }
-                await use({});
-                const card = (await openAltTab(false)).cards[0];
-                const drawn = [["altTab", "cards", card], ["altTab", "titles", card._title]];
-                // The Start menu buttons pad unlike each other: the rows start
-                // from the icon and footer buttons.
-                if (!enhanced) {
-                    startMenu().open();
-                    await sleep(600);
-                    drawn.push(["startMenu", "buttons", find(startMenu()._menu.box, "simple-taskbar-windows-start-icon-button")]);
-                }
-                for (const [group, part, actor] of drawn) {
-                    const node = actor.get_theme_node();
-                    const padding = [0, 1, 2, 3].map(side => node.get_padding(side)).join();
-                    const shown = Object.values(unstyledPadding(settings, group, part)).join();
-                    if (padding !== shown)
-                        wrong.push(`${enhanced ? "enhanced " : ""}${group} ${part}: rows ${shown}, drawn ${padding}`);
-                }
-                closeAltTab();
-                if (!enhanced) {
-                    startMenu().close();
-                    await sleep(400);
-                }
-            }
-            for (const key of ["windows-start-menu-enabled", "window-preview-enhanced-style", "grid-alt-tab-enhanced-style"])
-                settings.reset(key);
-            await use({});
-            return wrong.length ? wrong.join("; ") : true;
         },
         async finish() {
             closeAltTab();

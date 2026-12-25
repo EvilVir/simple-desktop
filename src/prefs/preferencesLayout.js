@@ -9,6 +9,8 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {WrappingWindowTitle, heightFollowsWidth, wrappingLabel} from './wrappingLabels.js';
 
 const CHILD_INDENT = 28;
+// The smallest width libadwaita gives a window with breakpoints.
+const LIBADWAITA_NARROWEST_WIDTH = 360;
 const STYLESHEET = `
 .simple-taskbar-thumbnail,
 .simple-taskbar-thumbnail:checked,
@@ -274,6 +276,20 @@ export class PreferencesLayout {
         if (!this._visiblePage)
             this._showFirstPage();
         this._splitView.show_content = false;
+    }
+
+    // The narrowest window is as wide as its widest page needs, with every
+    // text wrapped between words (wrappingLabels.js). A window with
+    // breakpoints takes its smallest width from width-request, 360 px
+    // unless set, not from what it shows: the Taskbar Contents rows, which
+    // need more, were cut at the side. Narrow, the split view shows the
+    // sidebar or a page (the stack is as wide as its widest page).
+    fitNarrowestWidth() {
+        const [sidebar] = this._sidebarPage.measure(Gtk.Orientation.HORIZONTAL, -1);
+        const [content] = this._contentPage.measure(Gtk.Orientation.HORIZONTAL, -1);
+        const needed = Math.max(sidebar, content);
+        if (needed > LIBADWAITA_NARROWEST_WIDTH)
+            this._window.width_request = needed;
     }
 
     destroy() {

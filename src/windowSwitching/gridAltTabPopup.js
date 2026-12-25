@@ -171,12 +171,13 @@ function cardIcon(settings) {
 }
 
 // The largest horizontal and vertical padding of the places; a place
-// without a padding of its own has `unstyled` on each side.
+// without a padding of its own has `unstyled` on each side. styled says that
+// a state is not as tall as without one.
 function largestPadding(settings, places, unstyled = 0) {
     let [width, height, styled] = [0, 0, false];
     for (const place of places) {
         const padding = placePadding(settings, place);
-        styled ||= Boolean(padding);
+        styled ||= Boolean(padding) && padding.top + padding.bottom !== 2 * unstyled;
         width = Math.max(width, padding ? padding.left + padding.right : 2 * unstyled);
         height = Math.max(height, padding ? padding.top + padding.bottom : 2 * unstyled);
     }
@@ -190,8 +191,9 @@ function marginSize(settings, key) {
 
 // The room a card takes around its preview: its border and padding, its
 // header and the padding of the miniature. A padding counts at its largest
-// state, so no state of a card outgrows the grid; while a card or title
-// state has a padding, every card takes that height (fixed).
+// state, so no state of a card outgrows the grid; while the padding of a card
+// or title state makes it taller or lower than without a style, every card
+// takes that height (fixed).
 function cardChrome(settings) {
     const enhanced = settings.get_boolean(ALT_TAB_ENHANCED_KEY);
     const card = largestPadding(settings, ALT_TAB_CARD_PLACES, enhanced ? ENHANCED_PADDING : CARD_STYLE_PADDING);

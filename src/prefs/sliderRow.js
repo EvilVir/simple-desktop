@@ -42,6 +42,21 @@ const SliderArea = GObject.registerClass({
         super(params);
         this._setCurrentValue = setCurrentValue;
         this._width = width;
+        // Hover, focus and insensitivity change the drawing: redraw on a
+        // state change, but only while realized. A window closed while
+        // another one had the focus leaves its rows to the garbage
+        // collector, and GTK changes their state while it frees them: a JS
+        // vfunc or handler called then logged a Gjs-CRITICAL for each
+        // slider (A15). An unrealized slider draws afresh when shown.
+        this._stateChangedId = 0;
+        this.connect('realize', () => {
+            this._stateChangedId ||= this.connect('state-flags-changed', () => this.queue_draw());
+        });
+        this.connect('unrealize', () => {
+            if (this._stateChangedId)
+                this.disconnect(this._stateChangedId);
+            this._stateChangedId = 0;
+        });
     }
 
     // As wide as asked for while the row has room, narrower before the
@@ -57,10 +72,6 @@ const SliderArea = GObject.registerClass({
         return true;
     }
 
-    vfunc_state_flags_changed(previousFlags) {
-        super.vfunc_state_flags_changed(previousFlags);
-        this.queue_draw();
-    }
 });
 
 const SliderRow = GObject.registerClass(

@@ -60,16 +60,22 @@ export const OPTION_ROW_KINDS = {
     },
 
     // The thickness of a bar, not used while it matches the icon size
-    // (followKey).
-    thickness(option, {title, shown, shownOf, writeAll, connectSettings}) {
+    // (followKey). While the setting followUnless is on the bar never
+    // matches it, so the thickness counts and the switch is not shown.
+    thickness(option, {title, shown, shownOf, writeAll, connectSettings, settings}) {
         const row = new Adw.ExpanderRow({title, expanded: true});
         const follow = new Adw.SwitchRow({title: _(option.followTitle), active: shownOf(option.followKey)});
         const thickness = slider(option, title, shown(),
             value => writeAll({[option.key]: value}), connectSettings);
+        const {followUnless} = option;
         const sync = () => {
-            thickness.row.sensitive = !follow.active;
-            thickness.row.subtitle = follow.active ? _('Set by Match Thickness to Icon Size') : '';
+            follow.visible = !(followUnless && settings.get_boolean(followUnless));
+            const follows = follow.visible && follow.active;
+            thickness.row.sensitive = !follows;
+            thickness.row.subtitle = follows ? _('Set by Match Thickness to Icon Size') : '';
         };
+        if (followUnless)
+            connectSettings(settings, `changed::${followUnless}`, sync);
         follow.connect('notify::active', () => {
             sync();
             writeAll({[option.followKey]: follow.active});

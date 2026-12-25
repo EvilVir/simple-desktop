@@ -13,6 +13,10 @@ preferences() {
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/stateOffPrefs.js
 
+    test "Check that restoring a row keeps what the other rows of the state draw"
+    LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/revertInheritPrefs.js
+
     test "Check the animation folds of the folder popup and the taskbar"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/animationPrefs.js
@@ -56,6 +60,16 @@ preferences() {
     test "Check that closed style pages are freed"
     LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
         LD_LIBRARY_PATH="$shell_lib" gjs -m tests/stylePagesFreed.js
+
+    test "Check that sliders redraw on a state change and run no code when freed at exit"
+    local exit_log
+    exit_log=$(LC_ALL=C.UTF-8 GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" gjs -m tests/sliderExit.js 2>&1) || { printf '%s\n' "$exit_log"; exit 1; }
+    printf '%s\n' "$exit_log" | grep -v -E 'Gdk-WARNING|Adwaita-WARNING|^$' || :
+    if grep -q 'during garbage collection' <<<"$exit_log"; then
+        echo "$(grep -c 'during garbage collection' <<<"$exit_log") JS callbacks during garbage collection at the exit of the preferences"
+        exit 1
+    fi
 }
 
 # The icon sizes are options of the styles, and the stored setting draws
