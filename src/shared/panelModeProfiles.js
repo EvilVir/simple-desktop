@@ -7,7 +7,8 @@ import {DOCK_AUTO_HIDE_SETTINGS, disablePressureRevealForHotEdge} from './autoHi
 import {DEFAULT_PANEL_WINDOW_SETTING_KEYS, defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {normalizePanelItemOrder} from './panelItemOrder.js';
 import {positionIsVertical} from './panelPositionUtils.js';
-import {STYLE_APP_BUTTON_SAMPLE_KEY, STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY} from './styles.js';
+import {STYLE_APP_BUTTON_SAMPLE_KEY, STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY, applySetTheme, parseLibrary} from './styles.js';
+import {readPreview, setInUse} from './styleSetState.js';
 import {
     setBoolean,
     setInteger,
@@ -547,6 +548,7 @@ function activateRestoredAxis(settings, domain, mode) {
             savePanelAxisSettings(settings, mode, axis);
     }
     settings.set_boolean(domain.initializedKey, true);
+    keepSetTheme(settings);
 }
 
 function applyAxisPositionChange(settings, domain, mode, position) {
@@ -562,6 +564,7 @@ function applyAxisPositionChange(settings, domain, mode, position) {
         }
         settings.set_string(domain.activeAxisKey, axis);
     }
+    keepSetTheme(settings);
     settings.set_boolean('panel-profile-transition', false);
 }
 
@@ -613,6 +616,23 @@ function setModeFlags(settings, mode) {
         settings.set_boolean('dock-mode', false);
 }
 
+// A mode switch or a position change keeps the theme of the set in use
+// (N37). The profile it restores brings back the theme keys saved under
+// whatever set was in use then, so the theme a set names is written again
+// (styles.js:applySetTheme, which leaves the Windows XP and macOS Dock looks
+// their own), for the panel and the Dock. A set that names none leaves the
+// keys as they are, so a theme picked by hand stays. Only the theme: the
+// other settings a set captures (panel-height, icon sizes) stay those each
+// mode and axis keeps. Not during a preview, which shows the theme of the
+// previewed set.
+function keepSetTheme(settings) {
+    if (readPreview(settings))
+        return;
+    const theme = setInUse(settings, parseLibrary(settings.get_string(STYLE_LIBRARY_KEY)))?.set.theme;
+    if (theme)
+        applySetTheme(settings, theme);
+}
+
 export function setPanelMode(settings, mode) {
     if (!settings.get_boolean('panel-mode-profiles-initialized'))
         initializePanelModeProfiles(settings);
@@ -643,6 +663,7 @@ export function setPanelMode(settings, mode) {
         activateRestoredAxis(settings, PANEL_AXIS_DOMAIN, mode);
         if (mode === PANEL_MODE_MACOS_DOCK)
             activateRestoredAxis(settings, DOCK_AXIS_DOMAIN, mode);
+        keepSetTheme(settings);
     } else {
         setModeFlags(settings, mode);
     }
@@ -733,6 +754,7 @@ export function setPanelAxisProfilesEnabled(settings, mode, enabled) {
         settings.set_string(domain.activeAxisKey, axis);
     }
     settings.set_boolean(key, enabled);
+    keepSetTheme(settings);
 }
 
 function initializePanelAxisProfiles(settings) {

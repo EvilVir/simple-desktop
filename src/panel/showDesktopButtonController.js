@@ -20,6 +20,7 @@ import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 import {
     PANEL_BUTTON_FOLLOW_KEYS,
     panelButtonFadeStyle,
+    pointerOverButton,
     syncButtonStateLayer,
 } from './panelButtonStateStyle.js';
 import {ShowDesktopCornerArea} from './showDesktopCornerArea.js';
@@ -118,6 +119,7 @@ export class ShowDesktopButtonController {
         this._onReplaced = onReplaced;
         this._onHoverChanged = onHoverChanged;
         this._button = null;
+        this._drawnWidth = null;
         this._visual = null;
         this._panelCorner = null;
         this._paddedCorner = null;
@@ -366,11 +368,9 @@ export class ShowDesktopButtonController {
         // a Background or Border switched on moves nothing.
         const styled = elementStyleAssigned(this._settings, 'showDesktopRest');
         const padding = placePadding(this._settings, ownPlace);
-        const width = this._settings.get_int('show-desktop-button-width') +
-            (padding ? vertical ? padding.top + padding.bottom : padding.left + padding.right : 0);
-        const dimension = vertical
-            ? `height: ${width}px; min-height: ${width}px;`
-            : `width: ${width}px; min-width: ${width}px;`;
+        const width = this._keepUnderPointer(ownPlace, this._settings.get_int('show-desktop-button-width') +
+            (padding ? vertical ? padding.top + padding.bottom : padding.left + padding.right : 0), vertical);
+        const dimension = this._dimension(width, vertical);
         const margin = styled ? readMargin(this._settings, SHOW_DESKTOP_MARGIN_KEY) : null;
         const marginStyle = margin
             ? ` margin: ${margin.top}px ${margin.right}px ${margin.bottom}px ${margin.left}px;` : '';
@@ -403,6 +403,33 @@ export class ShowDesktopButtonController {
         this._button.set_style(dimension + (lineColor ? ` border-color: ${lineColor};` : '') + lineStyle +
             marginStyle + fill);
         this._syncElementLayer(surface, 'border-radius: 0;', false, effects);
+    }
+
+    _dimension(width, vertical) {
+        return vertical
+            ? `height: ${width}px; min-height: ${width}px;`
+            : `width: ${width}px; min-width: ${width}px;`;
+    }
+
+    // The width to draw a state with: the one drawn before while the pointer
+    // would end up beside the narrower button, which would lose the press or
+    // the hover and grow back under the pointer, over and over (N36; the other
+    // buttons: panelButtonPaddingController.js:_keepUnderPointer).
+    _keepUnderPointer(place, width, vertical) {
+        const last = this._drawnWidth;
+        if (last?.place === place && last.wanted === width && last.vertical === vertical)
+            return last.width;
+
+        this._drawnWidth = {place, wanted: width, vertical, width};
+        if (!last || last.vertical !== vertical || last.place === place || last.width <= width ||
+            place === 'showDesktopRest' || !pointerOverButton(this._button))
+            return width;
+
+        // Checked before anything is painted.
+        this._button.set_style(this._dimension(width, vertical));
+        if (!pointerOverButton(this._button))
+            this._drawnWidth.width = last.width;
+        return this._drawnWidth.width;
     }
 
     _syncElementLayer(surface, radiusStyle, fade, effects) {
@@ -497,5 +524,6 @@ export class ShowDesktopButtonController {
         this._cornerLine = null;
         this._button.destroy();
         this._button = null;
+        this._drawnWidth = null;
     }
 }

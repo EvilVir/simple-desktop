@@ -6,13 +6,43 @@ ext => {
     // (none, Dark Acrylic or Light Acrylic) in each inheritance case, reads the title of
     // a card in each of its states and returns the cells that differ from
     // the expected resolution (an empty list when all match).
-    const {GLib, Pango} = imports.gi;
+    const {Clutter, Gio, GLib, Pango} = imports.gi;
     const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
     const load = path => import(extension.dir.get_child(path).get_uri());
     const wait = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
         resolve();
         return GLib.SOURCE_REMOVE;
     }));
+    // The cards open in the middle of the monitor, and one under the pointer
+    // is hovered: away() takes the pointer to the left edge, whatever ran
+    // before, and back() returns it. A session starts with the pointer in the
+    // hot corner, which holds a move out of it on one axis and opens the
+    // Overview on a move into it, so it is off in between.
+    const desktop = new Gio.Settings({schema_id: "org.gnome.desktop.interface"});
+    const pointerStart = global.get_pointer().slice(0, 2);
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    const movePointer = async (x, y) => {
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+        await wait(100);
+        const reached = global.get_pointer().slice(0, 2);
+        return reached.join() === `${x},${y}` || `pointer at ${reached} instead of ${x},${y}`;
+    };
+    globalThis.altTabPointer = {
+        away: async () => {
+            desktop.set_boolean("enable-hot-corners", false);
+            await wait(100);
+            const {x, y, height} = Main.layoutManager.primaryMonitor;
+            return movePointer(x + 20, y + Math.round(height / 2));
+        },
+        back: async () => {
+            const result = await movePointer(...pointerStart);
+            desktop.reset("enable-hot-corners");
+            pointer.run_dispose();
+            delete globalThis.altTabPointer;
+            return result;
+        },
+    };
     const STATES = ["normal", "hover", "pressed", "attention"];
     const shadow = spread => ({spread, transparency: 0, color: "rgb(255,0,255)"});
     const text = (color, transparency = 0) => color

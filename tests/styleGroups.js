@@ -1421,6 +1421,28 @@ revertOf(lookRow('Border')).emit('clicked');
 await wait(400);
 if (!lookRow('Border')?._styleInherit.inherited() || storedHover())
     throw new Error(`Restore Default did not inherit the border again: ${JSON.stringify(storedHover())}`);
+// A state whose chain has no style shows the theme hint until it has a
+// style of its own; the first change turns it into the inheritance note at
+// once (styleGroupPage.js:_hintText, N35: it kept the theme hint).
+navigation.pop();
+await wait(100);
+activate('Folder popups');
+await wait(100);
+const folderParts = find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.get_toggle_by_name?.('items'));
+folderParts.active_name = 'items';
+await wait(100);
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && widget.get_toggle_by_name?.('attention')).active_name = 'attention';
+await wait(100);
+const stateHint = () => find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup &&
+    /^(Inherits from|Uses the theme)/.test(widget.description ?? ''))?.description;
+if (!stateHint()?.startsWith('Uses the theme'))
+    throw new Error(`Folder items › Attention without a style shows the hint ${stateHint()}`);
+lookRow('Background').enable_expansion = true;
+await wait(400);
+if (!stateHint()?.startsWith('Inherits from'))
+    throw new Error(`Folder items › Attention with Background on shows the hint ${stateHint()}`);
+lookRow('Background').enable_expansion = false;
+await wait(400);
 // The icon size of the other buttons is a row of the Look of each state:
 // Normal always has a size (16 px, GNOME's), the other states inherit it
 // until edited. The Items options of before have no Icon size any more, and

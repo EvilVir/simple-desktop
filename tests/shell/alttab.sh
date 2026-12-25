@@ -33,6 +33,7 @@ alt_tab_title_inherit() {
     editor=$!
     wait_for_drawn_window
     check "$(js alt_tab_title_inherit_1)"
+    check_async 'return await globalThis.altTabPointer.away();'
     title_matrix() {
         check_async "const differences = await globalThis.altTabTitleMatrix(\"$1\", ext);
             return differences.length === 0 || differences.join(\"; \");" 60
@@ -58,6 +59,7 @@ alt_tab_title_inherit() {
         return true;'
     sleep 2  # settle
     title_matrix xp
+    check_async 'return await globalThis.altTabPointer.back();'
     check 'ext._settings.set_boolean("windows-xp-theme-enabled", false);
         delete globalThis.altTabTitleMatrix;
         return true;'
