@@ -29,7 +29,7 @@ import {parseTextAlign} from '../shared/textAlign.js';
 import {AttentionActorAnimation} from '../taskbar/attentionAnimation.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
-import {itemLabels, itemSurfaceCss, pointerState, setItemStyle} from './menuItemStyle.js';
+import {itemLabels, itemSurfaceCss, pointerState, realBorderWidth, setItemStyle} from './menuItemStyle.js';
 import {PASSIVE_SEARCH_CLASS} from './startMenuSearchView.js';
 import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
 
@@ -40,9 +40,20 @@ const FOOTER_PLACE = 'startMenuFooterBar';
 // The dark stylesheet gives the search box its colors with priority.
 const SEARCH_PRIORITY = ' !important';
 
+// The border width of the search box in the stylesheet, dark and light.
+const SEARCH_THEME_BORDER = 1;
+
+// The border width the search box draws with surface.
+function searchBorderWidth(surface) {
+    return surface?.border && surface.borderWidth > 0 ? surface.borderWidth : SEARCH_THEME_BORDER;
+}
+
 // The look of a style on the search box: the stylesheet draws its border, so
-// the border of the style colors that border instead of an inset line.
-function searchSurfaceCss(entry, surface) {
+// the border of the style colors that border instead of an inset line. A
+// state whose border is not as wide as Normal's (frame) keeps Normal's width
+// transparent and draws its own border as an inset line, so the box keeps
+// its size under the pointer and while focused (fix list F48).
+function searchSurfaceCss(entry, surface, frame) {
     if (!surface?.custom)
         syncSurfaceGradient(entry, null);
     if (!surface)
@@ -51,7 +62,12 @@ function searchSurfaceCss(entry, surface) {
     let css = surface.custom
         ? paintSurfaceCss(entry, {...surface, border: null, text: null}, {priority: SEARCH_PRIORITY})
         : '';
-    if (surface.border) {
+    const own = searchBorderWidth(surface);
+    if (own !== frame) {
+        css += `border-width: ${frame}px; border-color: transparent${SEARCH_PRIORITY}; `;
+        if (surface.border && surface.borderWidth > 0)
+            css += `box-shadow: inset 0 0 0 ${own}px ${cssRgba(surface.border)}${SEARCH_PRIORITY}; `;
+    } else if (surface.border) {
         css += `border-color: ${cssRgba(surface.border)}${SEARCH_PRIORITY}; `;
         if (surface.borderWidth > 0)
             css += `border-width: ${surface.borderWidth}px; `;
@@ -262,7 +278,8 @@ export class StartMenuItemStyles {
         const effects = elementEffects(this._settings, place);
         syncStyleEffects(entry, effects);
         syncContentShadows(entry, {iconShadow: effects.iconShadow});
-        setItemStyle(entry, base + stateFadeCss(this._settings, SEARCH_PLACES) + searchSurfaceCss(entry, look) +
+        const frame = searchBorderWidth(elementSurface(this._settings, SEARCH_PLACES[0]));
+        setItemStyle(entry, base + stateFadeCss(this._settings, SEARCH_PLACES) + searchSurfaceCss(entry, look, frame) +
             placeRadiusCss(this._settings, place) + placePaddingCss(this._settings, place) +
             textShadowCss(effects.textShadow));
     }
@@ -347,7 +364,11 @@ export class StartMenuItemStyles {
         const radius = placeRadiusCss(this._settings, place);
         // A pinned tile has a fixed size, so padding would only squeeze it.
         const padding = item.surface === item.button ? placePaddingCss(this._settings, place) : '';
-        setItemStyle(item.surface, fade + itemSurfaceCss(item.surface, surface) + radius + padding);
+        // Every state keeps the border width of Normal, so a border of one
+        // state moves no other row (fix list F48).
+        const rest = item.prefix + (item.appStates ? 'RestIdle' : 'Rest');
+        const frameBorder = realBorderWidth(elementSurface(this._settings, rest), {realBorder: false});
+        setItemStyle(item.surface, fade + itemSurfaceCss(item.surface, surface, {frameBorder}) + radius + padding);
         // The stylesheet rounds the button under a tile surface as well.
         if (item.surface !== item.button)
             setItemStyle(item.button, radius);

@@ -27,6 +27,18 @@ folder_item_attention() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+folder_item_halo() {
+    # A member that asks for attention with a shadow or glow is drawn above
+    # the popup box from the moment the popup is built. Its copy was placed
+    # before the popup had a layout and stayed at the popup corner (fix
+    # list F47).
+    test "Check that a folder item asking for attention with a shadow or glow is drawn on its place"
+    toggle EnableExtension 1
+    check_async "$(js folder_item_halo_1)" 60
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 folder_member_neighbour() {
     # With a large hover zoom the enlarged member holds the hover, and the pointer
     # hands it straight to the neighbour it reaches. The leave of the old member
