@@ -59,6 +59,15 @@ start_shard() {
         bash "$session" bash tests/shell.sh >"$home/output" 2>"$home/shell.log" &
     shard_of[$!]="$1 $2"
 }
+# The mode switches take minutes, so they run beside the sessions, at the
+# lowest priority; a FILTER run, for a quick look at a few groups, leaves
+# them out.
+mode_switches=
+if [[ -z ${FILTER:-} ]]; then
+    GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+        LD_LIBRARY_PATH="$shell_lib" nice -n 19 gjs -m tests/modeSwitchKeepsSet.js >"$HOME/mode-switches" 2>&1 &
+    mode_switches=$!
+fi
 for ((shard = 1; shard <= shards; shard++)); do
     start_shard "$shard" 1
 done
@@ -105,6 +114,15 @@ while ((${#shard_of[@]})); do
     fi
     sed "s|^|[shard $shard/$shards] |" "$report" >&2
 done
+if [[ -n $mode_switches ]]; then
+    status=0
+    wait "$mode_switches" || status=$?
+    sed 's/^/[mode switches] /' "$HOME/mode-switches" >&2
+    if ((status)); then
+        echo "[mode switches] FAILED (exit $status): \"tests/modeSwitchKeepsSet.js\"" >&2
+        failed=1
+    fi
+fi
 # Every unit once: the shards together ran exactly the whole list.
 # (The image has no diff: count each unit of the list, then subtract the
 # runs.)

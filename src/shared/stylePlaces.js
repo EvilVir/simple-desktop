@@ -35,6 +35,13 @@ const N_ = text => text;
 // While one of them is on, the places locked by it override nothing.
 export const SETTING_OVERRIDE_LOCKS = Object.freeze(['windows-xp-theme-enabled', 'macos-dock-theme-enabled']);
 
+// The modes whose own values of the settings they write
+// (styleOptions.js:THEME_LOCKED_KEYS) win over the options of a style: the
+// looks above and Windows 10, whose Start logo, icon size and spacing a set
+// hid (N38). Windows 10 locks only those options; the places, the theme of
+// a set and the indicator colors stay the set's there.
+export const OPTION_OVERRIDE_LOCKS = Object.freeze([...SETTING_OVERRIDE_LOCKS, 'windows-10-theme-enabled']);
+
 // The same field for the key of each theme.
 function both(dark, light, field) {
     return [[dark, field], [light, field]];
@@ -247,6 +254,15 @@ function showDesktopEntries() {
     ];
 }
 
+// Where the colour of each indicator state comes from. The stored settings
+// have one switch for both states (match-icon-color), so a style of one state
+// also coloured the other (N42). Theme, or empty without a style, is the
+// colour of the theme.
+export const INDICATOR_SOURCE_KEYS = Object.freeze({
+    running: 'unfocused-indicator-color-source',
+    focused: 'focused-indicator-color-source',
+});
+
 // What a place shows while it uses no style of its own.
 const PLACE_DEFAULT = Object.freeze({
     THEME: 'theme',
@@ -445,9 +461,9 @@ export const STYLE_PLACES = Object.freeze([
     // indicator of a state without a style keeps the theme colour
     // (INDICATOR_THEME_COLOR), though both share the switch of the custom
     // colours.
-    place('indicatorRunning', N_('Running indicators'), [],
+    place('indicatorRunning', N_('Running indicators'), [[INDICATOR_SOURCE_KEYS.running, 'bgSource']],
         {overrides: indicatorOverrides('unfocused-indicator-color'), locked: true}),
-    place('indicatorFocused', N_('Focused running indicators'), [],
+    place('indicatorFocused', N_('Focused running indicators'), [[INDICATOR_SOURCE_KEYS.focused, 'bgSource']],
         {overrides: indicatorOverrides('focused-indicator-color'), locked: true}),
     place('notificationBadges', N_('Notification badges'), [
         ['notification-badge-theme-text-transparency', 'themeTextTransparency'],

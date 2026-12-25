@@ -13,11 +13,14 @@ async () => {
     const {decodePinnedFolder, encodePinnedFolder} = await import(
         extension.dir.resolve_relative_path("src/shared/pinnedItemFormat.js").get_uri());
     settings.set_boolean("panel-autohide-enabled", false);
-    // Running indicators in Icon dominant, as an indicator style picks it.
+    // The indicators of both states in Icon dominant: the folder is not the
+    // focused application.
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {ind: {name: "Indicators", styles: {
+        "appButtons-indicators-running": {background: {source: "dominant", color: "rgb(10,20,30)", transparency: 0}},
         "appButtons-indicators-active": {background: {source: "dominant", color: "rgb(10,20,30)", transparency: 0}},
     }}}}));
     settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+        indicatorRunning: "user:ind/appButtons-indicators-running",
         indicatorFocused: "user:ind/appButtons-indicators-active",
     }));
     // Two members whose icons have clearly different colors.

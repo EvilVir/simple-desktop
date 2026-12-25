@@ -89,6 +89,7 @@ import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {TaskbarDragHoverActivator} from './taskbarDragHoverActivator.js';
 import {TaskbarIconNormalization} from './taskbarIconNormalization.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
+import {INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
 import {ICON_STYLE_PLACES} from './taskbarIconStyles.js';
 
 const STARTUP_SETTLE_DELAY = 750;
@@ -1154,6 +1155,7 @@ export class TaskbarController {
             'match-icon-color',
             'focused-indicator-color',
             'unfocused-indicator-color',
+            ...Object.values(INDICATOR_SOURCE_KEYS),
         ])) {
             this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._appItems()) {

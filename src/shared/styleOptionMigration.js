@@ -8,7 +8,7 @@
 // is read (styles.js:normalizeSet).
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
-import {SETTING_OVERRIDE_LOCKS} from './stylePlaces.js';
+import {OPTION_OVERRIDE_LOCKS} from './stylePlaces.js';
 import {setInUse} from './stylePartMigration.js';
 import {RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
 import {ICON_SIZE_NORMAL_STYLE, RETIRED_ICON_SIZE_KEY, retiredIconSize} from './styleIconSize.js';
@@ -16,6 +16,7 @@ import {LEGACY_EFFECT_KEYS, LEGACY_EFFECT_SETTING_KEYS, legacyHighlightEffect} f
 import {
     OPTION_KEYS,
     RETIRED_HIGHLIGHT_KEYS,
+    STYLE_OPTIONS_MIGRATED_KEY,
     THEME_LOCKED_KEYS,
     validOptionValue,
 } from './styleOptions.js';
@@ -37,8 +38,6 @@ import {
     writeAssignments,
 } from './styles.js';
 
-const STYLE_OPTIONS_MIGRATED_KEY = 'style-options-migrated';
-
 // The retired Match Application Highlight switch: the other buttons of the
 // panel follow the application highlight as by its default
 // (panelButtonStateStyle.js:panelButtonsFollowAppHighlight).
@@ -57,9 +56,9 @@ export function migrateStyleOptions(settings) {
     migrateRetiredEffect(settings, done);
     migrateRetiredAttention(settings);
     migrateRetiredIconSize(settings);
-    // Under the Windows XP and macOS Dock themes their settings are the
-    // theme's; they move once the theme is off.
-    const locked = SETTING_OVERRIDE_LOCKS.some(key => settings.get_boolean(key));
+    // Under the Windows XP, Windows 10 and macOS Dock modes their settings
+    // are the mode's; they move once the mode is off.
+    const locked = OPTION_OVERRIDE_LOCKS.some(key => settings.get_boolean(key));
     const keys = OPTION_KEYS.filter(key => !done.has(key) && !(locked && THEME_LOCKED_KEYS.has(key)));
     if (!keys.length)
         return;

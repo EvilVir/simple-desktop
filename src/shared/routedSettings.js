@@ -66,7 +66,7 @@ class RoutedSettings {
     }
 
     // Whether a style sets the setting now, so the stored value does not
-    // show: mode and axis snapshots leave such a setting alone.
+    // show.
     styled(key) {
         return this._styleKeys.overrides(key);
     }

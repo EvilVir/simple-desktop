@@ -64,6 +64,7 @@ export function showDesktopPanelCorner({
     const themeNode = panel.get_theme_node();
     return {
         edge,
+        panel,
         radius: themeNode.get_border_radius(St.Corner.TOPLEFT),
         border: themeNode.get_border_width(St.Side.TOP),
         thickness,
@@ -432,14 +433,14 @@ export class ShowDesktopButtonController {
         return this._drawnWidth.width;
     }
 
-    _syncElementLayer(surface, radiusStyle, fade, effects) {
+    _syncElementLayer(surface, radiusStyle, fade, effects, end = null) {
         const layer = this._elementLayer;
         syncButtonStateLayer(layer, null, surface, radiusStyle, {fade});
         if (!surface?.custom && (effects.shadow || effects.glow))
             layer.set_style(radiusStyle);
         // The clipped corner visual contains the shape, but the button
         // paints the shadow outside it.
-        syncStyleEffects(this._button, effects, layer);
+        syncStyleEffects(this._button, effects, layer, end);
     }
 
     _syncIcon(useElementLayer, corner) {
@@ -504,7 +505,15 @@ export class ShowDesktopButtonController {
         }
         const radiusStyle = `border-radius: ${radii};`;
         this._cornerFill.set_style(radiusStyle + (surface?.custom ? CLEAR_BUTTON_FILL : '') + panelButtonFadeStyle(fade));
-        this._syncElementLayer(surface, radiusStyle, fade, effects);
+        // The layer is as long as the curve of the bar, which the button can
+        // be too narrow for: the effects follow the part the button shows,
+        // as the fill does.
+        const direction = start ? -1 : 1;
+        this._syncElementLayer(surface, radiusStyle, fade, effects, cornerRadius > 0 ? {
+            direction: vertical ? [0, direction] : [direction, 0],
+            radius: cornerRadius,
+            bar: this._panelCorner.panel,
+        } : null);
         this._cornerLine.set_style(lineColor ? `background-color: ${lineColor};` : null);
     }
 

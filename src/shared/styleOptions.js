@@ -64,7 +64,7 @@ const PART_PAGES = Object.freeze({
 });
 
 // The settings the Windows XP, Windows 10 and macOS Dock modes write: while
-// one of them is on (stylePlaces.js:SETTING_OVERRIDE_LOCKS) its values win
+// one of them is on (stylePlaces.js:OPTION_OVERRIDE_LOCKS) its values win
 // over the options of a style.
 export const THEME_LOCKED_KEYS = new Set([
     'activities-button-position', 'animate-appicon-hover-animation-type', 'app-alignment',
@@ -79,6 +79,13 @@ export const THEME_LOCKED_KEYS = new Set([
 ]);
 
 export {barOption, barShows};
+
+// The option keys moved into the styles once (styleOptionMigration.js). One
+// list for every mode: a mode profile that held it brought back an older
+// list, or a new mode reset it, and the next settings moved what the mode
+// had stored (Windows 10's Start logo, icon size and spacing) into the set
+// in use (N38).
+export const STYLE_OPTIONS_MIGRATED_KEY = 'style-options-migrated';
 
 function partOf(groupId, partId) {
     return STYLE_GROUPS.find(group => group.id === groupId)?.parts.find(part => part.id === partId) ?? null;

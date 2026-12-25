@@ -17,6 +17,7 @@ import {
     parseLibrary,
 } from './styles.js';
 import {
+    OPTION_OVERRIDE_LOCKS,
     PANEL_TRANSPARENCY_KEYS,
     SETTING_OVERRIDE_LOCKS,
     INDICATOR_THEME_COLOR,
@@ -103,7 +104,7 @@ export class StyleKeyBackend {
         const watched = [
             STYLE_LIBRARY_KEY,
             STYLE_ASSIGNMENTS_KEY,
-            ...SETTING_OVERRIDE_LOCKS,
+            ...OPTION_OVERRIDE_LOCKS,
         ];
         for (const key of watched)
             this._sourceIds.push(settings.connect(`changed::${key}`, () => this._update()));
@@ -171,8 +172,13 @@ export class StyleKeyBackend {
         const values = new Map([...STYLE_KEY_DEFAULTS].map(([key, [, value]]) => [key, value]));
         const settings = this._settings;
         const library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
-        const assignments = parseAssignments(library,
-            settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack());
+        // The Windows XP look draws its own taskbar, as if it had no style.
+        // The look once took the style off the taskbar itself, and the set
+        // in use was no longer in use after the return (N38).
+        const stored = {...settings.get_value(STYLE_ASSIGNMENTS_KEY).deepUnpack()};
+        if (settings.get_boolean('windows-xp-theme-enabled'))
+            delete stored.taskbar;
+        const assignments = parseAssignments(library, stored);
         // A state without a style of its own draws the style of the state
         // it inherits from, and a style the fields it inherits
         // (styleInheritance.js).
@@ -242,8 +248,9 @@ export class StyleKeyBackend {
             }
         }
         // An option a style leaves out keeps the stored setting. Under the
-        // Windows XP and macOS Dock themes the settings they write are the
-        // theme's.
+        // Windows XP, Windows 10 and macOS Dock modes the settings they
+        // write are the mode's.
+        const optionsLocked = OPTION_OVERRIDE_LOCKS.some(key => this._settings.get_boolean(key));
         for (const placeId of OPTION_PLACE_IDS) {
             const place = STYLE_PLACES.find(entry => entry.id === placeId);
             const style = styleOf(placeId) ?? (place?.fallback ? styleOf(place.fallback) : null);
@@ -253,7 +260,7 @@ export class StyleKeyBackend {
             // theme suits only its own bar look (N34). The theme a style
             // leaves out is the default, as applySetTheme stores for a set
             // that names none. Windows XP draws its own bar under any style.
-            const drawsBar = locked && !this._settings.get_boolean('windows-xp-theme-enabled') &&
+            const drawsBar = optionsLocked && !this._settings.get_boolean('windows-xp-theme-enabled') &&
                 style && !isOptionsOnlyStyle(style);
             for (const key of placeOptionKeys(placeId)) {
                 if (drawsBar && BAR_THEME_KEYS.has(key)) {
@@ -262,7 +269,7 @@ export class StyleKeyBackend {
                         overrides.set(target, value);
                     continue;
                 }
-                if (!(key in options) || (locked && THEME_LOCKED_KEYS.has(key)))
+                if (!(key in options) || (optionsLocked && THEME_LOCKED_KEYS.has(key)))
                     continue;
                 for (const target of overriddenKeys(key))
                     overrides.set(target, options[key]);

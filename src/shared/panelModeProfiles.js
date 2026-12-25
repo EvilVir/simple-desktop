@@ -28,7 +28,7 @@ import {
     withThemedProfileValues,
     withThemedSiblings,
 } from './themedKeys.js';
-import {RETIRED_HIGHLIGHT_KEYS} from './styleOptions.js';
+import {RETIRED_HIGHLIGHT_KEYS, STYLE_OPTIONS_MIGRATED_KEY} from './styleOptions.js';
 import {LEGACY_EFFECT_SETTING_KEYS} from './legacyHighlightEffect.js';
 import {RETIRED_ICON_SIZE_KEY} from './styleIconSize.js';
 import {RETIRED_ATTENTION_SETTINGS, WINDOW_ATTENTION_SETTING_KEYS} from './windowAttentionSettings.js';
@@ -247,6 +247,7 @@ const MODE_SETTING_KEYS = new Set([
     'panel-buttons-follow-app-highlight',
     'default-panel-buttons-follow-app-highlight',
     THEMED_VALUES_MIGRATED_KEY,
+    STYLE_OPTIONS_MIGRATED_KEY,
     // Named styles and the style of each place are shared by every mode.
     STYLE_LIBRARY_KEY,
     STYLE_ASSIGNMENTS_KEY,
@@ -383,15 +384,15 @@ function panelModeSettingKeys(settings, mode) {
         mode === PANEL_MODE_MACOS_DOCK && DOCK_LAYOUT_SETTING_KEYS.has(key));
 }
 
-// A setting a style sets now belongs to the style in every mode and axis:
-// snapshots neither save nor restore it.
-const styled = (settings, key) => settings.styled?.(key) ?? false;
-
+// Snapshots hold every stored value of their keys, also of a setting a style
+// sets: the style still draws over it, and the value is the mode's again
+// once nothing does. Skipping those left the values a mode stored (Windows
+// XP's -5 px spacing, macOS Dock's 48 px icons) in every mode after it (N38).
 function savedSettingValues(settings, keys) {
     const values = {
         [THEMED_VALUES_VERSION_KEY]: new GLib.Variant('u', THEMED_VALUES_VERSION),
     };
-    for (const key of [...keys].filter(name => !styled(settings, name))) {
+    for (const key of keys) {
         const value = settings.get_user_value(key);
         if (value)
             values[key] = value;
@@ -407,8 +408,6 @@ function savePanelModeSettings(settings, mode) {
 }
 
 function restoreSettingValue(settings, key, value) {
-    if (styled(settings, key))
-        return;
     if (value && settings.settings_schema.get_key(key).range_check(value))
         settings.set_value(key, value);
     else
@@ -618,19 +617,22 @@ function setModeFlags(settings, mode) {
 
 // A mode switch or a position change keeps the theme of the set in use
 // (N37). The profile it restores brings back the theme keys saved under
-// whatever set was in use then, so the theme a set names is written again
-// (styles.js:applySetTheme, which leaves the Windows XP and macOS Dock looks
-// their own), for the panel and the Dock. A set that names none leaves the
-// keys as they are, so a theme picked by hand stays. Only the theme: the
-// other settings a set captures (panel-height, icon sizes) stay those each
-// mode and axis keeps. Not during a preview, which shows the theme of the
-// previewed set.
+// whatever set was in use then, so the theme of the set is written again
+// as Apply writes it (styles.js:applySetTheme, which leaves the Windows XP
+// and macOS Dock looks their own), for the panel and the Dock: the theme a
+// set names, or the defaults for a set that names none. The Acrylic sets
+// draw their bar on the default dark panel theme, so a light theme saved
+// under another set lit their bar after macOS Dock (N40). A theme picked by
+// hand is an option of the bar style and draws over these keys. Only the
+// theme: the other settings a set captures (panel-height, icon sizes) stay
+// those each mode and axis keeps. Not during a preview, which shows the
+// theme of the previewed set.
 function keepSetTheme(settings) {
     if (readPreview(settings))
         return;
-    const theme = setInUse(settings, parseLibrary(settings.get_string(STYLE_LIBRARY_KEY)))?.set.theme;
-    if (theme)
-        applySetTheme(settings, theme);
+    const entry = setInUse(settings, parseLibrary(settings.get_string(STYLE_LIBRARY_KEY)));
+    if (entry)
+        applySetTheme(settings, entry.set.theme);
 }
 
 export function setPanelMode(settings, mode) {
