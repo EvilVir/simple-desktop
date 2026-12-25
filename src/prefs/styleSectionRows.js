@@ -724,7 +724,7 @@ function addShapeSections({connectSettings, style, fields, queueSave, revert, fo
 }
 
 function addTextSection({connectSettings, style, fields, queueSave, revert, edit, forcePaste, markInherit,
-    colorOptions, addGroup}, {lookTitles, fontSizeShown, textAxes}) {
+    colorOptions, addGroup}, {lookTitles, lookSubtitles = {}, fontSizeShown, textAxes}) {
     const text = addGroup(null);
     if (draws(fields, 'text', 'hasText')) {
         const textTitle = lookTitles.textColor ? _(lookTitles.textColor) : _('Text Color');
@@ -774,7 +774,8 @@ function addTextSection({connectSettings, style, fields, queueSave, revert, edit
         text.add(font);
     }
     if (draws(fields, 'textAlign'))
-        addTextAlignRows(text, style, fields, queueSave, revert, textAxes).forEach(row => markInherit(row, 'textAlign'));
+        addTextAlignRows(text, style, fields, queueSave, revert, textAxes, lookSubtitles)
+            .forEach(row => markInherit(row, 'textAlign'));
     if (draws(fields, 'textShadow')) {
         const row = effectRow(style, 'textShadow', _('Text shadow'), '',
             {connectSettings, queueSave, revert, offset: true});
@@ -799,7 +800,7 @@ function addTextSection({connectSettings, style, fields, queueSave, revert, edit
 export function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
     sections = null, optionPage = null, bar, storedSettings, setValue, ownsKey, writeOption,
     marginShown = true, radiusShown = true, paddingSides = null, textAxes = null, fontSizeShown = true,
-    onPaste = null, inheritance = null, lookTitles = {}}) {
+    onPaste = null, inheritance = null, lookTitles = {}, lookSubtitles = {}}) {
     const editing = createStyleEditing(sink, {connectSettings, style, original, fields, onChanged, onEdit, onPaste,
         inheritance});
     const {flush, queueSave, revert} = editing;
@@ -824,7 +825,7 @@ export function addStyleSections(sink, {connectSettings, style, original, fields
     if (want('iconSize') && draws(fields, 'iconSize'))
         addIconSizeSection(editing);
     if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign'))
-        addTextSection(editing, {lookTitles, fontSizeShown, textAxes});
+        addTextSection(editing, {lookTitles, lookSubtitles, fontSizeShown, textAxes});
     return {flush};
 }
 
@@ -1159,8 +1160,9 @@ const TEXT_ALIGN_CHOICES = {
 };
 
 // fields holds the axes the part draws; axes lists the axes where the element
-// gives its text room, or null for both.
-function addTextAlignRows(group, style, fields, queueSave, revert, axes = null) {
+// gives its text room, or null for both. subtitles may say what a row moves
+// (styleGroupData.js lookSubtitles).
+function addTextAlignRows(group, style, fields, queueSave, revert, axes = null, subtitles = {}) {
     const titles = {textHalign: _('Horizontal alignment'), textValign: _('Vertical alignment')};
     return Object.entries(TEXT_ALIGN_CHOICES)
         .filter(([field]) => fields.has(field) && (!axes || axes.includes(field)))
@@ -1168,7 +1170,7 @@ function addTextAlignRows(group, style, fields, queueSave, revert, axes = null) 
             const row = comboRow(titles[field], choices, style[field], value => {
                 style[field] = value;
                 queueSave();
-            });
+            }, subtitles[field] ? _(subtitles[field]) : '');
             revert(row, original => style[field] !== original[field],
                 original => selectChoice(row, choices, original[field]));
             group.add(row);

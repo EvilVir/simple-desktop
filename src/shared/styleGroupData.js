@@ -244,7 +244,11 @@ export const STYLE_GROUPS = Object.freeze([
             active: startMenuAppPrefixes.map(prefix => `${prefix}RestFocused`),
             attention: startMenuAppPrefixes.map(prefix => `${prefix}Attention`),
         })},
-        {id: 'buttons', title: N_('Buttons'),
+        // Each button is as tall and as wide as its text: the text has no
+        // room to move, but the user button of the footer moves along it
+        // (startMenuItemStyles.js:_syncItem, footerName; fix list F60).
+        {id: 'buttons', title: N_('Buttons'), hiddenFields: ['textValign'],
+            lookSubtitles: {textHalign: N_('Moves the user button along the footer')},
             states: pointerStates('startMenuNav', 'startMenuFooter', 'startMenuCategory')},
         {id: 'search', title: N_('Search box'), states: {
             normal: ['startMenuSearchRest'],

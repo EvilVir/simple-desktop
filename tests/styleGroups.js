@@ -775,6 +775,24 @@ find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && wid
 await wait(100);
 if (surfaceRow())
     throw new Error('The Start menu items offer a Surface effect');
+// Each Start menu button is as tall and as wide as its text, so Vertical
+// alignment would move nothing; Horizontal moves the user button along the
+// footer and says so (fix list F60). In every state.
+{
+    const buttonStates = find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
+        widget.active_name === 'normal');
+    for (const state of ['normal', 'hover', 'pressed']) {
+        buttonStates.active_name = state;
+        await wait(100);
+        const text = section('Text');
+        const rows = ['Horizontal alignment', 'Vertical alignment'].map(title =>
+            find(text, widget => widget instanceof Adw.ComboRow && widget.title === title));
+        if (!rows[0] || rows[1] || rows[0].subtitle !== 'Moves the user button along the footer')
+            throw new Error(`Start menu buttons ${state} show the alignment rows ${rows.map(row => row?.subtitle ?? null)}`);
+    }
+    buttonStates.active_name = 'normal';
+    await wait(100);
+}
 navigation.pop();
 await wait(100);
 activate('Taskbar app, folder and Start menu buttons');

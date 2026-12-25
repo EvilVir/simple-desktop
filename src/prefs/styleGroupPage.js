@@ -584,6 +584,7 @@ export class GroupPage {
             ...this._shapeShown(),
             // A part may name its Look rows after what they draw (styleGroupData.js).
             lookTitles: this._part.lookTitles ?? {},
+            lookSubtitles: this._part.lookSubtitles ?? {},
             onChanged: () => this._save(id),
             onEdit: () => this._onEdit(),
             onPaste: () => { this._flush(); this._showStyle(); },

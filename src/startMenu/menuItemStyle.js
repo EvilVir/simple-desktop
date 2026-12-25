@@ -3,7 +3,7 @@
 
 import St from 'gi://St';
 
-import {cssRgba, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
+import {cssRgba, INSET_BORDER_FILL, needsGradientPaint, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {thumbnailSurfaceCss} from '../windowSwitching/windowThumbnailStyle.js';
 
 function clearSurface(surface) {
@@ -11,22 +11,26 @@ function clearSurface(surface) {
         Math.max(surface.start[3], surface.end[3]) === 0;
 }
 
-// The width of the real border itemSurfaceCss draws for surface with
-// realBorder, or null where the item keeps the border width of the theme.
-export function realBorderWidth(surface) {
+// The width of the real border itemSurfaceCss draws for surface (with the
+// same realBorder), or null where the item keeps the border width of the
+// theme. Without realBorder only a border over the theme background or over
+// Background off is a real one; a border over a fill is an inset line.
+export function realBorderWidth(surface, {realBorder = true} = {}) {
     if (!surface?.border)
         return null;
-    return !surface.custom || clearSurface(surface) || !needsGradientPaint(surface) ? surface.borderWidth : null;
+    if (!surface.custom || clearSurface(surface))
+        return surface.borderWidth;
+    return realBorder && !needsGradientPaint(surface) ? surface.borderWidth : null;
 }
 
 // realBorder draws the border of a fill as a real border too, as without a
 // fill, so an item whose states differ in their fill keeps its size.
-// frameBorder (with realBorder) is the realBorderWidth of the item at rest:
-// a state with another border draws it inside that frame, so a border that
-// only one state has cannot resize the item under the pointer.
+// frameBorder is the realBorderWidth of the item at rest (Normal): a state
+// with another border draws it inside that frame, so a border that only one
+// state has cannot resize the item under the pointer (fix list F48).
 export function itemSurfaceCss(actor, surface, {realBorder = false, frameBorder} = {}) {
-    const own = realBorder ? realBorderWidth(surface) : null;
-    const keepFrame = realBorder && frameBorder !== undefined && own !== frameBorder;
+    const own = realBorderWidth(surface, {realBorder});
+    const keepFrame = frameBorder !== undefined && own !== frameBorder;
     if (!surface)
         return thumbnailSurfaceCss(actor, null) + (keepFrame ? frameCss(frameBorder) : '');
 
@@ -42,8 +46,12 @@ export function itemSurfaceCss(actor, surface, {realBorder = false, frameBorder}
     if (clear && !surface.border)
         border = 'border-color: transparent; ';
     if (keepFrame) {
+        // Over Background off and a frame without width St would not draw
+        // the inset line (surfaceStyle.js:INSET_BORDER_FILL; the tray items
+        // drew none, fix list F64).
+        const unseen = own && clear && !(frameBorder > 0);
         border = frameCss(frameBorder) + (own
-            ? `box-shadow: inset 0 0 0 ${own}px ${cssRgba(surface.border)}; `
+            ? (unseen ? INSET_BORDER_FILL : '') + `box-shadow: inset 0 0 0 ${own}px ${cssRgba(surface.border)}; `
             : '');
     }
     return background + border + surfaceTextCss(surface);

@@ -190,3 +190,25 @@ popup_styler_policies() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+start_menu_border_sizes() {
+    # Normal has no style; Hover, Pressed and the focused search box draw a
+    # 20 px border over the theme background. No row, button, search box or
+    # popup changes its allocation in any of those states (fix list F48).
+    test "Check that a border of one state moves nothing in the Start menu and Spotlight"
+    toggle EnableExtension 1
+    check_async "$(js start_menu_border_sizes_1)" 60
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+start_menu_button_align() {
+    # The Start menu buttons are as tall and as wide as their text; the user
+    # button of the footer moves along it with Horizontal alignment, as its
+    # row says (fix list F60).
+    test "Check that Horizontal alignment of the Start menu buttons moves the footer user button"
+    toggle EnableExtension 1
+    check_async "$(js start_menu_button_align_1)" 30
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

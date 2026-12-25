@@ -1376,8 +1376,11 @@ export class TaskbarAppFolderPopupController {
             group,
             hovered: true,
             opacity: slot.opacity,
+            placed: false,
         };
-        slot.opacity = 0;
+        // Until the copy stands on the slot the slot draws the member, so a
+        // member raised before the popup is laid out never shows elsewhere.
+        group.opacity = 0;
         surface.raised.set(item, entry);
         followIconClickTarget(item, clone);
         this._syncRaisedEntry(surface, entry);
@@ -1434,8 +1437,20 @@ export class TaskbarAppFolderPopupController {
             this._syncRaisedEntry(surface, entry);
     }
 
-    _syncRaisedEntry(surface, {slot, container}) {
+    _syncRaisedEntry(surface, entry) {
+        const {slot, container, group} = entry;
         const wrapper = surface.wrapper;
+        // A member raised while the popup is built, as one asking for
+        // attention with a shadow or glow is, has no place yet. Allocated
+        // by hand at the overlay's origin, the copy stayed there: its group
+        // was never laid out, so the moves of the syncs after the first
+        // layout (_queueRaisedSync, on the allocation of the slot) never
+        // reached it (fix list F47). An actor never laid out has an empty
+        // allocation; has_allocation() is also false for one that only
+        // waits for a relayout, as a hovered member does.
+        if (!slot.get_allocation_box().get_width() || !wrapper.get_allocation_box().get_width())
+            return;
+
         const [x, y] = slot.get_transformed_position();
         const [width, height] = slot.get_transformed_size();
         const [, left, top] = wrapper.transform_stage_point(x, y);
@@ -1457,6 +1472,11 @@ export class TaskbarAppFolderPopupController {
             box.set_origin(container.x, container.y);
             box.set_size(container.width, container.height);
             container.allocate(box);
+        }
+        if (!entry.placed) {
+            entry.placed = true;
+            group.opacity = 255;
+            slot.opacity = 0;
         }
     }
 

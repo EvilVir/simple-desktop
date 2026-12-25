@@ -178,3 +178,28 @@ tray_item_sizes() {
         return global.traySizes.cleanUp();'
     toggle DisableExtension 2
 }
+
+tray_item_border() {
+    # Hover has Background off and a 4 px Border, Normal no style: the
+    # hovered item draws the border as an inset line St paints (fix list
+    # F64).
+    test "Check that a tray item state with Background off draws its border over a Normal without one"
+    toggle EnableExtension 1
+    check_async "$(js tray_item_border_1)"
+    wait_until 'return Boolean(global.trayBorder.cell());'
+    check 'const tray = ext._trayOverflowController;
+        if (!tray._menu.isOpen)
+            tray._toggleMenuFrom(tray._button);
+        return tray._menu.isOpen;'
+    wait_until 'return global.trayBorder.cell().mapped && global.trayBorder.cell().width > 0;'
+    sleep 0.5  # settle
+    check 'return global.trayBorder.hover();'
+    wait_until 'return global.trayBorder.cell().hover;'
+    sleep 0.3  # frames
+    check 'return global.trayBorder.drawn();'
+    check 'global.trayBorder.leave(); ext._trayOverflowController._menu.close(); return true;'
+    sleep 0.3  # settle
+    check 'return global.trayBorder.cleanUp();'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
