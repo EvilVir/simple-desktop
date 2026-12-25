@@ -359,6 +359,23 @@ show_desktop_switch_positions() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+panel_button_states() {
+    # The look of a button knew more presses than its shape, so a held
+    # Activities button drew the Pressed background with the Normal padding;
+    # and a smaller Pressed padding took the button from under the pointer,
+    # which dropped the press and grew it back, over and over (N36).
+    test "Check that look, padding, icon size and radius of the other buttons show one state, under the pointer"
+    toggle EnableExtension 1
+    check_async "$(js panel_button_states_1)" 20
+    check_async 'return await global.testButtonStates.check([3, 6, 12, 18], 0.5);' 40
+    check_async 'return await global.testButtonStates.overview();' 20
+    check_async 'return await global.testButtonStates.check([20, 20, 2, 2], 0.97);' 40
+    check_async 'return await global.testButtonStates.check([20, 2, 2, 2], 0.04);' 40
+    check_async 'return await global.testButtonStates.finish();' 20
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 button_padding_sides() {
     # A style padding of the other buttons pads the panel button by the
     # smaller of left and right (Shell's ButtonBox pads both sides by one
@@ -414,6 +431,72 @@ surface_effect_alone() {
         done
     done
     check_async 'return await global.testEffectAlone.finish();' 20
+    toggle DisableExtension 2
+    ((failed == 0)) || exit 1
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
+bar_theme_text() {
+    # The clock text reads on its bar under every built-in set in every mode
+    # card, reached from a fresh profile and from a profile of that mode
+    # stored under the set of the opposite theme. A bar a style draws takes
+    # the theme of that style also in Windows XP and macOS Dock, whose stored
+    # light or dark theme suits only their own bar look
+    # (styleKeyBackend.js:_resolveOverrides, N34). A dark set draws a dark
+    # bar and a light set a light one, and the set reads as unchanged after
+    # the switches: a mode profile saved under another set brought back that
+    # set's theme (panelModeProfiles.js:keepSetTheme, N37).
+    test "Check that the bar keeps the theme of the built-in set in use in every mode and its clock reads"
+    toggle EnableExtension 1
+    check_async "$(js bar_theme_text_1)"
+    # Windows XP draws its own bar under every set, white text on its blue
+    # (contrast 2.87), which stays as it is to the pixel: there the check
+    # only keeps it from getting worse.
+    local set mode path rect least theme failed=0
+    for set in darkAcrylic lightAcrylic originalDark originalLight; do
+        for mode in taskbar dock default-panel windows-xp windows-10 macos-dock; do
+            for path in fresh opposite; do
+                check_async "return await global.testBarTheme.prepare(\"$set\", \"$mode\", \"$path\");" 40
+                rect=$(shell_eval 'global.testBarTheme.clock()')
+                [[ $rect =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "$set $mode $path: no clock shown"; failed=1; continue; }
+                rect=${BASH_REMATCH[1]}
+                sleep 0.3  # frames
+                screenshot "bar-theme-$set-$mode-$path" >/dev/null
+                least=4.5 theme=dark
+                [[ $set == *[lL]ight* ]] && theme=light
+                # Windows XP, and macOS Dock without a set drawing its bar,
+                # keep their own look.
+                [[ $mode == windows-xp ]] && least=2.8 theme=any
+                [[ $mode == macos-dock && $set == original* ]] && theme=any
+                python3 -I tests/shell/screenshots.py text-contrast "$set $mode $path" \
+                    "$OUT_DIR/bar-theme-$set-$mode-$path.png" $rect $least $theme || failed=1
+                check_async "return await global.testBarTheme.unchanged(\"$set\");" 10 || failed=1
+            done
+        done
+    done
+    # Only the theme comes back: each mode keeps its own panel height and
+    # button padding, a theme picked by hand on the bar of the set survives
+    # a switch, and with axis profiles on a position change brings back no
+    # theme of another set (panelModeProfiles.js:keepSetTheme).
+    check_async 'const alone = await global.testBarTheme.heights(null);
+        const withSet = await global.testBarTheme.heights("originalDark");
+        return alone === withSet && withSet.split(" / ")[1].endsWith(" 12") || `${alone} | ${withSet}`;' 80
+    check_async 'return await global.testBarTheme.handTheme();' 40
+    rect=$(shell_eval 'global.testBarTheme.clock()')
+    if [[ $rect =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]]; then
+        rect=${BASH_REMATCH[1]}
+        sleep 0.3  # frames
+        screenshot "bar-theme-hand-picked-light" >/dev/null
+        python3 -I tests/shell/screenshots.py text-contrast "theme picked by hand" \
+            "$OUT_DIR/bar-theme-hand-picked-light.png" $rect 4.5 light || failed=1
+    else
+        echo "theme picked by hand: no clock shown"
+        failed=1
+    fi
+    check_async 'const seen = await global.testBarTheme.axis();
+        return seen === "dark dark / dark dark" || seen;' 40
+    check_async 'return await global.testBarTheme.finish();' 30
+    check 'delete global.testBarTheme; return true;'
     toggle DisableExtension 2
     ((failed == 0)) || exit 1
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]

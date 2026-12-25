@@ -462,6 +462,17 @@ export class GroupPage {
         return this._parents.get(parentId);
     }
 
+    // The hint of a state that inherits: the theme's look only while
+    // neither the state nor one it inherits from has a style. A change of
+    // the state updates it (N35: it kept the theme hint after the first).
+    _hintText() {
+        const parent = parentState(this._part, this._state);
+        const own = normalizeStyle(this._style(groupStyleId(this._group.id, this._part.id, this._state)));
+        return this._chainStyled() || !isEmptyStyle(own)
+            ? _('Inherits from %s').replace('%s', _(stateTitle(this._part, parent)))
+            : _('Uses the theme’s look until you change it');
+    }
+
     // Whether a state the edited one inherits from has a style.
     _chainStyled() {
         const styles = librarySet(readLibrary(this._settings), this._setRef)?.styles ?? {};
@@ -688,13 +699,7 @@ export class GroupPage {
         // inherits from has a style, it draws the theme's look for itself
         // (stylePlaces.js:drawnPlaceStyle).
         const parent = parentState(this._part, this._state);
-        if (parent) {
-            add(new Adw.PreferencesGroup({
-                description: this._chainStyled()
-                    ? _('Inherits from %s').replace('%s', _(stateTitle(this._part, parent)))
-                    : _('Uses the theme’s look until you change it'),
-            }));
-        }
+        this._hint = parent ? add(new Adw.PreferencesGroup({description: this._hintText()})) : null;
         const states = partStates(this._part);
         const optionPages = partOptionPages(this._group.id, this._part.id);
         const leads = optionPages.filter(page => page.lead && page.state === this._state);
@@ -798,6 +803,8 @@ export class GroupPage {
     // Shows the reset while the style of the state has something to put
     // back, and the look of a gated state while its switch is on.
     _onEdit() {
+        if (this._hint)
+            this._hint.description = this._hintText();
         if (!this._reset)
             return;
         const id = groupStyleId(this._group.id, this._part.id, this._state);

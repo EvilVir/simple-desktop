@@ -24,7 +24,7 @@ import {surfaceEffectKeys} from '../shared/surfaceEffectPlaces.js';
 import {
     MENU_BUTTON_ELEMENT_PLACES,
     PLAIN_BUTTON_ELEMENT_PLACES,
-    panelButtonShapeState,
+    pointerOverButton,
 } from './panelButtonStateStyle.js';
 import {PanelIconSizeController} from './panelIconSizeController.js';
 import {
@@ -120,7 +120,11 @@ export class PanelButtonPaddingController {
         this._styledActors = new Map();
         this._hoverInsetClass = null;
         this._hoverInset = MINIMUM_HOVER_INSET;
-        this._highlightLayer = new PanelButtonHighlightLayer(settings, panelBoxes, getPanelHeight, getIconSize);
+        this._highlightLayer = new PanelButtonHighlightLayer(settings, panelBoxes, getPanelHeight, getIconSize, button => {
+            if (this._shapeActors.has(button))
+                this._syncShapeActor(button);
+            this._iconSizes.pressChanged(button);
+        });
         panelActor.insert_child_below(this._highlightLayer, null);
         this._cornerRadiusController = new PanelButtonCornerRadiusController(
             settings, panelBoxes, () => panelButtonHoverInset(this._getPanelHeight()),
@@ -135,15 +139,22 @@ export class PanelButtonPaddingController {
         this._shapeClass = `simple-taskbar-other-button-padding-${++paddingStylesheetId}`;
         this._shapes = new Map();
         this._shapeActors = new Map();
+        // The padding of a hovered or pressed button that its own, smaller
+        // one would take away from the pointer (_keepUnderPointer).
+        this._heldPaddings = new Map();
         // The children of panel buttons that a style padding pads
         // (_syncShapeChild).
         this._shapeChildren = new Set();
-        this._iconSizes = new PanelIconSizeController(settings, panelBoxes);
+        this._iconSizes = new PanelIconSizeController(settings, panelBoxes,
+            button => this._highlightLayer.shapeState(button));
     }
 
     enable() {
         connectChangesOnce(this._settings, paddingKeysOf(BAR_PADDING_KEY), () => this._onBarPaddingChanged(), this);
-        connectChangesOnce(this._settings, paddingKeysOf(OTHER_BUTTON_PADDING_KEY), () => this.sync(), this);
+        connectChangesOnce(this._settings, paddingKeysOf(OTHER_BUTTON_PADDING_KEY), () => {
+            this._heldPaddings.clear();
+            this.sync();
+        }, this);
         this._settings.connectObject(
             'changed::panel-button-padding', () => this.sync(),
             'changed::taskbar-dynamic-panel-button-padding', () => this.sync(),
@@ -346,7 +357,10 @@ export class PanelButtonPaddingController {
             this._shapeActors.set(actor, null);
             actor.connectObject(
                 'notify::pseudo-class', () => this._syncShapeActor(actor),
-                'destroy', () => this._shapeActors.delete(actor), this);
+                'destroy', () => {
+                    this._shapeActors.delete(actor);
+                    this._heldPaddings.delete(actor);
+                }, this);
             if (actor instanceof St.Button)
                 actor.connectObject('notify::pressed', () => this._syncShapeActor(actor), this);
         }
@@ -354,23 +368,31 @@ export class PanelButtonPaddingController {
     }
 
     _syncShapeActor(actor) {
-        const styleClass = this._shapes.get(panelButtonShapeState(actor)) ?? null;
+        const state = this._highlightLayer.shapeState(actor);
+        const styleClass = this._shapes.get(state) ?? null;
         const previous = this._shapeActors.get(actor);
         if (styleClass === previous)
             return;
 
+        const drawn = state !== 'normal' && pointerOverButton(actor)
+            ? this._currentShapePaddingOf(actor) ?? this._fallbackPadding() : null;
+        this._heldPaddings.delete(actor);
         if (previous)
             actor.remove_style_class_name(previous);
         if (styleClass)
             actor.add_style_class_name(styleClass);
         this._shapeActors.set(actor, styleClass);
-        // Re-apply inline padding to include the new state's shape padding. The
-        // CSS class change alone doesn't trigger notify::style, so we drive it here.
+        this._reapplyShape(actor);
+        if (drawn)
+            this._keepUnderPointer(actor, drawn);
+    }
+
+    // Re-apply inline padding to include the new state's shape padding. The
+    // CSS class change alone doesn't trigger notify::style, so we drive it here.
+    _reapplyShape(actor) {
         const padding = this.effectivePadding();
-        if (padding !== null || this._shapes.size) {
-            const vertical = panelIsVertical(this._settings);
-            this._applyToSubtree(actor, padding, vertical);
-        }
+        if (padding !== null || this._shapes.size)
+            this._applyToSubtree(actor, padding, panelIsVertical(this._settings));
     }
 
     _forgetShapeActor(actor) {
@@ -382,6 +404,31 @@ export class PanelButtonPaddingController {
         if (styleClass)
             actor.remove_style_class_name(styleClass);
         this._shapeActors.delete(actor);
+        this._heldPaddings.delete(actor);
+    }
+
+    _fallbackPadding() {
+        const padding = this.effectivePadding() ?? 0;
+        return {top: padding, right: padding, bottom: padding, left: padding};
+    }
+
+    // A hovered or pressed button (Menu open on a press too) whose new
+    // padding is so much smaller that the pointer ends up beside it keeps the
+    // padding it had along the bar, drawn, until its state changes: the press
+    // or the hover would be lost there and the button would grow back under
+    // the pointer, over and over (N36).
+    _keepUnderPointer(button, drawn) {
+        const padding = this._currentShapePaddingOf(button) ?? this._fallbackPadding();
+        const sides = panelIsVertical(this._settings) ? ['top', 'bottom'] : ['left', 'right'];
+        if (sides.every(side => padding[side] >= drawn[side]))
+            return;
+
+        // Checked before anything is painted.
+        if (pointerOverButton(button))
+            return;
+        this._heldPaddings.set(button, {...padding,
+            ...Object.fromEntries(sides.map(side => [side, Math.max(padding[side], drawn[side])]))});
+        this._reapplyShape(button);
     }
 
     _paddingTarget(actor, vertical) {
@@ -413,6 +460,9 @@ export class PanelButtonPaddingController {
         // (_paddingTarget), so it takes the padding of the button's state.
         if (this._isShapeChild(actor) || (panelIsVertical(this._settings) && this._isPaddingTarget(actor, true)))
             return this._currentShapePaddingOf(actor.get_parent());
+        const held = this._heldPaddings.get(actor);
+        if (held)
+            return held;
         const shapeClass = this._shapeActors.get(actor);
         if (!shapeClass) return null;
         for (const [state, cls] of this._shapes) {
@@ -433,7 +483,8 @@ export class PanelButtonPaddingController {
         const parent = actor?.get_parent();
         return !panelIsVertical(this._settings) && parent instanceof St.Widget &&
             !(parent instanceof St.Button) && parent.has_style_class_name('panel-button') &&
-            parent.get_first_child() === actor && Boolean(this._shapeActors.get(parent));
+            parent.get_first_child() === actor &&
+            Boolean(this._shapeActors.get(parent) ?? this._heldPaddings.get(parent));
     }
 
     _syncShapeChild(button, vertical) {

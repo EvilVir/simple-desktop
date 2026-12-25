@@ -12,6 +12,7 @@ import {OPTION_KEYS, OPTION_PLACE_IDS, THEME_LOCKED_KEYS, placeOptionKeys} from 
 import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
+    SET_THEME_KEY_NAMES,
     parseAssignments,
     parseLibrary,
 } from './styles.js';
@@ -22,12 +23,16 @@ import {
     STYLE_PLACES,
     accentColor,
     drawnPlaceStyle,
+    isOptionsOnlyStyle,
     panelTransparencyValues,
     placeHasDirection,
     styleFieldValue,
 } from './stylePlaces.js';
 
 const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
+
+// The theme keys of the bar and the Dock.
+const BAR_THEME_KEYS = new Set(SET_THEME_KEY_NAMES);
 
 // A stored setting a style overrides, for the panel and the GNOME top panel.
 // Settings the default GNOME panel keeps a twin of under a name of its own
@@ -243,7 +248,20 @@ export class StyleKeyBackend {
             const place = STYLE_PLACES.find(entry => entry.id === placeId);
             const style = styleOf(placeId) ?? (place?.fallback ? styleOf(place.fallback) : null);
             const options = style?.options ?? {};
+            // A bar a style draws takes the text colour of the theme of that
+            // style, also under the macOS Dock theme, whose stored light
+            // theme suits only its own bar look (N34). The theme a style
+            // leaves out is the default, as applySetTheme stores for a set
+            // that names none. Windows XP draws its own bar under any style.
+            const drawsBar = locked && !this._settings.get_boolean('windows-xp-theme-enabled') &&
+                style && !isOptionsOnlyStyle(style);
             for (const key of placeOptionKeys(placeId)) {
+                if (drawsBar && BAR_THEME_KEYS.has(key)) {
+                    const value = key in options ? options[key] : this._settings.get_default_value(key).deepUnpack();
+                    for (const target of overriddenKeys(key))
+                        overrides.set(target, value);
+                    continue;
+                }
                 if (!(key in options) || (locked && THEME_LOCKED_KEYS.has(key)))
                     continue;
                 for (const target of overriddenKeys(key))

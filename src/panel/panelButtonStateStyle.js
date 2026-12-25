@@ -4,11 +4,14 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
 import {paintSurfaceCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {cssRgba} from '../shared/surfaceStyle.js';
 import {setHighlightLayerStyle} from '../shared/highlightSettings.js';
 import {setHighlightLayerOpacity} from './highlightLayerFade.js';
 import {highlightFadeCss} from '../shared/highlightFadeDuration.js';
+import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 
 export const PANEL_BUTTON_FOLLOW_KEYS = [
     'default-gnome-panel',
@@ -30,16 +33,73 @@ export function panelButtonsFollowAppHighlight(settings) {
         !settings.get_boolean('windows-xp-theme-enabled');
 }
 
-// The style state a panel button is in for its shape (padding, icon size):
-// held down, with its menu open, under the pointer or focused, or at rest.
-export function panelButtonShapeState(actor) {
-    if (actor instanceof St.Button && actor.pressed)
-        return 'pressed';
-    if (actor.has_style_pseudo_class('checked') || actor.has_style_pseudo_class('active'))
+// The scope whose highlight override a panel button uses, or null for the
+// application icon highlight.
+export function buttonHighlightScope(button) {
+    const actors = [button, ...button.get_children()];
+    const hasClass = styleClass => actors.some(actor => actor.has_style_class_name?.(styleClass));
+    const quickSettings = Main.panel.statusArea.quickSettings;
+    if (hasClass('clock-display'))
+        return HIGHLIGHT_STYLE_SCOPES.clock;
+    if (quickSettings && actors.some(actor => actor === quickSettings || actor === quickSettings.container))
+        return HIGHLIGHT_STYLE_SCOPES.system;
+    if (hasClass('simple-taskbar-tray-overflow'))
+        return HIGHLIGHT_STYLE_SCOPES.tray;
+    if (hasClass('simple-taskbar-folder-menu-button'))
+        return HIGHLIGHT_STYLE_SCOPES.folderMenu;
+    return null;
+}
+
+function buttonHasMenu(button, scope) {
+    // The Activities and focused-app buttons use the same three pointer
+    // states even though the focused-app button also has a context menu.
+    return Boolean(scope || (button !== Main.panel.statusArea.activities &&
+        !button.has_style_class_name('simple-taskbar-focused-app-button') && button.menu?.actor));
+}
+
+// What a panel button is doing: held down (its own press, or the one tracked
+// by PanelButtonPointerTracker, which buttons with a menu need), under the
+// pointer or focused, open or checked, and whether it is a menu button.
+export function panelButtonPointerState(button, tracked, scope = buttonHighlightScope(button)) {
+    const has = pseudoClass => button.has_style_pseudo_class(pseudoClass);
+    const ownPress = button instanceof St.Button && button.pressed;
+    return {
+        ownPress,
+        pressed: ownPress || tracked,
+        hovered: has('hover') || has('focus'),
+        open: has('active') || has('checked'),
+        menu: buttonHasMenu(button, scope),
+    };
+}
+
+// Whether the pointer is on a button, also while a grab hides its hover.
+// A size that is still to be laid out counts: reading the box lays it out.
+export function pointerOverButton(button) {
+    if (!button.mapped)
+        return false;
+
+    button.get_allocation_box();
+    const [x, y] = global.get_pointer();
+    const [left, top] = button.get_transformed_position();
+    const [width, height] = button.get_transformed_size();
+    return x >= left && x < left + width && y >= top && y < top + height;
+}
+
+// The page of the other buttons a panel button takes its shape (padding,
+// icon size) from, the one of the place that draws its look
+// (panelButtonElementPlace, styleGroupData.js): Menu open while its menu is
+// open, whatever the pointer does. A button without a menu that is checked
+// (Activities in the Overview) stays on its pointer states.
+export function panelButtonShapeState(button, tracked) {
+    const {pressed, hovered, open, menu} = panelButtonPointerState(button, tracked);
+    if (menu && open)
         return 'active';
-    if (actor.has_style_pseudo_class('hover') || actor.has_style_pseudo_class('focus'))
-        return 'hover';
-    return 'normal';
+    return pressed ? 'pressed' : hovered ? 'hover' : 'normal';
+}
+
+// The element place that draws the look of a panel button.
+export function panelButtonElementPlace({pressed, hovered, open, menu}) {
+    return (menu ? open ? 'menuButtonOpen' : 'menuButton' : 'plainButton') + pointerState(pressed, hovered);
 }
 
 export function pointerState(pressed, hovered) {
@@ -109,7 +169,7 @@ export class PanelButtonPointerTracker {
             return false;
         }
 
-        const hovered = this._pointerOver(button);
+        const hovered = pointerOverButton(button);
         this._openHover.set(button, hovered);
         if (!this._cursorChangedId) {
             this._cursorChangedId = this._cursorTracker.connect('position-invalidated',
@@ -138,19 +198,9 @@ export class PanelButtonPointerTracker {
 
     _syncOpenHover() {
         for (const [button, wasHovered] of this._openHover) {
-            if (wasHovered !== this._pointerOver(button))
+            if (wasHovered !== pointerOverButton(button))
                 this._changed(button);
         }
-    }
-
-    _pointerOver(button) {
-        if (!button.mapped)
-            return false;
-
-        const [x, y] = global.get_pointer();
-        const [left, top] = button.get_transformed_position();
-        const [width, height] = button.get_transformed_size();
-        return x >= left && x < left + width && y >= top && y < top + height;
     }
 
     _watchRelease() {

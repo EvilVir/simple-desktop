@@ -9,7 +9,6 @@ import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {HIGHLIGHT_FADE_DURATION} from '../shared/highlightFadeDuration.js';
 import {DEFAULT_ICON_SIZE, OTHER_BUTTON_ICON_SIZE_KEY, iconSizeKeys} from '../shared/styleIconSize.js';
 import {TrayIconSizer, iconsOf, isAppIndicatorIcon, isLegacyTrayIcon} from '../overflow/trayIconSizer.js';
-import {panelButtonShapeState} from './panelButtonStateStyle.js';
 
 const STATUS_ICON_CLASS = 'system-status-icon';
 const SHOW_DESKTOP_CLASS = 'simple-taskbar-show-desktop';
@@ -48,8 +47,11 @@ function sizesItself(button) {
 // its button as Magnify grows an application icon. While every state has
 // the default size nothing is touched.
 export class PanelIconSizeController {
-    constructor(settings, boxes) {
+    // shapeState gives the state a button takes its size from
+    // (panelButtonStateStyle.js:panelButtonShapeState).
+    constructor(settings, boxes, shapeState) {
         this._settings = settings;
+        this._shapeState = shapeState;
         this._boxes = boxes;
         this._stylesheet = new GeneratedStylesheet('panel-button-icon-size.css');
         // The size of each state while any differs from the default.
@@ -81,6 +83,7 @@ export class PanelIconSizeController {
             box.disconnectObject(this);
         this._releaseAll();
         this._stylesheet.unload();
+        this._shapeState = null;
         this._settings = null;
         this._boxes = null;
     }
@@ -151,8 +154,14 @@ export class PanelIconSizeController {
         }
     }
 
+    // A press of the button started or ended.
+    pressChanged(button) {
+        if (this._buttons.has(button))
+            this._syncButton(button);
+    }
+
     _syncButton(button) {
-        const scale = this._sizes[panelButtonShapeState(button)] / this._sizes.normal;
+        const scale = this._sizes[this._shapeState(button)] / this._sizes.normal;
         for (const icon of scaledIcons(button))
             this._scaleIcon(button, icon, scale);
     }

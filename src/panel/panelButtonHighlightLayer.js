@@ -8,8 +8,6 @@ import Meta from 'gi://Meta';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-
 import {highlightCss} from '../shared/gradientPaint.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {
@@ -28,7 +26,6 @@ import {placeSurfaceEffect, stateSurfaceEffect, surfaceEffectKeys} from '../shar
 import {HighlightBlur} from './highlightBlur.js';
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from './highlightLayerFade.js';
 import {HighlightScopeSettings} from '../shared/highlightScopeSettings.js';
-import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {namedFont} from '../shared/fontStyle.js';
@@ -45,15 +42,16 @@ import {
     MENU_BUTTON_ELEMENT_PLACES,
     PanelButtonPointerTracker,
     PLAIN_BUTTON_ELEMENT_PLACES,
+    buttonHighlightScope,
+    panelButtonElementPlace,
     panelButtonFadeStyle,
+    panelButtonPointerState,
+    panelButtonShapeState,
     panelButtonsFollowAppHighlight,
-    pointerState,
     syncButtonStateLayer,
 } from './panelButtonStateStyle.js';
 
 const STYLED_BUTTON_CLASS = 'simple-taskbar-styled-panel-button';
-const HOVER_PSEUDO_CLASSES = ['hover', 'focus'];
-const OPEN_PSEUDO_CLASSES = ['active', 'checked'];
 const HIDE_LEGACY_BORDER = 'border-color: transparent;';
 
 // Pango reads a foreground alpha of 0 as unset and draws the text opaque, so
@@ -87,30 +85,6 @@ function findStyledDescendant(actor, styleClass) {
     return null;
 }
 
-// The scope whose highlight override a panel button uses, or null for the
-// application icon highlight.
-function buttonHighlightScope(button) {
-    const actors = [button, ...button.get_children()];
-    const hasClass = styleClass => actors.some(actor => actor.has_style_class_name?.(styleClass));
-    const quickSettings = Main.panel.statusArea.quickSettings;
-    if (hasClass('clock-display'))
-        return HIGHLIGHT_STYLE_SCOPES.clock;
-    if (quickSettings && actors.some(actor => actor === quickSettings || actor === quickSettings.container))
-        return HIGHLIGHT_STYLE_SCOPES.system;
-    if (hasClass('simple-taskbar-tray-overflow'))
-        return HIGHLIGHT_STYLE_SCOPES.tray;
-    if (hasClass('simple-taskbar-folder-menu-button'))
-        return HIGHLIGHT_STYLE_SCOPES.folderMenu;
-    return null;
-}
-
-function buttonHasMenu(button, scope) {
-    // The Activities and focused-app buttons use the same three pointer
-    // states even though the focused-app button also has a context menu.
-    return Boolean(scope || (button !== Main.panel.statusArea.activities &&
-        !button.has_style_class_name('simple-taskbar-focused-app-button') && button.menu?.actor));
-}
-
 function* buttonLabels(actor) {
     if (actor instanceof St.Label)
         yield actor;
@@ -128,12 +102,14 @@ export function allocatePanelButtonHighlightLayers(panel, box) {
 
 export const PanelButtonHighlightLayer = GObject.registerClass(
 class PanelButtonHighlightLayer extends St.Widget {
-    constructor(settings, boxes, getPanelHeight, getIconSize) {
+    // onPressChanged is called with a button when its press starts or ends.
+    constructor(settings, boxes, getPanelHeight, getIconSize, onPressChanged = null) {
         super({reactive: false});
         this._settings = settings;
         this._boxes = boxes;
         this._getPanelHeight = getPanelHeight;
         this._getIconSize = getIconSize;
+        this._onPressChanged = onPressChanged;
         this._entries = new Map();
         // Icon Dominant takes the colour of the button's own icon (fix
         // list F11); a button without one draws the neutral colour.
@@ -145,11 +121,17 @@ class PanelButtonHighlightLayer extends St.Widget {
             for (; actor && actor !== this; actor = actor.get_parent()) {
                 if (this._entries.has(actor))
                     return actor;
+                // A style can set the shape of a button that has no
+                // highlight here.
+                if (this._onPressChanged && actor instanceof St.Widget && actor.has_style_class_name('panel-button'))
+                    return this._boxes.some(box => box.contains(actor)) ? actor : null;
             }
             return null;
         }, button => {
-            if (this._hasMenuElementStyles || this._hasPlainElementStyles)
-                this._syncState(this._entries.get(button));
+            const entry = this._entries.get(button);
+            if (entry && (this._hasMenuElementStyles || this._hasPlainElementStyles))
+                this._syncState(entry);
+            this._onPressChanged?.(button);
         });
         connectChangesOnce(this._settings, WATCHED_KEYS, () => {
             this._readElementAssignments();
@@ -184,6 +166,12 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._getPanelHeight = null;
         this._getIconSize = null;
         this._pointerTracker = null;
+        this._onPressChanged = null;
+    }
+
+    // The state a button takes its shape from, the one its look shows.
+    shapeState(button) {
+        return panelButtonShapeState(button, this._pointerTracker?.isPressed(button) ?? false);
     }
 
     track(button) {
@@ -351,14 +339,12 @@ class PanelButtonHighlightLayer extends St.Widget {
     _syncState(entry) {
         const {button, item, highlightLayer, elementLayer, highlightBlur, settings} = entry;
         const keys = APP_HIGHLIGHT_SETTINGS;
-        const hovered = HOVER_PSEUDO_CLASSES.some(pseudoClass => button.has_style_pseudo_class(pseudoClass));
-        const pressed = button instanceof St.Button && button.pressed;
-        const open = OPEN_PSEUDO_CLASSES.some(pseudoClass => button.has_style_pseudo_class(pseudoClass));
+        const state = panelButtonPointerState(button, this._pointerTracker.isPressed(button), entry.scope);
+        const {ownPress: pressed, hovered, open, menu} = state;
         const hoverEnabled = settings.get_boolean(keys.hoverEnabled);
         const hoverShown = hoverEnabled && (hovered || pressed);
         const focusShown = open && settings.get_boolean(keys.focusEnabled);
         const theme = highlightTheme(item);
-        const menu = buttonHasMenu(button, entry.scope);
         // followHighlight: app-icon-style hover highlights on these panel buttons.
         // elementAssigned: a custom element style is set for this button type.
         // elementFade: fade animation between states (requires both).
@@ -367,7 +353,7 @@ class PanelButtonHighlightLayer extends St.Widget {
         setStyleClass(button, STYLED_BUTTON_CLASS, elementAssigned);
         const elementFade = elementAssigned && followHighlight;
         const fade = elementFade || highlightFades(settings, theme);
-        const place = this._elementPlace(button, {pressed, hovered, open, menu, enabled: elementFade});
+        const place = this._elementPlace(button, state, elementFade);
         const radiusStyle = `border-radius: ${placeRadius(settings, place, settings.get_int(keys.borderRadius))}px;`;
         // Compute surface when any element style is assigned; blur requires it.
         const dominant = () => this._iconColors?.getActorIconColor(button) ?? null;
@@ -438,14 +424,12 @@ class PanelButtonHighlightLayer extends St.Widget {
         setHighlightLayerOpacity(highlightLayer, showHighlight ? 255 : 0, fade);
     }
 
-    _elementPlace(button, {pressed, hovered, open, menu, enabled}) {
-        const openHovered = this._pointerTracker.watchOpenHover(button, enabled && menu && open);
-        pressed ||= this._pointerTracker.isPressed(button);
+    _elementPlace(button, state, enabled) {
         // The menu grab can give the source keyboard focus while the pointer
         // is elsewhere. The two open rows distinguish the actual pointer.
-        const state = pointerState(pressed, enabled && menu && open ? openHovered : hovered);
-        const prefix = menu ? open ? 'menuButtonOpen' : 'menuButton' : 'plainButton';
-        return prefix + state;
+        const tracksOpen = enabled && state.menu && state.open;
+        const openHovered = this._pointerTracker.watchOpenHover(button, tracksOpen);
+        return panelButtonElementPlace(tracksOpen ? {...state, hovered: openHovered} : state);
     }
 
     _syncButtonText(entry, text) {

@@ -386,6 +386,39 @@ def painted_fill(name, shot_path, x, y, width, height, color):
         sys.exit(f'The painted fill of the {name} is not {color}: {", ".join(failed)}')
 
 
+def luminance(pixel):
+    """The relative luminance of an sRGB pixel (WCAG 2)."""
+    def linear(value):
+        value /= 255
+        return value / 12.92 if value <= 0.03928 else ((value + 0.055) / 1.055) ** 2.4
+    r, g, b = (linear(v) for v in pixel[:3])
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def text_contrast(name, shot_path, x, y, width, height, least='4.5', theme='any'):
+    """The text inside a box reads on its background: the median pixel of
+    the box is the background, the pixel that stands out most from it is the
+    text, and the two have at least the given contrast ratio."""
+    x, y, width, height = map(int, (x, y, width, height))
+    image = rgb(shot_path).crop((x, y, x + width, y + height))
+    pixels = [image.getpixel((px, py)) for py in range(image.height) for px in range(image.width)]
+    background = tuple(int(statistics.median(p[i] for p in pixels)) for i in range(3))
+    text = max(pixels, key=lambda p: contrast(p, background))
+    ratio = contrast(text, background)
+    print(f'{name}: text {text} on {background}, contrast {ratio:.2f}')
+    if ratio < float(least):
+        sys.exit(f'{name}: the text does not read on its bar (contrast {ratio:.2f} < {least}, text {text} on {background})')
+    # A dark set draws a dark bar and a light set a light one (N37).
+    shade = luminance(background)
+    if theme == 'dark' and shade > 0.1 or theme == 'light' and shade < 0.3:
+        sys.exit(f'{name}: the bar is not {theme} (background {background}, luminance {shade:.2f})')
+
+
 def text_align(align, shot_path, x, y, width, height, text_width):
     """Where a light label text is drawn in its box of x, y, width, height:
     the columns with a pixel brighter than 150, against the room the box
@@ -720,6 +753,7 @@ CASES = {
     'acrylic-smooth': acrylic_smooth,
     'painted-fill': painted_fill,
     'text-align': text_align,
+    'text-contrast': text_contrast,
     'edge-colors': edge_colors,
 }
 
