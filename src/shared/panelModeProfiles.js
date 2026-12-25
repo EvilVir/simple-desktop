@@ -7,7 +7,14 @@ import {DOCK_AUTO_HIDE_SETTINGS, disablePressureRevealForHotEdge} from './autoHi
 import {DEFAULT_PANEL_WINDOW_SETTING_KEYS, defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {normalizePanelItemOrder} from './panelItemOrder.js';
 import {positionIsVertical} from './panelPositionUtils.js';
-import {STYLE_APP_BUTTON_SAMPLE_KEY, STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY, applySetTheme, parseLibrary} from './styles.js';
+import {
+    STYLE_APP_BUTTON_SAMPLE_KEY,
+    STYLE_ASSIGNMENTS_KEY,
+    STYLE_LIBRARY_KEY,
+    STYLE_PREVIEW_KEY,
+    applySetTheme,
+    parseLibrary,
+} from './styles.js';
 import {readPreview, setInUse} from './styleSetState.js';
 import {
     setBoolean,
@@ -248,10 +255,15 @@ const MODE_SETTING_KEYS = new Set([
     'default-panel-buttons-follow-app-highlight',
     THEMED_VALUES_MIGRATED_KEY,
     STYLE_OPTIONS_MIGRATED_KEY,
-    // Named styles and the style of each place are shared by every mode.
+    // Named styles and the style of each place are shared by every mode, and
+    // so is the preview of the preferences: a profile that brought back a
+    // marker made the next end of the preview put an older set back (N44).
     STYLE_LIBRARY_KEY,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_APP_BUTTON_SAMPLE_KEY,
+    STYLE_PREVIEW_KEY,
+    // A page the Shell asks the preferences to open, cleared once shown.
+    'target-prefs-page',
 ]);
 for (const key of DEFAULT_PANEL_WINDOW_SETTING_KEYS)
     MODE_SETTING_KEYS.add(defaultPanelWindowSettingKey(key));

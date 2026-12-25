@@ -38,6 +38,8 @@ import {
 // theme alone.
 export {STYLE_PREVIEW_KEY};
 
+const TRANSITION_KEY = 'panel-profile-transition';
+
 const CAPTURE_DELAY = 500;
 
 export function readPreview(settings) {
@@ -133,6 +135,39 @@ function isThemeRecord(theme) {
         Object.values(theme).every(value => value === null || typeof value === 'string');
 }
 
+// The preview follows the set page the preferences show
+// (stylesPage.js:syncPreview): a set not in use is previewed, and the
+// preview ends on any other page or once the set is in use.
+export function showSetPreview(settings, ref) {
+    const library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
+    const set = ref ? librarySet(library, ref) : null;
+    if (!set || isSetInUse(ref, set, inUseAssignments(settings, library))) {
+        endPreview(settings);
+        return;
+    }
+    if (readPreview(settings)?.ref !== ref)
+        startPreview(settings, ref, set);
+}
+
+// The Apply button of a previewed set: a built-in set without the user's
+// changes. A change made just before goes into the set in use first, while
+// the preview still names it (the Shell stores one only a moment after the
+// last, StyleSetCapture). The marker goes last, once the whole set is
+// written: dropped first, the previewed set, whose styles the preview had
+// already written, counted as the set in use while its settings were still
+// arriving, and the Shell stored half of them into it (N44, see
+// StyleSetCapture.capture).
+export function applyPreviewedSet(settings, ref, builtin) {
+    captureSetInUse(settings);
+    let library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
+    if (builtin) {
+        library = restoreSet(library, ref);
+        settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
+    }
+    applySet(settings, ref, librarySet(library, ref));
+    dropPreview(settings);
+}
+
 // Ends the preview without putting anything back: the previewed set is
 // about to be the one in use.
 export function dropPreview(settings) {
@@ -185,7 +220,7 @@ export class StyleSetCapture {
         this._settings = settings;
         this._timeoutId = 0;
         this._changedId = settings.connect('changed', (_settings, key) => {
-            if (isCarriedKey(key))
+            if (isCarriedKey(key) || key === TRANSITION_KEY)
                 this._queue();
         });
         // Changes made while it was off are caught up once.
@@ -205,7 +240,15 @@ export class StyleSetCapture {
         });
     }
 
+    // A change written in parts (settingsUtils.js:writeChanges, an Apply or
+    // a mode card) keeps the profile transition on from its first part to
+    // its last. The Shell can be busy for longer than the delay between two
+    // parts (a rebuild of the bar), and a store then put half of the new
+    // settings into the set in use (N44); it waits for the end of the
+    // transition, whose change queues it again.
     capture() {
+        if (this._settings.get_boolean(TRANSITION_KEY))
+            return;
         captureSetInUse(this._settings);
     }
 

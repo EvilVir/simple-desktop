@@ -62,6 +62,14 @@ normalize_icons() {
     check 'ext._settings.set_boolean("normalize-icon-sizes", true); return true;'
     # The full icon is left as it is.
     wait_until "return global.normalizeIcons.transformed($taskbar_icons) === '1011';"
+    # The same when the size becomes known while a layout is queued that
+    # leaves the icons in their boxes: the icons stayed small then.
+    check 'ext._settings.set_boolean("normalize-icon-sizes", false); return true;'
+    wait_until "return $taskbar_icons.every(icon => !icon.child_transform_set && icon.has_allocation());"
+    check "$taskbar_icons.forEach(icon => icon.queue_relayout());
+        ext._settings.set_boolean('normalize-icon-sizes', true);
+        return true;"
+    wait_until "return global.normalizeIcons.transformed($taskbar_icons) === '1011';"
     normalize_shot normalize-on "$taskbar_icons"
     icon_content normalize-on on pfwo "${boxes[@]}"
     [[ $(shell_value 'global.normalizeIcons.layout()') == "$layout" ]] || { echo "The items moved: $layout" >&2; exit 1; }

@@ -26,6 +26,8 @@ GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/folder
 gjs -m tests/iconContentBounds.js
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 GI_TYPELIB_PATH="$shell_lib/girepository-1.0" LD_LIBRARY_PATH="$shell_lib" gjs -m tests/preview.js
+GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+    LD_LIBRARY_PATH="$shell_lib" gjs -m tests/captureWaitsForChange.js
 for catalog in po/*.po; do
     msgfmt --check -o /dev/null "$catalog"
 done

@@ -119,7 +119,7 @@ UNITS=(
     "5 undrawn_windows"
     "13 style_set_sizes"
     "30 style_set_round_trip"
-    "389 preferences"
+    "480 preferences"
     "114 text_crop"
     "2 shutdown_enabled"
 )

@@ -4,17 +4,12 @@
 import {
     STYLE_APP_BUTTON_SAMPLE_KEY,
     STYLE_ASSIGNMENTS_KEY,
-    isSetInUse,
-    librarySet,
 } from '../shared/styles.js';
 import {
     STYLE_PREVIEW_KEY,
     endPreview,
-    inUseAssignments,
-    readPreview,
-    startPreview,
+    showSetPreview,
 } from '../shared/styleSetState.js';
-import {readLibrary} from './styleNames.js';
 import {syncAppButtonSample} from './styleGroupPage.js';
 import {createSetsGroup} from './stylesSetList.js';
 
@@ -23,15 +18,7 @@ import {createSetsGroup} from './stylesSetList.js';
 function syncPreview(navigation, settings) {
     if (navigation._styleClosing)
         return;
-    const ref = navigation.visible_page?._styleSetRef ?? null;
-    const library = readLibrary(settings);
-    const set = ref ? librarySet(library, ref) : null;
-    if (!set || isSetInUse(ref, set, inUseAssignments(settings, library))) {
-        endPreview(settings);
-        return;
-    }
-    if (readPreview(settings)?.ref !== ref)
-        startPreview(settings, ref, set);
+    showSetPreview(settings, navigation.visible_page?._styleSetRef ?? null);
 }
 
 // The style sets, at the end of the Appearance page. Set pages open inside
