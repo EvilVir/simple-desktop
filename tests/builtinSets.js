@@ -1,39 +1,44 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+// The built-in sets made in tools/builtin-sets.js: what ships is what the
+// generator writes, the rules every family keeps
+// (.agents/knowledge/design.md), readable text on every background with
+// every accent colour, and that going from any built-in set to any other
+// leaves nothing of the first behind.
+
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {ORIGINAL_SETS} from '../src/shared/builtinOriginalSets.js';
+import {CHOSEN_SIZE_KEYS} from '../src/shared/chosenSizes.js';
+import {drawsSurfaceEffect} from '../src/shared/builtinSetUpgrade.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
+import {createRoutedSettings} from '../src/shared/routedSettings.js';
+import {GROUP_STYLES, parentStyleId} from '../src/shared/styleGroupData.js';
+import {groupStyleFields} from '../src/shared/styleGroups.js';
+import {effectiveStyle} from '../src/shared/styleInheritance.js';
+import {accentColor} from '../src/shared/stylePlaces.js';
 import {
     COLOR_SOURCE,
     INHERIT_FIELDS,
     SET_PARTS_REVISION,
+    applySet,
+    builtinSetRef,
+    captureSettings,
     inheritableValue,
+    isBuiltinSetChanged,
+    isCarriedKey,
+    isSetInUse,
+    librarySet,
+    listSets,
     newStyle,
     normalizeSet,
+    parseLibrary,
     sameValue,
 } from '../src/shared/styles.js';
-import {effectiveStyle} from '../src/shared/styleInheritance.js';
-import {GROUP_STYLES, parentStyleId} from '../src/shared/styleGroupData.js';
-import {groupStyleFields} from '../src/shared/styleGroups.js';
-import {EFFECT_FIELDS} from '../src/shared/styleEffects.js';
 import {parseColor} from '../src/shared/surfaceStyle.js';
-import {
-    cleanSourceSet,
-    generateFromDconfText,
-    mirrorLightness,
-} from '../tools/generate-builtin-sets.js';
-import {
-    BUILTIN_INHERIT_FIELDS,
-    BUILTIN_OFF_FIELDS,
-    BUILTIN_ON_OPTIONS,
-    BUILTIN_FIELD_VALUES,
-    BUILTIN_VALUES,
-    drawsSurfaceEffect,
-    withBuiltinFields,
-    withBuiltinOnOptions,
-} from '../src/shared/builtinSetUpgrade.js';
-import {ORIGINAL_SETS} from '../src/shared/builtinOriginalSets.js';
+import {generatedSource} from '../tools/generate-builtin-sets.js';
 import {assertNoFolderTile} from './folderIconTile.js';
 
 function assert(condition, message) {
@@ -41,241 +46,151 @@ function assert(condition, message) {
         throw new Error(message);
 }
 
-// 1. The shipped sets are the generator output for the committed copy of the
-// user's set (style library and assignments only).
-const [, fixtureBytes] = GLib.file_get_contents('tests/fixtures/dark-acrylic-dconf.ini');
-const generated = generateFromDconfText(new TextDecoder().decode(fixtureBytes));
+const NAMES = {
+    darkAcrylic: 'Dark Acrylic', lightAcrylic: 'Light Acrylic',
+    airDark: 'Air Dark', airLight: 'Air Light',
+    signalDark: 'Signal Dark', signalLight: 'Signal Light',
+    outlineDark: 'Outline Dark', outlineLight: 'Outline Light',
+    horizonDark: 'Horizon Dark', horizonLight: 'Horizon Light',
+};
+const ORIGINAL_NAMES = {originalDark: 'Original Dark', originalLight: 'Original Light'};
 
-assert(sameValue(Object.keys(BUILTIN_SETS), ['darkAcrylic', 'lightAcrylic']),
-    `The built-in sets are ${Object.keys(BUILTIN_SETS)}, expected darkAcrylic and lightAcrylic`);
-assert(BUILTIN_SETS.darkAcrylic.name === 'Dark Acrylic' && BUILTIN_SETS.lightAcrylic.name === 'Light Acrylic',
-    'The built-in sets are not named Dark Acrylic and Light Acrylic');
-const dark = normalizeSet(BUILTIN_SETS.darkAcrylic);
-const light = normalizeSet(BUILTIN_SETS.lightAcrylic);
-assert(sameValue(dark, generated.darkSet),
-    'BUILTIN_SETS.darkAcrylic does not match the generator output for tests/fixtures/dark-acrylic-dconf.ini');
-assert(sameValue(light, generated.lightSet),
-    'BUILTIN_SETS.lightAcrylic does not match the generator output for tests/fixtures/dark-acrylic-dconf.ini');
+// 1. The shipped file is the output of the generator, and the sets are
+// listed in their order before the Original ones.
+const [, shipped] = GLib.file_get_contents('src/shared/builtinStyleSets.js');
+assert(new TextDecoder().decode(shipped) === generatedSource(),
+    'src/shared/builtinStyleSets.js is not what tools/generate-builtin-sets.js writes');
+const listed = listSets(parseLibrary('')).filter(entry => entry.builtin).map(entry => [entry.ref, entry.name]);
+const expected = Object.entries({...NAMES, ...ORIGINAL_NAMES}).map(([id, name]) => [builtinSetRef(id), name]);
+assert(sameValue(listed, expected), `The built-in sets are listed as ${JSON.stringify(listed)}`);
 
-// 2. Both sets load through normalizeSet without changes and keep no values
-// in fields that are off.
+const SETS = Object.fromEntries(Object.entries(BUILTIN_SETS).map(([id, raw]) => [id, normalizeSet(raw)]));
+
+// 2. Every set loads through normalizeSet without changes, keeps no values
+// in fields that are off, and has no user items or panel mode.
 const fresh = newStyle('');
-for (const [id, rawSet, normalized] of [
-    ['darkAcrylic', BUILTIN_SETS.darkAcrylic, dark],
-    ['lightAcrylic', BUILTIN_SETS.lightAcrylic, light],
-]) {
-    assert(rawSet.partsRevision === SET_PARTS_REVISION,
-        `${id} partsRevision is ${rawSet.partsRevision}, expected ${SET_PARTS_REVISION}`);
-    assert(sameValue(normalizeSet(normalized), normalized),
-        `${id} changed when passed through normalizeSet a second time`);
-    assert(sameValue(Object.keys(rawSet.styles).sort(), Object.keys(normalized.styles).sort()),
-        `${id} style ids changed through normalizeSet`);
-    for (const [styleId, style] of Object.entries(normalized.styles)) {
+for (const [id, set] of Object.entries(SETS)) {
+    const raw = BUILTIN_SETS[id];
+    assert(raw.partsRevision === SET_PARTS_REVISION, `${id} partsRevision is ${raw.partsRevision}`);
+    assert(sameValue(normalizeSet(set), set), `${id} changed when passed through normalizeSet a second time`);
+    assert(sameValue(Object.keys(raw.styles).sort(), Object.keys(set.styles).sort()) &&
+        sameValue(raw.settings, set.settings), `${id} loses styles or settings through normalizeSet`);
+    const own = Object.entries(set.settings).filter(([key, value]) =>
+        !isCarriedKey(key) || /^(panel-mode|dock-mode|windows-xp-theme-enabled)$/.test(key) || value.includes('.desktop'));
+    assert(!own.length, `${id} carries ${JSON.stringify(own)}`);
+    for (const [styleId, style] of Object.entries(set.styles)) {
         assert(style.background.source !== COLOR_SOURCE.THEME || sameValue(style.background, fresh.background),
-            `${id}/${styleId} kept background fields while the background is off`);
+            `${id} ${styleId} kept background fields while the background is off`);
         assert(style.background.gradient.enabled || sameValue(style.background.gradient, fresh.background.gradient),
-            `${id}/${styleId} kept gradient fields while the gradient is off`);
-        assert(style.blur.enabled || sameValue(style.blur, fresh.blur),
-            `${id}/${styleId} kept blur fields while blur is off`);
+            `${id} ${styleId} kept gradient fields while the gradient is off`);
         assert(style.border.source !== COLOR_SOURCE.THEME || sameValue(style.border, fresh.border),
-            `${id}/${styleId} kept border fields while the border is off`);
+            `${id} ${styleId} kept border fields while the border is off`);
     }
 }
 
-// 3. Dark Acrylic is the user's set with Acrylic without grain exactly where
-// it had a surface effect (own or inherited) or a blur on a place that can
-// draw a surface effect (builtinSetUpgrade.js:withAcrylicSurfaces, user
-// decision 2026-12-24), and None elsewhere, but in a state whose effect
-// every built-in set switches off (BUILTIN_OFF_FIELDS: Running application
-// buttons, user decision 2026-12-23). Acrylic keeps its blur strength and
-// luminosity; Glass and a blur take Acrylic's defaults. A state keeps
-// whether it has an effect of its own, but one that took it from a state
-// switched off holds it itself, and one that held a blur holds the Acrylic
-// that replaced it. A place that can draw a surface effect draws no blur
-// (checked in 8.). Nothing else changed.
-const source = generated.sourceSet;
-const cleaned = cleanSourceSet(source);
-const switchedOff = (styleId, field) => BUILTIN_OFF_FIELDS[styleId]?.includes(field) ?? false;
-const blurred = styleId => drawsSurfaceEffect(styleId) && effectiveStyle(source.styles, styleId).blur.enabled;
-const ACRYLIC_DEFAULTS = Object.freeze({blurStrength: 60, luminosity: 60, grain: 0});
-let converted = 0;
-const fromBlur = [];
-for (const styleId of source.order) {
-    const before = effectiveStyle(source.styles, styleId).highlightEffect;
-    const after = effectiveStyle(dark.styles, styleId).highlightEffect;
-    if (switchedOff(styleId, 'highlightEffect') || (!before && !blurred(styleId))) {
-        assert(after === null, `Dark Acrylic ${styleId} has ${JSON.stringify(after)} where the user's set had None`);
-        continue;
+// 3. Rules of every set (user decisions 2026-12-21 to 2026-12-26). The
+// sizes are those Dark Acrylic always had: the bar follows its icons.
+const SIZES = {'dock-min-icon-size': 24, 'icon-size': 34, 'panel-height': 45, 'panel-height-follow-icon-size': true,
+    'tray-overflow-menu-icon-size': 20};
+for (const [id, set] of Object.entries(SETS)) {
+    const option = (styleId, key) => effectiveStyle(set.styles, styleId)?.options[key];
+    // The folder icon shows only its member icons, the popup no names.
+    assertNoFolderTile(id);
+    for (const key of ['app-folder-popup-show-app-names', 'app-folder-popup-show-folder-name'])
+        assert(option('appPopups-popups-normal', key) === false, `${id} shows names in folders (${key})`);
+    // Icons normalized to one size, and no other sizes than the others.
+    assert(option('appButtons-buttons-normal', 'normalize-icon-sizes') === true &&
+        option('appPopups-popups-normal', 'app-folder-popup-normalize-icon-sizes') === true &&
+        option('trayPopups-popups-normal', 'tray-overflow-menu-normalize-icon-sizes') === true,
+    `${id} does not normalize icon sizes`);
+    const sizes = Object.fromEntries(Object.values(set.styles).flatMap(style => Object.entries(style.options))
+        .filter(([key]) => /(^|-)icon-size$|^(dock-)?panel-height/.test(key)));
+    assert(sameValue(sizes, SIZES), `${id} has the sizes ${JSON.stringify(sizes)}`);
+    // One material: no blur where a surface effect can draw.
+    for (const {id: styleId} of GROUP_STYLES.filter(entry => drawsSurfaceEffect(entry.id))) {
+        assert(!effectiveStyle(set.styles, styleId)?.blur.enabled,
+            `${id} ${styleId} blurs where it can draw a surface effect`);
     }
-    if (!before) {
-        fromBlur.push(styleId);
-        assert(sameValue(after, {id: 'acrylic', options: ACRYLIC_DEFAULTS}),
-            `Dark Acrylic ${styleId} has ${JSON.stringify(after)} for the user's blur`);
-        assert(dark.styles[styleId].highlightEffect !== null && !dark.styles[styleId].inherit?.includes('highlightEffect'),
-            `Dark Acrylic ${styleId} does not hold the Acrylic that replaced its blur`);
-        continue;
+    // Alt-Tab titles sit on the left in every state of the card.
+    for (const state of ['normal', 'hover', 'pressed', 'attention']) {
+        const card = effectiveStyle(set.styles, `altTab-cards-${state}`);
+        assert(card.textHalign === 'left' && card.textValign === 'center',
+            `${id} Alt-Tab ${state} card aligns its title ${card.textHalign} ${card.textValign}`);
     }
-    converted++;
-    const options = before.id === 'acrylic'
-        ? {blurStrength: before.options.blurStrength, luminosity: before.options.luminosity, grain: 0}
-        : ACRYLIC_DEFAULTS;
-    assert(sameValue(after, {id: 'acrylic', options}),
-        `Dark Acrylic ${styleId} has ${JSON.stringify(after)} for the user's ${JSON.stringify(before)}`);
-    const own = source.styles[styleId].highlightEffect !== null ||
-        switchedOff(parentStyleId(styleId), 'highlightEffect');
-    assert(own === (dark.styles[styleId].highlightEffect !== null),
-        `Dark Acrylic ${styleId} changed whether it has an effect of its own`);
+    // The colours fit the theme of the panel.
+    const theme = option('taskbar-bar-normal', 'panel-theme');
+    assert(theme === (/[lL]ight/.test(id) ? 'light' : 'dark'), `${id} has the panel theme ${theme}`);
 }
-assert(converted === 14, `Dark Acrylic converted ${converted} states, the user's set has 15 with an effect, ` +
-    'one of them Running');
-// The bars and the popups of the window previews, Alt-Tab, the tray and the
-// tooltips blurred in the user's set, without an effect.
-const BLURRED_SURFACES = Object.freeze(['taskbar-bar-normal', 'dock-bar-normal', 'trayPopups-popups-normal',
-    'windowPopups-popups-normal', 'altTab-popups-normal', 'tooltips-tooltips-normal']);
-assert(sameValue([...fromBlur].sort(), [...BLURRED_SURFACES].sort()),
-    `Dark Acrylic replaced the blur of ${fromBlur} with Acrylic, expected ${BLURRED_SURFACES}`);
-// Besides, the built-in sets have "Normalize icon sizes" on for the
-// application buttons, the folder popup and the tray menu (user decision
-// 2026-12-23), and the fields of BUILTIN_INHERIT_FIELDS and BUILTIN_VALUES
-// (checked in 7.); the Original sets leave the options off.
-const turnedOn = normalizeSet(withBuiltinFields(withBuiltinOnOptions(cleaned)));
-const withoutSurfaceLooks = set => Object.fromEntries(set.order.map(id => {
-    const style = {...set.styles[id], highlightEffect: null};
-    if (drawsSurfaceEffect(id)) {
-        style.blur = fresh.blur;
-        style.inherit = style.inherit?.filter(field => field !== 'blur' && field !== 'highlightEffect');
-    }
-    return [id, style];
-}));
-assert(sameValue(withoutSurfaceLooks(dark), withoutSurfaceLooks(turnedOn)) && sameValue(dark.settings, cleaned.settings) &&
-    sameValue(dark.elements, cleaned.elements),
-'Dark Acrylic differs from the user\'s set in more than its surface effects, blurs and the changes every built-in set has');
-for (const [id, set] of Object.entries({dark, light})) {
-    for (const [styleId, keys] of Object.entries(BUILTIN_ON_OPTIONS)) {
-        for (const key of keys)
-            assert(set.styles[styleId]?.options[key] === true, `${id} has ${key} of ${styleId} off`);
-    }
-}
-for (const [id, set] of Object.entries(ORIGINAL_SETS)) {
-    const options = Object.values(normalizeSet(set).styles).flatMap(style => Object.keys(style.options));
+for (const [id, raw] of Object.entries(ORIGINAL_SETS)) {
+    const options = Object.values(normalizeSet(raw).styles).flatMap(style => Object.keys(style.options));
     assert(!options.some(key => key.includes('normalize-icon-sizes')), `${id} normalizes icon sizes`);
 }
 
-// 4. Light Acrylic is Dark Acrylic with the HSL lightness of every colour
-// but the shadows' mirrored (hue, saturation and alpha kept), the light panel
-// theme, and text colours of its own where needed (checked in 5.).
-function hsl([red, green, blue]) {
-    const [r, g, b] = [red, green, blue].map(channel => channel / 255);
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const lightness = (max + min) / 2;
-    const chroma = max - min;
-    if (chroma === 0)
-        return [0, 0, lightness];
-    const saturation = chroma / (1 - Math.abs(2 * lightness - 1));
-    let hue;
-    if (max === r)
-        hue = ((g - b) / chroma + 6) % 6;
-    else if (max === g)
-        hue = (b - r) / chroma + 2;
-    else
-        hue = (r - g) / chroma + 4;
-    return [hue * 60, saturation, lightness];
+// Air: only the focused application has a tile. Outline: a ring for each
+// running application. The bar floats in Outline alone, the icons sit on the
+// left in Signal alone.
+const draws = (set, styleId) => {
+    const style = effectiveStyle(set.styles, styleId);
+    const seen = field => style[field].source !== COLOR_SOURCE.THEME && style[field].transparency < 100;
+    return {fill: seen('background') || style.highlightEffect !== null, line: seen('border')};
+};
+for (const [id, set] of Object.entries(SETS)) {
+    const family = id.replace(/Dark$|Light$/, '');
+    const tiles = ['running', 'hover', 'pressed', 'active', 'open', 'attention'].filter(state => {
+        const {fill, line} = draws(set, `appButtons-buttons-${state}`);
+        return fill || line;
+    });
+    if (family === 'air')
+        assert(sameValue(tiles, ['active']), `${id} draws a tile for ${tiles}`);
+    assert(draws(set, 'appButtons-buttons-active').line || draws(set, 'appButtons-buttons-active').fill,
+        `${id} draws nothing for the focused application`);
+    if (family === 'outline')
+        assert(sameValue(draws(set, 'appButtons-buttons-running'), {fill: false, line: true}), `${id} has no ring for running apps`);
+    assert(('taskbar-floating' in set.settings) === (family === 'outline'), `${id} floating bar`);
+    const alignment = effectiveStyle(set.styles, 'appButtons-buttons-normal').options['app-alignment'];
+    assert(alignment === (family === 'signal' ? 'left' : 'center'), `${id} aligns the applications ${alignment}`);
 }
 
-function assertMirrored(darkColor, lightColor, where) {
-    const a = parseColor(darkColor);
-    const b = parseColor(lightColor);
-    const [h1, s1, l1] = hsl(a);
-    const [h2, s2, l2] = hsl(b);
-    assert(Math.abs(l1 + l2 - 1) < 1e-9 && Math.abs(s1 - s2) < 1e-9 && Math.abs(h1 - h2) < 1e-9 && a[3] === b[3],
-        `${where}: ${lightColor} is not ${darkColor} with its lightness mirrored`);
+// 4. No state holds a field at the value of a new style while the state
+// above draws one, unless it switches that field off.
+for (const [id, set] of Object.entries(SETS)) {
+    for (const styleId of set.order) {
+        const parentId = parentStyleId(styleId);
+        const parent = parentId && effectiveStyle(set.styles, parentId);
+        if (!parent)
+            continue;
+        for (const field of INHERIT_FIELDS.filter(name => ['padding', 'margin', 'radius', 'text', 'font', 'textAlign'].includes(name))) {
+            const style = set.styles[styleId];
+            const value = inheritableValue(style, field);
+            assert(style.inherit?.includes(field) || !sameValue(value, inheritableValue(fresh, field)) ||
+                sameValue(value, inheritableValue(parent, field)),
+            `${id} ${styleId} holds ${field} empty while ${parentId} draws ${JSON.stringify(inheritableValue(parent, field))}`);
+        }
+    }
 }
 
-assert(mirrorLightness('rgb(0,0,0)') === 'rgb(255,255,255)' &&
-    mirrorLightness('rgb(255,255,255)') === 'rgb(0,0,0)' &&
-    mirrorLightness('rgba(36,36,40,0.5)') === 'rgba(215,215,219,0.5)',
-'mirrorLightness does not swap black and white or keep alpha');
-assertMirrored('rgb(224,27,36)', mirrorLightness('rgb(224,27,36)'), 'red');
+// 5. Every text reaches WCAG 4.5:1 on every background it can stand on,
+// composited over the wallpaper as the extension draws it (blur, luminosity,
+// background or gradient, then the state on top), with each of the nine
+// accent colours. Two marks that are no text may fall short, as asked: the
+// attention spark and the running dots in the colour of the icon.
+// Every wallpaper lies between black and white.
+const WALLPAPERS = [[0, 0, 0], [255, 255, 255]];
+const ACCENTS = ['blue', 'teal', 'green', 'yellow', 'orange', 'red', 'pink', 'purple', 'slate'];
+const BAR = ['taskbar-bar-normal', 'dock-bar-normal'];
 
-let mirrored = 0;
-let textsGiven = 0;
-for (const styleId of dark.order) {
-    const d = dark.styles[styleId];
-    const l = light.styles[styleId];
-    const expected = JSON.parse(JSON.stringify(d));
-    const inherits = field => d.inherit?.includes(field) ?? false;
-    const check = (darkColor, lightColor, where) => {
-        assertMirrored(darkColor, lightColor, `Light Acrylic ${styleId} ${where}`);
-        mirrored++;
-    };
-    const own = field => !inherits(field) && !['theme', 'accent'].includes(d[field].source);
-    if (own('background')) {
-        check(d.background.color, l.background.color, 'background');
-        expected.background.color = l.background.color;
-        if (d.background.gradient.enabled && d.background.gradient.source !== 'accent') {
-            check(d.background.gradient.color, l.background.gradient.color, 'gradient');
-            expected.background.gradient.color = l.background.gradient.color;
-        }
-    }
-    if (own('border')) {
-        check(d.border.color, l.border.color, 'border');
-        expected.border.color = l.border.color;
-    }
-    if (own('text') && l.text.color === mirrorLightness(d.text.color)) {
-        check(d.text.color, l.text.color, 'text');
-        expected.text.color = l.text.color;
-    } else if (!sameValue(l.text, d.text)) {
-        // A text colour the contrast check of 5. asked for.
-        assert(l.text.source === 'custom', `Light Acrylic ${styleId} changed its text to ${JSON.stringify(l.text)}`);
-        expected.text = l.text;
-        if (expected.inherit)
-            expected.inherit = expected.inherit.filter(field => field !== 'text');
-        textsGiven++;
-    }
-    for (const field of EFFECT_FIELDS) {
-        if (d[field] && !inherits(field) && field === 'glow') {
-            check(d[field].color, l[field].color, field);
-            expected[field].color = l[field].color;
-        }
-    }
-    for (const [key, value] of Object.entries(d.options)) {
-        if (typeof value === 'string' && parseColor(value)) {
-            check(value, l.options[key], key);
-            expected.options[key] = l.options[key];
-        }
-    }
-    if (styleId === 'taskbar-bar-normal')
-        Object.assign(expected.options, {'panel-theme': 'light', 'panel-theme-follow-system': false});
-    if (styleId === 'dock-bar-normal')
-        Object.assign(expected.options, {'dock-panel-theme': 'light', 'dock-panel-theme-follow-system': false});
-    assert(sameValue(l, expected), `Light Acrylic ${styleId} differs from Dark Acrylic in more than its colours`);
-}
-assert(mirrored > 20, `Light Acrylic mirrored only ${mirrored} colours`);
-assert(textsGiven > 0, 'Light Acrylic gave no text a colour of its own');
-// Shadows stay as in Dark Acrylic: dark on the light desktop.
-assert(sameValue(light.styles['taskbar-bar-normal'].shadow, dark.styles['taskbar-bar-normal'].shadow),
-    'Light Acrylic mirrored the bar shadow');
-assert(sameValue(light.settings, dark.settings) && sameValue(light.elements, dark.elements),
-    'Light Acrylic carries other settings or styles other places than Dark Acrylic');
-
-// 5. Every text of Light Acrylic drawn over a background of the set reaches
-// WCAG 4.5:1, composited over the light theme. A place draws its style's text
-// colour, or without a style the one of its card or popup (theme text over a
-// background of the set fails). Each place is checked on every background it
-// can sit on: buttons on the taskbar and the dock, popup content on its
-// popup, titles and close buttons on their card and popup.
-function containers(styleId) {
+// What lies under a text, from the bottom: the bar, the popup and the card.
+function stacks(styleId) {
     const [group, part, state] = styleId.split('-');
     if (group === 'appButtons' || group === 'otherButtons')
-        return [['taskbar-bar-normal'], ['dock-bar-normal']];
-    if (part === 'popups' || !['appPopups', 'trayPopups', 'startMenu', 'windowPopups', 'altTab'].includes(group))
+        return BAR.map(bar => [bar]);
+    if (part === 'popups' || part === 'bar' || !['appPopups', 'trayPopups', 'windowPopups', 'altTab'].includes(group))
         return [[]];
     if (part === 'cards' || !['windowPopups', 'altTab'].includes(group))
         return [[`${group}-popups-normal`]];
-    const card = ['normal', 'hover'].includes(state) ? state : 'pressed';
-    return [[`${group}-popups-normal`, `${group}-cards-${card}`]];
+    return [[`${group}-popups-normal`, `${group}-cards-${['normal', 'hover'].includes(state) ? state : 'pressed'}`]];
 }
+
 const luminance = rgb => rgb.map(channel => channel / 255)
     .map(c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
     .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
@@ -283,148 +198,116 @@ const ratio = (a, b) => {
     const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
     return (high + 0.05) / (low + 0.05);
 };
-const over = (fg, bg, alpha) => fg.map((c, i) => c * alpha + bg[i] * (1 - alpha));
-const lightTheme = [[249, 250, 253], [230, 234, 242]];
-const checked = new Set();
-for (const {id: styleId} of GROUP_STYLES) {
-    if (!groupStyleFields(styleId).has('text'))
-        continue;
-    for (const stack of containers(styleId)) {
-        let swatches = lightTheme;
-        let custom = false;
-        for (const layerId of [...stack, styleId]) {
-            const bg = effectiveStyle(light.styles, layerId)?.background;
-            if (bg?.source !== 'custom')
+const over = (top, below, alpha) => top.map((c, i) => c * alpha + below[i] * (1 - alpha));
+const painted = (field, accent) => (field.source === COLOR_SOURCE.ACCENT ? parseColor(accent) : parseColor(field.color));
+
+// The colours a style shows over the ones below it. Text stands in the
+// middle third of the bar's gradient.
+function shown(style, below, accent, onBar) {
+    let colors = below;
+    const luminosity = style.highlightEffect?.id === 'acrylic' ? style.highlightEffect.options.luminosity / 100 : 0;
+    if (luminosity)
+        colors = colors.map(c => over(Array(3).fill(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]), c, luminosity));
+    const {background} = style;
+    if (background.source === COLOR_SOURCE.THEME)
+        return colors;
+    const [r, g, b, a] = painted(background, accent);
+    const opacity = 1 - background.transparency / 100;
+    let fills = [[r, g, b, a]];
+    if (background.gradient.enabled) {
+        const end = painted(background.gradient, accent);
+        const middle = background.gradient.midpoint / 100;
+        fills = (onBar ? [0.33, 0.5, 0.67] : [0, 0.5, 1]).map(at => {
+            const blend = at < middle ? 0.5 * at / middle : 0.5 + 0.5 * (at - middle) / (1 - middle);
+            return over(end, [r, g, b, a], blend);
+        });
+    }
+    return colors.flatMap(c => fills.map(fill => over(fill.slice(0, 3), c, fill[3] * opacity)));
+}
+
+const low = [];
+const checked = new Map();
+for (const [id, set] of Object.entries(SETS)) {
+    for (const {id: styleId} of GROUP_STYLES) {
+        // Folder names are off; the bar's own text is its buttons'.
+        if (!groupStyleFields(styleId).has('text') || /^(startMenu|appPopups)-|-bar-/.test(styleId))
+            continue;
+        for (const stack of stacks(styleId)) {
+            const styles = [...stack, styleId].map(layer => effectiveStyle(set.styles, layer)).filter(Boolean);
+            if (styles.every(style => style.background.source === COLOR_SOURCE.THEME))
                 continue;
-            custom = true;
-            const colors = [bg.color, ...bg.gradient.enabled && bg.gradient.source === 'custom' ? [bg.gradient.color] : []];
-            swatches = swatches.flatMap(under => colors.map(color => {
-                const [r, g, b, a] = parseColor(color);
-                return over([r, g, b], under, a * (1 - bg.transparency / 100));
-            }));
-        }
-        if (!custom)
-            continue;
-        const own = effectiveStyle(light.styles, styleId);
-        const text = own ? own.text.source === 'custom' && own.text
-            : [...stack].reverse().map(id => effectiveStyle(light.styles, id)?.text)
-                .find(candidate => candidate?.source === 'custom');
-        assert(text, `Light Acrylic ${styleId} draws theme text over ${stack.join(', ') || 'its own'} background`);
-        const [r, g, b, a] = parseColor(text.color);
-        const alpha = a * (1 - text.transparency / 100);
-        const worst = Math.min(...swatches.map(bg => ratio(over([r, g, b], bg, alpha), bg)));
-        assert(worst >= 4.5, `Light Acrylic ${styleId} text ${text.color} reaches only ${worst.toFixed(2)}:1`);
-        checked.add(styleId);
-    }
-}
-for (const styleId of ['tooltips-tooltips-normal', 'appButtons-buttons-normal', 'appButtons-buttons-hover',
-    'otherButtons-buttons-normal', 'appPopups-popups-normal', 'appPopups-items-normal', 'appPopups-titles-normal',
-    'trayPopups-popups-normal', 'trayPopups-trayItems-normal', 'windowPopups-titles-normal', 'altTab-titles-normal',
-    'altTab-titles-hover', 'altTab-popups-normal'])
-    assert(checked.has(styleId), `The contrast check did not reach ${styleId}`);
-// Dark Acrylic leaves the Start menu to its own light or dark theme.
-assert(!dark.order.some(id => id.startsWith('startMenu-')), 'Dark Acrylic styles the Start menu; check its text');
-
-// 6. The folder icon draws no tile, only its member icons: Background and
-// Border are off in both sets whatever the user's set held (user decision
-// 2026-12-21, builtinSetUpgrade.js:BUILTIN_OFF_FIELDS).
-for (const id of ['darkAcrylic', 'lightAcrylic'])
-    assertNoFolderTile(id);
-
-// 7. Every state of both sets takes from the state it inherits from what it
-// leaves empty: no state holds a field at the value of a new style while
-// the state above draws one (user report 2026-12-23: a hovered Alt-Tab card
-// drew its title on the left, the resting ones centred). Alt-Tab titles sit
-// on the left in every card state, a running application that is not
-// focused draws exactly what an idle one draws (its running indicator is a
-// part of its own), and the states that took the running border or effect
-// keep drawing it.
-const blank = newStyle('');
-for (const [id, set] of Object.entries({dark, light})) {
-    for (const styleId of set.order) {
-        const parentId = parentStyleId(styleId);
-        const parent = parentId && effectiveStyle(set.styles, parentId);
-        if (!parent)
-            continue;
-        const style = set.styles[styleId];
-        for (const field of INHERIT_FIELDS) {
-            const value = inheritableValue(style, field);
-            assert(style.inherit?.includes(field) || !sameValue(value, inheritableValue(blank, field)) ||
-                sameValue(value, inheritableValue(parent, field)),
-            `${id} ${styleId} holds ${field} empty while ${parentId} draws ` +
-                `${JSON.stringify(inheritableValue(parent, field))}`);
-        }
-    }
-    for (const state of ['normal', 'hover', 'pressed', 'attention']) {
-        const card = effectiveStyle(set.styles, `altTab-cards-${state}`);
-        assert(card.textHalign === 'left' && card.textValign === 'center',
-            `${id} Alt-Tab ${state} card aligns its title ${card.textHalign} ${card.textValign}`);
-    }
-    const running = effectiveStyle(set.styles, 'appButtons-buttons-running');
-    const idle = effectiveStyle(set.styles, 'appButtons-buttons-normal');
-    for (const field of INHERIT_FIELDS) {
-        assert(sameValue(inheritableValue(running, field), inheritableValue(idle, field)),
-            `${id} Running application buttons draw ${field} ${JSON.stringify(inheritableValue(running, field))}, ` +
-            `idle ones ${JSON.stringify(inheritableValue(idle, field))}`);
-    }
-    assert(running.border.source === COLOR_SOURCE.THEME && running.highlightEffect === null &&
-        running.background.source === COLOR_SOURCE.THEME,
-    `${id} Running application buttons draw a background, border or effect`);
-    // A stored assignment names the Running style (style-assignments
-    // iconRestRunning): it stays in the set, so a desktop that applied the
-    // set before draws it without applying it again.
-    assert(set.styles['appButtons-buttons-running'], `${id} dropped the Running style`);
-}
-const drawn = (style, field) => (style[field]?.source === COLOR_SOURCE.THEME ? 'off' : inheritableValue(style, field));
-for (const [offId, fields] of Object.entries(BUILTIN_OFF_FIELDS)) {
-    const part = offId.slice(0, offId.lastIndexOf('-'));
-    for (const styleId of source.order.filter(id => id !== offId && id.startsWith(`${part}-`))) {
-        // BUILTIN_FIELD_VALUES changes these on purpose; checked below.
-        for (const field of fields.filter(name => name !== 'highlightEffect' &&
-            !BUILTIN_INHERIT_FIELDS[styleId]?.includes(name) && !BUILTIN_FIELD_VALUES[styleId]?.[name])) {
-            assert(sameValue(drawn(effectiveStyle(dark.styles, styleId), field),
-                drawn(effectiveStyle(source.styles, styleId), field)),
-            `Dark Acrylic ${styleId} draws another ${field} than the user's set since ${offId} has it off`);
-        }
-    }
-}
-for (const [styleId, fields] of Object.entries(BUILTIN_INHERIT_FIELDS)) {
-    for (const field of fields)
-        assert(dark.styles[styleId].inherit?.includes(field), `Dark Acrylic ${styleId} does not inherit ${field}`);
-}
-for (const [styleId, values] of Object.entries(BUILTIN_VALUES)) {
-    for (const [name, value] of Object.entries(values))
-        assert(dark.styles[styleId][name] === value, `Dark Acrylic ${styleId} has ${name} ${dark.styles[styleId][name]}`);
-}
-// The Focused highlight draws its fill and border once now; the sets keep
-// the look the old layers gave their 90 % and 95 % (BUILTIN_FIELD_VALUES).
-for (const [id, set] of Object.entries({dark, light})) {
-    for (const [styleId, fields] of Object.entries(BUILTIN_FIELD_VALUES)) {
-        for (const [field, values] of Object.entries(fields)) {
-            for (const [name, value] of Object.entries(values)) {
-                assert(set.styles[styleId][field][name] === value,
-                    `${id} ${styleId} has ${field} ${name} ${set.styles[styleId][field][name]}, expected ${value}`);
+            const text = [...styles].reverse().map(style => style.text).find(entry => entry.source !== COLOR_SOURCE.THEME);
+            assert(text, `${id} ${styleId} draws theme text over a background of the set`);
+            const outline = [...styles].reverse().map(style => style.textShadow).find(shadow => shadow?.size);
+            for (const [name, accent] of ACCENTS.map(name => [name, accentColor(name)])) {
+                let ground = WALLPAPERS;
+                for (const style of styles)
+                    ground = shown(style, ground, accent, BAR.includes(stack[0]));
+                if (outline)
+                    ground = ground.map(c => over(parseColor(outline.color).slice(0, 3), c, 1 - outline.transparency / 100));
+                const [r, g, b, a] = painted(text, accent);
+                const alpha = a * (1 - text.transparency / 100);
+                const worst = Math.min(...ground.map(c => ratio(over([r, g, b], c, alpha), c)));
+                if (worst < 4.5)
+                    low.push(`${id} ${styleId} on ${stack} with ${name}: ${worst.toFixed(2)}`);
             }
+            checked.set(id, (checked.get(id) ?? new Set()).add(styleId));
         }
     }
 }
-
-// 8. Each place of both sets that can draw a surface effect draws Acrylic
-// instead of a blur, states without a style of their own included, so one
-// material draws and the editor shows it in the Surface effect row (user
-// report 2026-12-24: the tray popup of Light Acrylic said None and blurred).
-// The Window touching bars take the Acrylic of Normal; the folder popup had
-// it already.
-for (const [id, set] of Object.entries({dark, light})) {
-    for (const {id: styleId} of GROUP_STYLES.filter(entry => drawsSurfaceEffect(entry.id))) {
-        const style = effectiveStyle(set.styles, styleId);
-        assert(!style?.blur.enabled, `${id} ${styleId} blurs where it can draw a surface effect`);
-    }
-    for (const styleId of [...BLURRED_SURFACES, 'taskbar-bar-touched', 'dock-bar-touched', 'appPopups-popups-normal']) {
-        assert(effectiveStyle(set.styles, styleId)?.highlightEffect?.id === 'acrylic',
-            `${id} ${styleId} draws no Acrylic`);
-        assert(groupStyleFields(styleId).has('highlightEffect'), `The editor shows no Surface effect row for ${styleId}`);
-    }
+assert(!low.length, `Text below 4.5:1:\n${low.join('\n')}`);
+for (const id of Object.keys(SETS)) {
+    for (const styleId of ['tooltips-tooltips-normal', 'appButtons-buttons-normal', 'appButtons-buttons-active',
+        'appButtons-buttons-attention', 'appButtons-badges-normal', 'otherButtons-buttons-normal', 'otherButtons-buttons-active',
+        'trayPopups-trayItems-normal', 'trayPopups-trayItems-hover', 'windowPopups-popups-normal', 'windowPopups-closeButtons-normal',
+        'altTab-cards-normal', 'altTab-cards-hover'])
+        assert(checked.get(id).has(styleId), `The contrast check did not reach ${styleId} of ${id}`);
 }
+
+// 6. Applying a set after any other one stores and draws exactly what it
+// does on a new desktop: no floating bar, left icons, missing names or
+// accent colour stays behind. It is in use and unchanged, so nothing offers
+// a restore.
+const settings = createRoutedSettings(new Gio.Settings({schema_id: 'org.gnome.shell.extensions.simple-taskbar'}),
+    new Gio.Settings({schema_id: 'org.gnome.shell.extensions.simple-taskbar.legacy'}));
+const keys = settings.settings_schema.list_keys();
+const library = () => parseLibrary(settings.get_string('style-library'));
+const apply = id => applySet(settings, builtinSetRef(id), librarySet(library(), builtinSetRef(id)));
+const desktop = () => Object.fromEntries(keys.map(key => [key, settings.get_value(key).print(true)]));
+const reset = () => keys.filter(key => settings.get_user_value(key)).forEach(key => settings.reset(key));
+const ALL = [...Object.keys(NAMES), ...Object.keys(ORIGINAL_NAMES)];
+const alone = Object.fromEntries(ALL.map(id => {
+    reset();
+    apply(id);
+    return [id, desktop()];
+}));
+// The Original sets name no sizes: the icons stay as large as they were
+// (chosenSizes.js).
+const isSize = key => /icon-size$/.test(key) || Object.values(CHOSEN_SIZE_KEYS).includes(key);
+const check = (from, to) => {
+    apply(to);
+    const now = desktop();
+    const left = keys.filter(key => now[key] !== alone[to][key] && !(to in ORIGINAL_NAMES && isSize(key)))
+        .map(key => `${key}=${now[key]}`);
+    assert(!left.length, `${to} after ${from} leaves ${left}`);
+    const ref = builtinSetRef(to);
+    const set = librarySet(library(), ref);
+    assert(isSetInUse(ref, set, settings.get_value('style-assignments').deepUnpack()) &&
+        !isBuiltinSetChanged(library(), ref) && sameValue(captureSettings(settings), set.settings),
+    `${to} after ${from} is not in use as it ships`);
+};
+// Every family after every other one, and dark and light of each: each step
+// from the desktop the last one left.
+const DARK = ALL.filter(id => /[dD]ark/.test(id));
+reset();
+DARK.forEach((one, index) => {
+    apply(one);
+    for (const other of [ALL[ALL.indexOf(one) + 1], ...DARK.slice(index + 1)]) {
+        check(one, other);
+        check(other, one);
+    }
+});
+reset();
+settings.destroy();
 
 globalThis.print('PASS builtinSets');

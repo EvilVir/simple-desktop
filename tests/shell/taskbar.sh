@@ -23,6 +23,36 @@ attention_timing() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
+attention_box_move() {
+    # A layout change moves the taskbar to another box of the panel: the apps
+    # to the left or the center, as a built-in set can do. It leaves the stage
+    # for that, with whatever draws its items elsewhere: Shell crashed while
+    # an app wanted attention.
+    test "Check that the taskbar moves to another panel box while an app wants attention"
+    local calculator editor name
+    # The windows open first, as in folder_item_attention_orders.
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_until 'return global.display.get_tab_list(0, null).length === 2;' 20
+    toggle EnableExtension 1
+    check_async "$(js attention_box_move_1)" 20
+    for name in ${BOX_MOVES:-jump jumpMagnify spark simple magnify neighbour preview appear leave folder}; do
+        check_async "return await global.testBoxMove.move(\"$name\");" 30
+    done
+    # Disabled while the animation runs, and enabled again for the clean-up.
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+    sleep 0.3  # settle
+    toggle EnableExtension 1
+    check_async 'return await global.testBoxMove.finish();' 20
+    kill "$calculator" "$editor"
+    wait "$calculator" "$editor" || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 attention_style() {
     # While its mark shows, an app button takes the text colour and the padding
     # of the Attention style, and gives them back when the mark goes.
@@ -960,6 +990,8 @@ progress_geometry() {
         track=("${default[@]:item+4:4}")
         progress_box progress-length "$item" "${default[item]}" "${track[1]}" "${default[item+2]}" "${track[3]}"
     done
+    # The fill of half the length starts at the start of the reading direction.
+    check "$(js progress_fill_start)"
     progress_shot progress-offset 'settings.reset("progress-bar-length"); settings.set_int("progress-bar-offset-y", -6);'
     for item in 0 8; do
         track=("${default[@]:item+4:4}")
@@ -1012,6 +1044,23 @@ progress_geometry() {
     check 'ext._core.taskbarController._appFolderPopupController.close(false); return true;'
     # The closed popup goes away in an idle, before its folder may.
     sleep 0.3  # settle
+    # On a vertical bar as well; the bar is built again for it.
+    check 'global.progressItems = null; ext._settings.set_string("panel-position", "left"); return true;'
+    wait_until 'const item = ext._core?.taskbarController?.getOrderedApplicationItems()
+            .find(entry => entry._taskbarApp?.get_id() === "org.gnome.Calculator.desktop");
+        if (item && !item._taskbarProgressBar.visible) {
+            const {GLib} = imports.gi;
+            ext._overlayModel._handleLauncherUpdate("progress-test", new GLib.Variant("(sa{sv})", [
+                "application://org.gnome.Calculator.desktop",
+                {progress: new GLib.Variant("d", 0.5), "progress-visible": new GLib.Variant("b", true)},
+            ]));
+        }
+        if (!item?.mapped || !item._taskbarProgressBar.mapped || item._taskbarProgressBarTrack.width <= 0)
+            return false;
+        global.progressItems = [item];
+        return true;'
+    sleep 0.3  # settle
+    check "$(js progress_fill_start)"
     check 'ext._core.taskbarController.getAppFolderModel().removeFolder(global.progressFolder);
         ext._overlayModel._removeLauncherSender("progress-test");
         for (const name of ["progressFolder", "progressItems", "progressBoxes", "progressFills", "progressDominant", "progressOffsetY"])

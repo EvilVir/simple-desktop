@@ -178,6 +178,10 @@ export class TaskbarHoverAnimationCloneController {
         return this._clones.size > 0;
     }
 
+    hasAttentionClones() {
+        return this._attentionClones.size > 0;
+    }
+
     hasUnsettledStretches() {
         for (const entry of this._stretchActors.values()) {
             if (entry.actor[entry.property] !== entry.base)
@@ -210,7 +214,7 @@ export class TaskbarHoverAnimationCloneController {
 
     getIconRect(item, includeHighlight = false) {
         const entry = this._clones.get(item);
-        if (!entry)
+        if (!entry || !this._hasTransforms(entry))
             return null;
 
         const icon = this._cloneActorRect(entry, item._taskbarIconContainer ?? entry.source);
@@ -226,6 +230,14 @@ export class TaskbarHoverAnimationCloneController {
             icon.y2 = Math.max(icon.y2, rect.y2);
         }
         return icon;
+    }
+
+    // A layout change takes the taskbar off the stage and puts it into
+    // another box of the panel, while the clones of its items stay. Off the
+    // stage mutter has no transform between two actors, and Shell crashes when
+    // one is read. The layout of the taskbar in its new box syncs the clones.
+    _hasTransforms(entry) {
+        return Boolean(entry.source.get_stage());
     }
 
     // A clone paints its source scaled to its own size, the transformed size
@@ -257,10 +269,10 @@ export class TaskbarHoverAnimationCloneController {
 
     getVisualRect(item, includeHighlight) {
         const entry = this._clones.get(item);
-        if (!entry)
+        const icon = this.getIconRect(item, includeHighlight);
+        if (!icon)
             return null;
 
-        const icon = this.getIconRect(item, includeHighlight);
         const [x, y] = item.get_transformed_position();
         const [width, height] = item.get_transformed_size();
         const clone = entry.clone.get_transformed_extents();
@@ -289,6 +301,9 @@ export class TaskbarHoverAnimationCloneController {
         const spans = [];
         for (const [item, entry] of this._clones) {
             const icon = this.getIconRect(item, isHighlighted(item));
+            if (!icon)
+                continue;
+
             const slot = entry.clone.get_transformed_extents();
             spans.push(vertical
                 ? {start: slot.get_y(), end: slot.get_y() + slot.get_height(), low: icon.x1, high: icon.x2}
@@ -747,6 +762,9 @@ export class TaskbarHoverAnimationCloneController {
     }
 
     _syncMirror(entry, mirror) {
+        if (!this._hasTransforms(entry))
+            return;
+
         const {cloneContainer, source, stretchActor, stretchProperty} = entry;
         const [width, height] = cloneContainer.get_size();
         mirror.host.set_position(cloneContainer.x, cloneContainer.y);

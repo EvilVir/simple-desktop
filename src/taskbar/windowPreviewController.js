@@ -93,6 +93,7 @@ import {
     watchCloseButtonStyle,
     watchThumbnailPress,
 } from '../windowSwitching/windowThumbnailStyle.js';
+import {CardShadowRoom} from '../windowSwitching/cardShadowRoom.js';
 import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
 import {AttentionActorAnimation} from './attentionAnimation.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
@@ -348,8 +349,10 @@ export class WindowPreviewController {
             for (const syncHighlight of this._previewHighlights)
                 syncHighlight();
             const menu = this._previewMenus.get(this._previewItem?._taskbarButton);
-            if (menu)
+            if (menu) {
                 this._syncScrollHeight(menu);
+                this._syncShadowRoom(menu);
+            }
         };
         for (const key of [...PREVIEW_HIGHLIGHT_STYLE_KEYS, ...Object.values(HOVER_EFFECT_KEYS),
             ...cardHoverKeys(PREVIEW_HOVER_PLACE)])
@@ -885,6 +888,14 @@ export class WindowPreviewController {
         });
         menu.previewScrollBaseStyle = scrollView.get_style() ?? '';
         menu.previewScroll = scrollView;
+        menu.previewShadowRoom = new CardShadowRoom({
+            scrollView,
+            popup: menu.box,
+            content: previewBox,
+            // One row of cards, with nothing above or below it.
+            getGap: () => ({x: previewBox.get_theme_node().get_length('spacing'), y: Infinity}),
+        });
+        this._syncShadowRoom(menu);
         if (ownPadding)
             keepScrollBarRoomWhileScrolling(scrollView);
         let closeButtonSyncId = 0;
@@ -920,7 +931,10 @@ export class WindowPreviewController {
         this._populatePreviews(item, windows, menu, previewBox, mediaRow);
         if (previewBox.get_n_children() === 0) {
             this._deactivateMediaStrips();
+            // Not in the menu yet, so they do not go with it.
             mediaRow.destroy();
+            scrollView.destroy();
+            closeLayer.destroy();
             menu.destroy();
             this._waitForFirstDraw(item, windows);
             return;
@@ -1794,6 +1808,11 @@ export class WindowPreviewController {
 
     _previewSpacingStyle() {
         return popupLengthStyle(this._settings, POPUP_SPACING_KEYS.preview.spacing, 'spacing') || null;
+    }
+
+    _syncShadowRoom(menu) {
+        menu.previewShadowRoom.setShadowed(Boolean(readStyleEffects(this._settings, HOVER_EFFECT_KEYS).shadow) ||
+            Object.values(PREVIEW_ITEM_PLACES).some(place => elementEffects(this._settings, place).shadow));
     }
 
     // The padding of the window cards and of their titles adds to their

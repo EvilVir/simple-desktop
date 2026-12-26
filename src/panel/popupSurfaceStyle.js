@@ -70,7 +70,7 @@ export function popupShapeCss(settings, scope, important = false, actor = null) 
     const radius = popupRadius(settings, scope);
     const effects = popupEffects(settings, scope);
     if (actor)
-        syncStyleEffects(actor, effects);
+        syncStyleEffects(actor, {...effects, bottom: true});
     return (radius >= 0 ? `border-radius: ${radius}px${important ? ' !important' : ''}; ` : '') +
         paddingCss(popupPadding(settings, scope), important) +
         textShadowCss(effects.textShadow);
@@ -107,7 +107,7 @@ function popupStyle(surface, important, {actor, borderWidth = false, shape = ''}
 // the backdrop takes.
 export function syncPopupSurfaceEffect(actor, settings, placeId, blur = null) {
     syncStateEffect(actor, placeId ? placeSurfaceEffect(settings, placeId) : null,
-        {blurRadius: blur?.enabled ? blur.radius : 0});
+        {blurRadius: blur?.enabled ? blur.radius : 0, overFill: true});
 }
 
 // A null scope follows only the global style. Without an override or a

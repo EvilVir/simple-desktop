@@ -78,6 +78,10 @@ export const ATTENTION_ANIMATION_CHOICES = Object.freeze([
     [ATTENTION_MOTION.WIGGLE, N_('Wiggle')],
 ]);
 
+// The path the spark runs along: the edge of the button, or the outline of
+// the application's icon (iconOutline.js).
+export const SPARK_PATH = Object.freeze({BUTTON: 'button', ICON: 'icon'});
+
 // The option keys of the Attention style of each place that animates: the
 // animation, and for icons the spark that runs around the mark. Each place
 // has keys of its own, so each style keeps its own values.
@@ -85,6 +89,7 @@ const sparkKeys = prefix => ({
     spark: `${prefix}spark-enabled`,
     sparkColor: `${prefix}spark-color`,
     sparkColorSource: `${prefix}spark-color-source`,
+    sparkPath: `${prefix}spark-path`,
     sparkSize: `${prefix}spark-size`,
     sparkTrail: `${prefix}spark-trail`,
     sparkGlow: `${prefix}spark-glow`,
@@ -107,5 +112,5 @@ export const ATTENTION_PLACE_KEYS = Object.freeze({
 });
 
 // The keys of the spark of an icon.
-export const SPARK_FIELDS = Object.freeze(['spark', 'sparkColor', 'sparkColorSource', 'sparkSize', 'sparkTrail',
-    'sparkGlow', 'borderWidth']);
+export const SPARK_FIELDS = Object.freeze(['spark', 'sparkColor', 'sparkColorSource', 'sparkPath', 'sparkSize',
+    'sparkTrail', 'sparkGlow', 'borderWidth']);

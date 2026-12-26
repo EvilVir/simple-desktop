@@ -46,8 +46,6 @@ function requireValue(row, option) {
     });
 }
 
-// The clock text alignment applies to every clock style, so it is always
-// editable.
 function clockAlignmentRow(option, {title, shown, write}) {
     const row = comboRow(title, option.choices, shown(), write);
     row.tooltip_text = _(option.subtitle);

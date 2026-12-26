@@ -36,13 +36,13 @@ import {
 } from '../shared/runningIndicatorSettings.js';
 import {
     NORMAL_APP_BUTTON_PLACE,
-    UNSTYLED_BUTTON_SIDE_PADDING,
     appButtonAlongSides,
     paddingAxisOffset,
 } from '../shared/appButtonShape.js';
 import {
     appButtonCrossMetrics,
-    appFolderMemberExtent,
+    appFolderMemberMetrics,
+    NORMAL_FOLDER_ITEM_PLACE,
     iconEdgePadding,
     taskbarCrossAxisParityOffset,
     taskbarHighlightCrossOffset,
@@ -78,6 +78,10 @@ const WINDOWS_XP_TASKBUTTON_HORIZONTAL_PADDING = 8;
 const WINDOWS_XP_TASKBUTTON_ICON_SPACING = 4;
 const WINDOWS_XP_PINNED_TO_RUNNING_GAP = 6;
 const WINDOWS_XP_LAUNCHER_ICON_OFFSET = -1;
+
+function metricsKey({iconSize, crossStart, crossEnd, alongStart, alongEnd}) {
+    return `${iconSize}|${crossStart}|${crossEnd}|${alongStart}|${alongEnd}`;
+}
 
 function settingsScale(value) {
     return value * St.ThemeContext.get_for_stage(global.stage).scale_factor;
@@ -145,26 +149,24 @@ export class TaskbarAppearanceController {
     _paddingPlace(item, placeOverride) {
         if (placeOverride !== undefined)
             return placeOverride;
-        if (!item || item._taskbarAppFolderId)
+        if (!item)
             return null;
         if (item._taskbarApp?._simpleTaskbarLocation)
             return NORMAL_APP_BUTTON_PLACE;
         // While its mark shows, the Attention style shapes the button if it
         // has a padding of its own.
-        if (item._taskbarAttentionShown && readPadding(this._settings, PADDING_KEYS[ATTENTION_PLACE]))
-            return ATTENTION_PLACE;
+        const attention = item._taskbarAppFolderId ? FOLDER_ITEM_ATTENTION : ATTENTION_PLACE;
+        if (item._taskbarAttentionShown && readPadding(this._settings, PADDING_KEYS[attention]))
+            return attention;
         return iconStylePlace(item, this._settings).place;
     }
 
     itemMetrics(item = null, baseIconSize = this._getIconSize(), placeOverride = undefined) {
         if (item?._taskbarAppFolderId) {
-            return {
-                iconSize: baseIconSize,
-                crossStart: 0,
-                crossEnd: 0,
-                alongStart: UNSTYLED_BUTTON_SIDE_PADDING,
-                alongEnd: UNSTYLED_BUTTON_SIDE_PADDING,
-            };
+            const {width, height, iconSize, across, along} = appFolderMemberMetrics(this._settings, baseIconSize,
+                this._paddingPlace(item, placeOverride) ?? NORMAL_FOLDER_ITEM_PLACE);
+            return {width, height, iconSize, crossStart: across[0], crossEnd: across[1],
+                alongStart: along[0], alongEnd: along[1]};
         }
         const place = this._paddingPlace(item, placeOverride) ?? NORMAL_APP_BUTTON_PLACE;
         const panelThickness = this.visualPanelHeight(baseIconSize);
@@ -181,33 +183,29 @@ export class TaskbarAppearanceController {
     updateHighlightGeometry(item) {
         const folderMember = Boolean(item._taskbarAppFolderId);
         const metrics = this.itemMetrics(item);
-        item._taskbarMetricsKey =
-            `${metrics.iconSize}|${metrics.crossStart}|${metrics.crossEnd}|${metrics.alongStart}|${metrics.alongEnd}`;
-        if (!folderMember && item._taskbarAppliedIconSize !== metrics.iconSize) {
+        item._taskbarMetricsKey = metricsKey(metrics);
+        if (item._taskbarAppliedIconSize !== metrics.iconSize) {
             item._taskbarAppliedIconSize = metrics.iconSize;
             this._onItemIconSizeChanged(item);
         }
-        const folderExtent = folderMember
-            ? appFolderMemberExtent(this._getIconSize())
-            : 0;
         const highlightWidth = folderMember
-            ? folderExtent
+            ? metrics.width
             : this.itemButtonWidth(item);
         const slotWidth = folderMember
-            ? folderExtent
+            ? metrics.width
             : this.itemSlotWidthFor(item);
         const panelHeight = this._getPanelHeight();
         const visualPanelHeight = this.visualPanelHeight();
         const highlightHeight = folderMember
-            ? folderExtent
+            ? metrics.height
             : this.highlightHeight(visualPanelHeight);
         const vertical = !folderMember && panelIsVertical(this._settings);
         const slotHeight = folderMember
-            ? folderExtent
+            ? metrics.height
             : vertical ? slotWidth : visualPanelHeight;
         const itemWidth = vertical ? visualPanelHeight : highlightWidth;
         const itemHeight = folderMember
-            ? folderExtent
+            ? metrics.height
             : vertical
                 ? this.verticalItemExtent(this._getIconSize(), item)
                 : visualPanelHeight;
@@ -252,7 +250,7 @@ export class TaskbarAppearanceController {
             ? 0
             : runningIndicatorRightReserve(this._settings, indicatorPosition);
         item._taskbarButtonContent.translation_x = folderMember
-            ? 0
+            ? paddingAxisOffset(itemWidth, metrics.iconSize, metrics.alongStart, metrics.alongEnd)
             : vertical
                 ? parityOffset + paddingAxisOffset(
                     visualPanelHeight, metrics.iconSize, metrics.crossStart, metrics.crossEnd)
@@ -265,20 +263,22 @@ export class TaskbarAppearanceController {
                     metrics.alongStart,
                     metrics.alongEnd
                 );
-        item._taskbarButtonContent.translation_y = folderMember || !vertical
-            ? 0
-            : paddingAxisOffset(
-                itemHeight - topReserve - bottomReserve,
-                metrics.iconSize,
-                metrics.alongStart,
-                metrics.alongEnd
-            );
+        item._taskbarButtonContent.translation_y = folderMember
+            ? paddingAxisOffset(itemHeight, metrics.iconSize, metrics.crossStart, metrics.crossEnd)
+            : !vertical
+                ? 0
+                : paddingAxisOffset(
+                    itemHeight - topReserve - bottomReserve,
+                    metrics.iconSize,
+                    metrics.alongStart,
+                    metrics.alongEnd
+                );
         item._taskbarVisual.y_align = vertical
             ? Clutter.ActorAlign.CENTER
             : Clutter.ActorAlign.FILL;
         item._taskbarVisual.y_expand = !vertical;
         item.set_size(
-            folderMember ? folderExtent : vertical ? panelHeight : -1,
+            folderMember ? metrics.width : vertical ? panelHeight : -1,
             vertical ? -1 : slotHeight
         );
         item._taskbarButton.set_size(itemWidth, itemHeight);
@@ -437,13 +437,8 @@ export class TaskbarAppearanceController {
 
     highlightRect(item) {
         if (item._taskbarAppFolderId) {
-            const extent = appFolderMemberExtent(this._getIconSize());
-            return {
-                x: 0,
-                y: 0,
-                width: extent,
-                height: extent,
-            };
+            const {width, height} = this.itemMetrics(item);
+            return {x: 0, y: 0, width, height};
         }
 
         const highlightWidth = this.itemButtonWidth(item);
@@ -578,12 +573,12 @@ export class TaskbarAppearanceController {
     }
 
     syncHighlight(item) {
-        if (!this._updatingHighlightGeometry && !item._taskbarAppFolderId && item._taskbarMetricsKey !== undefined) {
-            const metrics = this.itemMetrics(item);
-            const metricsKey =
-                `${metrics.iconSize}|${metrics.crossStart}|${metrics.crossEnd}|${metrics.alongStart}|${metrics.alongEnd}`;
-            if (metricsKey !== item._taskbarMetricsKey) {
+        if (!this._updatingHighlightGeometry && item._taskbarMetricsKey !== undefined) {
+            if (metricsKey(this.itemMetrics(item)) !== item._taskbarMetricsKey) {
                 this.updateHighlightGeometry(item);
+                // The tile of a folder popup item keeps its size.
+                if (item._taskbarAppFolderId)
+                    return;
                 this._taskbarActor.queue_relayout();
                 this._onItemSizeChanged(item);
                 return;
@@ -692,6 +687,14 @@ export class TaskbarAppearanceController {
     dominantColor(item) {
         const color = this._iconColors.getColor(this._colorSourceApp(item));
         return color ? parseColor(color) : null;
+    }
+
+    // The outline of the application icon an item shows, or null for a folder
+    // icon and any other picture.
+    iconOutline(item) {
+        const icon = item._taskbarIcon;
+        return icon instanceof St.Icon && !item._taskbarApp._simpleTaskbarAppFolder
+            ? this._iconColors.getOutline(icon.gicon) : null;
     }
 
     iconStateSurface(item, place) {

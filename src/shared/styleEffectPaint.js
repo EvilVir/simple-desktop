@@ -21,6 +21,7 @@ import {
     textShadowCss,
 } from './styleEffects.js';
 import {STYLE_PLACES} from './stylePlaces.js';
+import {PAINT_LEVEL, addPainter} from './surfacePainters.js';
 
 // Paints the shadow and the glow of a style (see styleEffects.js) around and
 // inside the rounded shape of an actor's theme node. The shadow is painted
@@ -287,8 +288,8 @@ function touch(actor) {
 // shape at the rounded end of a bar ({direction, radius, bar}: the unit vector
 // to that end, the radius of its two corners and the actor of the bar) counts
 // only as far as its parent, which clips it, shows it, and its shadow stays
-// inside the bar.
-export function syncStyleEffects(actor, {shadow = null, glow = null} = {}, shape = null, end = null) {
+// inside the bar. bottom puts them under the gradient of the actor.
+export function syncStyleEffects(actor, {shadow = null, glow = null, bottom = false} = {}, shape = null, end = null) {
     if (!shadow && shadowRedirects.delete(actor))
         releaseCachingRedirect(actor);
     const effect = actor.get_effect(EFFECT_NAME);
@@ -303,7 +304,7 @@ export function syncStyleEffects(actor, {shadow = null, glow = null} = {}, shape
         shadowRedirects.add(actor);
     const painter = effect ?? new StyleEffect();
     if (!effect)
-        actor.add_effect_with_name(EFFECT_NAME, painter);
+        addPainter(actor, EFFECT_NAME, painter, bottom ? PAINT_LEVEL.BOTTOM : PAINT_LEVEL.FILL);
     painter.sync(shadow, glow, shape, end);
 }
 

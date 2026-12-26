@@ -7,6 +7,7 @@ import GLib from 'gi://GLib';
 import {BUILTIN_SETS as GENERATED_SETS} from './builtinStyleSets.js';
 import {ORIGINAL_SETS} from './builtinOriginalSets.js';
 import {shippedBefore} from './builtinSetHistory.js';
+import {CHOSEN_SIZE_KEYS, shownSizeRecord, writeSizeRecord} from './chosenSizes.js';
 import {newSettings, releaseSettings} from './settingsRegistry.js';
 import {writeChanges} from './settingsUtils.js';
 import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
@@ -1350,6 +1351,14 @@ function ownChanges(id, set) {
     };
 }
 
+// Whether a set holds anything no version of the built-in set id shipped,
+// whatever its name.
+export function holdsOwnChanges(id, set) {
+    const {styles = {}, settings = {}, dropSettings = []} =
+        ownChanges(id, {...set, name: BUILTIN_SETS[id].name}) ?? {};
+    return Object.keys(styles).length + Object.keys(settings).length + dropSettings.length > 0;
+}
+
 // Whether the stored library holds a full copy of a built-in set
 // (migrateBuiltinCopies stores its changes instead, once).
 function storesBuiltinCopies(text) {
@@ -1558,18 +1567,22 @@ const KEPT_SIZE_KEYS = Object.freeze([
     'grid-alt-tab-icon-size',
 ]);
 
-// The sizes the desktop shows, with their default panel window twins.
+// The sizes the desktop shows, with their default panel window twins, and
+// the size the user chose where the thickness of the bar changed the icon
+// size (chosenSizes.js).
 export function shownSizes(settings) {
-    return Object.fromEntries(KEPT_SIZE_KEYS
+    const sizes = Object.fromEntries(KEPT_SIZE_KEYS
         .flatMap(key => [key, `${WINDOW_TWIN_PREFIX}${key}`])
         .filter(key => settings.settings_schema.has_key(key))
         .map(key => [key, settings.get_int(key)]));
+    return {[CHOSEN_SIZE_KEYS['icon-size']]: shownSizeRecord(settings, 'icon-size'), ...sizes};
 }
 
 // Stores the shown sizes. Nothing changes on the desktop: a style that
 // holds a size hides the stored one, and where none does, the stored size
 // is the shown one already.
-export function keepSizes(settings, sizes) {
+export function keepSizes(settings, {[CHOSEN_SIZE_KEYS['icon-size']]: iconRecord, ...sizes}) {
+    writeSizeRecord(settings, 'icon-size', iconRecord);
     for (const [key, size] of Object.entries(sizes)) {
         if (size === settings.get_default_value(key).deepUnpack()) {
             if (settings.get_user_value(key))

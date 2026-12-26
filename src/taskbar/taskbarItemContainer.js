@@ -86,6 +86,7 @@ class TaskbarItemContainer extends Dash.DashItemContainer {
         this._taskbarAttentionTextCss = undefined;
         // taskbarWindowAttention.js
         this._taskbarAttentionHalo = undefined;
+        this._taskbarSparkHost = undefined;
         // taskbarOverlayController.js
         this._taskbarProgress = undefined;
         // taskbarDragController.js

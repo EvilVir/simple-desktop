@@ -69,3 +69,20 @@ alt_tab_title_inherit() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+alt_tab_card_shadow() {
+    # The viewport cut a card's shadow off in a straight line at the edge of
+    # the outer cards; it clips only the rows scrolled away, and as St does
+    # while no card has a shadow.
+    test "Check that the shadow of an Alt-Tab card is drawn past the cards"
+    toggle EnableExtension 1
+    local editor
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    wait_for_drawn_window
+    check_async "$(js alt_tab_card_shadow_1)" 30
+    kill "$editor"
+    wait "$editor" 2>/dev/null || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

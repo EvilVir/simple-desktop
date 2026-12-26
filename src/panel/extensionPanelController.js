@@ -866,11 +866,14 @@ export class ExtensionPanelController {
             ...item,
             visible: item.visible && !itemHidden(item),
         }));
+        const taskbarBox = this._core.taskbarBin.get_parent();
         placePanelItems(
             boxes,
             items,
             this._settings.get_strv('panel-item-order')
         );
+        if (this._core.taskbarBin.get_parent() !== taskbarBox)
+            this._core.taskbarController.endItemAnimations();
         if (this._buttonPaddingController)
             this._buttonPaddingController.syncEdgePadding();
         else

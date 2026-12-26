@@ -10,6 +10,8 @@ No user-confirmed regression tests recorded yet.
 - Taskbar Bar padding defines the space around the button groups. `src/panel/panelButtonPaddingController.js:PanelButtonPaddingController.barGeometry` reduces the content thickness of a fixed-height bar or increases the outer thickness when it follows the icons. `tests/shell/panel.sh` checks the button and highlight extents, icon sizing, Window touching padding and the clock-to-Show desktop join. The taskbar viewport clips only along the bar (`src/taskbar/taskbarViewportFactory.js:TaskbarViewport.setCrossOverflow`, fed `crossPadding` through `panelTaskbarCore.js:setPanelContentHeight`, and the apps box `clip_to_view` off), so a running indicator offset into the padding is not cut. The bar's place draws the field `barPadding` (`stylePlaces.js`), which `src/shared/styleGroups.js:EDITOR_FIELDS` maps to the editor's Padding row.
 - The Windows XP look keeps its own drawing code and must draw exactly as it does now; only performance and code-quality changes that leave its pixels unchanged are allowed. See shell.md "Windows XP look".
 - Hovering, pressing or opening a tray item changes no allocation of the tray menu, its rows, cells or icons (user report 2026-12-24) — `tests/shell/tray.sh:tray_item_sizes`.
+- The taskbar moves to another panel box (app alignment, a built-in set) while an app wants attention, an item grows in or out, or a preview or folder popup is open: Shell keeps running, clones follow their icons and no item stays half grown (Shell crash 2026-12-26) — `tests/shell/taskbar.sh:attention_box_move`.
+- The progress fill starts at the start of the reading direction, on the taskbar, in folder popups and on a vertical bar — `tests/shell/taskbar.sh:progress_geometry`.
 
 ## Decisions
 

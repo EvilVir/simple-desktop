@@ -53,6 +53,18 @@ export function comboRow(title, choices, selected, onSelected, subtitle = '') {
     return row;
 }
 
+// Offers a choice at a place of the list of a comboRow, or takes one that
+// is not selected out of it; choices is the list the row was made with.
+export function insertChoice(row, choices, at, choice) {
+    choices.splice(at, 0, choice);
+    row.model.splice(at, 0, [_(choice[1])]);
+}
+
+export function removeChoice(row, choices, at) {
+    choices.splice(at, 1);
+    row.model.remove(at);
+}
+
 export function selectChoice(row, choices, value) {
     row.selected = Math.max(choices.findIndex(([choice]) => choice === value), 0);
 }

@@ -424,6 +424,28 @@ const reverted = barStyle();
 if (JSON.stringify(reverted?.margin ?? null) !== marginBefore || reverted?.shadow?.angle === 90 ||
     [top, angle, barThickness].some(row => revertOf(row).is_visible()))
     throw new Error(`A row revert did not put its value back: ${JSON.stringify(reverted)}`);
+// The color of a shadow is Custom or Accent; Accent keeps the custom color,
+// which is hidden meanwhile, and Custom holds no source, as a style saved
+// before there was one.
+const effectColor = find(find(section('Effects'), widget => widget instanceof Adw.ExpanderRow &&
+    widget.title === 'Shadow'), widget => widget instanceof Adw.ComboRow && widget.title === 'Color');
+const effectSources = Array.from({length: effectColor?.model.get_n_items() ?? 0},
+    (_, index) => effectColor.model.get_string(index));
+const effectButton = effectColor && find(effectColor, widget => widget instanceof Gtk.ColorDialogButton);
+const customShadow = JSON.stringify(barStyle()?.shadow);
+if (JSON.stringify(effectSources) !== JSON.stringify(['Custom', 'Accent']) || effectColor.selected !== 0 ||
+    !effectButton.visible || 'source' in barStyle().shadow)
+    throw new Error(`The shadow color offers ${effectSources} for ${customShadow}`);
+effectColor.selected = 1;
+await wait(400);
+if (JSON.stringify(barStyle().shadow) !== JSON.stringify({...JSON.parse(customShadow), source: 'accent'}) ||
+    effectButton.visible || !revertOf(effectColor).is_visible())
+    throw new Error(`The accent color of the shadow was not saved: ${JSON.stringify(barStyle().shadow)}`);
+revertOf(effectColor).emit('clicked');
+await wait(400);
+if (JSON.stringify(barStyle().shadow) !== customShadow || effectColor.selected !== 0 || !effectButton.visible ||
+    revertOf(effectColor).is_visible())
+    throw new Error(`The revert of the shadow color left ${JSON.stringify(barStyle().shadow)}`);
 settings.set_boolean('taskbar-floating', false);
 await wait(100);
 // The bar has no application icon to take a color from, and the theme
@@ -621,12 +643,13 @@ if (trayPadding?.get_value() !== 2)
 navigation.pop();
 await wait(100);
 
-// Audit items N12, N13: the folder popup and its title without a padding of
-// their own show the one they are drawn with, and moving one side keeps the
+// Audit items N12, N13: the folder popup, its title and its items without a
+// padding of their own show the one they are drawn with, and moving one side keeps the
 // others as drawn.
 activate('Folder popups');
 await wait(100);
-for (const [part, drawn] of [['popups', [10, 10, 10, 10]], ['titles', [5, 8, 4, 8]]]) {
+for (const [part, drawn] of [['popups', [10, 10, 10, 10]], ['titles', [5, 8, 4, 8]],
+    ['items', [6, 6, 6, 6]]]) {
     find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup &&
         ['popups', 'titles'].includes(widget.active_name)).active_name = part;
     await wait(100);
@@ -923,19 +946,168 @@ await wait(100);
 if (!find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Items') ||
     find(navigation.visible_page, widget => widget instanceof Adw.PreferencesGroup && widget.title === 'Options'))
     throw new Error('The other buttons do not call their options Items');
-// The clock text alignment applies to every clock style, so its row is
-// always editable.
-for (const clockStyle of ['gnome', 'windows', 'custom']) {
-    settings.set_string('clock-style', clockStyle);
+// The rows of settings that do nothing are hidden, live as the setting
+// they depend on changes.
+const comboTitled = title => find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
+    widget.title === title);
+const comboShown = async (title, wanted, where, values) => {
+    for (const [key, value] of Object.entries(values))
+        settings[typeof value === 'boolean' ? 'set_boolean' : 'set_string'](key, value);
     await wait(100);
-    const alignment = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
-        widget.title === 'Clock text alignment');
-    if (!alignment?.get_visible() || !alignment.is_sensitive())
-        throw new Error(`The clock text alignment is not editable with the ${clockStyle} clock`);
-}
-settings.reset('clock-style');
+    if ((comboTitled(title)?.get_visible() ?? false) !== wanted)
+        throw new Error(`${title} is ${wanted ? 'hidden' : 'shown'} with ${where}`);
+};
+// The lines of a clock of one line have nothing to align to.
+for (const [wanted, where, values] of [
+    [false, 'the GNOME clock', {'clock-style': 'gnome'}],
+    [true, 'the Windows clock', {'clock-style': 'windows'}],
+    [true, 'a custom clock of two lines', {'clock-style': 'custom', 'clock-custom-format': '%R\\n%x'}],
+    [false, 'a custom clock of one line', {'clock-custom-format': '%R'}],
+    [true, 'a vertical taskbar', {'panel-position': 'left'}],
+    [false, 'a horizontal taskbar', {'panel-position': 'bottom'}],
+    [true, 'the Windows clock of the GNOME panel', {'default-gnome-panel': true, 'dock-mode': true,
+        'default-panel-clock-style': 'windows'}],
+    [false, 'the GNOME clock of the GNOME panel', {'default-panel-clock-style': 'gnome'}],
+])
+    await comboShown('Clock text alignment', wanted, where, values);
+for (const key of ['clock-style', 'clock-custom-format', 'panel-position', 'default-panel-clock-style', 'dock-mode'])
+    settings.reset(key);
+settings.set_boolean('default-gnome-panel', false);
 navigation.pop();
 await wait(100);
+
+// Icons line up where the bar has room: not on a dynamic taskbar, which
+// centers them, and on the Dock only while it spans the screen.
+activate('Taskbar app, folder and Start menu buttons');
+await wait(100);
+section('Icons');
+for (const [wanted, where, values] of [
+    [true, 'a taskbar', {}],
+    [false, 'a dynamic taskbar', {'taskbar-dynamic': true}],
+    [true, 'a taskbar again', {'taskbar-dynamic': false}],
+    [false, 'a Dock', {'default-gnome-panel': true, 'dock-mode': true, 'dock-panel-mode': false,
+        'default-panel-show-running-windows': false}],
+    [true, 'a Dock that spans the screen', {'dock-panel-mode': true}],
+    [true, 'a Dock under a GNOME panel with windows', {'dock-panel-mode': false,
+        'default-panel-show-running-windows': true}],
+]) {
+    // The mode builds the page again.
+    await comboShown('Icon Alignment', wanted, where, values);
+}
+for (const key of ['dock-mode', 'dock-panel-mode', 'default-panel-show-running-windows'])
+    settings.reset(key);
+settings.set_boolean('default-gnome-panel', false);
+navigation.pop();
+await wait(100);
+
+// Icon Dominant is offered where an icon gives the colour: never on the
+// Start menu buttons, and for the text of the other buttons only while the
+// focused app shows. A style that holds it keeps showing it, unwritten,
+// until another source is picked.
+{
+    const {newEditedStyle, normalizeStyle, putSet, serializeLibrary} = await import('../src/shared/styles.js');
+    const saved = settings.get_string('style-library');
+    const ref = 'builtin:darkAcrylic';
+    const store = change => {
+        const styles = JSON.parse(JSON.stringify(librarySet(library(), ref).styles));
+        for (const id of ['otherButtons-buttons-normal', 'startMenu-buttons-normal'])
+            change(styles[id] = normalizeStyle(styles[id] ?? newEditedStyle(id)));
+        settings.set_string('style-library', serializeLibrary(putSet(library(), ref,
+            {...librarySet(library(), ref), styles})));
+        return wait(100);
+    };
+    const paint = source => style => {
+        style.background = {...style.background, source, gradient: {...style.background.gradient, enabled: true, source}};
+        style.border = {...style.border, source};
+        style.text = {...style.text, source};
+        style.inherit = (style.inherit ?? []).filter(field => !['background', 'border', 'text'].includes(field));
+    };
+    const combos = () => {
+        const found = [];
+        const walk = widget => {
+            // The Color rows of the shadows never offer Icon Dominant.
+            if (widget instanceof Adw.ExpanderRow && ['Shadow', 'Glow', 'Icon shadow', 'Text shadow'].includes(widget.title))
+                return;
+            if (widget instanceof Adw.ComboRow && ['Background Color', 'Second Color', 'Border Color', 'Color']
+                .includes(widget.title))
+                found.push(widget);
+            for (let child = widget.get_first_child(); child; child = child.get_next_sibling())
+                walk(child);
+        };
+        walk(navigation.visible_page);
+        return found;
+    };
+    const labels = row => Array.from({length: row.model.get_n_items()}, (_, index) => row.model.get_string(index));
+    const chosen = row => labels(row)[row.selected];
+    const state = () => Object.fromEntries(combos().map(row => [row.title,
+        `${labels(row).includes('Icon Dominant') ? 'offered' : 'not offered'}, ${chosen(row)}`]));
+    const same = (what, wanted) => {
+        const actual = state();
+        if (JSON.stringify(Object.entries(actual).sort()) !== JSON.stringify(Object.entries(wanted).sort()))
+            throw new Error(`${what}: ${JSON.stringify(actual)}, expected ${JSON.stringify(wanted)}`);
+    };
+    const all = value => ({'Background Color': value, 'Second Color': value, 'Border Color': value, 'Color': value});
+    const styleOf = id => librarySet(library(), ref).styles[id];
+    const openStart = async () => {
+        activate('Start menu and Spotlight popups');
+        await wait(100);
+        selectPart('popups', 'buttons');
+        await wait(100);
+        section('Text');
+        await wait(100);
+    };
+    await store(paint('accent'));
+    settings.set_boolean('focused-app-visible', false);
+    await openStart();
+    same('Start menu buttons', all('not offered, Accent'));
+    navigation.pop();
+    await wait(100);
+    activate('Taskbar other buttons');
+    await wait(100);
+    section('Text');
+    await wait(100);
+    const others = text => ({...all('offered, Accent'), 'Color': text});
+    same('Other buttons without the focused app', others('not offered, Accent'));
+    settings.set_boolean('focused-app-visible', true);
+    await wait(100);
+    same('Other buttons with the focused app', others('offered, Accent'));
+    settings.set_boolean('focused-app-visible', false);
+    await wait(100);
+    same('Other buttons without it again', others('not offered, Accent'));
+    navigation.pop();
+    await wait(400);
+
+    await store(paint('dominant'));
+    const stored = settings.get_string('style-library');
+    await openStart();
+    same('Start menu buttons that hold Icon Dominant', all('offered, Icon Dominant'));
+    await wait(400);
+    navigation.pop();
+    await wait(100);
+    activate('Taskbar other buttons');
+    await wait(100);
+    section('Text');
+    await wait(100);
+    same('Other buttons that hold Icon Dominant', all('offered, Icon Dominant'));
+    for (const visible of [true, false]) {
+        settings.set_boolean('focused-app-visible', visible);
+        await wait(300);
+        same(`Other buttons that hold it, focused app ${visible}`, all('offered, Icon Dominant'));
+    }
+    if (settings.get_string('style-library') !== stored)
+        throw new Error('Opening a page whose style holds Icon Dominant wrote the style');
+    const text = combos().find(row => row.title === 'Color');
+    text.selected = labels(text).indexOf('Accent');
+    await wait(400);
+    if (styleOf('otherButtons-buttons-normal').text.source !== 'accent' ||
+        styleOf('otherButtons-buttons-normal').border.source !== 'dominant')
+        throw new Error('Picking another source did not replace the stored one alone');
+    navigation.pop();
+    await wait(100);
+    settings.reset('focused-app-visible');
+    settings.set_string('style-library', saved);
+    await wait(100);
+}
 
 // A row shows only where its element gives it room (styleGroupPage.js:
 // GroupPage._shapeShown). The other buttons are as long as their labels

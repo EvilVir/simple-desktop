@@ -20,6 +20,8 @@ async () => {
             const [px, py] = global.get_pointer();
             if (Math.abs(px - x) < 2 && Math.abs(py - y) < 2)
                 break;
+            if (attempt === 19)
+                throw new Error(`Pointer stopped at ${px},${py} before ${x},${y}`);
         }
         pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, Clutter.ButtonState.PRESSED);
         await sleep(30);
@@ -27,11 +29,23 @@ async () => {
         await sleep(700);
     };
     const openGrid = async () => {
-        Main.overview.showApps();
-        for (let wait = 0; wait < 50 && (Main.overview.animationInProgress ||
-            controls._stateAdjustment.value !== 2); wait++)
-            await sleep(100);
-        await sleep(300);
+        // Shell can finish opening the window picker after showApps().
+        // Select the grid once the overview has settled in that case.
+        for (let wait = 0; wait < 50; wait++) {
+            if (!Main.overview.animationInProgress) {
+                if (!Main.overview.visible)
+                    Main.overview.showApps();
+                else if (controls._stateAdjustment.value === 1)
+                    Main.overview.dash.showAppsButton.checked = true;
+                else if (controls._stateAdjustment.value === 2 && !controls._searchController.searchActive) {
+                    await sleep(300);
+                    if (controls._stateAdjustment.value === 2 && !Main.overview.animationInProgress)
+                        return;
+                }
+            }
+            await sleep(50);
+        }
+        throw new Error(`Grid not ready: state ${controls._stateAdjustment.value}, animating ${Main.overview.animationInProgress}`);
     };
     settings.set_boolean("app-grid-close-on-empty-click", true);
     await openGrid();

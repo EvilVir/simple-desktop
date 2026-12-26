@@ -6,6 +6,8 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import {iconDominantColor} from '../shared/iconColor.js';
+import {iconOutline} from '../shared/iconOutline.js';
+import {pixbufAlpha} from '../shared/iconPixels.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 
 const ICON_SIZE = 48;
@@ -48,11 +50,16 @@ export class IconDominantColorCache {
         // indicators often draw such icons), by the icon object, so that a
         // sync on hover or press does not decode the icon again.
         this._unnamed = new WeakMap();
+        // The outlines of icons, by name or icon object like the colours.
+        this._outlines = new Map();
+        this._unnamedOutlines = new WeakMap();
         this._iconTheme = new St.IconTheme();
         St.TextureCache.get_default().connectObject(
             'icon-theme-changed', () => {
                 this._colors.clear();
                 this._unnamed = new WeakMap();
+                this._outlines.clear();
+                this._unnamedOutlines = new WeakMap();
             },
             this
         );
@@ -63,6 +70,8 @@ export class IconDominantColorCache {
         this._colors.clear();
         this._colors = null;
         this._unnamed = null;
+        this._outlines = null;
+        this._unnamedOutlines = null;
         this._iconTheme = null;
     }
 
@@ -103,6 +112,23 @@ export class IconDominantColorCache {
         return color;
     }
 
+    // The outline of an icon (iconOutline.js), traced once, or null for an
+    // icon without an edge of its own.
+    getOutline(gicon) {
+        if (!gicon)
+            return null;
+        const name = gicon.to_string();
+        const [outlines, key] = name ? [this._outlines, name] : [this._unnamedOutlines, gicon];
+        if (outlines.has(key))
+            return outlines.get(key);
+
+        const pixbuf = this._loadPixbuf(gicon, name ?? 'an icon', 'outline');
+        const outline = pixbuf
+            ? iconOutline(pixbufAlpha(pixbuf), pixbuf.get_width(), pixbuf.get_height()) : null;
+        outlines.set(key, outline);
+        return outline;
+    }
+
     // The colour of the first icon an actor shows, such as a panel button
     // or a tray item, or null where it shows none.
     getActorIconColor(actor) {
@@ -120,22 +146,22 @@ export class IconDominantColorCache {
     }
 
     _extractColor(icon, name) {
+        const pixbuf = this._loadPixbuf(icon, name, 'color');
+        return pixbuf ? iconDominantColor(pixbuf) : null;
+    }
+
+    _loadPixbuf(icon, name, what) {
         // GdkPixbuf loaders and St.IconInfo.load_icon() report failure through
         // a GError, which GJS raises: a .desktop file naming an icon that is
         // not installed would otherwise abort the indicator sync.
-        let pixbuf = null;
         try {
-            pixbuf = iconPixbuf(icon, this._iconTheme);
+            return iconPixbuf(icon, this._iconTheme);
         } catch (error) {
             console.warn(
-                `Simple Taskbar: no icon color for ${name}: ` +
+                `Simple Taskbar: no icon ${what} for ${name}: ` +
                 `${error.message}`
             );
             return null;
         }
-        if (!pixbuf)
-            return null;
-
-        return iconDominantColor(pixbuf);
     }
 }

@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// The Spark color of the Attention styles: Custom or Icon Dominant, kept per place.
+// The Spark color (Custom, Icon Dominant or Accent) and the Spark path (Button edge or
+// Icon edge) of the Attention styles, kept per place.
 import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
 import {applySet, librarySet, parseLibrary} from '../src/shared/styles.js';
+import {ACCENT_COLOR_KEY, accentColor} from '../src/shared/stylePlaces.js';
 import {find, findAll, openPreferences, wait} from './prefsWindow.js';
 
 function check(condition, message) {
@@ -54,11 +57,22 @@ for (const place of places) {
     const attention = unfold(navigation.visible_page, 'Attention');
     const spark = unfold(attention, 'Spark');
     spark.enable_expansion = true;
+    const path = findAll(spark, widget => widget instanceof Adw.ComboRow && widget.title === 'Spark path')[0];
+    const pathKey = `${place.prefix}spark-path`;
+    const paths = Array.from({length: path?.model.get_n_items() ?? 0}, (_, index) => path.model.get_string(index));
+    check(JSON.stringify(paths) === JSON.stringify(['Button edge', 'Icon edge']) && path.selected === 0,
+        `${place.prefix}: the Spark path offers ${paths}`);
+    path.selected = 1;
+    await wait(400);
+    check(styleOptions(place.style)[pathKey] === 'icon' && settings.get_string(pathKey) === 'icon',
+        `${pathKey} was not stored: ${JSON.stringify(styleOptions(place.style))}`);
+    if (place === places[0])
+        check(settings.get_string(`${places[1].prefix}spark-path`) === 'button', 'The other place changed its path');
     const sparkColor = unfold(spark, 'Spark color');
     const source = findAll(sparkColor, widget => widget instanceof Adw.ComboRow)[0];
     check(source?.title === 'Source', `${place.prefix}: no Source row`);
     const choices = Array.from({length: source.model.get_n_items()}, (_, index) => source.model.get_string(index));
-    check(JSON.stringify(choices) === JSON.stringify(['Custom', 'Icon Dominant']),
+    check(JSON.stringify(choices) === JSON.stringify(['Custom', 'Icon Dominant', 'Accent']),
         `${place.prefix}: the Spark color offers ${choices}`);
     sparkColor.enable_expansion = true;
     await wait(100);
@@ -72,6 +86,10 @@ for (const place of places) {
     // The color row shows only for Custom.
     const colorRow = findAll(sparkColor, widget => widget.title === 'Color')[0];
     check(colorRow && !colorRow.visible, `${place.prefix}: the Color row shows for Icon Dominant`);
+    source.selected = 2;
+    await wait(400);
+    check(styleOptions(place.style)[key] === 'accent' && settings.get_string(key) === 'accent' && !colorRow.visible,
+        `${key} did not take the accent: ${JSON.stringify(styleOptions(place.style))}`);
     source.selected = 0;
     await wait(400);
     check(colorRow.visible && settings.get_string(key) === 'custom', `${key} did not go back to Custom`);
@@ -92,4 +110,17 @@ for (const place of places) {
 // Each place keeps its own source.
 check(places.every(place => settings.get_string(`${place.prefix}spark-color-source`) === 'dominant'),
     'A place lost its source');
+// The spark reads the accent color of GNOME from a key that follows it.
+const accents = [];
+const accentId = settings.connect(`changed::${ACCENT_COLOR_KEY}`,
+    () => accents.push(settings.get_string(ACCENT_COLOR_KEY)));
+const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+for (const name of ['orange', 'blue']) {
+    desktop.set_string('accent-color', name);
+    await wait(100);
+}
+settings.disconnect(accentId);
+desktop.reset('accent-color');
+check(JSON.stringify(accents) === JSON.stringify([accentColor('orange'), accentColor('blue')]),
+    `The accent color followed as ${accents}`);
 window.destroy();

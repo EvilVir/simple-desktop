@@ -9,6 +9,7 @@ import St from 'gi://St';
 import {fragmentSnippet} from './fragmentSnippets.js';
 import {gradientAxis} from './gradientAngle.js';
 import {setUniforms} from './pipelineUniforms.js';
+import {PAINT_LEVEL, addPainter} from './surfacePainters.js';
 import {needsGradientPaint, surfaceCss, withAlpha} from './surfaceStyle.js';
 
 const EFFECT_NAME = 'simple-taskbar-gradient';
@@ -238,7 +239,7 @@ export function syncSurfaceGradient(actor, surface, scale = 1) {
 
     const painter = effect ?? new GradientEffect();
     if (!effect)
-        actor.add_effect_with_name(EFFECT_NAME, painter);
+        addPainter(actor, EFFECT_NAME, painter, PAINT_LEVEL.FILL);
     painter.sync(surface, scale);
     return true;
 }

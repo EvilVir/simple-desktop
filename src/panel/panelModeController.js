@@ -5,19 +5,28 @@ import {
     initializePanelModeProfiles,
     synchronizePanelMode,
 } from '../shared/panelModeProfiles.js';
-import {fitIconSizeToPanelHeight, fitPanelHeightToIconSize} from '../shared/panelSizing.js';
+import {forgetStaleSizeRecord, storeFittedSize, storedChosenSize} from '../shared/chosenSizes.js';
+import {fitIconSizeToPanelHeight, fitPanelHeightToIconSize, releaseIconSize} from '../shared/panelSizing.js';
 
 // The settings the size corrections write through. A write to a setting a
 // style sets is dropped: its stored value does not show, so the correction
 // would only store a size that came back later, under a set that leaves
-// the size out (styles.js:keepSizes).
+// the size out (styles.js:keepSizes). While a mode or a set arrives in
+// parts (settingsUtils.js:writeChanges) the sizes and their records may not
+// belong together yet, so a correction then takes nothing back.
 function unstyledWrites(settings) {
-    return new Proxy(settings, {
-        get(target, name, receiver) {
-            if (name === 'set_int')
-                return (key, value) => !target.styled?.(key) && target.set_int(key, value);
-            return Reflect.get(target, name, receiver);
+    const arriving = () => settings.get_boolean('panel-profile-transition');
+    const sizing = {
+        set_int: (key, value) => !settings.styled?.(key) && settings.set_int(key, value),
+        chosenSize: key => settings.styled?.(key) || arriving()
+            ? settings.get_int(key) : storedChosenSize(settings, key),
+        fitSize: (key, size) => {
+            if (!settings.styled?.(key) && !(arriving() && size === settings.get_int(key)))
+                storeFittedSize(settings, key, size);
         },
+    };
+    return new Proxy(settings, {
+        get: (target, name, receiver) => sizing[name] ?? Reflect.get(target, name, receiver),
     });
 }
 
@@ -37,6 +46,7 @@ export class PanelModeController {
             'icon-spacing': () => this._correctIconSpacing(),
             'icon-edge-padding': () => this._correctIconEdgePadding(),
             'panel-height': () => this._correctPanelHeight(),
+            'panel-height-follow-icon-size': () => this._releaseIconSize(),
         };
     }
 
@@ -57,6 +67,8 @@ export class PanelModeController {
                 this._onDefaultPanelChanged();
             },
             'changed::windows-10-theme-enabled', () => synchronizePanelMode(this._settings),
+            'changed::panel-height-follow-icon-size',
+            () => this.correctSizingSetting('panel-height-follow-icon-size'),
             this
         );
     }
@@ -92,10 +104,23 @@ export class PanelModeController {
             fitPanelHeightToIconSize(this._sizingSettings);
     }
 
+    _releaseIconSize() {
+        if (this._settings.get_boolean('panel-height-follow-icon-size') &&
+            !this._windowsXpEnabled() && !this._settings.get_boolean('default-gnome-panel'))
+            releaseIconSize(this._sizingSettings);
+    }
+
+    // A size changed since a correction wrote it is the user's own.
+    _forgetStaleRecord(key) {
+        if (!this._settings.get_boolean('panel-profile-transition'))
+            forgetStaleSizeRecord(this._settings, key);
+    }
+
     _correctIconSize() {
         if (this._windowsXpThemeController.enforceIntegerSetting('icon-size'))
             return true;
 
+        this._forgetStaleRecord('icon-size');
         if (!this._windowsXpEnabled())
             this._fitPanelHeightToIconSize();
         return false;
@@ -124,6 +149,7 @@ export class PanelModeController {
         if (this._windowsXpThemeController.enforceIntegerSetting('panel-height'))
             return true;
 
+        this._forgetStaleRecord('panel-height');
         if (this._windowsXpEnabled() ||
             this._settings.get_boolean('default-gnome-panel') ||
             this._settings.get_boolean('panel-height-follow-icon-size'))

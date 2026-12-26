@@ -25,7 +25,8 @@ import {effectiveStyle} from '../shared/styleInheritance.js';
 import {drawnPlaceStyle} from '../shared/stylePlaces.js';
 import {THEME_SURFACE} from '../shared/surfaceStyle.js';
 import {DEFAULT_PANEL_BACKGROUND} from '../shared/styleUtils.js';
-import {ATTENTION_PLACE_KEYS} from '../shared/windowAttentionSettings.js';
+import {outlinePoint} from '../shared/iconOutline.js';
+import {ATTENTION_PLACE_KEYS, SPARK_PATH} from '../shared/windowAttentionSettings.js';
 import {usesLightAppearance} from './barAppearancePreview.js';
 import {roundedRectangle} from './choiceCards.js';
 import {createPreviewArea} from './featurePreview.js';
@@ -35,6 +36,7 @@ import {
     createPreviewIconLookup,
     paintPreviewIcon,
     sampleIconColor,
+    sampleIconOutline,
 } from './previewIcons.js';
 import {readLibrary} from './styleNames.js';
 import {
@@ -219,7 +221,7 @@ const SCENES = {
         const folder = element('folder', 'folderIcons', 'normal', rects[states.length]);
         const attentionRect = rects[states.length + 1];
         const attentionBase = element('appButton', null, null, attentionRect, {look: ['appButtons', 'buttons', 'running'], app: APPS[5]});
-        const attention = element('attention', 'buttons', 'attention', attentionRect);
+        const attention = element('attention', 'buttons', 'attention', attentionRect, {app: APPS[5]});
         const indicators = ['running', 'active'].map(state => {
             const rect = indicatorRect(rects[states.indexOf(state)], ctx, state);
             return element('indicator', 'indicators', state, rect, {hit: grow(rect, 4), count: state === 'running' ? 2 : 1});
@@ -411,7 +413,7 @@ const SCENES = {
         // side by side.
         const columns = [4, 2, 1].find(count => count * cardNeeds + (count - 1) * 8 <= content.width) ?? 1;
         const rows = states.length / columns;
-        const cardWidth = Math.min((content.width - (columns - 1) * 8) / columns, 150);
+        const cardWidth = Math.min((content.width - (columns - 1) * 8) / columns, Math.max(150, cardNeeds));
         const slotHeight = (content.height - (rows - 1) * 8) / rows;
         const start = content.x + (content.width - columns * cardWidth - (columns - 1) * 8) / 2;
         const limit = key => hover ? ctx.option(ctx.group, 'miniatures', 'normal', key) : 0;
@@ -956,7 +958,7 @@ const PAINTERS = {
             cr.restore();
         });
     },
-    attention(cr, {rect}, look, {preview}) {
+    attention(cr, {rect, app}, look, {preview}) {
         const keys = ATTENTION_PLACE_KEYS.attention;
         const option = key => preview._option('appButtons', 'buttons', 'attention', key);
         if (!option(keys.spark)) {
@@ -965,14 +967,30 @@ const PAINTERS = {
         }
         const width = option(keys.borderWidth);
         const color = look.border?.color ?? (Array.isArray(look.fill) ? look.fill : ATTENTION);
-        paintElement(cr, rect, {...look, fill: null, border: {color, width}});
+        const icon = centeredIcon(rect, look);
+        const outline = option(keys.sparkPath) === SPARK_PATH.ICON
+            ? sampleIconOutline(preview._icon(cr, app, icon.size)) : null;
+        let [x, y] = [rect.x + rect.width * 0.7, rect.y + width / 2];
+        if (outline) {
+            const at = ([left, top]) => [icon.x + left * icon.size, icon.y + top * icon.size];
+            paintElement(cr, rect, {...look, fill: null, border: null});
+            outline.points.forEach((point, index) => (index ? cr.lineTo(...at(point)) : cr.moveTo(...at(point))));
+            cr.closePath();
+            cr.setSourceRGBA(...color);
+            cr.setLineWidth(width);
+            cr.stroke();
+            [x, y] = at(outlinePoint(outline, outline.length * 0.1));
+        } else {
+            paintElement(cr, rect, {...look, fill: null, border: {color, width}});
+        }
         const spark = option(keys.sparkSize);
         const glow = option(keys.sparkGlow) / 100;
-        cr.setSourceRGBA(...color.slice(0, 3), 0.35 * glow);
-        cr.arc(rect.x + rect.width * 0.7, rect.y + width / 2, spark * 1.6, 0, 2 * Math.PI);
+        const sparkColor = option(keys.sparkColorSource) === 'accent' ? accentColor() : color;
+        cr.setSourceRGBA(...sparkColor.slice(0, 3), 0.35 * glow);
+        cr.arc(x, y, spark * 1.6, 0, 2 * Math.PI);
         cr.fill();
         cr.setSourceRGBA(1, 1, 1, 0.95);
-        cr.arc(rect.x + rect.width * 0.7, rect.y + width / 2, spark / 2, 0, 2 * Math.PI);
+        cr.arc(x, y, spark / 2, 0, 2 * Math.PI);
         cr.fill();
     },
     indicator(cr, {rect, count, state}, look, {preview}) {

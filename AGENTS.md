@@ -15,5 +15,6 @@ Version lives in `metadata.json:version-name`.
 - [Taskbar, overflow, previews and window switching](.agents/knowledge/windows.md)
 - [Start menu, search and locations](.agents/knowledge/search.md)
 - [Preferences, shared settings and translations](.agents/knowledge/settings.md)
+- [Looks of the built-in style sets](.agents/knowledge/design.md)
 
 Initial scan: done 2026-12-12

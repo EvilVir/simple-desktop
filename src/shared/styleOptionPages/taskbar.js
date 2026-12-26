@@ -5,11 +5,12 @@
 // for the shape of a page). Both come from one list: an option's `dock`
 // gives the dock its own keys, and `bars` names the bars that show it.
 
+import {CHOSEN_SIZE_KEYS} from '../chosenSizes.js';
 import {MAX_PANEL_HEIGHT, MIN_PANEL_HEIGHT} from '../panelSizing.js';
 import {dynamicTaskbarEnabled} from '../panelModeSettings.js';
 import {barOption, barShows} from '../styleOptionBars.js';
 import {sliderOption} from './sliderOption.js';
-import {dockThicknessRange, fitDockThickness, fitThickness, thicknessRange} from './sizeRules.js';
+import {dockThicknessRange, thicknessRange} from './sizeRules.js';
 
 const N_ = text => text;
 
@@ -40,7 +41,7 @@ const BAR_PAGES = [
                 sliderOption({key: 'panel-height', followKey: 'panel-height-follow-icon-size',
                     title: N_('Thickness'), followTitle: N_('Match Thickness to Icon Size'),
                     kind: 'thickness', lower: MIN_PANEL_HEIGHT, upper: MAX_PANEL_HEIGHT, curve: 2,
-                    range: thicknessRange, fit: fitThickness,
+                    range: thicknessRange, chosenKey: CHOSEN_SIZE_KEYS['panel-height'],
                     // The default GNOME panel never takes the size of its
                     // icons (panelSizing.js:taskbarHeightFollowsIcons).
                     followUnless: 'default-gnome-panel',
@@ -50,7 +51,8 @@ const BAR_PAGES = [
                     visibleKeys: ['taskbar-dynamic', 'default-gnome-panel', 'windows-xp-theme-enabled'],
                     // The dock has a thickness only while it spans the screen.
                     dock: {key: 'dock-panel-height', followKey: 'dock-panel-height-follow-icon-size',
-                        followUnless: null, range: dockThicknessRange, fit: fitDockThickness,
+                        followUnless: null, range: dockThicknessRange,
+                        chosenKey: CHOSEN_SIZE_KEYS['dock-panel-height'],
                         visible: value => value('dock-panel-mode'), visibleKeys: []}}),
             ]},
         ]},

@@ -8,6 +8,7 @@ import Gtk from 'gi://Gtk';
 import Cairo from 'cairo';
 
 import {iconDominantColor} from '../shared/iconColor.js';
+import {iconOutline} from '../shared/iconOutline.js';
 import {bundledStartIconFile, startButtonGIcon} from '../shared/startIcons.js';
 
 const EXTENSION_DIR = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_parent();
@@ -158,16 +159,38 @@ export function paintPreviewIcon(cr, image, {x, y, size}) {
 // Lookup returns a new image when the icon theme, scale or size changes.
 const iconColors = new WeakMap();
 
-export function sampleIconColor(image) {
-    if (iconColors.has(image))
-        return iconColors.get(image);
+const iconOutlines = new WeakMap();
 
-    const {node, size} = image;
+function imagePixbuf({node, size}) {
     const surface = new Cairo.ImageSurface(Cairo.Format.ARGB32, size, size);
     const cr = new Cairo.Context(surface);
     node.draw(cr);
     cr.$dispose();
-    const color = iconDominantColor(Gdk.pixbuf_get_from_surface(surface, 0, 0, size, size));
+    return Gdk.pixbuf_get_from_surface(surface, 0, 0, size, size);
+}
+
+export function sampleIconColor(image) {
+    if (iconColors.has(image))
+        return iconColors.get(image);
+
+    const color = iconDominantColor(imagePixbuf(image));
     iconColors.set(image, color);
     return color;
+}
+
+// The outline of the picture (iconOutline.js), or null without one.
+export function sampleIconOutline(image) {
+    if (iconOutlines.has(image))
+        return iconOutlines.get(image);
+
+    const pixbuf = imagePixbuf(image);
+    const channels = pixbuf.get_n_channels();
+    const stride = pixbuf.get_rowstride();
+    const pixels = pixbuf.get_pixels();
+    const {size} = image;
+    const alpha = Uint8Array.from({length: size * size},
+        (_value, index) => pixels[Math.floor(index / size) * stride + index % size * channels + 3]);
+    const outline = iconOutline(alpha, size, size);
+    iconOutlines.set(image, outline);
+    return outline;
 }

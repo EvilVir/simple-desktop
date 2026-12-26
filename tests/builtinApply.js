@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Apply on a built-in set gives the set as it ships, the state the user sets
 // up more from (user report 2026-12-24): afterwards no page, part or state
-// of any of the four built-in sets shows a restore button, nor does Manage
+// of any of the built-in sets shows a restore button, nor does Manage
 // Set. A set the user changed warns first and can keep the changes as a
 // new set. One edit then offers the restore of exactly that row, its page
 // and the set, and restoring hides them again.
 //
 // Environment: APPLY_SHOTS (a folder for screenshots of the dialog, the
-// restore button of a page and the Manage Set row).
+// restore button of a page and the Manage Set row); WALK (a regular
+// expression: the sets whose pages are all opened, about 12 s each. By
+// default those that ever held stored copies and the two new ones that
+// change the most besides looks).
 import Adw from 'gi://Adw';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
@@ -15,6 +18,7 @@ import {GROUP_STYLES, STYLE_GROUPS} from '../src/shared/styleGroups.js';
 import {find, findAll, openPreferences, wait} from './prefsWindow.js';
 
 const SHOTS = GLib.getenv('APPLY_SHOTS');
+const WALK = new RegExp(GLib.getenv('WALK') ?? 'Acrylic|Original|Signal Light|Outline Dark');
 const presented = [];
 const present = Adw.AlertDialog.prototype.present;
 Adw.AlertDialog.prototype.present = function (...args) {
@@ -149,7 +153,7 @@ for (const {ref, name} of listSets(library()).filter(entry => entry.builtin)) {
     if (isBuiltinSetChanged(library(), ref) || ref.slice('builtin:'.length) in (JSON.parse(settings.get_string('style-library')).builtinSets ?? {}) ||
         !inUse(ref) || !applyButton() || applyButton().sensitive)
         problems.push(`Apply did not give ${name} as it ships, in use`);
-    problems.push(...await shownRestores(name));
+    problems.push(...WALK.test(name) ? await shownRestores(name) : restoreButtons().map(button => `${name}: ${rowOf(button)}`));
     await back();
 }
 

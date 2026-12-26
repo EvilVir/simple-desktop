@@ -65,6 +65,9 @@ function candidates(settings, key, hotkeys) {
             throw new Error(`No values for the list ${key}`);
         return [[...value].reverse(), [...value.slice(1), value[0]]];
     }
+    // The record of a fitted size (src/shared/chosenSizes.js).
+    if (type === 'ai')
+        return [[1, 2], [2, 3]];
     if (type.startsWith('a{s')) {
         const step = type === 'a{sd}' ? 0.25 : 1;
         return [1, 2].map(times => Object.fromEntries(Object.entries(value)

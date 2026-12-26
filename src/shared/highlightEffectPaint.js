@@ -24,6 +24,7 @@ import {
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 import {isOwnFrame, joinRepairs, leaveRepairs, repairAll} from './partialRedrawRepair.js';
 import {setUniforms} from './pipelineUniforms.js';
+import {PAINT_LEVEL, addPainter} from './surfacePainters.js';
 
 // Draws the surface effect of a layer (a highlight layer, an element, a bar
 // or a popup; highlightEffects/index.js) below its own look: the base part
@@ -605,7 +606,7 @@ class HighlightEffect extends Clutter.Effect {
 
     vfunc_set_actor(actor) {
         super.vfunc_set_actor(actor);
-        if (actor)
+        if (actor || this.lifted)
             return;
         this._pendingRim = null;
         leaveRepairs(this);
@@ -696,6 +697,7 @@ function syncCopies(layer) {
         syncHighlightEffect(copy, effect ? {definition: effect.definition, options: effect.options} : null, {
             active: effect?._target === 1,
             blurRadius: effect?._blurRadius ?? 0,
+            overFill: effect?.paintLevel === PAINT_LEVEL.EFFECT_OVER_FILL,
         });
     }
 }
@@ -753,8 +755,11 @@ function removeMaterial(layer) {
 // shows while active (the highlight is in a hover, pressed, focused or open
 // state) and fades with fade. blurRadius is the blur of the style the layer
 // draws, 0 for none. content is the actor the rim of a layer with children
-// goes before, when it is not the first shown child.
-export function syncHighlightEffect(layer, chosen, {active = false, fade = false, blurRadius = 0, content = null} = {}) {
+// goes before, when it is not the first shown child. overFill draws it over
+// the gradient of the layer instead of under it.
+export function syncHighlightEffect(layer, chosen, {
+    active = false, fade = false, blurRadius = 0, content = null, overFill = false,
+} = {}) {
     let material = materials.get(layer);
     if (material && material.effect.definition !== chosen?.definition) {
         removeMaterial(layer);
@@ -767,7 +772,8 @@ export function syncHighlightEffect(layer, chosen, {active = false, fade = false
         material = {effect: new HighlightEffect(definition), held: null, rims: new Map()};
         material.effect.changed = () => syncShown(layer, material);
         materials.set(layer, material);
-        layer.add_effect_with_name(`simple-taskbar-${definition.name}-material`, material.effect);
+        addPainter(layer, `simple-taskbar-${definition.name}-material`, material.effect,
+            overFill ? PAINT_LEVEL.EFFECT_OVER_FILL : PAINT_LEVEL.EFFECT_UNDER_FILL);
         layer.connectObject(
             'notify::mapped', () => syncShown(layer, material),
             'notify::opacity', () => syncShown(layer, material),
@@ -796,9 +802,9 @@ export function syncHighlightEffect(layer, chosen, {active = false, fade = false
 // before fade out and then takes it away. chosen.rest (an effect that
 // paints near the pointer at rest, surfaceEffectPlaces.js:stateSurfaceEffect)
 // stays at strength 0 for that.
-export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, content = null} = {}) {
+export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, content = null, overFill = false} = {}) {
     if (chosen) {
-        syncHighlightEffect(layer, chosen, {active: !chosen.rest, fade, blurRadius, content});
+        syncHighlightEffect(layer, chosen, {active: !chosen.rest, fade, blurRadius, content, overFill});
         return;
     }
     const material = materials.get(layer);

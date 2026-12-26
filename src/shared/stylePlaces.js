@@ -543,6 +543,10 @@ export const PANEL_TRANSPARENCY_KEYS = Object.freeze({
     },
 });
 
+// The accent color of GNOME, for a drawn color that is no field of a style
+// (the attention spark).
+export const ACCENT_COLOR_KEY = 'style-accent-color';
+
 // The colors GNOME names as accent colors.
 const ACCENT_COLORS = Object.freeze({
     blue: 'rgb(53,132,228)',
@@ -816,7 +820,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'glow':
     case 'iconShadow':
     case 'textShadow':
-        return style[field] ? effectText(style[field]) : fallback;
+        return style[field] ? effectText(style[field], accent) : fallback;
     case 'highlightEffect':
         return highlightEffectText(style.highlightEffect);
     default:

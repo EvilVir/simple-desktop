@@ -11,7 +11,15 @@ import {
 import {MENU_ITEM_STYLE_DEFAULTS} from './menuItemStyleScopes.js';
 import {PANEL_LOOK_KEYS, touchedKey} from './panelTouchedKeys.js';
 import {ELEMENT_STYLE_FIELDS, elementStyleKey, elementStyleKeyDefaults} from './elementStylePlaces.js';
-import {APP_HIGHLIGHT_ELEMENT_PLACES, ATTENTION_PLACE, GRID_ALT_TAB_THEME_BORDER_KEY, INDICATOR_SOURCE_KEYS, STYLE_PLACES} from './stylePlaces.js';
+import {
+    ACCENT_COLOR_KEY,
+    APP_HIGHLIGHT_ELEMENT_PLACES,
+    ATTENTION_PLACE,
+    GRID_ALT_TAB_THEME_BORDER_KEY,
+    INDICATOR_SOURCE_KEYS,
+    STYLE_PLACES,
+    accentColor,
+} from './stylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
 import {MARGIN_KEYS, PADDING_KEYS} from './stylePadding.js';
 import {ICON_SIZE_KEYS} from './styleIconSize.js';
@@ -47,6 +55,7 @@ function highlightStateDefaults() {
 // keys left the schema when the places started using named styles, so their
 // defaults are kept here, as the schema had them.
 export const STYLE_KEY_DEFAULTS = new Map([
+    [ACCENT_COLOR_KEY, ['s', accentColor()]],
     ['custom-panel-color-enabled', ['b', false]],
     ['custom-panel-color', ['s', '#18181b']],
     ['custom-panel-color-light', ['s', '#e0e5ee']],

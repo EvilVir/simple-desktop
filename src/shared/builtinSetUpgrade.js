@@ -2,9 +2,10 @@
 // Copyright (C) 2026 sultech
 
 // Built-in sets that were removed, and the move of a desktop that used one
-// to the set that replaced it. The Acrylic conversion that made the new sets
-// (tools/generate-builtin-sets.js) lives here too, so the move can tell a
-// changed copy of a removed set from the set that replaced it.
+// to the set that replaced it. The Acrylic sets were first made of a removed
+// set of the user by the conversion below, so the move can tell a changed
+// copy of a removed set from the set that replaced it. Their designs are
+// their own since (tools/builtin-sets.js); nothing else uses the conversion.
 
 import {chosenHighlightEffect} from './highlightEffects/index.js';
 import {effectiveStyle} from './styleInheritance.js';
@@ -18,6 +19,7 @@ import {
     STYLE_PREVIEW_KEY,
     addSet,
     builtinSetRef,
+    holdsOwnChanges,
     inheritableValue,
     librarySet,
     newStyle,
@@ -281,15 +283,14 @@ export function withBuiltinChanges(set) {
 }
 
 // Whether a changed removed set, converted to Acrylic, is the set that
-// replaced it: then it holds nothing the new set lacks. The fields every
-// built-in set has off, inherits or holds and the options it has on do not
-// count.
-function sameAsReplacement(set, replacement) {
+// replaced it, as any version shipped it: then it holds nothing of the
+// user's. The fields every built-in set has off, inherits or holds and the
+// options it has on do not count.
+function sameAsReplacement(set, replacementId) {
     const switched = withBuiltinOffFields(set);
     const styles = Object.fromEntries(Object.entries(switched.styles)
         .map(([id, style]) => [id, resetOffFields(style)]));
-    const converted = normalizeSet({...withBuiltinChanges({...set, styles}), name: ''});
-    return sameValue(converted, {...replacement, name: ''});
+    return !holdsOwnChanges(replacementId, normalizeSet(withBuiltinChanges({...set, styles})));
 }
 
 function replacementRef(setRef) {
@@ -344,8 +345,7 @@ export function migrateRemovedBuiltinSets(settings) {
     let library = parseLibrary(text);
     for (const [id, value] of changed) {
         const set = normalizeSet(value);
-        const replacement = librarySet(library, builtinSetRef(REMOVED_BUILTIN_SETS[id]));
-        if (!sameAsReplacement(set, replacement))
+        if (!sameAsReplacement(set, REMOVED_BUILTIN_SETS[id]))
             ({library} = addSet(library, set));
     }
     if (changed.length)
