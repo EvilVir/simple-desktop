@@ -54,7 +54,9 @@ function sourceColor(source, custom, themeColor, dominant) {
 }
 
 function effectColor(effect) {
-    return effect ? fade(cairoColor(effect.color, [0, 0, 0, 1]), effect.transparency) : null;
+    if (!effect)
+        return null;
+    return fade(sourceColor(effect.source ?? COLOR_SOURCE.CUSTOM, effect.color, [0, 0, 0, 1]), effect.transparency);
 }
 
 function resolveFill(background, theme, dominant) {

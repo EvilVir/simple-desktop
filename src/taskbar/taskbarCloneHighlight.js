@@ -302,7 +302,9 @@ export class TaskbarCloneHighlight {
     }
 
     _sync() {
-        if (!this._container?.get_stage())
+        // The source leaves the stage with a taskbar that is hidden or moves to
+        // another box of the panel; off it there is no transform to read.
+        if (!this._container?.get_stage() || !this._source.get_stage())
             return;
 
         const themeScale = St.ThemeContext.get_for_stage(global.stage).scale_factor;

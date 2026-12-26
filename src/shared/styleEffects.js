@@ -4,12 +4,14 @@
 // The shadows of a style: a shadow outside the shape of an element, a glow
 // inside it, and the shadows of its icons and text. Each is null or
 // {color, transparency, size, spread, offset, angle}, kept in a style key as JSON
-// (an empty string for none). The size is the width of a solid outline along
-// the edge, the spread the width of the blur that fades it out. The shadow and
-// the glow are painted by an effect on the actor that draws the element, from
-// the corners of its theme node, so the shadow never shows through a
-// translucent fill and the glow never leaves the shape. Icons and text take
-// CSS shadows at size 0 and an outline shader property above 0.
+// (an empty string for none). One that takes the accent color of GNOME also has
+// source: 'accent', and keeps its own color for when it is Custom again. The
+// size is the width of a solid outline along the edge, the spread the width of
+// the blur that fades it out. The shadow and the glow are painted by an effect
+// on the actor that draws the element, from the corners of its theme node, so
+// the shadow never shows through a translucent fill and the glow never leaves
+// the shape. Icons and text take CSS shadows at size 0 and an outline shader
+// property above 0.
 
 import {POPUP_RADIUS_SCOPES} from './cornerRadius.js';
 
@@ -65,6 +67,9 @@ export const STYLE_EFFECT_KEYS = Object.freeze({
     notificationBadges: BADGE_EFFECT_KEYS,
 });
 
+// The source of the color of an effect; without one it is its own color.
+const ACCENT_SOURCE = 'accent';
+
 const COLOR_PATTERN = /^rgba?\([\d\s.,]+\)$/;
 
 function integer(value, lower, upper, fallback) {
@@ -72,7 +77,9 @@ function integer(value, lower, upper, fallback) {
 }
 
 // A copy holding only valid values, or null. An effect saved before it had
-// a spread kept only the width of its blur, in its size.
+// a spread kept only the width of its blur, in its size. An effect of its own
+// color holds no source, as before there was one, so a stored style reads and
+// compares as it did.
 export function normalizeEffect(raw) {
     if (!raw || typeof raw !== 'object')
         return null;
@@ -84,12 +91,17 @@ export function normalizeEffect(raw) {
         spread: integer(legacy ? raw.size : raw.spread, 0, MAX_SHADOW_SPREAD, 8),
         offset: integer(raw.offset, 0, MAX_SHADOW_OFFSET, 0),
         angle: integer(raw.angle, 0, 359, DEFAULT_SHADOW_ANGLE),
+        ...raw.source === ACCENT_SOURCE ? {source: ACCENT_SOURCE} : {},
     };
 }
 
-// The value of a style key for an effect of a style.
-export function effectText(effect) {
-    return effect ? JSON.stringify(effect) : '';
+// The value of a style key for an effect of a style, with the accent color in
+// place of its source, so everything that draws the key gets a plain color.
+export function effectText(effect, accent) {
+    if (!effect)
+        return '';
+    const {source, ...own} = effect;
+    return JSON.stringify(source === ACCENT_SOURCE ? {...own, color: accent} : own);
 }
 
 // The effect a style key holds, with its color as [red, green, blue, alpha]

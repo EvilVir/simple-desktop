@@ -28,10 +28,11 @@ import {
 export {GROUP_STYLES, STYLE_GROUPS, STYLE_STATES, groupShown, groupStyle, groupStyleId, stateTitle};
 
 // The parts that show no application icon, so Icon Dominant means nothing
-// there.
+// there (the Start menu buttons show plain symbols).
 const ICONLESS_PARTS = new Set([
     'taskbar-bar', 'dock-bar', 'otherButtons-showDesktop', 'tooltips-tooltips', 'appPopups-popups',
-    'appPopups-titles', 'trayPopups-popups', 'startMenu-popups', 'startMenu-search', 'startMenu-headings', 'startMenu-footer',
+    'appPopups-titles', 'trayPopups-popups', 'startMenu-popups', 'startMenu-buttons', 'startMenu-search',
+    'startMenu-headings', 'startMenu-footer',
     'windowPopups-popups', 'windowPopups-titles', 'altTab-popups', 'altTab-titles',
     'windowPopups-closeButtons', 'altTab-closeButtons',
 ]);

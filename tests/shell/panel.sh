@@ -436,48 +436,85 @@ surface_effect_alone() {
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
 
-bar_theme_text() {
-    # The clock text reads on its bar under every built-in set in every mode
-    # card, reached from a fresh profile and from a profile of that mode
-    # stored under the set of the opposite theme. A bar a style draws takes
-    # the theme of that style also in Windows XP and macOS Dock, whose stored
-    # light or dark theme suits only their own bar look
-    # (styleKeyBackend.js:_resolveOverrides, N34). A dark set draws a dark
-    # bar and a light set a light one, and the set reads as unchanged after
-    # the switches: a mode profile saved under another set brought back that
-    # set's theme (panelModeProfiles.js:keepSetTheme, N37).
-    test "Check that the bar keeps the theme of the built-in set in use in every mode and its clock reads"
-    toggle EnableExtension 1
-    check_async "$(js bar_theme_text_1)"
+# The clock text reads on its bar under every built-in set in every mode
+# card, reached from a fresh profile and from a profile of that mode
+# stored under the set of the opposite theme. A bar a style draws takes
+# the theme of that style also in Windows XP and macOS Dock, whose stored
+# light or dark theme suits only their own bar look
+# (styleKeyBackend.js:_resolveOverrides, N34). A dark set draws a dark
+# bar and a light set a light one, and the set reads as unchanged after
+# the switches: a mode profile saved under another set brought back that
+# set's theme (panelModeProfiles.js:keepSetTheme, N37).
+# Each set is a unit of its own, so they can run in different shards.
+bar_theme_text_dark_acrylic() {
+    test "Check that the bar keeps the theme of the built-in set in use in every mode and its clock reads (Dark Acrylic)"
+    local failed=0
+    bar_theme_start
+    bar_theme_set darkAcrylic
+    bar_theme_finish
+}
+
+bar_theme_text_light_acrylic() {
+    test "Check that the bar keeps the theme of the built-in set in use in every mode and its clock reads (Light Acrylic)"
+    local failed=0
+    bar_theme_start
+    bar_theme_set lightAcrylic
+    bar_theme_finish
+}
+
+bar_theme_text_original_dark() {
+    test "Check that the bar keeps the theme of the built-in set in use in every mode and its clock reads (Original Dark)"
+    local failed=0
+    bar_theme_start
+    bar_theme_set originalDark
+    bar_theme_finish
+}
+
+bar_theme_text_original_light() {
+    test "Check that the bar keeps the theme of the built-in set in use in every mode and its clock reads (Original Light)"
+    local failed=0
+    bar_theme_start
+    bar_theme_set originalLight
+    bar_theme_kept
+    bar_theme_finish
+}
+
+# This and the next set failed of the unit.
+bar_theme_set() {
     # Windows XP draws its own bar under every set, white text on its blue
     # (contrast 2.87), which stays as it is to the pixel: there the check
     # only keeps it from getting worse.
-    local set mode path rect least theme failed=0
-    for set in darkAcrylic lightAcrylic originalDark originalLight; do
-        for mode in taskbar dock default-panel windows-xp windows-10 macos-dock; do
-            for path in fresh opposite; do
-                check_async "return await global.testBarTheme.prepare(\"$set\", \"$mode\", \"$path\");" 40
-                rect=$(shell_eval 'global.testBarTheme.clock()')
-                [[ $rect =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "$set $mode $path: no clock shown"; failed=1; continue; }
-                rect=${BASH_REMATCH[1]}
-                sleep 0.3  # frames
-                screenshot "bar-theme-$set-$mode-$path" >/dev/null
-                least=4.5 theme=dark
-                [[ $set == *[lL]ight* ]] && theme=light
-                # Windows XP, and macOS Dock without a set drawing its bar,
-                # keep their own look.
-                [[ $mode == windows-xp ]] && least=2.8 theme=any
-                [[ $mode == macos-dock && $set == original* ]] && theme=any
-                python3 -I tests/shell/screenshots.py text-contrast "$set $mode $path" \
-                    "$OUT_DIR/bar-theme-$set-$mode-$path.png" $rect $least $theme || failed=1
-                check_async "return await global.testBarTheme.unchanged(\"$set\");" 10 || failed=1
-            done
+    local set=$1 mode path rect least theme
+    for mode in taskbar dock default-panel windows-xp windows-10 macos-dock; do
+        for path in fresh opposite; do
+            check_async "return await global.testBarTheme.prepare(\"$set\", \"$mode\", \"$path\");" 40
+            rect=$(shell_eval 'global.testBarTheme.clock()')
+            [[ $rect =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "$set $mode $path: no clock shown"; failed=1; continue; }
+            rect=${BASH_REMATCH[1]}
+            sleep 0.3  # frames
+            screenshot "bar-theme-$set-$mode-$path" >/dev/null
+            least=4.5 theme=dark
+            [[ $set == *[lL]ight* ]] && theme=light
+            # Windows XP, and macOS Dock without a set drawing its bar,
+            # keep their own look.
+            [[ $mode == windows-xp ]] && least=2.8 theme=any
+            [[ $mode == macos-dock && $set == original* ]] && theme=any
+            python3 -I tests/shell/screenshots.py text-contrast "$set $mode $path" \
+                "$OUT_DIR/bar-theme-$set-$mode-$path.png" $rect $least $theme || failed=1
+            check_async "return await global.testBarTheme.unchanged(\"$set\");" 10 || failed=1
         done
     done
+}
+
+# After the modes of a set, in the same session: on a first visit without a
+# set the GNOME panel is 51 px thick instead of 32.
+bar_theme_kept() {
     # Only the theme comes back: each mode keeps its own panel height and
     # button padding, a theme picked by hand on the bar of the set survives
     # a switch, and with axis profiles on a position change brings back no
     # theme of another set (panelModeProfiles.js:keepSetTheme).
+    test "Check that a mode keeps its own sizes, and the bar a theme picked by hand and that of its set"
+    local rect
     check_async 'const alone = await global.testBarTheme.heights(null);
         const withSet = await global.testBarTheme.heights("originalDark");
         return alone === withSet && withSet.split(" / ")[1].endsWith(" 12") || `${alone} | ${withSet}`;' 80
@@ -495,6 +532,15 @@ bar_theme_text() {
     fi
     check_async 'const seen = await global.testBarTheme.axis();
         return seen === "dark dark / dark dark" || seen;' 40
+}
+
+bar_theme_start() {
+    toggle EnableExtension 1
+    check_async "$(js bar_theme_text_1)"
+}
+
+# Reads failed of the unit.
+bar_theme_finish() {
     check_async 'return await global.testBarTheme.finish();' 30
     check 'delete global.testBarTheme; return true;'
     toggle DisableExtension 2
@@ -522,40 +568,46 @@ mode_return_look() {
     # mode had stored (the Windows 10 Start logo, highlight sizes) into the
     # set in use, the profiles skipped the keys a set styles (Windows XP
     # left a thinner, see-through bar), and Windows XP and Windows 10 took
-    # the style off the taskbar (N38, N39).
+    # the style off the taskbar (N38, N39). Windows 10 also takes only the
+    # surface effect off a bar, which then drew over the gradient of the bar
+    # (surfacePainters.js), so its card also runs with a set of the other
+    # families that have both.
     test "Check that the bar looks the same after the Windows XP, Windows 10 and macOS Dock cards and back"
     toggle EnableExtension 1
     check_async "$(js mode_return_look_1)"
     local shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell} rects before after mode shot failed=0
-    local x y width height clock_x clock_y clock_width clock_height
-    for mode in windows-xp windows-10 macos-dock; do
+    local x y width height clock_x clock_y clock_width clock_height set shots
+    for mode in windows-xp windows-10 macos-dock windows-10:airDark windows-10:horizonDark; do
+        set=darkAcrylic
+        [[ $mode != *:* ]] || set=${mode#*:} mode=${mode%:*}
+        shots=mode-return-$set-$mode
         check_async 'return await global.testModeReturn.apply("lightAcrylic");' 20
-        check_async 'return await global.testModeReturn.apply("darkAcrylic");' 20
+        check_async 'return await global.testModeReturn.apply("'"$set"'");' 20
         mode_return_drawn taskbar
         rects=$(shell_eval 'global.testModeReturn.rects()')
         [[ $rects =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "No bar shown: $rects"; exit 1; }
         before=${BASH_REMATCH[1]}
-        screenshot "mode-return-$mode-before" >/dev/null
+        screenshot "$shots-before" >/dev/null
         for shot in "$mode" taskbar; do
             GI_TYPELIB_PATH="$shell_lib/girepository-1.0" LD_LIBRARY_PATH="$shell_lib" \
                 gjs -m tests/fixtures/modeChange.js card "$shot"
             mode_return_drawn "$shot"
-            screenshot "mode-return-$mode-$shot" >/dev/null
+            screenshot "$shots-$shot" >/dev/null
         done
         rects=$(shell_eval 'global.testModeReturn.rects()')
-        [[ $rects =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "$mode: no bar shown after the return: $rects"; exit 1; }
+        [[ $rects =~ ^\(true,\ \'\"([0-9\ -]+)\"\'\)$ ]] || { echo "$set $mode: no bar shown after the return: $rects"; exit 1; }
         after=${BASH_REMATCH[1]}
         if [[ $after != "$before" ]]; then
-            echo "$mode: the bar or its clock moved: $before, then $after"
+            echo "$set $mode: the bar or its clock moved: $before, then $after"
             failed=1
         fi
         # The bar on both sides of the clock button.
         read -r x y width height clock_x clock_y clock_width clock_height <<<"$before"
         python3 -I tests/shell/screenshots.py same-look \
-            "$OUT_DIR/mode-return-$mode-before.png" "$OUT_DIR/mode-return-$mode-taskbar.png" \
+            "$OUT_DIR/$shots-before.png" "$OUT_DIR/$shots-taskbar.png" \
             "$x" "$y" $((clock_x - x)) "$height" || failed=1
         python3 -I tests/shell/screenshots.py same-look \
-            "$OUT_DIR/mode-return-$mode-before.png" "$OUT_DIR/mode-return-$mode-taskbar.png" \
+            "$OUT_DIR/$shots-before.png" "$OUT_DIR/$shots-taskbar.png" \
             $((clock_x + clock_width)) "$y" $((x + width - clock_x - clock_width)) "$height" || failed=1
         # In a subshell: a failed check ends it, and the next card still runs.
         (check_async 'return global.testModeReturn.unchanged();') || failed=1

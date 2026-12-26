@@ -24,10 +24,13 @@ GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/hoverB
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/styleChangesOnce.js
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory gjs -m tests/folderIconPosition.js
 gjs -m tests/iconContentBounds.js
+gjs -m tests/iconOutline.js
 shell_lib=${SHELL_LIBDIR:-/usr/lib64/gnome-shell}
 GI_TYPELIB_PATH="$shell_lib/girepository-1.0" LD_LIBRARY_PATH="$shell_lib" gjs -m tests/preview.js
 GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
     LD_LIBRARY_PATH="$shell_lib" gjs -m tests/captureWaitsForChange.js
+GSETTINGS_SCHEMA_DIR="$PWD/schemas" GSETTINGS_BACKEND=memory GI_TYPELIB_PATH="$shell_lib/girepository-1.0" \
+    LD_LIBRARY_PATH="$shell_lib" gjs -m tests/sizeFit.js
 for catalog in po/*.po; do
     msgfmt --check -o /dev/null "$catalog"
 done

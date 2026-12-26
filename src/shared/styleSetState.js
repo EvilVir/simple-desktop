@@ -16,7 +16,6 @@ import {
     isSetInUse,
     keepSizes,
     librarySet,
-    listSets,
     parseAssignments,
     parseLibrary,
     putSet,
@@ -26,6 +25,7 @@ import {
     serializeLibrary,
     setAssignments,
     shownSizes,
+    splitStyleRef,
     writeAssignments,
 } from './styles.js';
 
@@ -93,10 +93,13 @@ export function inUseAssignments(settings, library) {
     return preview ? parseAssignments(library, preview.restore) : readAssignments(settings, library);
 }
 
-// The set in use, or null.
+// The set in use, {ref, set}, or null. All its places name the set, so the
+// others need no look.
 export function setInUse(settings, library) {
     const assignments = inUseAssignments(settings, library);
-    return listSets(library).find(entry => isSetInUse(entry.ref, entry.set, assignments)) ?? null;
+    const ref = splitStyleRef(Object.values(assignments)[0])?.setRef;
+    const set = librarySet(library, ref);
+    return set && isSetInUse(ref, set, assignments) ? {ref, set} : null;
 }
 
 // Shows the styles and the theme of a set on the desktop, the theme as

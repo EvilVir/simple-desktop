@@ -54,6 +54,7 @@ import {
 } from '../shared/surfaceStyle.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {cardHoverSurface} from '../shared/highlightSettings.js';
+import {CardShadowRoom} from './cardShadowRoom.js';
 import {
     alignCloseButton,
     closeButtonCorner,
@@ -783,6 +784,13 @@ const GridAltTabList = GObject.registerClass({
         });
         viewport.add_child(this._content);
         this.set_child(viewport);
+        this._shadowRoom = new CardShadowRoom({
+            scrollView: this,
+            popup: this,
+            content: this._content,
+            getGap: () => ({x: this._columnSpacing, y: this._rowSpacing}),
+        });
+        this._syncShadowRoom();
 
         const tracker = Shell.WindowTracker.get_default();
         for (let index = 0; index < this.windows.length; index++) {
@@ -832,6 +840,7 @@ const GridAltTabList = GObject.registerClass({
             this.cards.push(card);
         }
         const syncCardStyles = () => {
+            this._syncShadowRoom();
             for (const card of this.cards)
                 this._syncCardStyle(card);
         };
@@ -852,8 +861,7 @@ const GridAltTabList = GObject.registerClass({
         for (const key of [...styleKeys, GRID_ALT_TAB_THEME_BORDER_KEY, HOVER_COLOR_SOURCE_KEY]) {
             settings.connectObject(`changed::${key}`, () => {
                 this._syncPopupStyle(settings, light);
-                for (const card of this.cards)
-                    this._syncCardStyle(card);
+                syncCardStyles();
             }, this);
         }
         for (const key of Object.values(ALT_TAB_CLOSE_BUTTON_KEYS)) {
@@ -902,6 +910,11 @@ const GridAltTabList = GObject.registerClass({
             !popupPadding(settings, POPUP_STYLE_SCOPES.gridAltTab) ? `padding: ${ENHANCED_PADDING}px; ` : '';
         this.set_style(css + enhanced + styleMarginCss(settings, ALT_TAB_POPUP_MARGIN_KEY) || null);
         this.popupBlur = blur;
+    }
+
+    _syncShadowRoom() {
+        this._shadowRoom.setShadowed(Boolean(readStyleEffects(this._settings, HOVER_EFFECT_KEYS).shadow) ||
+            Object.values(ALT_TAB_ITEM_PLACES).some(place => elementEffects(this._settings, place).shadow));
     }
 
     _syncCardStyle(card) {

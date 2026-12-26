@@ -207,6 +207,8 @@ export class TaskbarAppItemFactory {
         const progressBarFill = new St.Widget({
             style_class: 'simple-taskbar-progress-bar-fill',
             x_align: Clutter.ActorAlign.START,
+            // BinLayout aligns only a child that expands, and centers the others.
+            x_expand: true,
             y_align: Clutter.ActorAlign.FILL,
         });
         const progressBarTrack = new St.Widget({

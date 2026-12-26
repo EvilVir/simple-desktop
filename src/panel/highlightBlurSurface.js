@@ -101,8 +101,12 @@ export class ClonedHighlightBlurSurface extends HighlightBlurSurface {
         return {parent: cloneContainer.get_parent(), sibling: cloneContainer};
     }
 
-    // The clone moves and scales on its own, so every change is followed.
+    // The clone moves and scales on its own, so every change is followed. It
+    // stays when its source leaves the stage, where a transform cannot be read.
     _syncGeometry() {
+        if (this._content && !this._target.get_stage())
+            return;
+
         super._syncGeometry(true);
     }
 

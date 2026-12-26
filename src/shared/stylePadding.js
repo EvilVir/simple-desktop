@@ -12,7 +12,9 @@ import {stateShapeKeys} from './styleStateKeys.js';
 // padding of the taskbar bar is
 // the space inside its ends and edges (barShape.js); the padding of the
 // application buttons is the space around their icons, across the bar the
-// edge padding that sets the thickness of the bar (appButtonShape.js).
+// edge padding that sets the thickness of the bar (appButtonShape.js); that
+// of the folder popup items is the space around the icon in the tile of an
+// item (panelSizing.js:appFolderMemberMetrics).
 
 export const MAX_PADDING = 80;
 
@@ -36,6 +38,7 @@ const SHOW_DESKTOP_PADDING_KEY = 'show-desktop-style-padding';
 export const BAR_PADDING_KEY = 'bar-style-padding';
 export const APP_BUTTON_PADDING_KEY = 'app-button-style-padding';
 export const OTHER_BUTTON_PADDING_KEY = 'other-button-style-padding';
+export const FOLDER_ITEM_PADDING_KEY = 'folder-item-style-padding';
 // The popups without a style of their own take this padding, as they take
 // the global popup style.
 export const POPUP_PADDING_KEY = 'popup-style-padding';
@@ -68,6 +71,7 @@ const NORMAL_PADDING_KEYS = Object.freeze({
     taskbar: BAR_PADDING_KEY,
     iconRestIdle: APP_BUTTON_PADDING_KEY,
     menuButtonRest: OTHER_BUTTON_PADDING_KEY,
+    folderItemRestIdle: FOLDER_ITEM_PADDING_KEY,
     popups: POPUP_PADDING_KEY,
     ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)
         .map(([placeId, scope]) => [placeId, popupPaddingKey(scope)])),

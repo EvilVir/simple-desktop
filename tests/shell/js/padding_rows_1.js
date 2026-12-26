@@ -209,6 +209,35 @@ async ext => {
         forced.push(() => controller.close(false));
         return [controller._surface.wrapper];
     };
+    // The first item of the folder popup, in a state of its own.
+    const folderItem = prepare => async () => {
+        const roots = await folderPopup();
+        const [{item: member}] = taskbar._appFolderPopupController._surface.members;
+        const undo = prepare(member);
+        syncItem(member);
+        forced.push(() => {
+            undo?.();
+            syncItem(member);
+        });
+        return roots;
+    };
+    const flagged = (...names) => member => {
+        const before = names.map(name => member[name]);
+        names.forEach(name => {
+            member[name] = true;
+        });
+        return () => names.forEach((name, index) => {
+            member[name] = before[index];
+        });
+    };
+    const pointed = prepare => member => {
+        const undo = prepare?.(member);
+        member.add_style_pseudo_class("hover");
+        return () => {
+            member.remove_style_pseudo_class("hover");
+            undo?.();
+        };
+    };
     const tray = ext._trayOverflowController;
     let indicator = null;
     const trayPopup = async () => {
@@ -427,6 +456,15 @@ async ext => {
         "otherButtons-showDesktop": {button: desktopButton},
         "appPopups-popups": {popup: each(folderPopup)},
         "appPopups-titles": {title: each(folderPopup)},
+        "appPopups-items": {item: {
+            normal: folderPopup,
+            running: folderItem(flagged("_taskbarIconStyleRunning")),
+            hover: folderItem(pointed()),
+            pressed: folderItem(flagged("_taskbarFolderCellPressed")),
+            active: folderItem(flagged("_taskbarFocused")),
+            focusedHover: folderItem(pointed(flagged("_taskbarFocused"))),
+            attention: folderItem(member => markAttention(member)),
+        }},
         "trayPopups-popups": {tray: each(trayPopup), "overflow taskbar": each(overflowPopup("taskbar")),
             "overflow list": each(overflowPopup("list"))},
         "trayPopups-trayItems": {item: {

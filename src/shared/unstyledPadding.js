@@ -5,6 +5,7 @@ import {appButtonUnstyledPadding} from './appButtonShape.js';
 import {barUnstyledPadding} from './barShape.js';
 import {titleTextAlign} from './elementStyle.js';
 import {elementStyleKey} from './elementStylePlaces.js';
+import {appFolderMemberUnstyledPadding} from './panelSizing.js';
 import {POPUP_SPACING_KEYS, popupLength} from './popupSpacing.js';
 import {WINDOW_CLOSE_BUTTON_KEYS} from './styleOptionPages/windowPopups.js';
 
@@ -74,6 +75,8 @@ export function drawnPadding(settings, groupId, partId) {
     // stylesheet.css: .simple-taskbar-app-folder-popup-header.
     if (groupId === 'appPopups' && partId === 'titles')
         return sides(5, 8, 4);
+    if (groupId === 'appPopups' && partId === 'items')
+        return appFolderMemberUnstyledPadding(settings.get_int('icon-size'));
     if (groupId === 'windowPopups') {
         const enhanced = settings.get_boolean('window-preview-enhanced-style');
         // The previews sit 4 px inside the popup, the room the scroll view

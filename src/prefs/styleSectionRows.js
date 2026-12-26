@@ -30,6 +30,8 @@ import {MAX_SHADOW_OFFSET, MAX_SHADOW_SIZE, MAX_SHADOW_SPREAD, normalizeEffect} 
 import {
     colorButton,
     comboRow,
+    insertChoice,
+    removeChoice,
     revertSlider,
     selectChoice,
     sliderRow,
@@ -46,6 +48,10 @@ const COLOR_SOURCES = [
     [COLOR_SOURCE.DOMINANT, N_('Icon Dominant')],
     [COLOR_SOURCE.ACCENT, N_('Accent')],
 ];
+
+// The sources of the color of a shadow.
+const EFFECT_COLOR_SOURCES = COLOR_SOURCES.filter(([source]) =>
+    source === COLOR_SOURCE.CUSTOM || source === COLOR_SOURCE.ACCENT);
 
 const WEIGHT_NAMES = {
     100: N_('Thin'),
@@ -90,8 +96,15 @@ function withColorAlpha(text, alpha) {
 // row beside it shows (drawnTransparencyRow); an opacity picked in the
 // dialog scales the alpha the colour has (fix list F24). A colour of alpha
 // 0 takes the picked opacity as it is, so it can be seen again.
-function colorSourceRows(group, title, sources, field, colorTitle, update) {
+// Icon Dominant is offered while dominant.offered(), checked again by
+// dominant.watch(callback); a style that holds it keeps showing it until
+// another source is picked, and opening the page writes nothing.
+function colorSourceRows(group, title, sources, field, colorTitle, update, dominant) {
     let restoring = false;
+    let syncing = false;
+    let picked = field.source;
+    const offers = source => source !== COLOR_SOURCE.DOMINANT || picked === source || dominant.offered();
+    const choices = sources.filter(([source]) => offers(source));
     const button = colorButton(colorTitle, withColorAlpha(field.color, 1), color => {
         if (restoring)
             return;
@@ -107,7 +120,10 @@ function colorSourceRows(group, title, sources, field, colorTitle, update) {
         })();
         restoring = false;
     });
-    const row = comboRow(title, sources, field.source, source => {
+    const row = comboRow(title, choices, field.source, source => {
+        if (syncing)
+            return;
+        picked = source;
         update(target => {
             target.source = source;
         });
@@ -116,6 +132,23 @@ function colorSourceRows(group, title, sources, field, colorTitle, update) {
     button.visible = field.source === COLOR_SOURCE.CUSTOM;
     row.add_suffix(button);
     group.add(row);
+    const syncDominant = () => {
+        const at = choices.findIndex(([source]) => source === COLOR_SOURCE.DOMINANT);
+        const shown = offers(COLOR_SOURCE.DOMINANT);
+        if (shown === at >= 0)
+            return;
+        // The place of the selected choice may move, not the choice.
+        syncing = true;
+        if (shown) {
+            const before = sources.findIndex(([source]) => source === COLOR_SOURCE.DOMINANT);
+            insertChoice(row, choices, before, sources[before]);
+        } else {
+            removeChoice(row, choices, at);
+        }
+        selectChoice(row, choices, picked);
+        syncing = false;
+    };
+    dominant.watch(syncDominant);
     const restore = original => {
         const color = new Gdk.RGBA();
         color.parse(withColorAlpha(original.color, 1));
@@ -125,7 +158,13 @@ function colorSourceRows(group, title, sources, field, colorTitle, update) {
         update(target => {
             target.color = original.color;
         });
-        row.selected = Math.max(sources.findIndex(([value]) => value === original.source), 0);
+        if (original.source === COLOR_SOURCE.DOMINANT) {
+            const before = picked;
+            picked = original.source;
+            syncDominant();
+            picked = before;
+        }
+        selectChoice(row, choices, original.source);
     };
     return {row, restore};
 }
@@ -186,7 +225,7 @@ function drawnTransparencyRow(title, style, {ends, get, set}, {connectSettings, 
 // tune the colour to the group of row; off() and on() run after the switch
 // turns.
 function colorSwitchRow(title, colorTitle, style, pick, update,
-    {sources, revert, queueSave, off = () => {}, on = () => {}}) {
+    {sources, dominant, revert, queueSave, off = () => {}, on = () => {}}) {
     const THEME = COLOR_SOURCE.THEME;
     const field = () => pick(style);
     const own = sources.filter(([source]) => source !== THEME);
@@ -196,7 +235,7 @@ function colorSwitchRow(title, colorTitle, style, pick, update,
         change => update(target => {
             change(target);
             lastSource = target.source;
-        }));
+        }), dominant);
     row.connect('notify::enable-expansion', () => {
         update(target => {
             target.source = row.enable_expansion ? lastSource : THEME;
@@ -456,9 +495,8 @@ function withCopyPaste(widget, copyFields, acceptFields, doPaste) {
 // pasting and the marks of inherited fields.
 function createStyleEditing(sink, {connectSettings, style, original, fields, onChanged, onEdit, onPaste,
     inheritance}) {
-    const sources = fields.has('noDominant')
-        ? COLOR_SOURCES.filter(([source]) => source !== COLOR_SOURCE.DOMINANT)
-        : COLOR_SOURCES;
+    const sources = COLOR_SOURCES;
+    const dominant = {offered: () => !fields.has('noDominant'), watch: () => {}};
     const {queue, flush} = delayedSave(onChanged, 150);
     const marks = [];
     const syncMarks = () => marks.forEach(update => update());
@@ -516,9 +554,9 @@ function createStyleEditing(sink, {connectSettings, style, original, fields, onC
         // For tests.
         row._styleInherit = {field, inherited: () => inheritance.inherits(field), reset};
     };
-    const colorOptions = {sources, revert, queueSave};
+    const colorOptions = {sources, dominant, revert, queueSave};
     const addGroup = (title, options) => sink.group(title, options);
-    return {connectSettings, style, fields, sources, flush, queueSave, revert, edit, forcePaste, markInherit,
+    return {connectSettings, style, fields, sources, dominant, flush, queueSave, revert, edit, forcePaste, markInherit,
         colorOptions, addGroup};
 }
 
@@ -558,7 +596,7 @@ function addSurfaceEffectSection({connectSettings, style, queueSave, revert, for
     addGroup(null).add(row);
 }
 
-function addBackgroundSection({connectSettings, style, fields, sources, queueSave, revert, edit, forcePaste,
+function addBackgroundSection({connectSettings, style, fields, sources, dominant, queueSave, revert, edit, forcePaste,
     markInherit, colorOptions, addGroup}) {
     const drawn = draws(fields, 'transparency', 'opacity', 'bgAlpha')
         ? drawnTransparencyRow(_('Transparency'), style, {
@@ -607,7 +645,7 @@ function addBackgroundSection({connectSettings, style, fields, sources, queueSav
     if (transparency)
         background.add(transparency);
     if (draws(fields, 'hasGradient')) {
-        background.add(gradientRow(style, {connectSettings, queueSave, revert, sources,
+        background.add(gradientRow(style, {connectSettings, queueSave, revert, sources, dominant,
             edit: part => change => {
                 edit(part)(change);
                 drawn?.sync();
@@ -729,7 +767,7 @@ function addShapeSections({connectSettings, style, fields, queueSave, revert, fo
 }
 
 function addTextSection({connectSettings, style, fields, queueSave, revert, edit, forcePaste, markInherit,
-    colorOptions, addGroup}, {lookTitles, lookSubtitles = {}, fontSizeShown, textAxes}) {
+    colorOptions, addGroup}, {lookTitles, lookSubtitles = {}, fontSizeShown, textAxes, textDominant}) {
     const text = addGroup(null);
     if (draws(fields, 'text', 'hasText')) {
         const textTitle = lookTitles.textColor ? _(lookTitles.textColor) : _('Text Color');
@@ -738,7 +776,7 @@ function addTextSection({connectSettings, style, fields, queueSave, revert, edit
             change => {
                 edit(target => target.text)(change);
                 drawnText?.sync();
-            }, colorOptions);
+            }, textDominant ? {...colorOptions, dominant: textDominant} : colorOptions);
         addGroup(null, {row: fold.row}).add(fold.colorRow);
         markInherit(fold.row, 'text');
         if (forcePaste) {
@@ -803,15 +841,15 @@ function addTextSection({connectSettings, style, fields, queueSave, revert, edit
 // are shown. onEdit runs after each change. onPaste is called after a paste
 // to rebuild the style UI. Returns a flush of the pending save.
 export function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
-    sections = null, optionPage = null, bar, settings, storedSettings, setValue, ownsKey, writeOption,
+    sections = null, optionPage = null, bar, settings, storedSettings, setValue, ownsKey,
     marginShown = true, radiusShown = true, paddingSides = null, textAxes = null, fontSizeShown = true,
-    onPaste = null, inheritance = null, lookTitles = {}, lookSubtitles = {}}) {
+    onPaste = null, inheritance = null, lookTitles = {}, lookSubtitles = {}, textDominantKey = null}) {
     const editing = createStyleEditing(sink, {connectSettings, style, original, fields, onChanged, onEdit, onPaste,
         inheritance});
     const {flush, queueSave, revert} = editing;
     if (optionPage) {
         addOptionPage(sink, optionPage,
-            {style, bar, connectSettings, queueSave, revert, settings, storedSettings, setValue, ownsKey, writeOption});
+            {style, bar, connectSettings, queueSave, revert, settings, storedSettings, setValue, ownsKey});
         return {flush};
     }
     const want = section => !sections || sections.includes(section);
@@ -830,11 +868,14 @@ export function addStyleSections(sink, {connectSettings, style, original, fields
     if (want('iconSize') && draws(fields, 'iconSize'))
         addIconSizeSection(editing);
     if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign'))
-        addTextSection(editing, {lookTitles, lookSubtitles, fontSizeShown, textAxes});
+        addTextSection(editing, {lookTitles, lookSubtitles, fontSizeShown, textAxes, textDominant: textDominantKey && {
+            offered: () => settings.get_boolean(textDominantKey),
+            watch: callback => connectSettings(settings, `changed::${textDominantKey}`, callback),
+        }});
     return {flush};
 }
 
-function gradientRow(style, {connectSettings, queueSave, revert, edit, sources, onToggle = () => {}}) {
+function gradientRow(style, {connectSettings, queueSave, revert, edit, sources, dominant, onToggle = () => {}}) {
     const gradient = switchFoldRow({
         title: _('Gradient'),
         enable_expansion: style.background.gradient.enabled,
@@ -849,7 +890,7 @@ function gradientRow(style, {connectSettings, queueSave, revert, edit, sources, 
             gradient.enable_expansion = before.background.gradient.enabled;
         });
     const color = colorSourceRows(rowsOf(gradient), _('Second Color'), sources.slice(1),
-        style.background.gradient, _('Second Color'), edit(target => target.background.gradient));
+        style.background.gradient, _('Second Color'), edit(target => target.background.gradient), dominant);
     revert(color.row, before => colorSourceChanged(style.background.gradient, before.background.gradient),
         before => color.restore(before.background.gradient));
     // A CSS angle: 180° runs from the top down, 90° from the left.
@@ -925,18 +966,31 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
     // starts from.
     const originalValue = before => normalizeEffect(before[field] ?? {});
 
-    const colorRow = new Adw.ActionRow({title: _('Color')});
+    // An effect of its own color holds no source (styleEffects.js:
+    // normalizeEffect).
+    const sourceOf = effect => effect.source ?? COLOR_SOURCE.CUSTOM;
     const button = colorButton(title, value.color, color => {
         value.color = color;
         write();
     });
+    const colorRow = comboRow(_('Color'), EFFECT_COLOR_SOURCES, sourceOf(value), source => {
+        if (source === COLOR_SOURCE.CUSTOM)
+            delete value.source;
+        else
+            value.source = source;
+        button.visible = source === COLOR_SOURCE.CUSTOM;
+        write();
+    });
+    button.visible = sourceOf(value) === COLOR_SOURCE.CUSTOM;
     colorRow.add_suffix(button);
-    colorRow.activatable_widget = button;
     row.add_row(colorRow);
-    revert(colorRow, before => originalValue(before).color !== value.color, before => {
+    // A hidden custom color is not a change.
+    revert(colorRow, before => sourceOf(originalValue(before)) !== sourceOf(value) ||
+        (sourceOf(value) === COLOR_SOURCE.CUSTOM && originalValue(before).color !== value.color), before => {
         const color = new Gdk.RGBA();
         color.parse(originalValue(before).color);
         button.rgba = color;
+        selectChoice(colorRow, EFFECT_COLOR_SOURCES, sourceOf(originalValue(before)));
     });
     const slider = (name, key, options) => {
         const control = sliderRow(name, value[key], number => {

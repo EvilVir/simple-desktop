@@ -64,7 +64,7 @@ ext => {
     const CARD_SHADOWS = {normal: 5, hover: 6, pressed: 7, attention: 9};
     // The text an Acrylic set gives the titles of its cards: on the left,
     // in the colour of its Normal card where it has one.
-    const ACRYLIC = {darkAcrylic: {halign: 0}, lightAcrylic: {halign: 0, color: "#241f31ff"}};
+    const ACRYLIC = {darkAcrylic: {halign: 0, color: "#ffffffff"}, lightAcrylic: {halign: 0, color: "#182030ff"}};
     const acrylicText = look => ACRYLIC[look] ?? {};
     const measure = card => {
         const node = card._title.get_theme_node();

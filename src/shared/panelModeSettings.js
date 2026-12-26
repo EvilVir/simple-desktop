@@ -3,6 +3,7 @@
 
 import {formatClockPattern, WINDOWS_DATE_FORMATS} from './clockFormat.js';
 import {defaultPanelWindowsEnabled} from './panelApplicationVisibility.js';
+import {panelIsVertical} from './panelPositionUtils.js';
 
 const GNOME_DATE_FORMAT = '%b %-e';
 const GNOME_CLOCK_SEPARATOR = '\u2002';
@@ -171,6 +172,15 @@ export function clockLayoutCandidates(settings, desktopSettings, now, {windows, 
     if (vertical)
         candidates.push({...clockTimeParts(desktopSettings, now), stacked: true});
     return candidates;
+}
+
+// Whether the clock of the panel can show more than one line, so its lines
+// can align: every clock of a vertical panel, the Windows clock and a
+// custom pattern of several lines (panelClockController.js:
+// _chooseClockLayout).
+export function clockCanHaveLines(settings, now) {
+    return panelIsVertical(settings) || windowsClockEnabled(settings) ||
+        customClockEnabled(settings) && (customClockLines(settings, now)?.length ?? 1) > 1;
 }
 
 // The lines of the custom clock style at now, or null for an empty or

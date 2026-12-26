@@ -626,11 +626,14 @@ export class PrimaryPanelController {
             includeShowDesktop: true,
             isSecondary: false,
         });
+        const taskbarBox = this._taskbarBin.get_parent();
         placePanelItems(
             boxes,
             items,
             this._settings.get_strv('panel-item-order')
         );
+        if (this._taskbarBin.get_parent() !== taskbarBox)
+            this._core.taskbarController.endItemAnimations();
         this._buttonPaddingController.syncEdgePadding();
         this._notificationAreaController.syncRightBoxActors(
             rightBox,

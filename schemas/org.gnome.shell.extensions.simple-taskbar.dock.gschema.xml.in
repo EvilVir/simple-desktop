@@ -90,6 +90,7 @@
       <mirror of="panel-group-spacing"><summary>Space between groups of Dock items</summary></mirror>
       <mirror of="locations-spacing"><summary>Space between Dock locations</summary></mirror>
       <mirror of="panel-height"><default>67</default><summary>Full-width Dock thickness</summary></mirror>
+      <mirror of="panel-height-chosen"><summary>The full-width Dock thickness the icon size changed: the thickness written, then the one chosen before</summary></mirror>
       <mirror of="panel-height-follow-icon-size"><summary>Derive the full-width Dock thickness from the application icon size</summary></mirror>
       <mirror of="taskbar-corner-radius" name="dock-corner-radius"><summary>Floating Dock corner radius</summary></mirror>
     </mirrors>

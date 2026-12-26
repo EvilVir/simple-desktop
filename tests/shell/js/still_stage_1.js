@@ -39,7 +39,8 @@ ext => {
         const glass = Object.fromEntries(Object.entries(set.styles).map(([id, style]) => {
             let look = style.highlightEffect ? {...style, highlightEffect: {id: "liquid-glass"}} : style;
             if (id in blurred) {
-                look = {...look, blur: {...look.blur, enabled: true, mode: "dynamic"},
+                look = {...look, inherit: (look.inherit ?? []).filter(field => field !== "blur"),
+                    blur: {...look.blur, enabled: true, mode: "dynamic"},
                     highlightEffect: blurred[id] ? look.highlightEffect : null};
             }
             return [id, look];

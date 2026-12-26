@@ -7,6 +7,10 @@
       <default>51</default>
       <summary>Taskbar height</summary>
     </key>
+    <key name="panel-height-chosen" type="ai">
+      <default>[]</default>
+      <summary>The thickness the icon size changed: the thickness written, then the one chosen before</summary>
+    </key>
     <key name="panel-height-follow-icon-size" type="b">
       <default>false</default>
       <summary>Derive the taskbar thickness from the application icon size</summary>
@@ -134,6 +138,10 @@
       <range min="6" max="256"/>
       <default>32</default>
       <summary>Application icon size</summary>
+    </key>
+    <key name="icon-size-chosen" type="ai">
+      <default>[]</default>
+      <summary>The icon size the thickness changed: the size written, then the one chosen before</summary>
     </key>
     <key name="normalize-icon-sizes" type="b">
       <default>false</default>
@@ -634,10 +642,20 @@
       <choices>
         <choice value="custom"/>
         <choice value="dominant"/>
+        <choice value="accent"/>
       </choices>
       <default>'custom'</default>
       <summary>Attention spark color source</summary>
-      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon</description>
+      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon; accent uses the accent color of GNOME</description>
+    </key>
+    <key name="window-attention-spark-path" type="s">
+      <choices>
+        <choice value="button"/>
+        <choice value="icon"/>
+      </choices>
+      <default>'button'</default>
+      <summary>Attention spark path</summary>
+      <description>The spark runs along the edge of the button, or along the outline of the application icon</description>
     </key>
     <key name="window-attention-spark-size" type="i">
       <range min="1" max="40"/>
@@ -769,10 +787,20 @@
       <choices>
         <choice value="custom"/>
         <choice value="dominant"/>
+        <choice value="accent"/>
       </choices>
       <default>'custom'</default>
       <summary>Attention spark color of folder popup applications source</summary>
-      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon</description>
+      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon; accent uses the accent color of GNOME</description>
+    </key>
+    <key name="folder-item-attention-spark-path" type="s">
+      <choices>
+        <choice value="button"/>
+        <choice value="icon"/>
+      </choices>
+      <default>'button'</default>
+      <summary>Attention spark path of folder popup applications</summary>
+      <description>The spark runs along the edge of the button, or along the outline of the application icon</description>
     </key>
     <key name="folder-item-attention-spark-size" type="i">
       <range min="1" max="40"/>

@@ -57,6 +57,15 @@ async () => {
             entry._taskbarApp?._simpleTaskbarAppFolder && entry.mapped);
         if (!await until(folder))
             return "no folder";
+        // The active state needs a focused member: a busy session can leave
+        // both windows without the focus.
+        const [window] = global.display.get_tab_list(0, null);
+        if (!await until(() => {
+            if (!global.display.focus_window)
+                window.activate(global.get_current_time());
+            return global.display.focus_window;
+        }))
+            return "no focused window";
         const problems = [];
         const press = async (state, turn) => {
             const name = `${state} ${turn}`;

@@ -24,6 +24,26 @@ async ext => {
         styles.applySet(settings(), ref, styles.librarySet(library(), ref));
         return true;
     };
+    // The bar of a set as its glass alone: the colour, transparency and
+    // Acrylic. The set draws the rest on top of it: the border and the glow
+    // cover the outermost pixels, the gradient gives each row a colour of its
+    // own, and the blur also takes in the shadow beside the bar. The set
+    // stays changed until restore.
+    const storeLibrary = next => settings().set_string("style-library", styles.serializeLibrary(next));
+    state.applyGlass = id => {
+        const ref = styles.builtinSetRef(id);
+        const set = styles.librarySet(library(), ref);
+        const own = set.styles["taskbar-bar-normal"];
+        const bar = {...own, border: {source: "theme"}, glow: null, shadow: null,
+            background: {...own.background, gradient: {...own.background.gradient, enabled: false}}};
+        storeLibrary(styles.putSet(library(), ref,
+            {...set, styles: {...set.styles, "taskbar-bar-normal": bar}}));
+        return state.apply(id);
+    };
+    state.restore = id => {
+        storeLibrary(styles.restoreSet(library(), styles.builtinSetRef(id)));
+        return true;
+    };
     // The native blurs that show (nativeBlurSurface.js), anywhere.
     const blurs = () => {
         const found = [];

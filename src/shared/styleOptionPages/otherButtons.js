@@ -4,6 +4,10 @@
 // The option pages of the "Taskbar other buttons" group, the Show desktop
 // button included (see styleOptions.js for the shape of a page).
 
+import GLib from 'gi://GLib';
+
+import {clockCanHaveLines} from '../panelModeSettings.js';
+
 const N_ = text => text;
 
 export const PAGES = {
@@ -27,6 +31,10 @@ export const PAGES = {
                 {key: 'clock-custom-alignment', title: N_('Clock text alignment'), kind: 'clock-alignment',
                     subtitle: N_('How the clock text lines up within its button'),
                     valid: value => ['left', 'center', 'right'].includes(value),
+                    visible: value => clockCanHaveLines({get_boolean: value, get_string: value},
+                        GLib.DateTime.new_now_local()),
+                    visibleKeys: ['clock-style', 'default-panel-clock-style', 'clock-custom-format',
+                        'default-gnome-panel', 'windows-xp-theme-enabled', 'panel-position'],
                     choices: [['left', N_('Left')], ['center', N_('Center')], ['right', N_('Right')]]},
             ]},
         ]},

@@ -1297,6 +1297,17 @@ export class TaskbarController {
         }
     }
 
+    // The taskbar was put into another box of the panel. That took it off the
+    // stage, which stops the animations its items appear and go away with
+    // where they stand: an item could stay without a size, or half gone.
+    endItemAnimations() {
+        this.finishItemShowAnimations();
+        for (const child of [...this.actor.get_children(), ...this._locationActor.get_children()]) {
+            if (child.animatingOut)
+                child.destroy();
+        }
+    }
+
     isRebuilding() {
         return this._rebuilding;
     }

@@ -197,7 +197,10 @@ export const STYLE_GROUPS = Object.freeze([
         // Across a vertical bar a button is centred in its thickness, so
         // Left and Right could only move both sides: there it pads Top and
         // Bottom only (paddingSides 'vertical', N26).
+        // Of the buttons with a text only the focused app shows an icon,
+        // whose colour Icon Dominant gives the text (textDominantKey).
         {id: 'buttons', title: N_('Buttons'), textAlignAxes: 'across', paddingSides: 'vertical',
+            textDominantKey: 'focused-app-visible',
             // The look of a button while its menu is open.
             stateTitles: {active: N_('Menu open')}, states: joinStates(
             pointerStates('menuButton', 'plainButton'),

@@ -37,6 +37,7 @@ import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 import {FOLDER_ITEM_PLACES} from './taskbarIconStyles.js';
 import {connectPanelThemeChanged, disconnectPanelThemeChanged} from '../themeUtils.js';
 import {POPUP_SPACING_KEYS} from '../shared/popupSpacing.js';
+import {FOLDER_ITEM_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 import {
     APP_ICON_HOVER_ANIMATION,
@@ -75,6 +76,7 @@ const POPUP_SETTING_KEYS = Object.freeze([
     POPUP_SPACING_KEYS.folderPopup.padding,
     POPUP_SPACING_KEYS.folderPopup.spacing,
     POPUP_SPACING_KEYS.folderPopup.vertical,
+    ...paddingKeysOf(FOLDER_ITEM_PADDING_KEY),
 ]);
 const STYLE_SETTING_KEYS = Object.freeze(withThemedSiblings([
     ...popupStyleOverrideKeys(POPUP_STYLE_SCOPES.folderPopup),
@@ -855,6 +857,11 @@ export class TaskbarAppFolderPopupController {
                     y2: bounds.get_y() + bounds.get_height(),
                 };
             }
+            // In another box of the panel the icon has no place until the
+            // next layout: mutter gives NaN for it.
+            if (!Object.values(rect).every(Number.isFinite))
+                return;
+
             top.set_position(rect.x1, rect.y1);
             top.set_size(rect.x2 - rect.x1, rect.y2 - rect.y1);
             const children = Main.uiGroup.get_children();

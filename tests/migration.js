@@ -7,12 +7,17 @@ import {
     INHERIT_FIELDS,
     SET_PARTS_REVISION,
     captureSettings,
+    exportSet,
+    importSet,
     isCarriedKey,
     isEmptyStyle,
     isSetInUse,
+    librarySet,
     newStyle,
     normalizeSet,
     normalizeStyle,
+    parseLibrary,
+    serializeLibrary,
     setAssignments,
 } from '../src/shared/styles.js';
 import {effectiveStyle, parentStyleId} from '../src/shared/styleInheritance.js';
@@ -21,6 +26,7 @@ import {setPanelMode} from '../src/shared/panelModeProfiles.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {CORNER_RADIUS_KEYS, placeRadius} from '../src/shared/cornerRadius.js';
 import {PADDING_KEYS} from '../src/shared/stylePadding.js';
+import {appFolderMemberMetrics} from '../src/shared/panelSizing.js';
 import {styleFieldValue, stylePlace} from '../src/shared/stylePlaces.js';
 import {elementEffects, elementStyleAssigned} from '../src/shared/elementStyle.js';
 import {POPUP_EFFECT_KEYS, iconShadowCss, normalizeEffect, readEffect, textShadowCss} from '../src/shared/styleEffects.js';
@@ -600,7 +606,7 @@ const badge = {
 };
 overlay.destroy();
 if (badge.color !== 'rgb(224,27,36)' || !badge.gradient || badge.gradientColor !== 'rgb(122,0,16)' ||
-    badge.font !== 'Sans Bold' || badge.fontSize || !badge.border || badge.text !== '#ffffff' ||
+    badge.font !== 'Sans Bold' || badge.fontSize || !badge.border || badge.text !== 'rgba(255,255,255,1)' ||
     badge.follow || badge.progress !== 'rgba(1,2,3,0.5)')
     throw new Error(`The badge and progress styles gave ${JSON.stringify(badge)}`);
 
@@ -719,7 +725,9 @@ if (!kept)
 if (Object.keys(CORNER_RADIUS_KEYS).some(id => !stylePlace(id)))
     throw new Error('Every corner radius key needs a place');
 if (!['normal', 'hover', 'pressed'].every(state => groupStyleFields(`appButtons-buttons-${state}`).has('radius')) ||
-    !groupStyleFields('startMenu-apps-hover').has('padding'))
+    !groupStyleFields('startMenu-apps-hover').has('padding') ||
+    ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover', 'attention'].some(state =>
+        ['appButtons-buttons', 'appPopups-items'].some(part => !groupStyleFields(`${part}-${state}`).has('padding'))))
     throw new Error('Every state of a part offers its corners and padding');
 main.set_string('style-library', JSON.stringify({version: 2, sets: {round: {
     name: 'Round',
@@ -790,6 +798,50 @@ main.reset('style-library');
 main.reset('style-assignments');
 if (JSON.stringify(paddedLook) !== JSON.stringify([false, '', '1 2 3 4']))
     throw new Error(`A style of padding only gave ${paddedLook}`);
+
+// The padding of a folder popup item is the space around its icon: Normal
+// sizes the tile and another state only the icon in it, so nothing moves.
+// Unset, and in the Windows XP theme, the tile is a square of icon plus 12.
+const folderTiles = (styles, xp = false) => {
+    const ids = ['folderItemRestIdle', 'folderItemRestRunning', 'folderItemHoverIdle', 'folderPopupHighlight'];
+    const styleOf = {folderItemRestIdle: 'normal', folderItemRestRunning: 'running', folderItemHoverIdle: 'hover',
+        folderPopupHighlight: 'active'};
+    main.set_string('style-library', JSON.stringify({version: 2, sets: {tile: {name: 'Tile', styles}}}));
+    main.set_value('style-assignments', new GLib.Variant('a{ss}', Object.fromEntries(ids
+        .filter(id => styles[`appPopups-items-${styleOf[id]}`])
+        .map(id => [id, `user:tile/appPopups-items-${styleOf[id]}`]))));
+    if (xp)
+        main.set_boolean('windows-xp-theme-enabled', true);
+    const routed = createRoutedSettings(main, legacy);
+    const tiles = ids.map(id => {
+        const {width, height, iconSize, across, along} = appFolderMemberMetrics(routed, 32, id);
+        return [width, height, iconSize, ...across, ...along].join();
+    });
+    routed.destroy();
+    main.reset('windows-xp-theme-enabled');
+    main.reset('style-library');
+    main.reset('style-assignments');
+    return tiles.join(' ');
+};
+const evenSides = value => ({top: value, right: value, bottom: value, left: value});
+const stockTile = '44,44,32,6,6,6,6';
+for (const [name, tiles, expected] of [
+    ['no style', folderTiles({}), Array(4).fill(stockTile).join(' ')],
+    ['the padding it is drawn with', folderTiles({'appPopups-items-normal': {padding: evenSides(6)}}),
+        Array(4).fill(stockTile).join(' ')],
+    ['an even Normal', folderTiles({'appPopups-items-normal': {padding: evenSides(10)}}),
+        Array(4).fill('52,52,32,10,10,10,10').join(' ')],
+    ['uneven sides', folderTiles({'appPopups-items-normal': {padding: {top: 1, right: 2, bottom: 3, left: 4}}}),
+        Array(4).fill('38,36,32,1,3,4,2').join(' ')],
+    ['a wider Hover', folderTiles({'appPopups-items-normal': {padding: evenSides(6)},
+        'appPopups-items-hover': {padding: evenSides(10)}}),
+    [stockTile, stockTile, '44,44,24,10,10,10,10', stockTile].join(' ')],
+    ['the Windows XP theme', folderTiles({'appPopups-items-normal': {padding: evenSides(10)}}, true),
+        Array(4).fill(stockTile).join(' ')],
+]) {
+    if (tiles !== expected)
+        throw new Error(`Folder items with ${name} gave ${tiles}, not ${expected}`);
+}
 
 // The bar takes padding and margins from keys of its own (the touched state
 // falls back to them), and an option of
@@ -934,6 +986,62 @@ if (JSON.stringify(outlinedLook) !== JSON.stringify([
 ]))
     throw new Error(`A shadow with a spread gave ${JSON.stringify(outlinedLook)}`);
 
+// A shadow takes its own color or the accent color of GNOME, which its keys
+// hold as a plain color, with the transparency, and which they follow. One
+// without a source is stored and read as before there was one.
+const oldEffect = {color: 'rgb(1,2,3)', transparency: 20, size: 1, spread: 5, offset: 2, angle: 90};
+const accentEffect = {...oldEffect, source: 'accent'};
+const glowing = normalizeSet({name: 'Glowing', styles: {
+    'appButtons-buttons-normal': {shadow: accentEffect, glow: accentEffect, iconShadow: accentEffect, textShadow: oldEffect},
+    'tooltips-tooltips-normal': {shadow: accentEffect, textShadow: accentEffect},
+    'taskbar-bar-normal': {shadow: accentEffect, glow: {...oldEffect, source: 'dominant'}},
+}});
+const glowingLibrary = serializeLibrary({sets: {glowing}, builtinSets: {}});
+const reread = parseLibrary(glowingLibrary);
+const imported = importSet({sets: {}, builtinSets: {}}, JSON.parse(JSON.stringify(exportSet(glowing))));
+const glowingStyles = set => JSON.stringify(['appButtons-buttons-normal', 'taskbar-bar-normal']
+    .map(id => ['shadow', 'glow', 'iconShadow', 'textShadow'].map(field => set.styles[id][field])));
+const wantedStyles = JSON.stringify([[accentEffect, accentEffect, accentEffect, oldEffect],
+    [accentEffect, oldEffect, null, null]]);
+for (const set of [glowing, reread.sets.glowing, librarySet(imported.library, imported.ref)]) {
+    if (glowingStyles(set) !== wantedStyles)
+        throw new Error(`The sources of shadows came back as ${glowingStyles(set)}`);
+}
+if (serializeLibrary(reread) !== glowingLibrary)
+    throw new Error('Reading a library with shadows of the accent color changed it');
+main.set_string('style-library', glowingLibrary);
+main.set_value('style-assignments', new GLib.Variant('a{ss}', setAssignments('user:glowing', glowing)));
+const desktop = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+const settle = () => {
+    while (GLib.MainContext.default().pending())
+        GLib.MainContext.default().iteration(false);
+};
+desktop.set_string('accent-color', 'blue');
+const glowKeys = createRoutedSettings(main, legacy);
+const glowLook = () => {
+    const effects = elementEffects(glowKeys, 'iconRestIdle');
+    return JSON.stringify([effects.shadow, effects.glow, effects.iconShadow, effects.textShadow,
+        readEffect(glowKeys.get_string('tooltip-style-shadow')), readEffect(glowKeys.get_string('tooltip-style-text-shadow')),
+        readEffect(glowKeys.get_string('bar-style-shadow')), readEffect(glowKeys.get_string('bar-style-glow'))]
+        .map(effect => effect.color.join()));
+};
+const glowWanted = accent => JSON.stringify([accent, accent, accent, '1,2,3,0.8', accent, accent, accent, '1,2,3,0.8']);
+const glowChanges = [];
+for (const key of ['bar-style-shadow', 'bar-style-glow'])
+    glowKeys.connect(`changed::${key}`, () => glowChanges.push(key));
+const blueLook = glowLook();
+desktop.set_string('accent-color', 'orange');
+settle();
+const orangeLook = glowLook();
+const plainText = glowKeys.get_string('bar-style-glow');
+glowKeys.destroy();
+desktop.reset('accent-color');
+main.reset('style-library');
+main.reset('style-assignments');
+if (blueLook !== glowWanted('53,132,228,0.8') || orangeLook !== glowWanted('237,91,0,0.8') ||
+    glowChanges.join() !== 'bar-style-shadow' || plainText !== JSON.stringify(oldEffect))
+    throw new Error(`Accent shadows gave ${blueLook}, then ${orangeLook}, changed ${glowChanges}, custom ${plainText}`);
+
 // The search box of the Start menu takes a style for each of its states,
 // and the headings one of their own, with their own corners.
 const searchFields = [...groupStyleFields('startMenu-search-active'), ...groupStyleFields('startMenu-search-normal')];
@@ -975,41 +1083,17 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         throw new Error(`${id} lost its blur`);
 }
 
-// The built-in sets: Light Acrylic draws the same places as Dark Acrylic
-// with black and white swapped. Their styles keep no colour in a field that
-// is off.
-{
-    const darkSet = normalizeSet(BUILTIN_SETS.darkAcrylic);
-    const places = ref => JSON.stringify(Object.keys(setAssignments(ref, normalizeSet(BUILTIN_SETS[ref.split(':')[1]]))).sort());
-    const darkBar = darkSet.styles['taskbar-bar-normal'];
-    const lightBar = normalizeSet(BUILTIN_SETS.lightAcrylic).styles['taskbar-bar-normal'];
-    const fresh = newStyle('');
-    const offColours = Object.values(darkSet.styles).filter(style =>
-        (style.background.source === 'theme' && style.background.color !== fresh.background.color) ||
-        (style.border.source === 'theme' && style.border.color !== fresh.border.color) ||
-        (style.text.source === 'theme' && style.text.color !== fresh.text.color));
-    const built = [
-        Object.keys(BUILTIN_SETS).join(), places('builtin:lightAcrylic') === places('builtin:darkAcrylic'),
-        darkBar.background.color, lightBar.background.color, lightBar.options['panel-theme'],
-        offColours.length,
-    ];
-    if (JSON.stringify(built) !== JSON.stringify(['darkAcrylic,lightAcrylic', true, 'rgb(0,0,0)',
-        'rgb(255,255,255)', 'light', 0]))
-        throw new Error(`The built-in sets gave ${JSON.stringify(built)}`);
-}
-
 // The removed built-in sets (Midnight Glass, Midnight Glass Boxes, Midday
 // Glass): a desktop that used one uses the Acrylic set that replaced it. A
 // changed removed set becomes a set of the user, unless converted to
 // Acrylic it is the replacing set (the user's set Dark Acrylic was made of).
 {
-    const {parseDconfDump} = await import('../tools/generate-builtin-sets.js');
     const {librarySet, parseLibrary} = await import('../src/shared/styles.js');
-    const [, bytes] = GLib.file_get_contents('tests/fixtures/dark-acrylic-dconf.ini');
-    const root = parseDconfDump(new TextDecoder().decode(bytes))['/'];
+    const dump = new GLib.KeyFile();
+    dump.load_from_file('tests/fixtures/dark-acrylic-dconf.ini', GLib.KeyFileFlags.NONE);
     const unpack = text => GLib.Variant.parse(null, text, null, null).deepUnpack();
-    const userLibrary = JSON.parse(unpack(root['style-library']));
-    const userAssignments = unpack(root['style-assignments']);
+    const userLibrary = JSON.parse(unpack(dump.get_value('/', 'style-library')));
+    const userAssignments = unpack(dump.get_value('/', 'style-assignments'));
     const renamed = (assignments, from, to) => Object.fromEntries(Object.entries(assignments)
         .map(([placeId, ref]) => [placeId, ref.replace(`builtin:${from}/`, `builtin:${to}/`)]));
     const migrate = (library, assignments, preview = '') => {
@@ -2092,10 +2176,31 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     if (!sameJson(librarySet(twin.library, twin.ref).styles, librarySet(library(), light).styles))
         throw new Error('The duplicate of a changed built-in set is not the whole set');
 
+    // A desktop with Dark or Light Acrylic from before their new designs
+    // (2026-12-26), whose styles had fewer places: it draws the new design
+    // in full, still in use, and keeps the user's own changes on it.
+    const older = ref => Object.fromEntries(Object.entries(setAssignments(ref, librarySet(parseLibrary(''), ref)))
+        .filter(([, styleRef]) => !/-(focusedHover|open|running)$|\/trayPopups-trayItems-active$/.test(styleRef)));
+    for (const id of ['darkAcrylic', 'lightAcrylic']) {
+        const ref = builtinSetRef(id);
+        for (const own of [null, {radius: 3}]) {
+            const builtinSets = own ? {[id]: changes({'tooltips-tooltips-normal': {own}})} : {};
+            main.set_string('style-library', JSON.stringify({version: 2, sets: {}, builtinSets}));
+            main.set_value('style-assignments', new GLib.Variant('a{ss}', older(ref)));
+            createRoutedSettings(main, legacy).destroy();
+            const set = librarySet(library(), ref);
+            const tooltip = {...librarySet(parseLibrary(''), ref).styles['tooltips-tooltips-normal'], ...own};
+            if (!isSetInUse(ref, set, main.get_value('style-assignments').deepUnpack()) ||
+                isBuiltinSetChanged(library(), ref) !== Boolean(own) ||
+                !sameJson(set.styles['tooltips-tooltips-normal'], tooltip))
+                throw new Error(`A desktop with the old ${id}, own changes ${JSON.stringify(own)}, did not take the new design`);
+        }
+    }
+
     // Applying the set as it ships and capturing the desktop into it keeps
     // it unchanged: nothing is stored.
     main.set_string('style-library', serializeLibrary(restoreSet(library(), builtinSetRef('originalLight'))));
-    for (const id of ['darkAcrylic', 'lightAcrylic', ...Object.keys(ORIGINAL_SETS)]) {
+    for (const id of [...Object.keys(BUILTIN_SETS), ...Object.keys(ORIGINAL_SETS)]) {
         const ref = builtinSetRef(id);
         main.set_string('style-library', serializeLibrary(restoreSet(library(), ref)));
         applySet(main, ref, librarySet(library(), ref));

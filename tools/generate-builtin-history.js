@@ -17,7 +17,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import System from 'system';
 
-import {INHERIT_FIELDS, listSets, normalizeSet, styleUnit} from '../src/shared/styles.js';
+import {INHERIT_FIELDS, normalizeSet, styleUnit} from '../src/shared/styles.js';
 import {historyKey} from '../src/shared/builtinSetHistory.js';
 import {GROUP_STYLES} from '../src/shared/styleGroupData.js';
 
@@ -25,6 +25,9 @@ const REPO_ROOT = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent(
 const OUTPUT = `${REPO_ROOT}/src/shared/builtinSetHistory.json`;
 const DATA_FILES = ['src/shared/builtinStyleSets.js', 'src/shared/builtinOriginalSets.js'];
 const ABSENT = {absent: true};
+// The sets a desktop may hold as a full copy. The library has kept only the
+// changes of a built-in set since before the others were added.
+const STORED_WHOLE = new Set(['darkAcrylic', 'lightAcrylic', 'originalDark', 'originalLight']);
 
 function run(argv) {
     const [, stdout, stderr, status] = GLib.spawn_sync(REPO_ROOT, argv, null, GLib.SpawnFlags.SEARCH_PATH, null);
@@ -115,10 +118,8 @@ async function main(args) {
         Object.keys(set.settings).forEach(key => entry.settings.add(key));
         known.set(id, entry);
     }
-    // Only the sets that ship now can hold a stored copy.
-    const current = new Set(listSets({sets: {}, builtinSets: {}}).map(entry => entry.ref.slice(entry.ref.indexOf(':') + 1)));
     const keys = new Set();
-    for (const [id, set] of versions.filter(([setId]) => current.has(setId))) {
+    for (const [id, set] of versions.filter(([setId]) => STORED_WHOLE.has(setId))) {
         const {styles, settings} = known.get(id);
         for (const [styleId, optionKeys] of styles) {
             const style = set.styles[styleId];

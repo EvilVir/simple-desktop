@@ -13,6 +13,7 @@ import {
     runningIndicatorTopReserve,
 } from './runningIndicatorSettings.js';
 import {setInteger} from './settingsUtils.js';
+import {placePadding} from './stylePadding.js';
 import {
     HIGHLIGHT_LENGTH_SETTINGS,
     HIGHLIGHT_SIZE_SETTINGS,
@@ -215,8 +216,40 @@ export function taskbarIconButtonWidth(iconSize, sidePadding = UNSTYLED_BUTTON_S
     return Math.max(iconSize, minimumIconWidth) + sidePadding;
 }
 
-export function appFolderMemberExtent(iconSize) {
+// The place that feeds the normal-state padding key of the folder items.
+export const NORMAL_FOLDER_ITEM_PLACE = 'folderItemRestIdle';
+
+// The side of the square tile of a folder popup item without a padding.
+function appFolderMemberExtent(iconSize) {
     return taskbarIconButtonWidth(iconSize) + 4;
+}
+
+// The space around the icon in that tile.
+export function appFolderMemberUnstyledPadding(iconSize) {
+    const side = (appFolderMemberExtent(iconSize) - iconSize) / 2;
+    return {top: side, right: side, bottom: side, left: side};
+}
+
+// The tile of a folder popup item in the state of a place and the icon in
+// it. As across the bar (appButtonCrossMetrics), the padding of the normal
+// state sets the size of the tile, on both axes here, and the padding of
+// another state shrinks or grows the icon inside it, so no state moves the
+// items under the pointer. The popup draws tile and icon at its icon size.
+export function appFolderMemberMetrics(settings, iconSize, placeId = NORMAL_FOLDER_ITEM_PLACE) {
+    const read = place => settings.get_boolean('windows-xp-theme-enabled') ? null : placePadding(settings, place);
+    const unstyled = appFolderMemberUnstyledPadding(iconSize);
+    const normal = read(NORMAL_FOLDER_ITEM_PLACE) ?? unstyled;
+    const {top, right, bottom, left} = read(placeId) ?? unstyled;
+    const width = iconSize + normal.left + normal.right;
+    const height = iconSize + normal.top + normal.bottom;
+    const size = Math.max(1, Math.min(width - left - right, height - top - bottom));
+    return {
+        width,
+        height,
+        iconSize: size,
+        across: clampPaddingPair(top, bottom, height - size),
+        along: clampPaddingPair(left, right, width - size),
+    };
 }
 
 export function taskbarCrossAxisParityOffset(settings, panelThickness, iconSize) {
@@ -265,18 +298,25 @@ export function dockPanelModeHeight(settings, iconSize) {
     return Math.max(settings.get_int('dock-panel-height'), derivedHeight);
 }
 
+// The two fits. Besides the getters, settings gives chosenSize(key), the
+// size the user chose, and takes the size that fits with fitSize(key, size)
+// (chosenSizes.js). Each starts from the chosen size, so a fit made before
+// is taken back as far as the other size allows now.
 export function fitIconSizeToPanelHeight(settings, heightKey = 'panel-height') {
-    let panelHeight = settings.get_int(heightKey);
+    const panelHeight = settings.get_int(heightKey);
     const minimumPanelHeight = standardMinimumPanelHeight(settings);
     if (panelHeight < minimumPanelHeight) {
-        panelHeight = minimumPanelHeight;
-        setInteger(settings, heightKey, panelHeight);
+        setInteger(settings, heightKey, minimumPanelHeight);
         return;
     }
 
     const maximumIconSize = panelHeight - iconEdgeReserve(settings);
-    if (settings.get_int('icon-size') > maximumIconSize)
-        setInteger(settings, 'icon-size', maximumIconSize);
+    settings.fitSize('icon-size', Math.min(settings.chosenSize('icon-size'), maximumIconSize));
+}
+
+// The thickness of a bar that follows its icons limits them no more.
+export function releaseIconSize(settings) {
+    settings.fitSize('icon-size', settings.chosenSize('icon-size'));
 }
 
 export function fitPanelHeightToIconSize(settings, heightKey = 'panel-height') {
@@ -284,8 +324,7 @@ export function fitPanelHeightToIconSize(settings, heightKey = 'panel-height') {
         settings,
         settings.get_int('icon-size')
     );
-    if (settings.get_int(heightKey) < minimumPanelHeight)
-        setInteger(settings, heightKey, minimumPanelHeight);
+    settings.fitSize(heightKey, Math.max(settings.chosenSize(heightKey), minimumPanelHeight));
 }
 
 export function panelButtonHoverInset(panelHeight) {

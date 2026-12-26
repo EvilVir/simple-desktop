@@ -17,6 +17,7 @@ import {
     parseLibrary,
 } from './styles.js';
 import {
+    ACCENT_COLOR_KEY,
     OPTION_OVERRIDE_LOCKS,
     PANEL_TRANSPARENCY_KEYS,
     SETTING_OVERRIDE_LOCKS,
@@ -185,6 +186,7 @@ export class StyleKeyBackend {
         const inherited = inheritedStyleRefs(library, assignments);
         const styleOf = id => libraryEffectiveStyle(library, assignments[id] ?? inherited[id]);
         const context = {accent: accentColor(this._interface?.get_string('accent-color'))};
+        values.set(ACCENT_COLOR_KEY, context.accent);
         for (const place of STYLE_PLACES) {
             const style = drawnPlaceStyle(place.id,
                 styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null));

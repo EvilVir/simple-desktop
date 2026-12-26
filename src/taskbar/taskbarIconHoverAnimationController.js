@@ -871,7 +871,8 @@ export class TaskbarIconHoverAnimationController {
         this._geometry.invalidate();
         if (this._settingsController.getAnimationType() === APP_ICON_HOVER_ANIMATION.MAGNIFY) {
             this._cloneGeometryDirty = true;
-            if (this._animator.isMagnifyActive() || this._cloneController.hasClones())
+            if (this._animator.isMagnifyActive() || this._cloneController.hasClones() ||
+                this._cloneController.hasAttentionClones())
                 this._startMagnifyFrames();
             return;
         }

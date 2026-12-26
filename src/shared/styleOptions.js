@@ -41,8 +41,11 @@
 //   relatedKeys ({key, valid} descriptors) alongside its main key.
 // Optional fields: visible(value), whether the row shows, with the stored
 // settings it reads that other pages change (visibleKeys); dock ({key, enabledKey, followKey} on a page with bars),
-// bars (['taskbar'] or ['dock'] to show the option on one bar only).
+// bars (['taskbar'] or ['dock'] to show the option on one bar only),
+// chosenKey, the key of the record of a size the fit of icons and bar
+// changed (chosenSizes.js); it has no row and setSizeFit.js writes it.
 
+import {validSizeRecord} from './chosenSizes.js';
 import {STYLE_GROUPS} from './styleGroupData.js';
 import {barOption, barShows} from './styleOptionBars.js';
 import {PAGES as APP_BUTTON_PAGES} from './styleOptionPages/appButtons.js';
@@ -143,6 +146,8 @@ for (const {groupId, partId, state, page} of PAGE_LIST) {
             entries.push([option.enabledKey, {key: option.enabledKey, kind: 'bool'}]);
         if (option.followKey)
             entries.push([option.followKey, {key: option.followKey, kind: 'bool'}]);
+        if (option.chosenKey)
+            entries.push([option.chosenKey, {key: option.chosenKey, kind: 'size-record'}]);
         for (const [key, entry] of entries) {
             if (OPTIONS.has(key))
                 throw new Error(`The option ${key} is on two pages`);
@@ -216,6 +221,8 @@ function validOption(option, value) {
         return typeof value === 'string' && COLOR_PATTERN.test(value);
     case 'theme':
         return value === 'light' || value === 'dark';
+    case 'size-record':
+        return validSizeRecord(value) && value.length > 0;
     default:
         return false;
     }

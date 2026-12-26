@@ -1224,11 +1224,19 @@ acrylic_set_surfaces() {
     # toward the edges of the screen. Its backdrop copy reaches past the bar
     # by the blur, but past the screen there is nothing to copy, and the
     # blur read that empty part. Over an even backdrop the bar is even right
-    # up to the screen edges, at the bottom and at the top.
+    # up to the screen edges, at the bottom and at the top. This and the
+    # next check measure the glass, so the border, glow, gradient and shadow
+    # that the sets draw on it are off (applyGlass). The calculator closes
+    # first, because the shadow of its focused tile reaches the edge of the
+    # bar, and its white tile passes for the light bar.
     test "Check that an Acrylic bar stays even up to the edges of the screen"
     local position
+    kill "$calculator"
+    wait "$calculator" 2>/dev/null || :
+    wait_until 'return !ext._core.taskbarController.getOrderedApplicationItems()
+        .some(item => item._taskbarApp?.get_n_windows() > 0);' 20
     for set in darkAcrylic lightAcrylic; do
-        check "return global.testAcrylicSurfaces.apply(\"$set\");"
+        check "return global.testAcrylicSurfaces.applyGlass(\"$set\");"
         for position in bottom top; do
             check_async "global.testAcrylicSurfaces.box = await global.testAcrylicSurfaces.barOver(\"even\", \"$position\");
                 return true;"
@@ -1247,7 +1255,7 @@ acrylic_set_surfaces() {
     # behind the bar blurs into an even grey.
     test "Check that the Acrylic of a bar blurs sharp detail behind it smoothly"
     for set in darkAcrylic lightAcrylic; do
-        check "return global.testAcrylicSurfaces.apply(\"$set\");"
+        check "return global.testAcrylicSurfaces.applyGlass(\"$set\");"
         check_async "global.testAcrylicSurfaces.box = await global.testAcrylicSurfaces.barOver(\"grid\", \"bottom\");
             return true;"
         box=$(shell_eval 'global.testAcrylicSurfaces.box')
@@ -1255,11 +1263,10 @@ acrylic_set_surfaces() {
         box=${box%"\"')"}
         screenshot "acrylic-grid-$set" >/dev/null
         python3 -I tests/shell/screenshots.py acrylic-smooth "$OUT_DIR/acrylic-grid-$set.png" "$box" || exit 1
+        check "return global.testAcrylicSurfaces.restore(\"$set\");"
     done
     check 'return global.testAcrylicSurfaces.cleanUp();'
     sleep 1.5  # the bars are built again at the default position
-    kill "$calculator"
-    wait "$calculator" 2>/dev/null || :
     test "Check that disabling the extension takes the Acrylic of the Acrylic sets away"
     toggle DisableExtension 2
     left=$(shell_eval '(() => {

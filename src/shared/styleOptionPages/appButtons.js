@@ -4,14 +4,17 @@
 // The option pages of the parts of the "Taskbar app, folder and Start menu
 // buttons" group (see styleOptions.js for the shape of a page).
 
+import {CHOSEN_SIZE_KEYS} from '../chosenSizes.js';
 import {FOLDER_ICON_POSITION_LIMIT, FOLDER_ICON_STYLE_CHOICES, isSingleIconStyle} from '../folderIconStyles.js';
 import {MAX_HIGHLIGHT_LENGTH, MAX_HIGHLIGHT_SIZE, MAX_ICON_SIZE, MIN_HIGHLIGHT_SIZE, MIN_ICON_SIZE} from '../panelSizing.js';
+import {panelApplicationsEnabled} from '../panelApplicationVisibility.js';
+import {dynamicTaskbarEnabled} from '../panelModeSettings.js';
 import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
 import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
 import {isBundledStartIcon} from '../startIcons.js';
 import {attentionPage} from './attention.js';
 import {sliderOption} from './sliderOption.js';
-import {fitIconSize, iconSizeRange, minimumIconSizeRange, minimumIconSizeShown} from './sizeRules.js';
+import {iconSizeRange, minimumIconSizeRange, minimumIconSizeShown} from './sizeRules.js';
 
 const N_ = text => text;
 
@@ -22,16 +25,30 @@ function validStartIcon(value) {
         (typeof value === 'string' && isBundledStartIcon(value));
 }
 
+// A dynamic taskbar always centers its icons (panelModeSettings.js:
+// panelApplicationAlignment), and a Dock has room to align them only while
+// it spans the screen; the GNOME panel over a Dock aligns the running
+// windows it shows.
+function iconAlignmentShown(value) {
+    const settings = {get_boolean: value, get_string: value};
+    const dock = value('dock-mode');
+    return dock && value('dock-panel-mode') ||
+        !dynamicTaskbarEnabled(settings) && (!dock || panelApplicationsEnabled(settings));
+}
+
 export const PAGES = {
     'appButtons-buttons': [
         {id: 'icons', title: N_('Icons'), groups: [
             {title: N_('Icons'), options: [
                 {key: 'icon-size', title: N_('Icon Size'), kind: 'int', lower: MIN_ICON_SIZE,
-                    upper: MAX_ICON_SIZE, unit: 'px', range: iconSizeRange, fit: fitIconSize},
+                    upper: MAX_ICON_SIZE, unit: 'px', range: iconSizeRange, chosenKey: CHOSEN_SIZE_KEYS['icon-size']},
                 {key: 'normalize-icon-sizes', title: N_('Normalize icon sizes'), kind: 'bool',
                     subtitle: N_('Draw icons with transparent margins larger, so each fills the icon size')},
                 {key: 'app-alignment', title: N_('Icon Alignment'), kind: 'choice',
-                    choices: [['left', N_('Left')], ['center', N_('Center')]]},
+                    choices: [['left', N_('Left')], ['center', N_('Center')]],
+                    visible: iconAlignmentShown,
+                    visibleKeys: ['taskbar-dynamic', 'dock-mode', 'dock-panel-mode', 'default-gnome-panel',
+                        'default-panel-show-running-windows', 'windows-xp-theme-enabled', 'panel-position']},
                 {key: 'dock-min-icon-size', title: N_('Minimum Icon Size'),
                     subtitle: N_('Smallest application icon size used when space is limited'),
                     kind: 'int', lower: MIN_ICON_SIZE, upper: MAX_ICON_SIZE, unit: 'px',

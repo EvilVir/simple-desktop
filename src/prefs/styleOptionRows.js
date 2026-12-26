@@ -216,7 +216,6 @@ export function optionRow(style, option, context) {
         for (const name of keys)
             style.options[name] = values[name] ?? shownOf(name);
         queueSave();
-        option.fit?.(context.view?.(context.bar), Object.keys(values));
     };
     const write = value => writeAll({[key]: value});
     const build = BUILT_IN_KINDS[kind] ?? CUSTOM_KINDS[kind];
@@ -254,9 +253,9 @@ export function optionRow(style, option, context) {
     return row;
 }
 
-// A Gio.Settings-like view of the options of a set for the size rules of
-// shared/styleOptionPages/sizeRules.js; isDock for the dock.
-function optionSettings(value, setOption, isDock) {
+// A view of the options of a set, read like a Gio.Settings, for the ranges
+// of shared/styleOptionPages/sizeRules.js; isDock for the dock.
+function optionSettings(value, isDock) {
     return {
         isDock,
         get_int: value,
@@ -264,7 +263,6 @@ function optionSettings(value, setOption, isDock) {
         get_string: value,
         get_double: value,
         get_strv: value,
-        set_int: setOption,
     };
 }
 
@@ -330,7 +328,7 @@ function ownValuesRow(title, keys, style, {value, written, queueSave, revert, on
 // rowGroups), with the keys of the bar the editor shows.
 export function addOptionPage(sink, optionPage, {style, bar, ...context}) {
     // value reads an option of the edited set or else a stored setting.
-    const {setValue: value, ownsKey, writeOption} = context;
+    const {setValue: value, ownsKey} = context;
     // Run after each change: rows and groups shown only while visible(value)
     // holds, and the ranges of the rows.
     const refreshers = [];
@@ -338,22 +336,7 @@ export function addOptionPage(sink, optionPage, {style, bar, ...context}) {
     const onRefresh = refresher => refreshers.push(refresher);
     const queueSave = context.queueSave;
     const written = new Map();
-    // A change one option makes to another (option.fit): an option of this
-    // style is shown again on its row, one of another style of the set is
-    // written there.
-    const setOption = (key, number) => {
-        if (!ownsKey(key)) {
-            writeOption(key, number);
-            return;
-        }
-        style.options[key] = number;
-        written.get(key)?.forEach(resync => resync());
-        queueSave();
-    };
-    const view = dock => optionSettings(value, setOption, dock);
-    const views = {taskbar: view(false), dock: view(true)};
-    for (const settings of Object.values(views))
-        Object.assign(settings, views);
+    const views = {taskbar: optionSettings(value, false), dock: optionSettings(value, true)};
     context = {...context, onRefresh, value, bar,
         view: name => views[name === 'dock' ? 'dock' : 'taskbar'],
         onWritten: (key, resync) => written.set(key, [...written.get(key) ?? [], resync]),

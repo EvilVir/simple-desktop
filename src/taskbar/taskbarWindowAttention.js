@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Graphene from 'gi://Graphene';
@@ -23,12 +24,13 @@ import {
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
 } from '../shared/highlightSettings.js';
 import {placeRadius} from '../shared/cornerRadius.js';
-import {ATTENTION_PLACE, INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
+import {ACCENT_COLOR_KEY, ATTENTION_PLACE, INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
     ATTENTION_PLACE_KEYS,
     SPARK_FIELDS,
+    SPARK_PATH,
     WINDOW_ATTENTION_SETTING_KEYS,
     WINDOW_ATTENTION_SETTINGS,
 } from '../shared/windowAttentionSettings.js';
@@ -97,6 +99,30 @@ function restMotions(item) {
     }
 }
 
+// The square the picture of an icon is drawn in, in the coordinates of its
+// click target: the content box of the St.Icon with the transform of
+// "Normalize icon sizes" (iconNormalizer.js), or an empty one before its
+// first layout.
+function iconSquare(item) {
+    const icon = item._taskbarIcon;
+    const [width, height] = icon.allocation.get_size();
+    if (!(width > 0 && height > 0))
+        return {x: 0, y: 0, side: 0};
+
+    let box = new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height});
+    box = icon.peek_theme_node()?.get_content_box(box) ?? box;
+    const side = Math.min(box.get_width(), box.get_height());
+    const left = box.x1 + (box.get_width() - side) / 2;
+    const top = box.y1 + (box.get_height() - side) / 2;
+    const transform = icon.get_child_transform();
+    const [start, end] = [[left, top], [left + side, top + side]].map(([x, y]) => {
+        const point = new Graphene.Point3D({x, y, z: 0});
+        return icon.apply_relative_transform_to_point(item._taskbarIconClickTarget,
+            transform ? transform.transform_point3d(point) : point);
+    });
+    return {x: start.x, y: start.y, side: end.x - start.x};
+}
+
 // Marks the application icons whose windows asked for attention: a highlight
 // that stays until the window is focused and an animation that repeats the
 // configured number of times while the application is not in front.
@@ -144,6 +170,7 @@ export class TaskbarWindowAttentionController {
             'focused-indicator-color',
             'unfocused-indicator-color',
             ...Object.values(INDICATOR_SOURCE_KEYS),
+            ACCENT_COLOR_KEY,
         ])) {
             this._settings.connectObject(
                 `changed::${key}`, () => this._syncHighlights(), this
@@ -172,6 +199,7 @@ export class TaskbarWindowAttentionController {
         const items = [...this._states.keys()];
         for (const [item, state] of this._states) {
             item.disconnectObject(this);
+            this._followIcon(item, state, false);
             this._stopMotion(item, state);
             this._hideHighlight(item, false);
         }
@@ -270,6 +298,7 @@ export class TaskbarWindowAttentionController {
             hasPreview: false,
             previewReported: false,
             bindings: [],
+            followsIcon: false,
         };
         this._states.set(item, state);
         // The item is gone by then, so only the timer needs to be released.
@@ -317,6 +346,7 @@ export class TaskbarWindowAttentionController {
             return;
 
         item.disconnectObject(this);
+        this._followIcon(item, state, false);
         this._stopMotion(item, state);
         this._hideHighlight(item);
         this._states.delete(item);
@@ -433,7 +463,7 @@ export class TaskbarWindowAttentionController {
         this._appearanceController.syncAttentionLabelStyle(item, surface);
         this._appearanceController.syncAttentionShown(item, true);
         const effects = this._effects(item, place);
-        syncStyleEffects(mark, effects);
+        syncStyleEffects(mark, {...effects, bottom: true});
         // A halo past the item is clipped by the panel unless drawn above it.
         item._taskbarAttentionHalo = Boolean(effects.shadow || effects.glow);
 
@@ -487,6 +517,7 @@ export class TaskbarWindowAttentionController {
             : this._surfaceEffect(item, place), {
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+            overFill: true,
         });
         this._syncOverlay(item);
 
@@ -496,32 +527,100 @@ export class TaskbarWindowAttentionController {
         }
 
         // The spark is shown only while it runs its lap, and the border
-        // stands still while animations are off.
-        border.set_position(box.x, box.y);
-        border.set_size(box.width * renderScale, box.height * renderScale);
-        border.set_scale(1 / renderScale, 1 / renderScale);
+        // stands still, around the button, while animations are off.
+        const still = !St.Settings.get().enable_animations;
         // St scales the lengths in the style of the mark by the theme
         // scale factor, so the border does the same.
+        const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+        const borderWidth = this._settings.get_int(keys.borderWidth);
+        const sparkSize = this._settings.get_int(keys.sparkSize);
+        const outline = !still && this._settings.get_string(keys.sparkPath) === SPARK_PATH.ICON
+            ? this._appearanceController.iconOutline(item) : null;
+        this._placeSpark(item, Boolean(outline));
+        let sparkBox = box;
+        let outlineRect = null;
+        if (outline) {
+            const {x, y, side} = iconSquare(item);
+            const margin = side > 0 ? Math.ceil(Math.max(sparkSize, borderWidth) * scaleFactor) + 1 : 0;
+            sparkBox = {x: x - margin, y: y - margin, width: side + margin * 2, height: side + margin * 2};
+            outlineRect = {x: margin * renderScale, y: margin * renderScale, side: side * renderScale};
+        }
+        border.set_position(sparkBox.x, sparkBox.y);
+        border.set_size(sparkBox.width * renderScale, sparkBox.height * renderScale);
+        border.set_scale(1 / renderScale, 1 / renderScale);
         border.sync({
             radius,
             renderScale,
-            scaleFactor: St.ThemeContext.get_for_stage(global.stage).scale_factor,
+            scaleFactor,
             color: [red, green, blue],
-            still: !St.Settings.get().enable_animations,
+            still,
             light: theme !== HIGHLIGHT_THEME.DARK,
             opacity,
-            borderWidth: this._settings.get_int(keys.borderWidth),
+            borderWidth,
             sparkColor: this._sparkColor(item, keys),
-            sparkSize: this._settings.get_int(keys.sparkSize),
+            sparkSize,
             sparkTrail: this._settings.get_int(keys.sparkTrail) / 100,
             sparkGlow: this._settings.get_int(keys.sparkGlow),
+            outline,
+            outlineRect,
         });
     }
 
-    // The color of the spark: the dominant color of the icon, or the color
-    // the style sets (none: the color of the border).
+    // On the edge of the icon the spark is drawn right above the icon, inside
+    // the actor every animation of the icon and every clone of it moves, and
+    // on the edge of the button with the mark.
+    _placeSpark(item, onIcon) {
+        const border = item._taskbarAttentionBorder;
+        const host = item._taskbarSparkHost;
+        this._followIcon(item, this._states?.get(item), onIcon);
+        if (onIcon === Boolean(host))
+            return;
+
+        border.get_parent().remove_child(border);
+        if (onIcon) {
+            item._taskbarSparkHost = new St.Widget({
+                layout_manager: new Clutter.FixedLayout(),
+                x_expand: true,
+                y_expand: true,
+                reactive: false,
+            });
+            item._taskbarSparkHost.add_child(border);
+            item._taskbarIconClickTarget.insert_child_above(item._taskbarSparkHost, item._taskbarIcon);
+        } else {
+            item._taskbarSparkHost = undefined;
+            host.destroy();
+            item._taskbarAttentionMotion.add_child(border);
+        }
+    }
+
+    // The icon gets another place, size or picture after the mark was synced.
+    _followIcon(item, state, follow) {
+        if (!state || state.followsIcon === follow)
+            return;
+
+        state.followsIcon = follow;
+        const icon = item._taskbarIcon;
+        if (!follow) {
+            icon.disconnectObject(this);
+            return;
+        }
+        const queue = () => this._queueHighlight(item);
+        icon.connectObject(
+            'notify::allocation', queue,
+            'notify::child-transform', queue,
+            'notify::translation-x', queue,
+            'notify::gicon', queue,
+            this
+        );
+    }
+
+    // The color of the spark: the dominant color of the icon, the accent
+    // color, or the color the style sets (none: the color of the border).
     _sparkColor(item, keys) {
-        const dominant = this._settings.get_string(keys.sparkColorSource) === 'dominant'
+        const source = this._settings.get_string(keys.sparkColorSource);
+        if (source === 'accent')
+            return parseColor(this._settings.get_string(ACCENT_COLOR_KEY));
+        const dominant = source === 'dominant'
             ? this._appearanceController.dominantColor(item) : null;
         return dominant ?? parseColor(this._settings.get_string(keys.sparkColor));
     }
@@ -584,6 +683,12 @@ export class TaskbarWindowAttentionController {
                     partDone();
                 }
             );
+            // A clone learns only from its source itself that the glow now
+            // reaches past the icon.
+            if (item._taskbarSparkHost) {
+                item._taskbarIconContainer.invalidate_paint_volume();
+                item._taskbarSlot.invalidate_paint_volume();
+            }
         }
         if (none)
             return;

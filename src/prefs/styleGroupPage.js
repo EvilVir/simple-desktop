@@ -34,6 +34,7 @@ import {inUseAssignments, readPreview} from '../shared/styleSetState.js';
 import {APP_HIGHLIGHT_SETTINGS} from '../shared/highlightSettings.js';
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {barShows, optionStyleId, partOptionPages, stateOptionPages} from '../shared/styleOptions.js';
+import {fitSetSizes} from '../shared/setSizeFit.js';
 import {barUnstyledMargin} from '../shared/barShape.js';
 import {unstyledPadding} from '../shared/unstyledPadding.js';
 import {dockFloatingEnabled, floatingTaskbarEnabled, taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
@@ -220,7 +221,8 @@ function unstyledRadius(settings, placeId) {
 }
 
 // Writes a set of the library and keeps the elements on it while they use
-// it, so the desktop shows each change at once.
+// it, so the desktop shows each change at once. The icon size and the
+// thickness of the bars fit each other in the same write.
 export function writeSet(settings, setRef, change) {
     const library = readLibrary(settings);
     const current = librarySet(library, setRef);
@@ -232,6 +234,7 @@ export function writeSet(settings, setRef, change) {
         isSetInUse(setRef, current, inUseAssignments(settings, library));
     const set = JSON.parse(JSON.stringify(current));
     change(set);
+    fitSetSizes(settings, current, set);
     const next = putSet(library, setRef, set);
     writeLibrary(settings, next);
     if (shown)
@@ -566,28 +569,12 @@ export class GroupPage {
     // given sections or option page.
     _editStyle(sink, state, extra) {
         const id = groupStyleId(this._group.id, this._part.id, state);
-        // The size rules read and change the options of the other styles of
-        // the set.
-        const writeOption = (key, value) => {
-            const owner = optionStyleId(key);
-            if (this._styles.has(owner)) {
-                this._styles.get(owner).options[key] = value;
-                this._save(owner);
-                return;
-            }
-            writeSet(this._settings, this._setRef, set => {
-                const other = normalizeStyle(set.styles[owner] ?? newEditedStyle(owner));
-                other.options[key] = value;
-                set.styles[owner] = other;
-            });
-        };
         this._editors.push(addStyleSections(sink, {
             inherited: this._inherited(id),
             settings: this._settings,
             storedSettings: this._storedSettings(),
             setValue: key => this._value(key),
             ownsKey: key => optionStyleId(key) === id,
-            writeOption,
             connectSettings: (object, signal, callback) => this._rowSignals.connect(object, signal, callback),
             style: this._style(id),
             // A state that inherits goes back to the fields it inherits.
@@ -599,6 +586,8 @@ export class GroupPage {
             // A part may name its Look rows after what they draw (styleGroupData.js).
             lookTitles: this._part.lookTitles ?? {},
             lookSubtitles: this._part.lookSubtitles ?? {},
+            // The setting whose element gives Icon Dominant to the text.
+            textDominantKey: this._part.textDominantKey ?? null,
             onChanged: () => this._save(id),
             onEdit: () => this._onEdit(),
             onPaste: () => { this._flush(); this._showStyle(); },

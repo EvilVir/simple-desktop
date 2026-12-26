@@ -6,6 +6,7 @@ import Clutter from 'gi://Clutter';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import {outlinePoint} from '../shared/iconOutline.js';
 import {roundedRectangle} from './runningIndicator.js';
 
 // The spark and trail fade out within this many milliseconds after a lap.
@@ -131,7 +132,9 @@ function pointAt(pieces, distance) {
 // The border effect of the attention mark: a spark that runs one lap
 // clockwise around the border of the mark, leaving a trail of light that
 // fades out behind it, or a still border while animations are off. It is
-// drawn inside the highlight rectangle of the mark, so nothing clips it.
+// drawn inside the highlight rectangle of the mark, so nothing clips it. With
+// an outline the spark runs along the edge of the icon instead, and the actor
+// has room for the glow around it.
 export const AttentionBorder = GObject.registerClass(
 class AttentionBorder extends St.DrawingArea {
     constructor(params) {
@@ -147,6 +150,8 @@ class AttentionBorder extends St.DrawingArea {
         this._timeline = null;
         this._lapDuration = 0;
         this._elapsed = 0;
+        this._outline = null;
+        this._outlineRect = null;
         this.connect('destroy', () => this._stopTimeline());
     }
 
@@ -157,7 +162,7 @@ class AttentionBorder extends St.DrawingArea {
     // It is redrawn only when the look changes, since the mark is synced
     // often while it stays the same.
     sync({radius, renderScale, scaleFactor, color, still, light, opacity,
-        borderWidth, sparkColor, sparkSize, sparkTrail, sparkGlow}) {
+        borderWidth, sparkColor, sparkSize, sparkTrail, sparkGlow, outline = null, outlineRect = null}) {
         const previousSparkColor = this._sparkColor;
         const sparkColorChanged = sparkColor
             ? sparkColor.some((value, index) => value !== previousSparkColor?.[index])
@@ -172,6 +177,8 @@ class AttentionBorder extends St.DrawingArea {
             sparkSize !== this._sparkSize ||
             sparkTrail !== this._sparkTrail ||
             sparkGlow !== this._sparkGlow ||
+            outline !== this._outline ||
+            ['x', 'y', 'side'].some(name => outlineRect?.[name] !== this._outlineRect?.[name]) ||
             color.some((value, index) => value !== this._color[index]);
         const wasStill = this._still;
         this._radius = radius;
@@ -186,6 +193,8 @@ class AttentionBorder extends St.DrawingArea {
         this._sparkSize = sparkSize;
         this._sparkTrail = sparkTrail;
         this._sparkGlow = sparkGlow;
+        this._outline = outline;
+        this._outlineRect = outlineRect;
         if (still || this._timeline)
             showAttentionLayer(this, opacity);
         else if (wasStill)
@@ -254,8 +263,10 @@ class AttentionBorder extends St.DrawingArea {
         const radius = Math.max(0, Math.min(this._radius * scale, width / 2, height / 2));
         if (width > lineWidth && height > lineWidth && (this._still || this._lapDuration)) {
             const [red, green, blue] = this._color.map(value => value / 255);
-            roundedRectangle(cr, 0, 0, width, height, radius);
-            cr.clip();
+            if (!this._outline) {
+                roundedRectangle(cr, 0, 0, width, height, radius);
+                cr.clip();
+            }
             cr.setLineWidth(lineWidth);
             if (this._still) {
                 roundedRectangle(
@@ -275,12 +286,17 @@ class AttentionBorder extends St.DrawingArea {
         cr.$dispose();
     }
 
-    // The spark leads the trail, whose light fades with the distance behind
-    // it. Keep distances continuous for the trail's length and opacity,
-    // wrapping only when looking up a point on the border.
-    _paintLap(cr, width, height, radius, color) {
-        const scale = this._renderScale * this._scaleFactor;
-        const lineWidth = this._borderWidth * scale;
+    // The path of the spark: its length, and the point at a distance along it.
+    _path(width, height, radius, lineWidth) {
+        if (this._outline) {
+            const outline = this._outline;
+            const {x, y, side} = this._outlineRect;
+            return [outline.length * side, distance => {
+                const [left, top] = outlinePoint(outline, distance / side);
+                return [x + left * side, y + top * side];
+            }];
+        }
+
         const inset = lineWidth / 2;
         const pieces = borderPieces(
             inset,
@@ -289,7 +305,16 @@ class AttentionBorder extends St.DrawingArea {
             height - lineWidth,
             Math.max(0, radius - inset)
         );
-        const length = pieces.reduce((sum, piece) => sum + piece.length, 0);
+        return [pieces.reduce((sum, piece) => sum + piece.length, 0), distance => pointAt(pieces, distance)];
+    }
+
+    // The spark leads the trail, whose light fades with the distance behind
+    // it. Keep distances continuous for the trail's length and opacity,
+    // wrapping only when looking up a point on the border.
+    _paintLap(cr, width, height, radius, color) {
+        const scale = this._renderScale * this._scaleFactor;
+        const lineWidth = this._borderWidth * scale;
+        const [length, at] = this._path(width, height, radius, lineWidth);
         const elapsed = this._timeline?.get_elapsed_time() ?? this._elapsed;
         const travelled = elapsed / this._lapDuration * length;
         const trail = this._sparkTrail * length;
@@ -309,13 +334,13 @@ class AttentionBorder extends St.DrawingArea {
             const from = tail + (travelled - tail) * index / count;
             const to = tail + (travelled - tail) * (index + 1) / count;
             const behind = 1 - (travelled - (from + to) / 2) / trail;
-            cr.moveTo(...pointAt(pieces, from % length));
-            cr.lineTo(...pointAt(pieces, to % length));
+            cr.moveTo(...at(from % length));
+            cr.lineTo(...at(to % length));
             cr.setSourceRGBA(red, green, blue, behind * behind * strength);
             cr.stroke();
         }
 
-        const [x, y] = pointAt(pieces, travelled % length);
+        const [x, y] = at(travelled % length);
         const sparkRadius = this._sparkSize * scale;
         const coreColor = (100 - this._sparkGlow) / 100;
         // White only makes the spark shine against a dark theme.

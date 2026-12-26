@@ -4,6 +4,7 @@
 import GLib from 'gi://GLib';
 
 import {DOCK_AUTO_HIDE_SETTINGS, disablePressureRevealForHotEdge} from './autoHideSettings.js';
+import {CHOSEN_SIZE_KEYS} from './chosenSizes.js';
 import {DEFAULT_PANEL_WINDOW_SETTING_KEYS, defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {normalizePanelItemOrder} from './panelItemOrder.js';
 import {positionIsVertical} from './panelPositionUtils.js';
@@ -181,6 +182,7 @@ const MODE_SETTING_KEYS = new Set([
     'dock-floating-snap-to-edge',
     'dock-floating-window-gap',
     'dock-panel-height',
+    CHOSEN_SIZE_KEYS['dock-panel-height'],
     'dock-panel-height-follow-icon-size',
     'dock-position',
     'dock-axis-profiles-enabled',

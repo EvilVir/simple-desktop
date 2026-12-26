@@ -58,7 +58,7 @@ export function syncPanelSurfaceEffects(actor, settings, touched = false) {
     } else if (!shadow && shadowPaintStates.has(actor)) {
         clearPanelSurfaceEffects(actor);
     }
-    syncStyleEffects(actor, {shadow, glow});
+    syncStyleEffects(actor, {shadow, glow, bottom: true});
     // The surface effect of the bar, under its whole background: while a
     // window touches it, that of its Window touching state (the key holds
     // Normal's while that state inherits it). The settings of the dock route
