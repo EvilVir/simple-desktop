@@ -7,7 +7,7 @@ import {startButtonInDock} from '../shared/startButtonLocation.js';
 import {watchPanelLabels} from './panelLabels.js';
 import {addCardSwitch, addIcon} from './panelShapeRows.js';
 import {addToggleChoiceRow} from './preferencesWidgets.js';
-import {setUnavailableReason} from './availabilityNotices.js';
+import {setUnavailableReason, startMenuLookReason} from './availabilityNotices.js';
 
 export function addStartMenuAppearanceRows({settings, connectSettings, card,
     blurMyShellPanelBlurEnabled, blurMyShellPopupBlurEnabled}) {
@@ -57,7 +57,10 @@ export function addStartMenuAppearanceRows({settings, connectSettings, card,
             _('Use the Dock’s configured transparency level'),
         ]],
     ];
-    const updateStartMenuTransparencyRow = () => {
+    const syncAppearanceRows = () => {
+        const lookReason = startMenuLookReason(settings);
+        for (const row of [followPanelThemeSwitch, startMenuThemeRow])
+            setUnavailableReason(row, lookReason);
         const panelBlur = blurMyShellPanelBlurEnabled();
         const popupBlur = blurMyShellPopupBlurEnabled();
         followPanelTransparencySwitch.visible = !settings.get_boolean('windows-xp-theme-enabled');
@@ -65,7 +68,9 @@ export function addStartMenuAppearanceRows({settings, connectSettings, card,
         for (const [widget, property, labels] of barLabels)
             widget[property] = labels[bar];
         let reason = '';
-        if (panelBlur && popupBlur)
+        if (lookReason)
+            reason = lookReason;
+        else if (panelBlur && popupBlur)
             reason = _('Disable Blur My Shell panel and popup blur to use this option');
         else if (panelBlur)
             reason = _('Disable Blur My Shell panel blur to use this option');
@@ -73,8 +78,9 @@ export function addStartMenuAppearanceRows({settings, connectSettings, card,
             reason = _('Disable Blur My Shell popup blur to use this option');
         setUnavailableReason(followPanelTransparencySwitch, reason);
     };
-    connectSettings(settings, `changed::${START_BUTTON_LOCATION_KEY}`, updateStartMenuTransparencyRow);
-    watchPanelLabels(settings, connectSettings, updateStartMenuTransparencyRow);
+    for (const key of [START_BUTTON_LOCATION_KEY, 'start-menu-style', 'spotlight-enabled'])
+        connectSettings(settings, `changed::${key}`, syncAppearanceRows);
+    watchPanelLabels(settings, connectSettings, syncAppearanceRows);
 
-    return updateStartMenuTransparencyRow;
+    return syncAppearanceRows;
 }

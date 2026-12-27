@@ -42,6 +42,7 @@ function confirmReset(window, settings, createSettings) {
             'start-menu-displaced-overlay-key',
             'spotlight-displaced-input-source-keys',
             'start-menu-pinned-apps',
+            'start-menu-xp-seen-apps',
             'panel-profile-transition',
         ]);
         const profileStateKeys = new Set(PANEL_PROFILE_STATE_KEYS);

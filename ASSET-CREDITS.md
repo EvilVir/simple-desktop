@@ -63,6 +63,19 @@ The `start-button-normal.png`, `start-button-hover.png`, and
 The Windows XP name and flag are Microsoft trademarks and are included only
 to reproduce the Windows XP visual style.
 
+## Windows XP Luna Start menu assets
+
+The files in `icons/start/xp/menu/` are copied unchanged from the Luna Blue
+resources and the 32x32 Luna icons in the
+[xfce-winxp-tc](https://github.com/rozniak/xfce-winxp-tc) project, except
+`submenu-arrow-symbolic.svg`, which was drawn for Simple Taskbar.
+
+## Windows XP Luna exit dialog assets
+
+The files in `icons/start/xp/exit/` are copied unchanged from the Luna Blue
+resources in the [xfce-winxp-tc](https://github.com/rozniak/xfce-winxp-tc)
+project.
+
 ## Windows XP Luna taskband button assets
 
 The `taskband_button_body.png`, `taskband_button_hover_body.png`,

@@ -2923,3 +2923,508 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 .simple-taskbar-spotlight .simple-taskbar-windows-start-empty {
     padding: 40px 0;
 }
+
+.popup-menu-boxpointer.simple-taskbar-xp-start-menu {
+    -arrow-background-color: transparent;
+    -arrow-border-color: transparent;
+    -arrow-border-width: 0;
+    -arrow-border-radius: 0;
+    -arrow-base: 0;
+    -arrow-rise: 0;
+    -boxpointer-gap: 0;
+}
+
+.popup-menu-boxpointer.simple-taskbar-xp-start-menu-detached {
+    -boxpointer-gap: 6px;
+}
+
+.simple-taskbar-xp-start-menu .popup-menu-content {
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+.simple-taskbar-xp-start-frame {
+    width: 380px;
+    background-color: #1854c2;
+    border-radius: 8px 8px 0 0;
+    box-shadow: 6px 2px 2px -3px rgba(0, 0, 0, 0.4);
+    font-family: Tahoma, sans-serif;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.simple-taskbar-xp-start-user-pane {
+    height: 58px;
+    padding: 5px 6px 0 6px;
+    border-image: url('icons/start/xp/menu/start_userpane_border.png') 5 6 0 6;
+}
+
+.simple-taskbar-xp-start-user-content {
+    spacing: 8px;
+    padding-left: 2px;
+    border-image: url('icons/start/xp/menu/start_userpane_body.png') 1 1 1 1;
+}
+
+.simple-taskbar-xp-start-user-tile {
+    padding: 0;
+    border: 2px solid #ccd6eb;
+    border-radius: 3px;
+    box-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+.simple-taskbar-xp-start-avatar {
+    border-radius: 2px;
+}
+
+.simple-taskbar-xp-start-user-name {
+    color: #ffffff;
+    font-family: Franklin Gothic Medium, sans-serif;
+    font-size: 19px;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.simple-taskbar-xp-start-main {
+    border: 0 solid #91a3da;
+    border-left-width: 1px;
+}
+
+.simple-taskbar-xp-start-programs {
+    width: 187px;
+    background-color: #ffffff;
+}
+
+.simple-taskbar-xp-start-programs-content {
+    padding: 5px 6px 0 8px;
+    color: #373737;
+}
+
+.simple-taskbar-xp-start-programs-view {
+    -st-vfade-offset: 24px;
+}
+
+.simple-taskbar-xp-start-places {
+    border: 0 solid #a5bad5;
+    border-left-width: 1px;
+    background-color: #d3e5fa;
+}
+
+.simple-taskbar-xp-start-places-content {
+    padding: 5px 2px 5px 5px;
+    color: #0a246a;
+}
+
+.simple-taskbar-xp-start-columns {
+    padding: 0 1px;
+}
+
+.simple-taskbar-xp-start-places-shade {
+    width: 4px;
+    margin-top: 1px;
+    background-color: #d3e5fa;
+    background-gradient-direction: horizontal;
+    background-gradient-start: #d3e5fa;
+    background-gradient-end: #a6c2e6;
+}
+
+.simple-taskbar-xp-start-places-edge {
+    width: 1px;
+    background-color: #2b6dd1;
+}
+
+.simple-taskbar-xp-start-fade-in,
+.simple-taskbar-xp-start-fade-out {
+    background-gradient-direction: horizontal;
+}
+
+.simple-taskbar-xp-start-header-edge {
+    height: 1px;
+    background-color: #1a6ad1;
+}
+
+.simple-taskbar-xp-start-header-line {
+    height: 2px;
+}
+
+.simple-taskbar-xp-start-header-line .simple-taskbar-xp-start-fade-in {
+    background-gradient-start: #ffffff;
+    background-gradient-end: #ffa148;
+}
+
+.simple-taskbar-xp-start-header-line .simple-taskbar-xp-start-solid {
+    background-color: #ffa148;
+}
+
+.simple-taskbar-xp-start-header-line .simple-taskbar-xp-start-fade-out {
+    background-gradient-start: #ffa148;
+    background-gradient-end: #d3e5fa;
+}
+
+.simple-taskbar-xp-start-row-content {
+    spacing: 4px;
+}
+
+.simple-taskbar-xp-start-program {
+    margin-top: 4px;
+    padding: 2px;
+}
+
+.simple-taskbar-xp-start-place {
+    margin-top: 4px;
+    padding: 1px 2px;
+}
+
+.simple-taskbar-xp-start-caption,
+.simple-taskbar-xp-start-place-bold,
+.simple-taskbar-xp-start-all-programs {
+    font-weight: bold;
+}
+
+.simple-taskbar-xp-start-subtitle {
+    color: #808080;
+}
+
+.simple-taskbar-xp-start-program:focus,
+.simple-taskbar-xp-start-program:focus .simple-taskbar-xp-start-subtitle,
+.simple-taskbar-xp-start-place:focus,
+.simple-taskbar-xp-start-place:checked,
+.simple-taskbar-xp-start-all-programs:focus,
+.simple-taskbar-xp-start-all-programs:checked,
+.simple-taskbar-xp-start-flyout-row:focus,
+.simple-taskbar-xp-start-flyout-row:checked,
+.simple-taskbar-xp-start-session-button:focus {
+    background-color: #316ac5;
+    color: #ffffff;
+}
+
+.simple-taskbar-xp-start-programs-separator,
+.simple-taskbar-xp-start-places-separator {
+    height: 1px;
+    margin: 6px 8px 2px 8px;
+}
+
+.simple-taskbar-xp-start-programs-separator .simple-taskbar-xp-start-fade-in {
+    background-gradient-start: #ffffff;
+    background-gradient-end: #d2d2d2;
+}
+
+.simple-taskbar-xp-start-programs-separator .simple-taskbar-xp-start-solid {
+    background-color: #d2d2d2;
+}
+
+.simple-taskbar-xp-start-programs-separator .simple-taskbar-xp-start-fade-out {
+    background-gradient-start: #d2d2d2;
+    background-gradient-end: #ffffff;
+}
+
+.simple-taskbar-xp-start-places-separator .simple-taskbar-xp-start-fade-in {
+    background-gradient-start: #d3e5fa;
+    background-gradient-end: #99aed0;
+}
+
+.simple-taskbar-xp-start-places-separator .simple-taskbar-xp-start-solid {
+    background-color: #99aed0;
+}
+
+.simple-taskbar-xp-start-places-separator .simple-taskbar-xp-start-fade-out {
+    background-gradient-start: #99aed0;
+    background-gradient-end: #d3e5fa;
+}
+
+.simple-taskbar-xp-start-all-programs {
+    height: 24px;
+    margin-top: 4px;
+    margin-bottom: 5px;
+}
+
+.simple-taskbar-xp-start-all-programs-content {
+    spacing: 13px;
+}
+
+.simple-taskbar-xp-start-all-programs-arrow {
+    width: 16px;
+    height: 24px;
+    background-image: url('icons/start/xp/menu/all_programs_arrow.png');
+}
+
+.simple-taskbar-xp-start-all-programs:focus .simple-taskbar-xp-start-all-programs-arrow,
+.simple-taskbar-xp-start-all-programs:checked .simple-taskbar-xp-start-all-programs-arrow {
+    background-image: url('icons/start/xp/menu/all_programs_arrow_hover.png');
+}
+
+.simple-taskbar-xp-start-log-off-pane {
+    height: 39px;
+    padding: 0 1px;
+}
+
+.simple-taskbar-xp-start-log-off-edge {
+    width: 1px;
+    background-gradient-direction: vertical;
+    background-gradient-start: #3974d6;
+    background-gradient-end: #1c54ba;
+}
+
+.simple-taskbar-xp-start-log-off-content {
+    spacing: 4px;
+    padding-right: 4px;
+    border-image: url('icons/start/xp/menu/start_logoffpane_body.png') 1 1 1 1;
+}
+
+.simple-taskbar-xp-start-session-button {
+    padding: 3px 8px 3px 3px;
+    color: #ffffff;
+}
+
+.simple-taskbar-xp-start-session-content {
+    spacing: 4px;
+}
+
+.simple-taskbar-xp-start-log-off-icon,
+.simple-taskbar-xp-start-shut-down-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.simple-taskbar-xp-start-log-off-icon {
+    background-image: url('icons/start/xp/menu/logoff_button.png');
+}
+
+.simple-taskbar-xp-start-session-button:focus .simple-taskbar-xp-start-log-off-icon {
+    background-image: url('icons/start/xp/menu/logoff_button_hover.png');
+}
+
+.simple-taskbar-xp-start-shut-down-icon {
+    background-image: url('icons/start/xp/menu/shutdown_button.png');
+}
+
+.simple-taskbar-xp-start-session-button:focus .simple-taskbar-xp-start-shut-down-icon {
+    background-image: url('icons/start/xp/menu/shutdown_button_hover.png');
+}
+
+.simple-taskbar-xp-start-flyout {
+    background-color: #ffffff;
+    border: 1px solid #3882e2;
+    border-left-width: 3px;
+    box-shadow: 6px 6px 2px -3px rgba(0, 0, 0, 0.4);
+    color: #000000;
+    font-family: Tahoma, sans-serif;
+    font-size: 11px;
+}
+
+.simple-taskbar-xp-start-flyout-row {
+    padding: 2px 4px 2px 6px;
+}
+
+.simple-taskbar-xp-start-flyout-row-new {
+    background-color: #ffe0a6;
+}
+
+.simple-taskbar-xp-start-document {
+    max-width: 280px;
+}
+
+.simple-taskbar-xp-start-drop-before {
+    background-color: #ffffff;
+    box-shadow: inset 0 2px 0 0 #000000;
+}
+
+.simple-taskbar-xp-start-drop-after {
+    background-color: #ffffff;
+    box-shadow: inset 0 -2px 0 0 #000000;
+}
+
+.simple-taskbar-xp-exit {
+    min-width: 314px;
+    min-height: 200px;
+    padding: 1px;
+    border: 1px solid #000000;
+    background-color: #003399;
+    color: #ffffff;
+    font-family: Tahoma, sans-serif;
+    font-size: 11px;
+}
+
+.simple-taskbar-xp-exit-title {
+    padding-left: 10px;
+    font-family: Franklin Gothic Medium, sans-serif;
+    font-size: 18px;
+    font-weight: normal;
+}
+
+.simple-taskbar-xp-exit-flag {
+    width: 48px;
+    height: 40px;
+    background-image: url('icons/start/xp/exit/gina_flag.png');
+}
+
+.simple-taskbar-xp-exit-line {
+    height: 2px;
+}
+
+.simple-taskbar-xp-exit-line .simple-taskbar-xp-start-fade-in {
+    background-gradient-start: #3c64b6;
+    background-gradient-end: #d5e4f8;
+}
+
+.simple-taskbar-xp-exit-line .simple-taskbar-xp-start-solid {
+    background-color: #d5e4f8;
+}
+
+.simple-taskbar-xp-exit-line .simple-taskbar-xp-start-fade-out {
+    background-gradient-start: #d5e4f8;
+    background-gradient-end: #3c64b6;
+}
+
+.simple-taskbar-xp-exit-left,
+.simple-taskbar-xp-exit-right {
+    background-gradient-direction: horizontal;
+}
+
+.simple-taskbar-xp-exit-left {
+    background-gradient-start: #5b7edf;
+    background-gradient-end: #95b4f4;
+}
+
+.simple-taskbar-xp-exit-right {
+    background-gradient-start: #95b4f4;
+    background-gradient-end: #6688e2;
+}
+
+.simple-taskbar-xp-exit-options {
+    padding: 18px;
+}
+
+.simple-taskbar-xp-exit-option {
+    padding: 4px 8px;
+    color: #ffffff;
+    font-weight: bold;
+}
+
+.simple-taskbar-xp-exit-option:insensitive {
+    color: #a0a0a0;
+}
+
+.simple-taskbar-xp-exit-option-content {
+    spacing: 6px;
+}
+
+.simple-taskbar-xp-exit-icon {
+    width: 32px;
+    height: 32px;
+}
+
+.simple-taskbar-xp-exit-switch-user {
+    background-image: url('icons/start/xp/exit/gina_switch_user_button.png');
+}
+
+.simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-switch-user,
+.simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-switch-user {
+    background-image: url('icons/start/xp/exit/gina_switch_user_button_hover.png');
+}
+
+.simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-switch-user {
+    background-image: url('icons/start/xp/exit/gina_switch_user_button_press.png');
+}
+
+.simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-switch-user {
+    background-image: url('icons/start/xp/exit/gina_switch_user_button_inactive.png');
+}
+
+.simple-taskbar-xp-exit-log-off {
+    background-image: url('icons/start/xp/exit/gina_log_off_button.png');
+}
+
+.simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-log-off,
+.simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-log-off {
+    background-image: url('icons/start/xp/exit/gina_log_off_button_hover.png');
+}
+
+.simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-log-off {
+    background-image: url('icons/start/xp/exit/gina_log_off_button_press.png');
+}
+
+.simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-log-off {
+    background-image: url('icons/start/xp/exit/gina_log_off_button_inactive.png');
+}
+
+.simple-taskbar-xp-exit-standby {
+    background-image: url('icons/start/xp/exit/gina_standby_button.png');
+}
+
+.simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-standby,
+.simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-standby {
+    background-image: url('icons/start/xp/exit/gina_standby_button_hover.png');
+}
+
+.simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-standby {
+    background-image: url('icons/start/xp/exit/gina_standby_button_press.png');
+}
+
+.simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-standby {
+    background-image: url('icons/start/xp/exit/gina_standby_button_inactive.png');
+}
+
+.simple-taskbar-xp-exit-shutdown {
+    background-image: url('icons/start/xp/exit/gina_shutdown_button.png');
+}
+
+.simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-shutdown,
+.simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-shutdown {
+    background-image: url('icons/start/xp/exit/gina_shutdown_button_hover.png');
+}
+
+.simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-shutdown {
+    background-image: url('icons/start/xp/exit/gina_shutdown_button_press.png');
+}
+
+.simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-shutdown {
+    background-image: url('icons/start/xp/exit/gina_shutdown_button_inactive.png');
+}
+
+.simple-taskbar-xp-exit-restart {
+    background-image: url('icons/start/xp/exit/gina_restart_button.png');
+}
+
+.simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-restart,
+.simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-restart {
+    background-image: url('icons/start/xp/exit/gina_restart_button_hover.png');
+}
+
+.simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-restart {
+    background-image: url('icons/start/xp/exit/gina_restart_button_press.png');
+}
+
+.simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-restart {
+    background-image: url('icons/start/xp/exit/gina_restart_button_inactive.png');
+}
+
+.simple-taskbar-xp-exit .modal-dialog-button-box {
+    padding: 10px;
+    border: 0 solid #1444a6;
+    border-top-width: 1px;
+}
+
+.simple-taskbar-xp-exit .modal-dialog-button {
+    min-width: 58px;
+    padding: 3px 8px;
+    border: 1px solid #003c74;
+    border-radius: 3px;
+    background-color: #f5f4ea;
+    color: #000000;
+}
+
+.simple-taskbar-xp-exit .modal-dialog-button:focus {
+    box-shadow: inset 0 0 0 2px #bcd4f6;
+}
+
+.simple-taskbar-xp-exit .modal-dialog-button:hover {
+    box-shadow: inset 0 0 0 2px #f9c866;
+}
+
+.simple-taskbar-xp-exit .modal-dialog-button:active {
+    background-color: #e3e2da;
+    box-shadow: none;
+}

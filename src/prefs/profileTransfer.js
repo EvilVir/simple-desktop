@@ -27,6 +27,7 @@ const EXCLUDED_KEYS = new Set([
     'blur-my-shell-dock-mode',
     'panel-profile-transition',
     'start-menu-displaced-overlay-key',
+    'start-menu-xp-seen-apps',
     'spotlight-displaced-input-source-keys',
     'target-prefs-page',
 ]);

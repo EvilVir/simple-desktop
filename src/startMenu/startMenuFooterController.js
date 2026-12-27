@@ -1,19 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import AccountsService from 'gi://AccountsService';
 import Clutter from 'gi://Clutter';
-import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
-
-import * as UserWidget from 'resource:///org/gnome/shell/ui/userWidget.js';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {LocationsController} from '../locations/locationsController.js';
 import {clickCameFromKeyboard, isPrimaryPressOrTouch} from '../inputUtils.js';
 import {SETTINGS_APP_ID, openSettingsPanel} from '../shared/systemApps.js';
+import {StartMenuUserDetails} from './startMenuUserDetails.js';
 
 export class StartMenuFooterController {
     constructor({
@@ -41,9 +38,10 @@ export class StartMenuFooterController {
             onChanged: () => this._syncLocationButtons(),
         });
         this._defaultUserIcon = null;
-        this._userAvatar = null;
-        this._userNameLabel = null;
-        this._user = null;
+        this._userDetails = new StartMenuUserDetails({
+            avatarStyleClass: 'simple-taskbar-windows-start-user-avatar',
+            avatarSize: 28,
+        });
         this.actor = new St.BoxLayout({
             style_class: 'simple-taskbar-windows-start-footer',
             x_expand: true,
@@ -58,27 +56,10 @@ export class StartMenuFooterController {
             icon_size: 28,
             y_align: Clutter.ActorAlign.CENTER,
         });
-        this._user = AccountsService.UserManager
-            .get_default()
-            .get_user(GLib.get_user_name());
-        this._userAvatar = new UserWidget.Avatar(this._user, {
-            styleClass: 'simple-taskbar-windows-start-user-avatar',
-            iconSize: 28,
-        });
-        this._userAvatar.y_align = Clutter.ActorAlign.CENTER;
-        this._userNameLabel = new St.Label({
-            y_align: Clutter.ActorAlign.CENTER,
-        });
-        this._user.connectObject(
-            'notify::is-loaded', () => this._syncUserDetails(),
-            'changed', () => this._syncUserDetails(),
-            this._userAvatar
-        );
-        this._syncUserDetails();
         userBox.add_child(this._defaultUserIcon);
-        userBox.add_child(this._userAvatar);
+        userBox.add_child(this._userDetails.avatar);
         this.syncUserAvatar();
-        userBox.add_child(this._userNameLabel);
+        userBox.add_child(this._userDetails.nameLabel);
         const userButton = new St.Button({
             style_class: 'simple-taskbar-windows-start-footer-button',
             reactive: true,
@@ -88,7 +69,7 @@ export class StartMenuFooterController {
             x_align: Clutter.ActorAlign.START,
             child: userBox,
         });
-        this._userNameLabel.bind_property('text', userButton, 'accessible-name', GObject.BindingFlags.SYNC_CREATE);
+        this._userDetails.nameLabel.bind_property('text', userButton, 'accessible-name', GObject.BindingFlags.SYNC_CREATE);
         this._enableNavigation(userButton);
         userButton.connect('clicked', () => {
             this._closeMenu();
@@ -149,20 +130,18 @@ export class StartMenuFooterController {
         const showProfilePicture = this._settings.get_boolean(
             'start-menu-show-profile-picture'
         );
-        this._userAvatar.visible = showProfilePicture;
+        this._userDetails.avatar.visible = showProfilePicture;
         this._defaultUserIcon.visible = !showProfilePicture;
     }
 
     destroy() {
-        this._user.disconnectObject(this._userAvatar);
+        this._userDetails.destroy();
         this._locationController.destroy();
         this._locationController = null;
         this.actor.destroy();
         this._locationButtons = null;
-        this._userAvatar = null;
+        this._userDetails = null;
         this._defaultUserIcon = null;
-        this._userNameLabel = null;
-        this._user = null;
         this.actor = null;
         this._syncButtonClasses = null;
         this._onLocationsChanged = null;
@@ -171,12 +150,6 @@ export class StartMenuFooterController {
         this._settings = null;
         this._powerController = null;
         this._appSystem = null;
-    }
-
-    _syncUserDetails() {
-        this._userAvatar.update();
-        const realName = this._user.get_real_name();
-        this._userNameLabel.text = realName || GLib.get_user_name();
     }
 
     _openSettings() {

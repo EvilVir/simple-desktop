@@ -182,8 +182,8 @@ export function addStartButtonOptionRows(rows, settings, connectSettings) {
     rows.add(addIcon(followSwitch, 'simple-taskbar-icon-alignment-symbolic'));
     const startMenuSwitch = addCardSwitch(rows, settings, {
         key: 'windows-start-menu-enabled',
-        title: _('Eleven Start Menu'),
-        tooltip: _('Replace the GNOME app grid with an Eleven-style menu'),
+        title: _('Start Menu'),
+        tooltip: _('Replace the GNOME app grid with a Start Menu'),
         iconName: 'simple-taskbar-start-button-symbolic',
     });
     const sync = () => {

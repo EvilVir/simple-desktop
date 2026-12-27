@@ -8,16 +8,18 @@ import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewContro
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {StartMenuController} from './startMenuController.js';
+import {WindowsXpStartMenu} from './windowsXpStartMenu.js';
 import {StartButtonContextMenuController} from './startButtonContextMenuController.js';
 import {panelArrowSide, syncMenuArrowSide} from '../panel/panelMenuPositioner.js';
 import {addBarSettingsAction, openPanelPopupMenu} from '../popupMenuUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {usesWindowsXpStartMenu} from '../shared/startButtonLocation.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 
 export class StartButtonMenuController {
     constructor({settings, actor, previewController, openPreferences, openFileManager,
         closeApp, getInterestingWindows, getPanelEdgeGap, getMonitor, getPanelHeight,
-        toggleFromShortcut, toggleDesktop, onMenuOpenStateChanged, powerGIcon, settingsGIcon}) {
+        toggleFromShortcut, toggleDesktop, onMenuOpenStateChanged, powerGIcon, settingsGIcon, windowsXpArtworkDir}) {
         this._settings = settings;
         this.actor = actor;
         this._previews = previewController;
@@ -33,9 +35,11 @@ export class StartButtonMenuController {
         this._onMenuOpenStateChanged = onMenuOpenStateChanged;
         this._powerGIcon = powerGIcon;
         this._settingsGIcon = settingsGIcon;
+        this._windowsXpArtworkDir = windowsXpArtworkDir;
         this._startOpenedOverview = false;
         this._startMenuController = null;
         this._spotlightController = null;
+        this._windowsXpStartMenu = null;
         this._openAfterOverviewIdleId = 0;
         this._openAfterOverviewHiddenId = 0;
         this._openAfterOverviewShowingId = 0;
@@ -46,7 +50,7 @@ export class StartButtonMenuController {
 
     enable() {
         if (this.windowsModeEnabled)
-            this.ensureStartMenuController();
+            this.ensureStartMenu();
         this._createContextMenu();
         this._connectOverviewSignals();
     }
@@ -66,6 +70,8 @@ export class StartButtonMenuController {
         this._startMenuController = null;
         this._spotlightController?.destroy();
         this._spotlightController = null;
+        this._windowsXpStartMenu?.destroy();
+        this._windowsXpStartMenu = null;
         this._menuManager = null;
         this._settings = null;
         this.actor = null;
@@ -82,6 +88,7 @@ export class StartButtonMenuController {
         this._onMenuOpenStateChanged = null;
         this._powerGIcon = null;
         this._settingsGIcon = null;
+        this._windowsXpArtworkDir = null;
     }
 
     get startMenu() {
@@ -112,7 +119,7 @@ export class StartButtonMenuController {
         }, this);
         Main.overview.connectObject('hidden', () => {
             this.actor.checked = this.windowsModeEnabled
-                ? Boolean(this._startMenuController?.isOpen)
+                ? this._startMenuIsOpen
                 : false;
             this._startOpenedOverview = false;
             this._setActivitiesOverviewState(false);
@@ -121,20 +128,23 @@ export class StartButtonMenuController {
     }
 
     get menuIsOpen() {
-        return Boolean(
-            this._startMenuController?.isOpen || this._contextMenu.isOpen
-        );
+        return this._startMenuIsOpen || this._contextMenu.isOpen;
+    }
+
+    get _startMenuIsOpen() {
+        return Boolean(this._startMenuController?.isOpen || this._windowsXpStartMenu?.isOpen);
     }
 
     toggleStartMenu() {
         if (!this.windowsModeEnabled)
             return;
 
-        this._toggleMenu(() => this.ensureStartMenuController(), () => this.windowsModeEnabled);
+        this._toggleMenu(() => this.ensureStartMenu(), () => this.windowsModeEnabled);
     }
 
     toggleSpotlight() {
         this._startMenuController?.close();
+        this._windowsXpStartMenu?.close();
         this._toggleMenu(() => this.ensureSpotlightController());
     }
 
@@ -160,6 +170,7 @@ export class StartButtonMenuController {
     _closeStartMenus() {
         for (const menu of this.menus)
             menu.close();
+        this._windowsXpStartMenu?.close();
     }
 
     _openAfterOverview(open) {
@@ -200,6 +211,12 @@ export class StartButtonMenuController {
         this._contextMenu.close();
     }
 
+    resetStartMenu() {
+        this.closeMenus();
+        if (this.windowsModeEnabled)
+            this.ensureStartMenu();
+    }
+
     _ensureMenuManager() {
         if (this._menuManager)
             return this._menuManager;
@@ -209,20 +226,31 @@ export class StartButtonMenuController {
         return this._menuManager;
     }
 
-    ensureStartMenuController() {
-        this._startMenuController ??= this._createStartMenuController({
+    ensureStartMenu() {
+        const params = {
             onOpenStateChanged: open => {
                 if (this.windowsModeEnabled)
                     this.actor.checked = open;
                 this.notifyMenuOpenStateChanged();
             },
             getMonitor: this._getMonitor,
+        };
+        if (!usesWindowsXpStartMenu(this._settings)) {
+            this._startMenuController ??= this._createStartMenu(StartMenuController, params);
+            return this._startMenuController;
+        }
+
+        this._windowsXpStartMenu ??= this._createStartMenu(WindowsXpStartMenu, {
+            ...params,
+            artworkDir: this._windowsXpArtworkDir,
+            openFileManager: () => this._openFileManager(),
+            openSearch: text => this.ensureSpotlightController().search(text),
         });
-        return this._startMenuController;
+        return this._windowsXpStartMenu;
     }
 
     ensureSpotlightController() {
-        this._spotlightController ??= this._createStartMenuController({
+        this._spotlightController ??= this._createStartMenu(StartMenuController, {
             spotlight: true,
             onOpenStateChanged: () => this.notifyMenuOpenStateChanged(),
             getMonitor: () => Main.layoutManager.currentMonitor,
@@ -230,9 +258,9 @@ export class StartButtonMenuController {
         return this._spotlightController;
     }
 
-    _createStartMenuController(params) {
+    _createStartMenu(StartMenu, params) {
         this._ensureMenuManager();
-        return new StartMenuController(this.actor, this._settings, {
+        return new StartMenu(this.actor, this._settings, {
             ...params,
             menuManager: this._menuManager,
             onSourceContextMenu: () => this.openContextMenu(),
@@ -347,7 +375,7 @@ export class StartButtonMenuController {
         const shellShowAppsButton = Main.overview.dash.showAppsButton;
         const applicationsActive = shellShowAppsButton.checked;
         this.actor.checked = this.windowsModeEnabled
-            ? Boolean(this._startMenuController?.isOpen)
+            ? this._startMenuIsOpen
             : applicationsActive;
         this._setActivitiesOverviewState(
             !applicationsActive && Main.overview._shown

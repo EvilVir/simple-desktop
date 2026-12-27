@@ -346,7 +346,8 @@ animation, Magic Lamp and minimized window previews, and keeps its own settings.
 
 ### Start Menu
 
-The Eleven-style Start Menu is enabled by default.
+The Eleven-style Start Menu is enabled by default. A Windows XP style can be
+chosen instead in any panel mode.
 
 - **Pinned grid** with drag-and-drop ordering and optional titles under icons
 - **Folders** created by dragging one pinned application onto another, with renaming, a

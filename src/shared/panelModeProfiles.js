@@ -165,6 +165,7 @@ const MODE_SETTING_KEYS = new Set([
     'macos-dock-theme-enabled',
     'start-menu-displaced-overlay-key',
     'start-menu-pinned-apps',
+    'start-menu-xp-seen-apps',
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',
@@ -508,6 +509,7 @@ function applyInitialPanelModeSettings(settings, mode) {
         applyWindows10ThemeDefaults(settings);
     } else if (mode === PANEL_MODE_WINDOWS_XP) {
         settings.set_boolean('activities-button-visible', false);
+        settings.set_string('start-menu-style', 'xp');
         applyWindowsXpThemeAppearance(settings);
         applyWindowsXpThemeSettings(settings);
     }

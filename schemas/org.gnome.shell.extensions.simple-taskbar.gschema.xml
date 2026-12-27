@@ -1178,7 +1178,43 @@
     </key>
     <key name="windows-start-menu-enabled" type="b">
       <default>true</default>
-      <summary>Replace the GNOME applications view with an Eleven-style Start Menu</summary>
+      <summary>Replace the GNOME applications view with a Start Menu</summary>
+    </key>
+    <key name="start-menu-style" type="s">
+      <choices>
+        <choice value="eleven"/>
+        <choice value="xp"/>
+      </choices>
+      <default>'eleven'</default>
+      <summary>Start Menu style</summary>
+    </key>
+    <key name="start-menu-xp-default-apps" type="b">
+      <default>true</default>
+      <summary>Show the default browser and mail app in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-recent-documents" type="b">
+      <default>true</default>
+      <summary>Show My Recent Documents in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-network-places" type="b">
+      <default>false</default>
+      <summary>Show My Network Places in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-connect-to" type="b">
+      <default>false</default>
+      <summary>Show Connect To in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-program-defaults" type="b">
+      <default>true</default>
+      <summary>Show Set Program Access and Defaults in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-highlight-new-apps" type="b">
+      <default>true</default>
+      <summary>Highlight newly installed applications in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-seen-apps" type="as">
+      <default>[]</default>
+      <summary>Applications no longer highlighted as new in the Windows XP Start Menu</summary>
     </key>
     <key name="app-grid-layout" type="s">
       <choices>

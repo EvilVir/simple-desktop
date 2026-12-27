@@ -4,7 +4,7 @@
 import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {appShouldShow, getRecommendedApps} from './startMenuAppModel.js';
+import {findVisibleApps, getRecommendedApps} from './startMenuAppModel.js';
 
 export class StartMenuPinnedViewController {
     constructor({settings, appSystem, favorites, pinnedModel,
@@ -108,7 +108,7 @@ export class StartMenuPinnedViewController {
         const items = [];
         for (const item of this._pinnedModel.getItems()) {
             if (item.type === 'app') {
-                const app = this._resolvePinnedApp(item.appId);
+                const [app] = findVisibleApps(this._appSystem, [item.appId]);
                 if (app)
                     items.push({...item, app});
                 continue;
@@ -124,14 +124,7 @@ export class StartMenuPinnedViewController {
     resolveFolder(folder) {
         return {
             ...folder,
-            apps: folder.appIds
-                .map(appId => this._resolvePinnedApp(appId))
-                .filter(Boolean),
+            apps: findVisibleApps(this._appSystem, folder.appIds),
         };
-    }
-
-    _resolvePinnedApp(appId) {
-        const app = this._appSystem.lookup_app(appId);
-        return app && appShouldShow(app) ? app : null;
     }
 }

@@ -90,12 +90,13 @@ export class StartMenuPinnedModel {
         );
     }
 
-    pinApp(appId) {
+    pinApp(appId, nextItemKey = null) {
         if (this.isPinned(appId))
             return false;
 
         const items = this.getItems();
-        items.push(appItem(appId));
+        const nextIndex = items.findIndex(({key}) => key === nextItemKey);
+        items.splice(nextIndex < 0 ? items.length : nextIndex, 0, appItem(appId));
         this._save(items);
         return true;
     }
