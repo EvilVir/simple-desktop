@@ -613,7 +613,7 @@ export class TrayOverflowController {
                 this._unwatchKept(role);
         }
 
-        this._syncButtonVisibility(this._hasVisibleStashedIcon());
+        this._syncButtonVisibility(this._buttonIsNeeded());
         this._syncTheme();
     }
 
@@ -789,7 +789,7 @@ export class TrayOverflowController {
         eventActor.destroy();
         setStylePseudoClass(this._button, 'active', this._menu.isOpen);
         if (!fromOverflow)
-            this._syncButtonVisibility(this._hasVisibleStashedIcon());
+            this._syncButtonVisibility(this._buttonIsNeeded());
 
         if (Main.panel.statusArea[role] !== indicator) {
             clone.destroy();
@@ -819,7 +819,10 @@ export class TrayOverflowController {
         });
     }
 
-    _hasVisibleStashedIcon() {
+    _buttonIsNeeded() {
+        if (this._drag && !this._drag.fromOverflow)
+            return true;
+
         return [...this._stashed.values()]
             .some(({indicator}) => indicator.visible);
     }
@@ -999,8 +1002,7 @@ export class TrayOverflowController {
         }
         this._menu.actor.set_width(-1);
         this._menu.actor.set_height(-1);
-        this._syncButtonVisibility(cells.length > 0 ||
-            Boolean(this._drag && !this._drag.fromOverflow));
+        this._syncButtonVisibility(this._buttonIsNeeded());
     }
 
     _releaseAll() {
