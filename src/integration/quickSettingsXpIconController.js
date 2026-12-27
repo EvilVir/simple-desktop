@@ -145,10 +145,9 @@ export class QuickSettingsXpIconController {
     }
 
     _syncMode() {
+        this._stopTracking();
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             this._startTracking();
-        else
-            this._stopTracking();
     }
 
     _syncIndicators() {
