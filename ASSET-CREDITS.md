@@ -102,7 +102,8 @@ the 16x16 Luna resources in the
 The `taskband_tray_horz.png` and `taskband_tray_horz_body.png` files in
 `icons/taskbar/xp/notification-area/` are copied unchanged from the Luna Blue
 resources in the [xfce-winxp-tc](https://github.com/rozniak/xfce-winxp-tc)
-project.
+project. The `tray_show` and `tray_hide` SVG files in the same folder were drawn
+for Simple Taskbar.
 
 ## Ten-style Start icon
 

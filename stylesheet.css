@@ -2788,6 +2788,11 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
+    .simple-taskbar-xp-notification-area.simple-taskbar-xp-notification-area-with-arrow {
+    margin-left: 12px;
+}
+
+#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
 .simple-taskbar-xp-notification-area-content {
     spacing: 0;
     padding: 0 14px 0 15px;
@@ -2806,11 +2811,6 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     border-width: 0;
     border-style: none;
     box-shadow: none;
-}
-
-#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
-    .simple-taskbar-xp-notification-area .simple-taskbar-tray-overflow {
-    margin-right: 4px;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -2845,6 +2845,41 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     .simple-taskbar-xp-notification-area .system-status-icon {
     margin: 0;
     padding: 0;
+}
+
+#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
+    .simple-taskbar-xp-tray-arrow {
+    width: 20px;
+    height: 20px;
+    background-image: url('icons/taskbar/xp/notification-area/tray_show.svg');
+    background-size: 20px 20px;
+}
+
+#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
+    .simple-taskbar-tray-overflow:hover .simple-taskbar-xp-tray-arrow {
+    background-image: url('icons/taskbar/xp/notification-area/tray_show_hover.svg');
+}
+
+#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
+    .simple-taskbar-xp-tray-arrow:checked {
+    background-image: url('icons/taskbar/xp/notification-area/tray_hide.svg');
+}
+
+#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
+    .simple-taskbar-tray-overflow:hover .simple-taskbar-xp-tray-arrow:checked {
+    background-image: url('icons/taskbar/xp/notification-area/tray_hide_hover.svg');
+}
+
+#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
+    .simple-taskbar-xp-tray-row {
+    padding-right: 5px;
+}
+
+#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
+    .simple-taskbar-xp-tray-drawer .simple-taskbar-tray-overflow-cell {
+    padding: 0 2px;
+    border-radius: 0;
+    background-color: transparent;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme

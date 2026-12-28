@@ -23,12 +23,12 @@ import {
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {WindowsXpTrayDrawer} from './windowsXpTrayDrawer.js';
 
 export const TRAY_OVERFLOW_ROLE = 'simple-taskbar-tray-overflow';
 const RESCAN_DELAY = 120;
 const GRID_MAX_COLUMNS = 5;
 const LIGHT_MENU_CLASS = 'simple-taskbar-tray-overflow-light';
-const XP_POPUP_OFFSET_CLASS = 'simple-taskbar-xp-popup-offset';
 const TRAY_INDICATOR_STYLE =
     '-natural-hpadding: 0px; -minimum-hpadding: 0px;';
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
@@ -45,6 +45,7 @@ export class TrayOverflowController {
         this._grid = null;
         this._button = null;
         this._icon = null;
+        this._xpDrawer = null;
         this._rescanId = 0;
         this._relayoutId = 0;
         this._menuRaiseId = 0;
@@ -61,6 +62,10 @@ export class TrayOverflowController {
 
     enable() {
         this._createButton();
+        this._xpDrawer = new WindowsXpTrayDrawer({
+            button: this._button,
+            isBusy: () => this.menuIsOpen,
+        });
         this._menuManager = new PopupMenu.PopupMenuManager(this._button);
         this._overrideOutsideClicks();
 
@@ -100,7 +105,8 @@ export class TrayOverflowController {
                 return;
 
             menu.close();
-            openPanelPopupMenu(this._menu, this._button, dynamicTaskbarEnabled(this._settings));
+            if (!this._usesXpDrawer())
+                openPanelPopupMenu(this._menu, this._button, dynamicTaskbarEnabled(this._settings));
         }, this);
         this._menu.actor.connectObject(
             'captured-event',
@@ -111,7 +117,7 @@ export class TrayOverflowController {
             'changed::tray-overflow-enabled', () => this._sync(),
             `changed::${VISIBLE_ICONS_KEY}`, () => this._sync(),
             'changed::windows-xp-theme-enabled',
-            () => this._syncPanelPosition(),
+            () => this._onXpThemeChanged(),
             this
         );
         for (const box of [
@@ -180,6 +186,9 @@ export class TrayOverflowController {
         this._menu = null;
         this._menuManager = null;
         this._grid = null;
+        this._xpDrawer.destroy();
+        this._xpDrawer = null;
+        this._icon.destroy();
 
         if (this._button) {
             delete Main.panel.statusArea[TRAY_OVERFLOW_ROLE];
@@ -189,6 +198,10 @@ export class TrayOverflowController {
         this._icon = null;
         this._cursorTracker = null;
         this._settings = null;
+    }
+
+    get drawerActor() {
+        return this._xpDrawer.actor;
     }
 
     close() {
@@ -279,13 +292,14 @@ export class TrayOverflowController {
     _syncPanelPosition() {
         syncMenuArrowSide(this._menu, this._settings);
         this._menu._boxPointer.setPosition(this._button, 0.5);
-        const xpPopupOffset = this._settings.get_boolean(
-            'windows-xp-theme-enabled'
-        ) && panelPosition(this._settings) === 'bottom';
-        if (xpPopupOffset)
-            this._menu._boxPointer.add_style_class_name(XP_POPUP_OFFSET_CLASS);
-        else
-            this._menu._boxPointer.remove_style_class_name(XP_POPUP_OFFSET_CLASS);
+        this._button.remove_all_children();
+        if (this._usesXpDrawer()) {
+            this._button.add_child(this._xpDrawer.arrowSlot);
+            return;
+        }
+
+        this._icon.rotation_angle_z = 0;
+        this._button.add_child(this._icon);
         const position = panelPosition(this._settings);
         if (position === 'top') {
             this._icon.icon_name = 'pan-down-symbolic';
@@ -307,6 +321,18 @@ export class TrayOverflowController {
         }
     }
 
+    _usesXpDrawer() {
+        return this._settings.get_boolean('windows-xp-theme-enabled');
+    }
+
+    _onXpThemeChanged() {
+        closePopupMenu(this._menu, false);
+        this._xpDrawer.collapse();
+        this._releaseAll();
+        this._syncPanelPosition();
+        this._sync();
+    }
+
     _createButton() {
         this._button = new PanelMenu.Button(0.5, _('Tray icons'), true);
         this._button.add_style_class_name('simple-taskbar-tray-overflow');
@@ -315,9 +341,11 @@ export class TrayOverflowController {
             style_class: 'system-status-icon',
         });
         this._icon.set_pivot_point(0.5, 0.5);
-        this._button.add_child(this._icon);
         this._button.connect('button-press-event', () => {
-            togglePopupMenu(this._menu, this._button, dynamicTaskbarEnabled(this._settings));
+            if (this._usesXpDrawer())
+                this._xpDrawer.toggle();
+            else
+                togglePopupMenu(this._menu, this._button, dynamicTaskbarEnabled(this._settings));
             return Clutter.EVENT_STOP;
         });
         Main.panel.addToStatusArea(
@@ -498,6 +526,10 @@ export class TrayOverflowController {
                 GLib.Source.remove(this._menuRaiseId);
                 this._menuRaiseId = 0;
             }
+            return;
+        }
+        if (this._usesXpDrawer()) {
+            indicator.menu.setSourceAlignment(0.5);
             return;
         }
 
@@ -773,7 +805,7 @@ export class TrayOverflowController {
 
     _dropTarget(x, y) {
         const target = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
-        if (this._button.container.contains(target))
+        if (this._button.container.contains(target) || this._xpDrawer.actor.contains(target))
             return 'overflow';
         if (Main.panel.contains(target))
             return 'panel';
@@ -785,6 +817,7 @@ export class TrayOverflowController {
         this._drag = null;
         const target = coords ? this._dropTarget(...coords) : null;
         Main.popModal(grab);
+        this._xpDrawer.restartCollapseTimeout();
         eventActor.disconnectObject(this);
         eventActor.destroy();
         setStylePseudoClass(this._button, 'active', this._menu.isOpen);
@@ -911,7 +944,10 @@ export class TrayOverflowController {
         );
         indicator.connectObject(
             'notify::style',
-            () => this._applyTrayIndicatorStyle(entry),
+            () => {
+                if (!this._usesXpDrawer())
+                    this._applyTrayIndicatorStyle(entry);
+            },
             this
         );
         indicator.menu.connectObject(
@@ -919,6 +955,7 @@ export class TrayOverflowController {
             (_menu, open) => {
                 this._syncIndicatorMenuStacking(indicator, open);
                 setStylePseudoClass(cell, 'checked', open);
+                this._xpDrawer.restartCollapseTimeout();
             },
             'activate', () => closePopupMenu(this._menu),
             this
@@ -978,18 +1015,32 @@ export class TrayOverflowController {
         const retainedCells = new Set(
             [...this._stashed.values()].map(({cell}) => cell)
         );
-        for (const row of this._grid.get_children()) {
+        const gridRows = this._grid.get_children();
+        for (const row of [...gridRows, this._xpDrawer.row]) {
             for (const cell of row.get_children()) {
                 row.remove_child(cell);
                 if (!retainedCells.has(cell))
                     cell.destroy();
             }
-            row.destroy();
         }
+        for (const row of gridRows)
+            row.destroy();
 
         const cells = [...this._stashed.values()]
             .filter(({indicator}) => indicator.visible)
             .map(({cell}) => cell);
+        if (this._usesXpDrawer()) {
+            for (const cell of cells)
+                this._xpDrawer.row.add_child(cell);
+        } else {
+            this._addGridRows(cells);
+        }
+        this._menu.actor.set_width(-1);
+        this._menu.actor.set_height(-1);
+        this._syncButtonVisibility(this._buttonIsNeeded());
+    }
+
+    _addGridRows(cells) {
         for (let index = 0; index < cells.length; index += GRID_MAX_COLUMNS) {
             const row = new St.BoxLayout({
                 style_class: 'simple-taskbar-tray-overflow-row',
@@ -1000,9 +1051,6 @@ export class TrayOverflowController {
                 row.add_child(cell);
             this._grid.add_child(row);
         }
-        this._menu.actor.set_width(-1);
-        this._menu.actor.set_height(-1);
-        this._syncButtonVisibility(this._buttonIsNeeded());
     }
 
     _releaseAll() {

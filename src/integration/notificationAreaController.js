@@ -5,8 +5,11 @@ import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
+import {setStyleClass} from '../shared/styleUtils.js';
+
 const XP_PANEL_HEIGHT = 30;
 const TRAY_CLOCK_SPACING = 8;
+const TRAY_ARROW_CLASS = 'simple-taskbar-xp-notification-area-with-arrow';
 
 export class NotificationAreaController {
     constructor() {
@@ -29,6 +32,7 @@ export class NotificationAreaController {
             y_align: Clutter.ActorAlign.CENTER,
         });
         this.actor.add_child(this._content);
+        this._trayArrow = null;
         this._clockSpacer = null;
         this._clockLabel = null;
         this._clockLabelTranslationY = null;
@@ -92,6 +96,20 @@ export class NotificationAreaController {
         }
     }
 
+    setTrayArrow(trayArrow) {
+        if (this._trayArrow === trayArrow)
+            return;
+
+        this._trayArrow?.disconnectObject(this);
+        this._trayArrow = trayArrow;
+        this._trayArrow?.connectObject('notify::visible', () => this._syncTrayArrowSpace(), this);
+        this._syncTrayArrowSpace();
+    }
+
+    _syncTrayArrowSpace() {
+        setStyleClass(this.actor, TRAY_ARROW_CLASS, Boolean(this._trayArrow?.visible));
+    }
+
     syncRightBoxActors(rightBox, managedActors, offsetActors, enabled) {
         if (!enabled) {
             this._restoreRightBoxActorOffsets();
@@ -132,6 +150,7 @@ export class NotificationAreaController {
     }
 
     destroy() {
+        this.setTrayArrow(null);
         this._restoreRightBoxActorOffsets();
         this._restoreContent();
         this.actor.destroy();

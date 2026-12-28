@@ -70,6 +70,7 @@ export class PrimaryPanelController {
         showDesktopButton,
         setShowDesktopPanelCorner,
         folderMenuButton,
+        getTrayDrawer,
         onAppAlignmentChanged,
         isTaskbarAdaptive,
         queueOverviewRelayout,
@@ -83,6 +84,7 @@ export class PrimaryPanelController {
         this._showDesktopButton = showDesktopButton;
         this._setShowDesktopPanelCorner = setShowDesktopPanelCorner;
         this._folderMenuButton = folderMenuButton;
+        this._getTrayDrawer = getTrayDrawer;
         this._onAppAlignmentChanged = onAppAlignmentChanged;
         this._isTaskbarAdaptive = isTaskbarAdaptive;
         this._queueOverviewRelayout = queueOverviewRelayout;
@@ -312,6 +314,7 @@ export class PrimaryPanelController {
         this._core = null;
         this._showDesktopButton = null;
         this._folderMenuButton = null;
+        this._getTrayDrawer = null;
         this._onAppAlignmentChanged = null;
         this._isTaskbarAdaptive = null;
         this._queueOverviewRelayout = null;
@@ -479,6 +482,7 @@ export class PrimaryPanelController {
         const notificationAreaActors = windowsXpThemeEnabled
             ? [
                 trayInNotificationArea ? trayOverflow : null,
+                trayInNotificationArea ? this._getTrayDrawer() : null,
                 quickSettings,
                 dateMenu,
             ]
@@ -488,6 +492,7 @@ export class PrimaryPanelController {
             dateMenu,
             windowsXpThemeEnabled
         );
+        this._notificationAreaController.setTrayArrow(trayInNotificationArea ? trayOverflow : null);
         const showDesktopPosition = this._settings.get_string(
             'show-desktop-button-position'
         );

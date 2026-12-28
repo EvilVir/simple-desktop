@@ -176,6 +176,7 @@ export default class SimpleTaskbarExtension extends Extension {
             setShowDesktopPanelCorner: corner =>
                 this._showDesktopButtonController.setPanelCorner(corner),
             folderMenuButton: this._folderMenuController.actor,
+            getTrayDrawer: () => this._trayOverflowController.drawerActor,
             onAppAlignmentChanged: () => this._applyTaskbarAppearance(),
             isTaskbarAdaptive: () =>
                 panelApplicationsEnabled(this._settings) &&
