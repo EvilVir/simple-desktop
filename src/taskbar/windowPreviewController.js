@@ -2131,10 +2131,8 @@ export class WindowPreviewController {
         preview.connect('notify::hover', actor => {
             if (actor.hover)
                 this._peekController.schedule(window, actor);
-            else {
-                this._peekController.cancel();
-                this._peekController.restore();
-            }
+            else
+                this._peekController.leave();
         });
 
         this._addCloseButton(preview, window, enhanced, menu);

@@ -6,15 +6,23 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const PREVIEW_PEEK_DURATION = 250;
+// How long a peek waits for the next preview after the pointer left its own:
+// the time to cross the gap between two cards.
+const PEEK_HANDOVER_TIME = 150;
 
 export class WindowPeekController {
     constructor(settings, hasPreview) {
         this._settings = settings;
         this._hasPreview = hasPreview;
         this._peekTimeoutId = 0;
+        this._leaveTimeoutId = 0;
         this._peekedWindow = null;
         this._peekedWindowStack = null;
-        this._peekWindows = new Set();
+        // The windows peeked at before the present one: each stays shown
+        // until that one is.
+        this._handedOver = new Set();
+        // The windows the peek changed, with their own opacity.
+        this._peekWindows = new Map();
         settings.connectObject('changed::peek-mode', () => {
             this.cancel();
             if (!settings.get_boolean('peek-mode'))
@@ -27,6 +35,7 @@ export class WindowPeekController {
         this._settings.disconnectObject(this);
         this.restore();
         this._peekWindows = null;
+        this._handedOver = null;
         this._settings = null;
         this._hasPreview = null;
     }
@@ -35,6 +44,24 @@ export class WindowPeekController {
         if (this._peekTimeoutId)
             GLib.Source.remove(this._peekTimeoutId);
         this._peekTimeoutId = 0;
+        if (this._leaveTimeoutId)
+            GLib.Source.remove(this._leaveTimeoutId);
+        this._leaveTimeoutId = 0;
+    }
+
+    // The pointer left a preview but not the popup: the window stays until
+    // the next preview shows its own, so the desktop does not flash between
+    // two, and goes when the pointer reaches none.
+    leave() {
+        this.cancel();
+        if (!this._peekedWindow)
+            return;
+
+        this._leaveTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PEEK_HANDOVER_TIME, () => {
+            this._leaveTimeoutId = 0;
+            this.restore();
+            return GLib.SOURCE_REMOVE;
+        });
     }
 
     schedule(window, preview) {
@@ -51,25 +78,34 @@ export class WindowPeekController {
                 this._peekTimeoutId = 0;
                 if (preview.hover)
                     this._peekWindow(window);
+                else
+                    this.restore();
                 return GLib.SOURCE_REMOVE;
             }
         );
     }
 
     _peekWindow(window) {
-        if (!this._hasPreview())
-            return;
-
         if (this._peekedWindow === window)
             return;
+
+        if (!this._hasPreview()) {
+            this.restore();
+            return;
+        }
 
         const currentWorkspace =
             global.workspace_manager.get_active_workspace();
 
         if (Main.sessionMode.hasWorkspaces &&
-            window.get_workspace() !== currentWorkspace)
+            window.get_workspace() !== currentWorkspace) {
+            this.restore();
             return;
+        }
 
+        if (this._peekedWindow)
+            this._handedOver.add(this._peekedWindow);
+        this._handedOver.delete(window);
         this._restorePeekedWindowStack();
         this._peekedWindow = window;
         this._focusMetaWindow(
@@ -78,12 +114,17 @@ export class WindowPeekController {
         );
     }
 
+    // The opacity a window has of its own, also while it fades to it.
+    _ownOpacity(windowActor) {
+        return windowActor.get_transition('opacity')?.interval.peek_final_value() ?? windowActor.opacity;
+    }
+
     _focusMetaWindow(dimOpacity, window, ignoreFocus = false) {
         const isAppSpread = !Main.sessionMode.hasWorkspaces;
         const currentWorkspace =
             global.workspace_manager.get_active_workspace();
         const windows = ignoreFocus
-            ? this._peekWindows
+            ? this._peekWindows.keys()
             : isAppSpread
                 ? global.get_window_actors().map(actor => actor.meta_window)
                 : currentWorkspace.list_windows();
@@ -94,8 +135,8 @@ export class WindowPeekController {
             if (!windowActor)
                 continue;
 
-            if (!ignoreFocus)
-                this._peekWindows.add(metaWindow);
+            if (!ignoreFocus && !this._peekWindows.has(metaWindow))
+                this._peekWindows.set(metaWindow, this._ownOpacity(windowActor));
 
             if (isFocused) {
                 const parent = windowActor.get_parent();
@@ -106,8 +147,10 @@ export class WindowPeekController {
                 parent.set_child_above_sibling(windowActor, null);
             }
 
-            if (isFocused && metaWindow.minimized)
+            if (isFocused && metaWindow.minimized) {
+                this._endFade(metaWindow, windowActor);
                 windowActor.show();
+            }
 
             this._animateWindowOpacity(
                 metaWindow,
@@ -118,15 +161,24 @@ export class WindowPeekController {
         }
     }
 
+    // Stops the fade of a minimized window, which has its own opacity
+    // whether its peek shows it or not.
+    _endFade(metaWindow, windowActor) {
+        windowActor.remove_transition('opacity');
+        windowActor.opacity = this._peekWindows.get(metaWindow) ?? windowActor.opacity;
+    }
+
     _animateWindowOpacity(metaWindow, windowActor, opacity, restore = false) {
-        if (metaWindow.minimized && !restore)
+        const handOver = !restore && this._handedOver.has(metaWindow);
+        if (metaWindow.minimized && !restore && !handOver)
             return;
 
-        const visible = opacity > 0;
+        // A minimized window goes as a whole, whatever the others dim to.
+        const visible = opacity > 0 && !(handOver && metaWindow.minimized);
         // A preview clone ignores the opacity of its source actor but paints
         // the children as they are, so dimming a child dimmed the thumbnail.
         const visual = windowActor;
-        const initialOpacity = visual.opacity;
+        const initialOpacity = this._peekWindows.get(metaWindow) ?? visual.opacity;
         let targetOpacity = opacity;
 
         if (!windowActor.visible && visible) {
@@ -143,7 +195,10 @@ export class WindowPeekController {
         }
 
         const options = {
-            opacity: targetOpacity,
+            opacity: visible ? targetOpacity : 0,
+            // A window that hands over stays as it is until the one that
+            // takes over has faded in.
+            delay: handOver ? PREVIEW_PEEK_DURATION : 0,
             duration: PREVIEW_PEEK_DURATION,
             mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
         };
@@ -151,6 +206,7 @@ export class WindowPeekController {
             options.onComplete = () => {
                 windowActor.visible = visible;
                 visual.opacity = initialOpacity;
+                this._handedOver.delete(metaWindow);
             };
         }
 
@@ -167,16 +223,31 @@ export class WindowPeekController {
                 windowActor,
                 this._peekedWindowStack.index
             );
-            if (this._peekedWindow.minimized)
+            if (this._peekedWindow.minimized && !this._handedOver.has(this._peekedWindow))
                 windowActor.hide();
         }
         this._peekedWindowStack = null;
     }
 
+    _hideHandedOver() {
+        for (const window of this._handedOver) {
+            const windowActor = window.get_compositor_private();
+            if (windowActor && window.minimized) {
+                this._endFade(window, windowActor);
+                windowActor.hide();
+            }
+        }
+        this._handedOver.clear();
+    }
+
     restore() {
+        if (this._leaveTimeoutId)
+            GLib.Source.remove(this._leaveTimeoutId);
+        this._leaveTimeoutId = 0;
         if (!this._peekedWindow)
             return;
 
+        this._hideHandedOver();
         this._restorePeekedWindowStack();
         this._focusMetaWindow(255, this._peekedWindow, true);
         this._peekWindows.clear();

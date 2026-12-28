@@ -13,6 +13,7 @@ No user-confirmed regression tests recorded yet.
 - The taskbar moves to another panel box (app alignment, a built-in set) while an app wants attention, an item grows in or out, or a preview or folder popup is open: Shell keeps running, clones follow their icons and no item stays half grown (Shell crash 2026-12-26) — `tests/shell/taskbar.sh:attention_box_move`.
 - The progress fill starts at the start of the reading direction, on the taskbar, in folder popups and on a vertical bar — `tests/shell/taskbar.sh:progress_geometry`.
 - An Alt-Tab card fades without an edge around it on a popup with Acrylic or blur (user video 2026-12-28) — `tests/shell/alttab.sh:alt_tab_card_fade`.
+- Moving from one window preview to the next never shows the desktop in between, and leaving both restores every window (user video 2026-12-28) — `tests/shell/previews.sh:undrawn_windows`.
 
 ## Decisions
 
