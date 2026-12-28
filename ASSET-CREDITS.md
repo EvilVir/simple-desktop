@@ -2,7 +2,7 @@
 
 ## ArcMenu distribution icons
 
-The SVG files in `icons/distros/` are redistributed unmodified from the
+The SVG files in `resources/icons/distros/` are redistributed unmodified from the
 [ArcMenu](https://gitlab.com/arcmenu/ArcMenu) project. ArcMenu credits its
 logo and icon assets to [Andy C.](https://gitlab.com/LinxGem33) under the
 [Creative Commons Attribution-ShareAlike 4.0 International
@@ -41,7 +41,7 @@ ArcMenu records the following additional notices:
 
 ## Bazzite icon
 
-`icons/distros/distro-bazzite.png` was supplied separately for Simple
+`resources/icons/distros/distro-bazzite.png` was supplied separately for Simple
 Taskbar. Bazzite and its logo are associated with the Bazzite project and are
 included only to identify that distribution.
 
@@ -116,7 +116,7 @@ Taskbar.
 
 ## Ten-style Start icon
 
-`icons/start/ten-start-symbolic.svg` was drawn for Simple Taskbar from
+`resources/icons/start/ten-start-symbolic.svg` was drawn for Simple Taskbar from
 measurements of the Windows 10 Start glyph at 16 px. The Windows logo is a
 Microsoft trademark and is included only to reproduce the Windows 10 visual
 style.

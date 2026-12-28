@@ -9,7 +9,6 @@ import {BLUR_MY_SHELL_UUID} from '../shared/blurMyShellUtils.js';
 
 export class PanelManagerBase {
     constructor({
-        extensionDir,
         settings,
         appSystem,
         tracker,
@@ -18,7 +17,6 @@ export class PanelManagerBase {
         spreadAppWindows,
         openPreferences,
     }) {
-        this._extensionDir = extensionDir;
         this._settings = settings;
         this._appSystem = appSystem;
         this._tracker = tracker;
@@ -42,7 +40,6 @@ export class PanelManagerBase {
         }
         Main.extensionManager.disconnectObject(this);
         this._destroyPanels();
-        this._extensionDir = null;
         this._settings = null;
         this._appSystem = null;
         this._tracker = null;
@@ -55,7 +52,6 @@ export class PanelManagerBase {
 
     _panelOptions(settings, monitor) {
         return {
-            extensionDir: this._extensionDir,
             settings,
             appSystem: this._appSystem,
             tracker: this._tracker,

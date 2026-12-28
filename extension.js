@@ -110,7 +110,6 @@ export default class SimpleTaskbarExtension extends Extension {
         );
         this._appGridLayout = new AppGridLayout(this._settings);
         this._core = new PanelTaskbarCore({
-            extensionDir: this.dir,
             settings: this._applicationSettings,
             appSystem: this._appSystem,
             tracker: this._tracker,
@@ -207,7 +206,6 @@ export default class SimpleTaskbarExtension extends Extension {
         );
         this._quickSettingsIntegrations.enable();
         const panelManagerOptions = {
-            extensionDir: this.dir,
             settings: this._settings,
             appSystem: this._appSystem,
             tracker: this._tracker,

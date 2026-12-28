@@ -30,12 +30,11 @@ import {addAppearancePage, addAppsSection, addAutoHidePage, addBarBehaviorPage, 
 import {PreferencesLayout} from './src/prefs/preferencesLayout.js';
 import {addAboutPage} from './src/prefs/aboutPage.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
+import {RESOURCE_PATH} from './src/shared/startIcons.js';
 export default class SimpleTaskbarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         Gio.resources_register(Gio.Resource.load(`${this.path}/simple-taskbar.gresource`));
-        Gtk.IconTheme.get_for_display(window.get_display()).add_search_path(
-            `${this.path}/icons/scalable/actions`
-        );
+        Gtk.IconTheme.get_for_display(window.get_display()).add_resource_path(`${RESOURCE_PATH}/icons`);
         window.set_default_size(960, 760);
         window.set_search_enabled(false);
         window._preferencesLayout = new PreferencesLayout(window);
@@ -99,7 +98,6 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             page: startMenuPage,
             section: startMenuSection,
             settings,
-            extensionPath: this.path,
             panelPositions,
             blurMyShellPanelBlurEnabled,
             blurMyShellPopupBlurEnabled: blurMyShell.blurMyShellPopupBlurEnabled,
@@ -199,7 +197,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             connectSettings,
         });
 
-        addAboutPage(window, this.path);
+        addAboutPage(window);
         window._settingsSearch.setPages([
             modesPage,
             profilesPage,

@@ -7,7 +7,8 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
-import {WINDOWS_XP_PANEL_HEIGHT, windowsXpIcon} from '../shared/windowsXpTheme.js';
+import {bundledIcon} from '../shared/startIcons.js';
+import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 
 export class ShowDesktopButtonController {
     constructor(settings, onClicked, onReplaced) {
@@ -68,7 +69,7 @@ export class ShowDesktopButtonController {
 
     _createButton() {
         const icon = new St.Icon({
-            gicon: windowsXpIcon('icons/taskbar/xp/desktop.png'),
+            gicon: bundledIcon('icons/taskbar/xp/desktop.png'),
             icon_size: 16,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,

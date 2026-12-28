@@ -18,9 +18,9 @@ import {centersStartMenuOnMonitor, placeStartMenuDummySource, syncMenuArrowSide}
 import {closePopupMenu, openPopupMenu} from '../popupMenuUtils.js';
 import {COMMON_FOLDERS, commonFolderPath} from '../shared/commonFolders.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {bundledIcon} from '../shared/startIcons.js';
 import {setStyleClass} from '../shared/styleUtils.js';
 import {SETTINGS_APP_ID, openSettingsPanel} from '../shared/systemApps.js';
-import {windowsXpIcon} from '../shared/windowsXpTheme.js';
 import {SourcePressGuard} from './sourcePressGuard.js';
 import {findVisibleApps, getFrequentApps, markAppSeen} from './startMenuAppModel.js';
 import {StartMenuContextMenuController} from './startMenuContextMenuController.js';
@@ -730,7 +730,7 @@ export class WindowsXpStartMenu {
 
     _createIcon(name, size) {
         return new St.Icon({
-            gicon: windowsXpIcon(`icons/start/xp/menu/${name}`),
+            gicon: bundledIcon(`icons/start/xp/menu/${name}`),
             icon_size: size,
         });
     }

@@ -54,7 +54,7 @@ import {
 } from '../taskbar/taskbarSeparator.js';
 import {REFLOW_ANIMATION_TIME} from '../taskbar/reflowAnimation.js';
 import {startButtonVisible} from '../shared/startButtonLocation.js';
-import {startButtonGIcon} from '../shared/startIcons.js';
+import {bundledIcon, startButtonGIcon} from '../shared/startIcons.js';
 import {setStylePseudoClass} from '../shared/styleUtils.js';
 import {
     applyIconRenderScale,
@@ -69,7 +69,6 @@ import {
 
 export class StartButtonController {
     constructor({
-        extensionDir,
         settings,
         keybindingSettings = settings,
         iconSize,
@@ -87,7 +86,6 @@ export class StartButtonController {
         getPanelEdgeGap = () => 0,
         getMonitor,
     }) {
-        this._extensionDir = extensionDir;
         this._settings = settings;
         this._previews = previewController;
         this._blurMyShellComponentSettings = [];
@@ -96,18 +94,8 @@ export class StartButtonController {
         this._edgePaddingSide = null;
         this._edgePadding = 0;
 
-        this._powerGIcon = new Gio.FileIcon({
-            file: extensionDir
-                .get_child('icons')
-                .get_child('start')
-                .get_child('power-symbolic.svg'),
-        });
-        this._settingsGIcon = new Gio.FileIcon({
-            file: extensionDir
-                .get_child('icons')
-                .get_child('start')
-                .get_child('settings-symbolic.svg'),
-        });
+        this._powerGIcon = bundledIcon('icons/start/power-symbolic.svg');
+        this._settingsGIcon = bundledIcon('icons/start/settings-symbolic.svg');
         this._windowsXpStartButton = new WindowsXpStartButton();
         this._iconSize = iconSize;
         this._icon = new St.Icon({
@@ -262,7 +250,6 @@ export class StartButtonController {
         this._icon = null;
         this._powerGIcon = null;
         this._settingsGIcon = null;
-        this._extensionDir = null;
         this._previews = null;
         this._settings = null;
         this._positionAnimationStart = null;
@@ -750,7 +737,7 @@ export class StartButtonController {
     }
 
     _currentGIcon() {
-        return startButtonGIcon(this._settings, this._extensionDir);
+        return startButtonGIcon(this._settings);
     }
 
     _syncVisibility() {
