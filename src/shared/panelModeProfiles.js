@@ -13,6 +13,7 @@ import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     STYLE_PREVIEW_KEY,
+    STYLE_EVERYWHERE_KEY,
     applySetTheme,
     parseLibrary,
 } from './styles.js';
@@ -267,6 +268,7 @@ const MODE_SETTING_KEYS = new Set([
     STYLE_ASSIGNMENTS_KEY,
     STYLE_APP_BUTTON_SAMPLE_KEY,
     STYLE_PREVIEW_KEY,
+    STYLE_EVERYWHERE_KEY,
     // A page the Shell asks the preferences to open, cleared once shown.
     'target-prefs-page',
 ]);

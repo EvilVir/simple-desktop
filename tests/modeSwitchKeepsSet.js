@@ -389,6 +389,19 @@ previewCase('a profile of an earlier version that holds a preview marker', () =>
     endPreview(prefs);
 });
 
+fresh();
+startWith(DARK);
+main.set_string('style-everywhere', 'first');
+card('windows-10');
+if (main.get_string('style-everywhere') !== 'first')
+    failures.push('The mode switch dropped Undo');
+main.set_string('style-everywhere', 'second');
+card('taskbar');
+if (main.get_string('style-everywhere') !== 'second' ||
+    'style-everywhere' in main.get_value('windows-10-mode-settings').deepUnpack() ||
+    'style-everywhere' in librarySet(library(), DARK).settings)
+    failures.push('A profile or the set carried Undo');
+
 if (failures.length) {
     printerr(failures.join('\n'));
     throw new Error(`${failures.length} mode switches changed the set in use, its styles or the stored settings`);

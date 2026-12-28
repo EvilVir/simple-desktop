@@ -79,7 +79,7 @@ function textEntries(prefix) {
 
 function popupScopeEntries(scope) {
     return [
-        [`${scope}-style-override`, 'assigned'],
+        [`${scope}-style-override`, 'surfaceAssigned'],
         ...surfaceEntries(`${scope}-`),
         ...textEntries(`${scope}-`),
         [`${scope}-blur-enabled`, 'blurEnabled'],
@@ -90,7 +90,7 @@ function popupScopeEntries(scope) {
 
 function highlightScopeEntries(scope) {
     return [
-        [`${scope}-style-override`, 'assigned'],
+        [`${scope}-style-override`, 'surfaceAssigned'],
         ...surfaceEntries(`${scope}-`),
         [`${scope}-blur-enabled`, 'blurEnabled'],
         [`${scope}-blur-radius`, 'blurRadius'],
@@ -119,7 +119,7 @@ function iconHighlightEntries(prefix) {
 function highlightStateEntries(prefix, state) {
     const key = field => highlightStateKey(prefix, state, field);
     return [
-        [key('style-override'), 'assigned'],
+        [key('style-override'), 'surfaceAssigned'],
         [key('custom-color-enabled'), 'hasBg'],
         [key('color'), 'bg'],
         [key('gradient-enabled'), 'hasGradient'],
@@ -723,6 +723,11 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     const firstColor = () => sourceColor(background.source, background.color, accent);
     const secondColor = () => sourceColor(background.gradient.source, background.gradient.color, accent);
     switch (field) {
+    case 'surfaceAssigned':
+        // Text or corners over a surface left to the theme (styles.js:
+        // THEME_FIELDS) must not replace that popup or highlight.
+        return !['background', 'border', 'blur'].every(name => style.themeFields?.includes(name)) &&
+            styleFieldValue(style, 'assigned', fallback);
     case 'assigned':
         return !isShapeOnlyStyle(style) && !isUntouchedStyle(style);
     case 'hasBg':
@@ -809,7 +814,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'radius':
         return style.radius ?? fallback;
     case 'barPadding':
-        return style.padding ? paddingText(style.padding) : '0 0 0 0';
+        return style.padding ? paddingText(style.padding)
+            : style.themeFields?.includes('padding') ? fallback : '0 0 0 0';
     case 'padding':
         return style.padding ? paddingText(style.padding) : fallback;
     case 'margin':
@@ -839,7 +845,8 @@ export function panelTransparencyValues(keys, drawnPanelStyle, touchedStyle, dyn
     lockedOpaque = false) {
     // Options, corners and shadows are no look: a Normal style of only
     // those keeps the theme's level, as without a style (fix list F46).
-    const panelStyle = drawnPanelStyle?.background.source === 'theme' && isShapeOnlyStyle(drawnPanelStyle)
+    const panelStyle = drawnPanelStyle?.background.source === 'theme' &&
+        (isShapeOnlyStyle(drawnPanelStyle) || drawnPanelStyle.themeFields?.includes('background'))
         ? null : drawnPanelStyle;
     const level = panelStyle?.background.transparency ?? defaults.level;
     const keepsLevel = unstyledFields(touchedStyle).has('background');

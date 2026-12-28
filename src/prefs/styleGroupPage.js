@@ -192,6 +192,7 @@ const UNSTYLED_RADIUS = {
     // The stylesheet rounds the preview box, but nothing clips the window.
     'alt-tab-miniature-corner-radius': 0,
     'tray-item-corner-radius': 6,
+    'show-desktop-corner-radius': 0,
     'popup-corner-radius': 20,
     'app-folder-popup-corner-radius': 14,
     'tray-overflow-corner-radius': 8,
@@ -209,7 +210,7 @@ export function currentBar(settings) {
     return settings.get_boolean('dock-mode') ? 'dock' : 'taskbar';
 }
 
-function unstyledRadius(settings, placeId) {
+export function unstyledRadius(settings, placeId) {
     const key = partRadiusKey(placeId);
     if (settings.get_boolean('windows-xp-theme-enabled')) {
         if (key === 'start-menu-search-corner-radius')
@@ -549,7 +550,11 @@ export class GroupPage {
 
     _save(id) {
         this._syncInherit(id);
-        const style = normalizeStyle(this._styles.get(id));
+        const edited = this._styles.get(id);
+        const style = normalizeStyle(edited);
+        // A field edited once is no longer left to the theme, so switching
+        // it off again draws nothing.
+        edited.themeFields = style.themeFields;
         writeSet(this._settings, this._setRef, set => {
             if (isEmptyStyle(style))
                 delete set.styles[id];

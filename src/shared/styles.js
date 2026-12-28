@@ -54,6 +54,8 @@ const BUILTIN_SETS = Object.freeze({...GENERATED_SETS, ...ORIGINAL_SETS});
 // left out uses the look of the original extension.
 
 export const STYLE_LIBRARY_KEY = 'style-library';
+// The last change made everywhere, or the one being tried (styleEverywhere.js).
+export const STYLE_EVERYWHERE_KEY = 'style-everywhere';
 // The set the preferences preview on the desktop (see styleSetState.js).
 export const STYLE_PREVIEW_KEY = 'style-preview';
 export const STYLE_APP_BUTTON_SAMPLE_KEY = 'style-app-button-sample';
@@ -96,6 +98,7 @@ const UNCARRIED_KEYS = new Set([
     FOLDER_HIGHLIGHT_KEY,
     STYLE_LIBRARY_KEY,
     STYLE_PREVIEW_KEY,
+    STYLE_EVERYWHERE_KEY,
     STYLE_APP_BUTTON_SAMPLE_KEY,
     STYLE_ASSIGNMENTS_KEY,
     'start-menu-pinned-apps',
@@ -256,6 +259,13 @@ function object(value) {
     return value && typeof value === 'object' ? value : {};
 }
 
+// The fields a style can name in themeFields: they keep the look of the
+// theme though the style sets others, where they would otherwise draw
+// nothing (Background and Border off, the padding of a bar). Only Change
+// everywhere writes the list (styleEverywhere.js); a field that takes a
+// value of its own leaves it.
+export const THEME_FIELDS = Object.freeze(['background', 'border', 'blur', 'text', 'padding']);
+
 // A copy holding only known fields with valid values.
 export function normalizeStyle(raw) {
     raw = object(raw);
@@ -337,6 +347,10 @@ export function normalizeStyle(raw) {
         setInheritableValue(style, field, inheritableValue(blank, field));
     if (inherit.length)
         style.inherit = inherit;
+    const theme = THEME_FIELDS.filter(field => Array.isArray(raw.themeFields) && raw.themeFields.includes(field) &&
+        !inherit.includes(field) && sameValue(style[field], blank[field]));
+    if (theme.length)
+        style.themeFields = theme;
     return style;
 }
 
@@ -975,9 +989,9 @@ export function isEmptyStyle(style) {
 
 // Whether a style draws as no style: it looks like a new one, or takes
 // every field from the state it inherits from and holds no option of its own
-// (parked values draw nothing).
+// (parked values and fields left to the theme draw nothing).
 function drawsNothing(style) {
-    const {inherit, ...own} = normalizeStyle(style);
+    const {inherit, themeFields: _themeFields, ...own} = normalizeStyle(style);
     if (inherit)
         return INHERIT_FIELDS.every(field => inherit.includes(field)) && !Object.keys(own.options).length;
     return JSON.stringify({...own, name: ''}) === JSON.stringify(newStyle(''));
@@ -1139,7 +1153,7 @@ function unitNames(...styles) {
                 keys.add(key);
         }
     }
-    return ['name', ...INHERIT_FIELDS, ...[...keys].sort(), PARKED_UNIT];
+    return ['name', ...INHERIT_FIELDS, ...[...keys].sort(), PARKED_UNIT, 'themeFields'];
 }
 
 // The options a style keeps parked (newStyle), one unit of its changes.
@@ -1152,6 +1166,8 @@ export function styleUnit(style, unit) {
         return INHERITED;
     if (unit === 'name')
         return {value: style.name};
+    if (unit === 'themeFields')
+        return {value: style.themeFields ?? []};
     if (unit === PARKED_UNIT)
         return {value: style.parkedOptions ?? {}};
     if (INHERIT_FIELDS.includes(unit))
@@ -1188,6 +1204,8 @@ function withStyleChanges(base, changes) {
         inherit.delete(unit);
         if (unit === 'name')
             style.name = value;
+        else if (unit === 'themeFields')
+            style.themeFields = value;
         else if (unit === PARKED_UNIT)
             style.parkedOptions = value;
         else if (unit === 'textAlign')
@@ -1575,7 +1593,7 @@ export function captureSettings(settings) {
 // Runs write(settings) with its writes sent together, through settings
 // objects of its own: GSettings never leaves delay mode, and the caller's
 // object must keep saving each later change.
-function batched(settings, write) {
+export function batched(settings, write) {
     if (settings.batch) {
         settings.batch(write);
         return;

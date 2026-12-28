@@ -15,7 +15,7 @@
 // titleEnds() reads where a title aligned sideways stands with the close
 // button on and off (Q1). finish() puts everything back.
 async ext => {
-    const {GLib, Gio} = imports.gi;
+    const {Clutter, GLib, Gio} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
         resolve();
         return GLib.SOURCE_REMOVE;
@@ -36,6 +36,14 @@ async ext => {
     const savedHotCorners = interfaceSettings.get_boolean("enable-hot-corners");
     interfaceSettings.set_boolean("enable-hot-corners", false);
     Main.overview.hide();
+    // Away from every popup of this test: a preview that shrinks from under a
+    // resting pointer, as when its title gets shorter, closes as if the
+    // pointer had left it.
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), 20, 20);
+    while (global.get_pointer().slice(0, 2).join() !== "20,20")
+        await painted();
 
     const use = async raw => {
         const set = styles.normalizeSet({name: "Card look", partsRevision: styles.SET_PARTS_REVISION, styles: raw});
@@ -287,7 +295,7 @@ async ext => {
         // put when the button shows. With the button switched off Center is
         // the middle and Right ends as far from the edge as Left starts,
         // whether the title or its card aligns it, and the Padding row
-        // starts from the padding drawn.
+        // starts from the padding drawn. Left starts where the miniature does.
         async titleEnds() {
             const wrong = [];
             const {drawnPadding} = await load("src/shared/unstyledPadding.js");
@@ -297,6 +305,7 @@ async ext => {
             for (const enhanced of [false, true]) {
                 settings.set_boolean("window-preview-enhanced-style", enhanced);
                 const [room, start] = enhanced ? [31, 31] : [22, 6];
+                const ICON = "window-preview-icon-visible", CORNER = "window-preview-close-button-position";
                 for (const visible of [true, false]) {
                     // The preview stays open while the style changes.
                     const button = {"windowPopups-closeButtons-normal": {options: {[VISIBLE]: visible}}};
@@ -317,7 +326,7 @@ async ext => {
                         const name = `${enhanced ? "enhanced " : ""}${id} ${align} ${visible ? "with" : "without"} the button`;
                         const got = await read({[id]: {textHalign: align}}, state === "hover");
                         const right = {
-                            left: got.before === start,
+                            left: got.before === 0,
                             center: Math.abs(got.after - got.before - (visible ? room - start : 0)) <= 1,
                             right: Math.abs(got.after - (visible ? room : 6)) <= 1,
                         }[align];
@@ -334,6 +343,22 @@ async ext => {
                         wrong.push("The preview closed");
                     card.set_hover(false);
                     await closePreview();
+                    // Beside the icon Left starts right after it, and past a
+                    // close button in its own corner.
+                    if (visible) {
+                        const left = {"windowPopups-titles-normal": {textHalign: "left"}};
+                        const icon = {"windowPopups-icons-normal": {options: {[ICON]: true}}};
+                        const corner = {"windowPopups-closeButtons-normal": {options: {[VISIBLE]: true, [CORNER]: "top-left"}}};
+                        for (const [name, raw, wanted] of [["beside the icon", icon, 6], ["beside the button", corner, start]]) {
+                            await use({...left, ...raw});
+                            const opened = await openPreview(false);
+                            await painted();
+                            const before = box(opened.title.clutter_text)[0] - box(opened.title)[0];
+                            if (before !== wanted)
+                                wrong.push(`${enhanced ? "enhanced " : ""}left ${name}: ${before}`);
+                            await closePreview();
+                        }
+                    }
                 }
             }
             settings.reset("window-preview-enhanced-style");

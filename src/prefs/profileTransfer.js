@@ -13,7 +13,7 @@ import {bindPanelLabels} from './panelLabels.js';
 import {PANEL_PROFILE_STATE_KEYS} from '../shared/panelModeProfiles.js';
 import {pinnedFolderIsValid, pinnedItemIsValid} from '../shared/pinnedItemFormat.js';
 import {LAST_WRITTEN_KEYS, writeChanges} from '../shared/settingsUtils.js';
-import {STYLE_APP_BUTTON_SAMPLE_KEY} from '../shared/styles.js';
+import {STYLE_APP_BUTTON_SAMPLE_KEY, STYLE_EVERYWHERE_KEY} from '../shared/styles.js';
 import {withThemedImportValues} from '../shared/themedKeys.js';
 import {wrappingGrid} from './wrappingGrid.js';
 
@@ -29,6 +29,7 @@ const PINNED_APPS_KEY = 'start-menu-pinned-apps';
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
 const EXCLUDED_KEYS = new Set([
     STYLE_APP_BUTTON_SAMPLE_KEY,
+    STYLE_EVERYWHERE_KEY,
     'blur-my-shell-dock-mode',
     'panel-profile-transition',
     'start-menu-displaced-overlay-key',

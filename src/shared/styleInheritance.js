@@ -74,7 +74,7 @@ function untouched(style) {
 export function effectiveStyle(styles, styleId) {
     const own = styles[styleId] ?? null;
     if (own && !own.inherit)
-        return untouched(own);
+        return untouched(own.themeFields ? {...own, [UNSTYLED]: new Set(own.themeFields)} : own);
     const parentId = parentStyleId(styleId);
     const parent = parentId ? effectiveStyle(styles, parentId) : null;
     if (!own)
@@ -88,6 +88,10 @@ export function effectiveStyle(styles, styleId) {
     const keepsLook = parent && isOptionsOnlyStyle(parent);
     const unstyled = own.inherit.filter(field => !parent || unstyledFields(parent).has(field) ||
         (keepsLook && LOOK_FIELDS.includes(field)));
+    unstyled.push(...own.themeFields ?? []);
+    const theme = own.inherit.filter(field => parent?.themeFields?.includes(field));
+    if (theme.length)
+        style.themeFields = [...own.themeFields ?? [], ...theme];
     if (unstyled.length)
         style[UNSTYLED] = new Set(unstyled);
     return parent && !isUntouchedStyle(parent) ? style : untouched(style);

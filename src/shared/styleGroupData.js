@@ -289,7 +289,9 @@ export const STYLE_GROUPS = Object.freeze([
         closeButtonPart('preview'),
     ]},
     {id: 'altTab', title: N_('Alt-Tab'), parts: [
-        {id: 'popups', title: N_('Popups'), states: {normal: ['gridAltTabPopup']}},
+        // Nothing lies beside the popup, so a margin only shifts it. A stored
+        // one is still drawn, and the reset of the part clears it.
+        {id: 'popups', title: N_('Popups'), hiddenFields: ['margin'], states: {normal: ['gridAltTabPopup']}},
         windowCardPart('titles', N_('Titles'), 'altTabTitle'),
         {id: 'icons', title: N_('Icons'), hiddenFields: ['themeTextTransparency'],
             states: {normal: ['altTabIcon']}},
@@ -297,12 +299,15 @@ export const STYLE_GROUPS = Object.freeze([
         // The title is the card's only text and moves only by its own
         // vertical alignment (gridAltTabPopup.js:syncStyle): the built-in
         // Acrylic sets store one here that never moved it (fix list F34).
-        {id: 'cards', title: N_('Window cards'), hiddenFields: ['textValign'], states: {
-            normal: ['altTabItemRest'],
-            hover: ['gridAltTabHighlight'],
-            pressed: ['altTabItemPressed'],
-            attention: ['altTabItemAttention'],
-        }},
+        // The margin of the cards is the gap between them.
+        {id: 'cards', title: N_('Window cards'), hiddenFields: ['textValign'],
+            lookTitles: {margin: N_('Space between cards')},
+            states: {
+                normal: ['altTabItemRest'],
+                hover: ['gridAltTabHighlight'],
+                pressed: ['altTabItemPressed'],
+                attention: ['altTabItemAttention'],
+            }},
         closeButtonPart('altTab'),
     ]},
     {id: 'volume', title: N_('Volume popover'), parts: []},

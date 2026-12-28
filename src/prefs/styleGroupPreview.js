@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
+import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk';
 
 import Cairo from 'cairo';
@@ -664,8 +665,10 @@ export class GroupPreview {
     // unstyled: {radius(placeId), padding(groupId, partId), margin()} give
     // the shape of a part without a style; selection() the part and state
     // being edited; bar() the bar it shows, 'taskbar' or 'dock';
-    // onSelect(partId, state) picks them.
-    constructor({settings, setRef, group, unstyled, selection, bar = () => 'taskbar', onSelect}) {
+    // onSelect(partId, state) picks them; sampleWidth the width the scene
+    // needs, below which the whole picture shrinks.
+    constructor({settings, setRef, group, unstyled, selection, bar = () => 'taskbar', onSelect, sampleWidth = 0}) {
+        this._sampleWidth = sampleWidth;
         this._settings = settings;
         this._setRef = setRef;
         this._group = group;
@@ -685,9 +688,14 @@ export class GroupPreview {
         this.widget.add(this.area);
         this._lookup = createPreviewIconLookup(this.area, (object, signal, callback) => this._connect(object, signal, callback));
         this.area.set_draw_func((_area, cr, width, height) => {
-            this.paint(cr, width, height);
+            this._scale = this._sampleWidth > width ? width / this._sampleWidth : 1;
+            if (this._scale !== 1)
+                cr.scale(this._scale, this._scale);
+            this.paint(cr, width / this._scale, height / this._scale);
             cr.$dispose();
         });
+        if (sampleWidth)
+            this._connect(this.area, 'resize', () => this._fitHeight());
         this._connect(settings, `changed::${STYLE_LIBRARY_KEY}`, () => {
             this._styles = null;
             this.redraw();
@@ -703,7 +711,20 @@ export class GroupPreview {
         this._signals.push([object, object.connect(signal, callback)]);
     }
 
+    // The height follows the width of a shrunk picture, once the running
+    // layout is done.
+    _fitHeight() {
+        this._fitId ??= GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._fitId = null;
+            this.area.content_height = Math.round(PREVIEW_HEIGHT * Math.min(1, this.area.get_width() / this._sampleWidth));
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
     destroy() {
+        if (this._fitId)
+            GLib.source_remove(this._fitId);
+        this._fitId = null;
         for (const [object, id] of this._signals)
             object.disconnect(id);
         this._signals = [];
@@ -714,6 +735,12 @@ export class GroupPreview {
     }
 
     _trackPointer() {
+        const hitAt = (x, y, indexOnly = false) => {
+            const scale = this._scale ?? 1;
+            const elements = this.elements(this.area.get_width() / scale, this.area.get_height() / scale);
+            const index = hitIndex(elements, x / scale, y / scale);
+            return indexOnly ? index : elements[index];
+        };
         const motion = new Gtk.EventControllerMotion();
         const hover = index => {
             if (index === this._hover)
@@ -722,7 +749,7 @@ export class GroupPreview {
             this.area.set_cursor_from_name(index >= 0 ? 'pointer' : null);
             this.redraw();
         };
-        motion.connect('motion', (_controller, x, y) => hover(hitIndex(this.elements(), x, y)));
+        motion.connect('motion', (_controller, x, y) => hover(hitAt(x, y, true)));
         motion.connect('leave', () => hover(-1));
         this.area.add_controller(motion);
         const click = new Gtk.GestureClick();
@@ -734,12 +761,14 @@ export class GroupPreview {
         click.connect('stopped', () => press(false));
         click.connect('released', (_gesture, _count, x, y) => {
             press(false);
-            this.select(x, y);
+            const hit = hitAt(x, y);
+            if (hit)
+                this._onSelect(hit.part, hit.state);
         });
         this.area.add_controller(click);
         this.area.has_tooltip = true;
         this.area.connect('query-tooltip', (_area, x, y, _keyboard, tooltip) => {
-            const hit = this.elements()[hitIndex(this.elements(), x, y)];
+            const hit = hitAt(x, y);
             if (!hit)
                 return false;
             const part = this._group.parts.find(entry => entry.id === hit.part);

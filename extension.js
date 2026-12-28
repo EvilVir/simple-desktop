@@ -81,6 +81,7 @@ import {clearFragmentSnippets} from './src/shared/fragmentSnippets.js';
 import {clearGradientPaint} from './src/shared/gradientPaint.js';
 import {releaseIconMeasures} from './src/taskbar/iconNormalizer.js';
 import {STYLE_APP_BUTTON_SAMPLE_KEY} from './src/shared/styles.js';
+import {undoEverywhere} from './src/shared/styleEverywhere.js';
 import {StyleSetCapture, endPreview} from './src/shared/styleSetState.js';
 import {
     HIGHLIGHT_FADE_DURATION_KEY,
@@ -107,6 +108,7 @@ export default class SimpleTaskbarExtension extends Extension {
         const styleSettings = adoptSettings(this.getSettings());
         if (this._findPrefsWindow()?.title !== this.metadata.name) {
             endPreview(styleSettings);
+            undoEverywhere(styleSettings, true);
             styleSettings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
         }
         // The routed settings: a set carries the Dock and default panel

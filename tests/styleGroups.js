@@ -34,8 +34,11 @@ const popupOnlyKeys = new Set([
 // Rows only the window previews show. The Alt-Tab Cards page hides Vertical
 // alignment: its title moves only by its own, and the built-in Acrylic sets
 // store one on the cards that never moved it (fix list F34,
-// styleGroupData.js).
-const previewOnlyFields = new Map([['cards', ['textValign']]]);
+// styleGroupData.js). Its Popups page hides the margin: nothing lies beside
+// the switcher.
+const previewOnlyFields = new Map([['cards', ['textValign']], ['popups', ['margin']]]);
+if (groupStyleFields('altTab-popups-normal').has('margin') || !groupStyleFields('altTab-cards-normal').has('margin'))
+    throw new Error('Alt-Tab offers a margin for its popup, or none for its cards');
 function windowEditorContents(groupId) {
     return GROUP_STYLES.filter(({group}) => group.id === groupId).map(({id, part, state}) => ({
         part: part.id,
@@ -1343,6 +1346,11 @@ await wait(100);
 const heightSlider = find(navigation.visible_page, widget => widget.title === 'Maximum height' && 'get_adjustment' in widget);
 if (heightSlider?.get_adjustment().get_lower() !== 60 || !altTabRow('Maximum width'))
     throw new Error(`The Alt-Tab miniature height starts at ${heightSlider?.get_adjustment().get_lower()}`);
+// The margin of the cards is the gap between them, and says so.
+altTabParts.active_name = 'cards';
+await wait(100);
+if (!altTabRow('Space between cards') || altTabRow('Margins'))
+    throw new Error('The margin row of the Alt-Tab cards is not named Space between cards');
 navigation.pop();
 await wait(100);
 
@@ -1740,6 +1748,77 @@ if (sample())
     throw new Error('Closing preferences did not clear the desktop sample');
 if (!shows(lightInUse) || settings.get_string('style-preview'))
     throw new Error('Closing the window did not end the preview');
+
+// Change everywhere previews on entry, cancels on Back and leaves one
+// undo after Apply, including across preferences processes.
+{
+    const open = async () => {
+        const win = openPreferences();
+        const nav = win._stylesNavigation;
+        win._preferencesLayout.showPage(nav);
+        await new Promise(resolve => win.add_tick_callback(() => {
+            if (!nav.get_mapped())
+                return true;
+            resolve();
+            return false;
+        }));
+        const go = title => find(nav.visible_page, widget => widget instanceof Adw.ActionRow &&
+            widget.title === title).emit('activated');
+        const click = label => find(nav.visible_page, widget => widget instanceof Gtk.Button &&
+            widget.label === label).emit('clicked');
+        return {win, nav, go, click};
+    };
+    const first = await open();
+    const store = first.win._settings;
+    const text = () => store.get_string('style-library');
+    applySet(store, 'builtin:darkAcrylic', librarySet(parseLibrary(text()), 'builtin:darkAcrylic'));
+    const before = text();
+    first.go('Change everywhere');
+    first.go('Turn off all shadows');
+    if (text() === before || !JSON.parse(store.get_string('style-everywhere')).pending)
+        throw new Error('Opening Shadows did not preview the change');
+    first.nav.pop();
+    if (text() !== before || store.get_string('style-everywhere'))
+        throw new Error('Back did not restore the set');
+    // What another writer changes meanwhile stays.
+    first.go('Turn off all shadows');
+    const {putSet, serializeLibrary} = await import('../src/shared/styles.js');
+    const setRadius = value => {
+        const library = parseLibrary(text());
+        const set = librarySet(library, 'builtin:darkAcrylic');
+        set.styles['taskbar-bar-normal'].radius = value;
+        store.set_string('style-library', serializeLibrary(putSet(library, 'builtin:darkAcrylic', set)));
+    };
+    const {radius} = librarySet(parseLibrary(before), 'builtin:darkAcrylic').styles['taskbar-bar-normal'];
+    setRadius(33);
+    const row = find(first.nav.visible_page, widget => widget instanceof Adw.ActionRow && widget.title === 'Glows');
+    const tried = store.get_string('style-everywhere');
+    row.activatable_widget.active = true;
+    await new Promise(resolve => first.win.add_tick_callback(() => {
+        if (store.get_string('style-everywhere') === tried)
+            return true;
+        resolve();
+        return false;
+    }));
+    first.nav.pop();
+    if (librarySet(parseLibrary(text()), 'builtin:darkAcrylic').styles['taskbar-bar-normal'].radius !== 33)
+        throw new Error('Leaving the page took back a change made elsewhere');
+    setRadius(radius);
+    if (text() !== before)
+        throw new Error('Leaving the page left a change behind');
+    first.go('Turn off all shadows');
+    first.click('Apply');
+    const applied = text();
+    first.win.close();
+    const next = await open();
+    if (next.win._settings.get_string('style-library') !== applied || applied === before)
+        throw new Error('Apply did not keep the change across windows');
+    next.go('Change everywhere');
+    next.click('Undo');
+    if (next.win._settings.get_string('style-library') !== before || next.win._settings.get_string('style-everywhere'))
+        throw new Error('The lasting Undo did not restore the set');
+    next.win.close();
+}
 
 // Tray pins are personal even when the new mode has no saved profile.
 {

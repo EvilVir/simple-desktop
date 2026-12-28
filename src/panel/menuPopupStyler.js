@@ -13,7 +13,9 @@ import {
 import {
     GLOBAL_POPUP_STYLE_KEYS,
     popupStyleOverrideKeys,
+    popupScopeSurfaceKeys,
 } from '../shared/popupStyleSettings.js';
+import {resolveSurface, surfaceTextCss} from '../shared/surfaceStyle.js';
 import {appendStyle} from '../shared/styleUtils.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {MenuBlurSurface} from './menuBlurSurface.js';
@@ -26,8 +28,8 @@ import {defaultPopupStyle, popupPadding, resolvePopupStyle} from './popupSurface
 // Blur My Shell does not reach passes important false and keepBlur. Without
 // a style a popup keeps its theme look, or takes the built-in look of its
 // scope keys with fallbackToDefault. A style with Background off draws no
-// background and no blur (stylePlaces.js:drawnPlaceStyle). paddingFallback
-// is CSS appended while no style part sets the padding.
+// background and no blur (stylePlaces.js:drawnPlaceStyle). text holds the
+// text values the popup gives its content. paddingFallback is CSS appended while no style part sets the padding.
 export function popupSurfaceStyle(settings, scope, light, actor, {
     important = blurMyShellStylesPopups(),
     keepBlur = false,
@@ -37,9 +39,23 @@ export function popupSurfaceStyle(settings, scope, light, actor, {
     let resolved = resolvePopupStyle(settings, scope, light, {actor, important});
     if (fallbackToDefault && !resolved.style)
         resolved = defaultPopupStyle(settings, scope, light, {actor, important});
-    const css = (resolved.style ?? '') + resolved.shape;
+    // A style can leave the surface to the theme and give only the text
+    // (stylePlaces.js: surfaceAssigned). It goes with the shape, which every
+    // popup appends to whatever background it takes.
+    let {shape} = resolved;
+    let text = resolved.surface?.text;
+    if (scope && !settings.get_boolean(`${scope}-style-override`)) {
+        const own = resolveSurface(settings, popupScopeSurfaceKeys(scope), {light}).text;
+        if (own.font || own.color || own.themeTransparency) {
+            shape += surfaceTextCss({text: own}, {priority: important ? ' !important' : ''});
+            text = own;
+        }
+    }
+    const css = (resolved.style ?? '') + shape;
     return {
         ...resolved,
+        shape,
+        text,
         css: paddingFallback && !popupPadding(settings, scope) ? appendStyle(css, paddingFallback) : css,
         blur: resolved.blur && (keepBlur || !getPopupBlur()) ? resolved.blur : null,
     };
