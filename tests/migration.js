@@ -2246,6 +2246,20 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         }
     }
 
+    // Two borders the user gave Dark Acrylic were replaced by the white one
+    // of the whole set (2026-12-28): stored before, they follow the set;
+    // another border, or the same one chosen since, stays.
+    const border = (source, transparency) => ({own: {border: {source, color: 'rgb(255,255,255)', width: 1, transparency}}});
+    const bordered = (partsRevision, miniature) => {
+        const styles = {'appPopups-items-active': border('dominant', 80), 'altTab-miniatures-normal': miniature};
+        const text = JSON.stringify({version: 2, sets: {}, builtinSets: {darkAcrylic: {...changes(styles), partsRevision}}});
+        return Object.keys(JSON.parse(serializeLibrary(parseLibrary(text))).builtinSets.darkAcrylic?.styles ?? {});
+    };
+    if (bordered(10, border('dominant', 50)).length ||
+        !sameJson(bordered(10, border('accent', 50)), ['altTab-miniatures-normal']) ||
+        bordered(SET_PARTS_REVISION, border('dominant', 50)).length !== 2)
+        throw new Error('The replaced borders of Dark Acrylic do not follow the set, or a chosen border went');
+
     // Applying the set as it ships and capturing the desktop into it keeps
     // it unchanged: nothing is stored.
     main.set_string('style-library', serializeLibrary(restoreSet(library(), builtinSetRef('originalLight'))));

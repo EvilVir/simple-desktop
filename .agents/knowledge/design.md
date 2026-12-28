@@ -10,7 +10,8 @@ Source: `tools/builtin-sets.js` (one function for the shapes of both Acrylic set
 ## Dark Acrylic
 - Smoked glass: black, a white hairline at 20 %, short soft shadows, no accent rim. The focused app is tinted with the colour of its icon, running dots take that colour, running apps have no tile.
 - Below 4.5:1 over a bright wallpaper, kept as the user's: the tooltip (a quarter opaque), a pressed row of the Start menu, the focused button of a white icon on the dock (`tests/builtinSets.js:USER_CHOICES`).
-- The dock, a pressed or open panel button and an open app menu keep the accent rim of the design before: the user did not touch them.
+- 2026-12-28 (user): every border that is drawn is white at 80 % transparency (`tools/builtin-sets.js:RIM`): no accent, icon or grey border. An element without a border gets none; the line of Show desktop stays hidden. The user's stored copy held two older borders as own changes: `styles.js:REPLACED_VALUES` lets them follow the set once.
+- Attention is told by movement and colour, not by a border: the icon hops and a spark in its colour runs round the button; folder items and preview cards also get a fill or a grain. With animations off a still frame in the colour of the running dot stands round the app button (`taskbarWindowAttention.js:_syncHighlight`).
 
 ## Light Acrylic
 - Milk glass, denser than the smoke, so ink text reads over a black wallpaper too. The white hairline is a navy one, a hovered or pressed state is a tint of navy (white on white would not show), shadows are navy, and there is no glow. An app button in a magnified row stands half on the wallpaper, so its hovered and pressed tiles are frosted glass of their own (`tools/builtin-sets.js:FROST`): the tint turned black there.

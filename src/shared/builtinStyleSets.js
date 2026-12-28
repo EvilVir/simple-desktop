@@ -11,7 +11,7 @@
 const N_ = text => text;
 
 // The parts revision the styles below are written in (styles.js).
-const PARTS_REVISION = 10;
+const PARTS_REVISION = 11;
 
 // The settings every set carries besides its styles, as printed GVariants.
 // Keys left out return to their defaults when a set is applied.
@@ -109,7 +109,7 @@ export const BUILTIN_SETS = Object.freeze({
                     transparency: 25,
                     gradient: {enabled: true, color: 'rgb(0,0,0)', midpoint: 5},
                 },
-                border: {source: 'accent', transparency: 50},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(0,0,0)', transparency: 35, size: 0, spread: 30, offset: 3, angle: 0},
                 glow: {color: 'rgb(255,255,255)', transparency: 86, size: 1, spread: 1, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
@@ -207,7 +207,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appButtons-badges-normal': {
                 background: {source: 'custom', color: 'rgb(224,27,36)', gradient: {enabled: true, color: 'rgb(122,0,16)'}},
-                border: {source: 'custom', color: 'rgb(154,153,150)'},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom'},
                 font: {family: 'Sans', weight: 700},
                 shadow: {color: 'rgb(0,0,0)', transparency: 40, size: 0, spread: 5, offset: 2, angle: 180},
@@ -238,7 +238,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'otherButtons-buttons-pressed': {
                 background: {source: 'custom', transparency: 55},
-                border: {source: 'accent', transparency: 45},
+                border: {source: 'custom', transparency: 80},
                 glow: {color: 'rgb(0,0,0)', transparency: 25, size: 1, spread: 9, offset: 0, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -247,7 +247,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'otherButtons-buttons-active': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 90},
-                border: {source: 'accent'},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(0,0,0)', transparency: 42, size: 0, spread: 12, offset: 4, angle: 180},
                 glow: {color: 'rgb(255,255,255)', transparency: 82, size: 1, spread: 2, offset: 0, angle: 180},
                 inherit: [
@@ -312,7 +312,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appPopups-items-active': {
                 background: {source: 'dominant', color: 'rgb(255,255,255)', transparency: 75},
-                border: {source: 'dominant', transparency: 80},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
@@ -474,7 +474,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'altTab-titles-normal': {font: {weight: 600}, textHalign: 'left'},
             'altTab-miniatures-normal': {
-                border: {source: 'dominant', transparency: 50},
+                border: {source: 'custom', transparency: 80},
                 radius: 12,
                 padding: {top: 4, right: 0, bottom: 0, left: 0},
             },

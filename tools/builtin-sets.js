@@ -137,8 +137,8 @@ function acrylicStyles(look) {
         'appButtons-progress-normal': {options: {'show-progress-bars': true, ...look.progress}},
         'otherButtons-buttons-normal': {...look.themeText, options: {'quick-settings-icon-spacing': -1}},
         'otherButtons-buttons-hover': {...look.other.hover, shadow: look.low, glow: null, highlightEffect: GLASS},
-        'otherButtons-buttons-pressed': {...look.other.pressed, border: line(ACCENT, 45), shadow: null},
-        'otherButtons-buttons-active': {...look.other.open, border: line(ACCENT)},
+        'otherButtons-buttons-pressed': {...look.other.pressed, shadow: null},
+        'otherButtons-buttons-active': look.other.open,
         'otherButtons-showDesktop-normal': {border: line(look.edge, 100), options: {'show-desktop-button-width': 16}},
         'otherButtons-showDesktop-hover': {background: look.showDesktop.hover},
         'otherButtons-showDesktop-pressed': {background: look.showDesktop.pressed},
@@ -173,7 +173,7 @@ function acrylicStyles(look) {
         // The corners of the grid are the theme's.
         'altTab-popups-normal': {...popup, radius: null, text, font: semibold, padding: pad(8)},
         'altTab-titles-normal': cardTitle,
-        'altTab-miniatures-normal': {border: {...iconColor(look.iconless, 50), width: 1}, radius: 12, padding: {...pad(0), top: 4}},
+        'altTab-miniatures-normal': {border: look.miniature, radius: 12, padding: {...pad(0), top: 4}},
         'altTab-cards-normal': {text, textHalign: 'left', textValign: 'center', padding: pad(12)},
         'altTab-cards-hover': {...look.selected, shadow: look.high, glow: null, highlightEffect: GLASS},
         'altTab-cards-pressed': look.cardPressed,
@@ -194,8 +194,9 @@ function acrylicStyles(look) {
 }
 
 // ---------------------------------------------------------- Dark Acrylic
-// The look of the user on 2026-12-28, copied 1:1: change a value only when
-// the user does. Smoked glass with a white hairline; the focused app is
+// The look of the user on 2026-12-28, copied 1:1, with every border the same
+// white hairline, as they asked that day: change a value only when the user
+// does. Smoked glass; the focused app is
 // tinted with the colour of its icon.
 
 const RIM = line(WHITE, 80);
@@ -210,7 +211,7 @@ const darkAcrylic = acrylicStyles({
     theme: 'dark', text: ink(WHITE), themeText: {}, iconless: WHITE, tint: BLACK, edge: BLACK, rim: RIM,
     low: shade(BLACK, 80, 4), high, raised, iconShadow: shade(BLACK, 80, 4), textShadow: shade(BLACK, 40, 4, {size: 1}),
     bar: {background: smoke(20), border: RIM, shadow: shade(BLACK, 80, 16)},
-    dock: {background: bg([66, 74, 90], 25, [BLACK, 5]), border: line(ACCENT, 50),
+    dock: {background: bg([66, 74, 90], 25, [BLACK, 5]), border: RIM,
         glow: shade(WHITE, 86, 1, {size: 1}), shadow: shade(BLACK, 35, 30, {offset: 3, angle: 0})},
     state: {
         hover: {background: bg(BLACK, 60), border: RIM},
@@ -218,15 +219,16 @@ const darkAcrylic = acrylicStyles({
         focus: {background: iconColor(WHITE, 75), border: RIM},
     },
     running: {background: {source: 'theme', color: rgb(WHITE)}, border: {...RIM, source: 'theme'}},
-    folderFocus: {border: {...iconColor(WHITE, 80), width: 1}},
+    folderFocus: {},
+    miniature: RIM,
     trayFocus: {background: iconColor(WHITE, 75)},
     indicator: {running: iconColor(WHITE), focused: iconColor(WHITE)},
-    badge: {border: line([154, 153, 150]), shadow: shade(BLACK, 40, 5, {offset: 2})},
+    badge: {border: RIM, shadow: shade(BLACK, 40, 5, {offset: 2})},
     progress: {'progress-bar-fill-border-color': '', 'progress-bar-track-color': '', 'progress-bar-corner-radius': -1},
     other: {
         hover: {background: bg(BLACK, 77), border: RIM},
-        pressed: {background: bg(BLACK, 55), ...inset},
-        open: {background: bg(WHITE, 90), ...raised},
+        pressed: {background: bg(BLACK, 55), border: RIM, ...inset},
+        open: {background: bg(WHITE, 90), border: RIM, ...raised},
     },
     showDesktop: {hover: bg(WHITE, 90), pressed: bg(WHITE, 85)},
     popup: {background: smoke(40), border: RIM, radius: 12, highlightEffect: GLASS, shadow: high},
@@ -267,6 +269,7 @@ const lightAcrylic = acrylicStyles({
     },
     running: {background: {source: 'theme'}, border: {source: 'theme'}},
     folderFocus: {},
+    miniature: {...iconColor(SLATE, 50), width: 1},
     attention: {border: line(ALERT)},
     trayFocus: {background: iconColor(SLATE, 75), border: FOCUS_LINE},
     // The colour of an icon can be as light as the bar: ink reads on every
@@ -278,8 +281,8 @@ const lightAcrylic = acrylicStyles({
         'progress-bar-corner-radius': -1},
     other: {
         hover: {background: bg(NAVY, 90), border: line(NAVY, 65)},
-        pressed: {background: bg(NAVY, 78), glow: null},
-        open: {background: bg(WHITE), ...lightRaised},
+        pressed: {background: bg(NAVY, 78), border: line(ACCENT, 45), glow: null},
+        open: {background: bg(WHITE), border: line(ACCENT), ...lightRaised},
     },
     showDesktop: {hover: bg(NAVY, 85), pressed: bg(NAVY, 75)},
     popup: {background: bg(WHITE, 22), border: HAIRLINE, radius: 12, highlightEffect: GLASS, shadow: softHigh},
