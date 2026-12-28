@@ -3,7 +3,8 @@
 // With the preview of the two test windows open, peeks at one, moves to the
 // other card and back off the popup, and reads the windows in every painted
 // frame: the calculator, the desktop behind both, never shows in between, and
-// one of the two always covers it in full.
+// one of the two always covers it in full. The calculator is translucent and
+// gets its own opacity back, after the peek and at once on disable.
 async ext => {
     const {Clutter, GLib, St} = imports.gi;
     const state = global.testUndrawn;
@@ -27,6 +28,10 @@ async ext => {
         const actor = window.get_compositor_private();
         return actor.visible ? actor.opacity : 0;
     };
+    const own = new Map(windows.map(window => [window, window === other ? 160 : 255]));
+    const restored = () => windows.every(window => shown(window) === own.get(window) &&
+        !window.get_compositor_private().get_transition("opacity"));
+    other.get_compositor_private().opacity = own.get(other);
     const stack = () => global.window_group.get_children().map(actor => actor.meta_window?.get_id()).join();
     const inhibited = !St.Settings.get().enable_animations;
     if (inhibited)
@@ -63,8 +68,12 @@ async ext => {
             return `the desktop showed between two peeks: ${JSON.stringify(frames)}`;
         // On the popup but on no card the peek ends too, and all is as before.
         move(...gap);
-        await waitFor("the end of the peek", () => !peek._peekedWindow &&
-            windows.every(window => shown(window) === 255));
+        await waitFor("the end of the peek", () => !peek._peekedWindow && restored());
+        move(...first);
+        await waitFor("the last peek", () => peek._peekedWindow && shown(other) === 0);
+        peek.restore(false);
+        if (!restored())
+            return `left at ${windows.map(shown)} when the peek ends at once, not ${[...own.values()]}`;
         return stack() === before || `the windows are stacked ${stack()}, not ${before}`;
     } finally {
         if (paintId)

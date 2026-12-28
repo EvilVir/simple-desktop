@@ -33,7 +33,7 @@ export class WindowPeekController {
     destroy() {
         this.cancel();
         this._settings.disconnectObject(this);
-        this.restore();
+        this.restore(false);
         this._peekWindows = null;
         this._handedOver = null;
         this._settings = null;
@@ -119,23 +119,21 @@ export class WindowPeekController {
         return windowActor.get_transition('opacity')?.interval.peek_final_value() ?? windowActor.opacity;
     }
 
-    _focusMetaWindow(dimOpacity, window, ignoreFocus = false) {
+    _focusMetaWindow(dimOpacity, window) {
         const isAppSpread = !Main.sessionMode.hasWorkspaces;
         const currentWorkspace =
             global.workspace_manager.get_active_workspace();
-        const windows = ignoreFocus
-            ? this._peekWindows.keys()
-            : isAppSpread
-                ? global.get_window_actors().map(actor => actor.meta_window)
-                : currentWorkspace.list_windows();
+        const windows = isAppSpread
+            ? global.get_window_actors().map(actor => actor.meta_window)
+            : currentWorkspace.list_windows();
 
         for (const metaWindow of windows) {
             const windowActor = metaWindow.get_compositor_private();
-            const isFocused = !ignoreFocus && metaWindow === window;
+            const isFocused = metaWindow === window;
             if (!windowActor)
                 continue;
 
-            if (!ignoreFocus && !this._peekWindows.has(metaWindow))
+            if (!this._peekWindows.has(metaWindow))
                 this._peekWindows.set(metaWindow, this._ownOpacity(windowActor));
 
             if (isFocused) {
@@ -155,22 +153,45 @@ export class WindowPeekController {
             this._animateWindowOpacity(
                 metaWindow,
                 windowActor,
-                isFocused ? 255 : dimOpacity,
-                ignoreFocus
+                isFocused ? 255 : dimOpacity
             );
         }
     }
 
-    // Stops the fade of a minimized window, which has its own opacity
-    // whether its peek shows it or not.
+    // Gives each window the peek changed its own opacity back, which is not
+    // always 255: at once on disable, else with a fade.
+    _restoreWindows(animate) {
+        for (const [metaWindow, opacity] of this._peekWindows) {
+            const windowActor = metaWindow.get_compositor_private();
+            if (!windowActor)
+                continue;
+
+            if (!windowActor.visible &&
+                metaWindow.located_on_workspace(global.workspace_manager.get_active_workspace()) &&
+                metaWindow.showing_on_its_workspace())
+                windowActor.show();
+            if (animate) {
+                windowActor.ease({
+                    opacity,
+                    duration: PREVIEW_PEEK_DURATION,
+                    mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
+                });
+            } else {
+                this._endFade(metaWindow, windowActor);
+            }
+        }
+    }
+
+    // Stops the fade of a window and gives it its own opacity, which a
+    // minimized one has whether its peek shows it or not.
     _endFade(metaWindow, windowActor) {
         windowActor.remove_transition('opacity');
         windowActor.opacity = this._peekWindows.get(metaWindow) ?? windowActor.opacity;
     }
 
-    _animateWindowOpacity(metaWindow, windowActor, opacity, restore = false) {
-        const handOver = !restore && this._handedOver.has(metaWindow);
-        if (metaWindow.minimized && !restore && !handOver)
+    _animateWindowOpacity(metaWindow, windowActor, opacity) {
+        const handOver = this._handedOver.has(metaWindow);
+        if (metaWindow.minimized && !handOver)
             return;
 
         // A minimized window goes as a whole, whatever the others dim to.
@@ -182,16 +203,9 @@ export class WindowPeekController {
         let targetOpacity = opacity;
 
         if (!windowActor.visible && visible) {
-            if (!restore) {
-                visual.opacity = 0;
-                targetOpacity = Math.min(initialOpacity, targetOpacity);
-            }
-            if (!restore ||
-                metaWindow.located_on_workspace(
-                    global.workspace_manager.get_active_workspace()
-                ) && metaWindow.showing_on_its_workspace()) {
-                windowActor.visible = visible;
-            }
+            visual.opacity = 0;
+            targetOpacity = Math.min(initialOpacity, targetOpacity);
+            windowActor.visible = visible;
         }
 
         const options = {
@@ -240,7 +254,7 @@ export class WindowPeekController {
         this._handedOver.clear();
     }
 
-    restore() {
+    restore(animate = true) {
         if (this._leaveTimeoutId)
             GLib.Source.remove(this._leaveTimeoutId);
         this._leaveTimeoutId = 0;
@@ -249,7 +263,7 @@ export class WindowPeekController {
 
         this._hideHandedOver();
         this._restorePeekedWindowStack();
-        this._focusMetaWindow(255, this._peekedWindow, true);
+        this._restoreWindows(animate);
         this._peekWindows.clear();
         this._peekedWindow = null;
     }
