@@ -15,7 +15,7 @@
 // titleEnds() reads where a title aligned sideways stands with the close
 // button on and off (Q1). finish() puts everything back.
 async ext => {
-    const {GLib, Gio} = imports.gi;
+    const {Clutter, GLib, Gio} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
         resolve();
         return GLib.SOURCE_REMOVE;
@@ -36,6 +36,14 @@ async ext => {
     const savedHotCorners = interfaceSettings.get_boolean("enable-hot-corners");
     interfaceSettings.set_boolean("enable-hot-corners", false);
     Main.overview.hide();
+    // Away from every popup of this test: a preview that shrinks from under a
+    // resting pointer, as when its title gets shorter, closes as if the
+    // pointer had left it.
+    const pointer = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), 20, 20);
+    while (global.get_pointer().slice(0, 2).join() !== "20,20")
+        await painted();
 
     const use = async raw => {
         const set = styles.normalizeSet({name: "Card look", partsRevision: styles.SET_PARTS_REVISION, styles: raw});
