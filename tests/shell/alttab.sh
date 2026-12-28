@@ -86,3 +86,25 @@ alt_tab_card_shadow() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+alt_tab_card_fade() {
+    # A fading card redraws only its own area of the popup. The Acrylic of the
+    # popup then copied the last finished frame around that area as what is
+    # behind it, and the native blur read it, so a square edge flickered
+    # around the card in every second frame (user video 2026-12-28).
+    test "Check that an Alt-Tab card fades without an edge around it on the popup"
+    toggle EnableExtension 1
+    # Two windows, so the popup is much wider than the card that fades.
+    local editor calculator
+    gnome-text-editor --new-window >/dev/null 2>&1 &
+    editor=$!
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    wait_until 'return global.display.get_tab_list(0, null).filter(window =>
+        window.get_compositor_private()?.get_size().every(size => size > 0)).length === 2;'
+    check_async "$(js alt_tab_card_fade_1)" 40
+    kill "$editor" "$calculator"
+    wait "$editor" "$calculator" 2>/dev/null || :
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
