@@ -3,7 +3,7 @@
 
 import GLib from 'gi://GLib';
 
-import {forgetEverywhere} from './styleEverywhere.js';
+import {emptiedSetRef, forgetEverywhere, leaveEmptiedSet} from './styleEverywhere.js';
 import {SETTING_OVERRIDE_LOCKS} from './stylePlaces.js';
 import {
     SET_THEME_KEY_NAMES,
@@ -95,12 +95,14 @@ export function inUseAssignments(settings, library) {
 }
 
 // The set in use, {ref, set}, or null. All its places name the set, so the
-// others need no look.
+// others need no look. A set that Change everywhere left without styles is
+// still the one in use (styleEverywhere.js:emptiedSetRef).
 export function setInUse(settings, library) {
     const assignments = inUseAssignments(settings, library);
-    const ref = splitStyleRef(Object.values(assignments)[0])?.setRef;
+    const emptied = emptiedSetRef(settings, assignments);
+    const ref = emptied ?? splitStyleRef(Object.values(assignments)[0])?.setRef;
     const set = librarySet(library, ref);
-    return set && isSetInUse(ref, set, assignments) ? {ref, set} : null;
+    return set && (emptied || isSetInUse(ref, set, assignments)) ? {ref, set} : null;
 }
 
 // Shows the styles and the theme of a set on the desktop, the theme as
@@ -163,6 +165,7 @@ export function showSetPreview(settings, ref) {
 // StyleSetCapture.capture).
 export function applyPreviewedSet(settings, ref, builtin) {
     captureSetInUse(settings);
+    leaveEmptiedSet(settings, ref);
     let library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
     if (builtin) {
         forgetEverywhere(settings, ref);

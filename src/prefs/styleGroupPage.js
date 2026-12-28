@@ -16,7 +16,6 @@ import {
     inheritableValue,
     isBuiltinRef,
     isEmptyStyle,
-    isSetInUse,
     librarySet,
     newEditedStyle,
     newStyle,
@@ -30,7 +29,7 @@ import {
     writeAssignments,
 } from '../shared/styles.js';
 import {decodePinnedFolder, knownFolderLayout, pinnedFolderIsValid} from '../shared/pinnedItemFormat.js';
-import {inUseAssignments, readPreview} from '../shared/styleSetState.js';
+import {readPreview, setInUse} from '../shared/styleSetState.js';
 import {APP_HIGHLIGHT_SETTINGS} from '../shared/highlightSettings.js';
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {barShows, optionStyleId, partOptionPages, stateOptionPages} from '../shared/styleOptions.js';
@@ -237,8 +236,7 @@ export function writeSet(settings, setRef, change) {
         return;
 
     // The desktop shows the set in use and the previewed set as they change.
-    const shown = readPreview(settings)?.ref === setRef ||
-        isSetInUse(setRef, current, inUseAssignments(settings, library));
+    const shown = readPreview(settings)?.ref === setRef || setInUse(settings, library)?.ref === setRef;
     const set = JSON.parse(JSON.stringify(current));
     change(set);
     fitSetSizes(settings, current, set);

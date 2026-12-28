@@ -6,9 +6,9 @@ import {effectiveStyle, unstyledFields} from './styleInheritance.js';
 import {isOptionsOnlyStyle} from './stylePlaces.js';
 import {SURFACE_PLACES} from './surfaceEffectPlaces.js';
 import {
-    INHERIT_FIELDS, STYLE_EVERYWHERE_KEY, STYLE_LIBRARY_KEY, THEME_FIELDS, batched, isSetInUse, librarySet,
-    newStateStyle, newStyle, normalizeSet, normalizeStyle, parseLibrary, putSet, readAssignments, sameValue,
-    serializeLibrary, setAssignments, setInheritableValue, styleUnit, writeAssignments,
+    INHERIT_FIELDS, STYLE_EVERYWHERE_KEY, STYLE_LIBRARY_KEY, THEME_FIELDS, batched, inheritableValue, isSetInUse,
+    librarySet, newStateStyle, newStyle, normalizeSet, normalizeStyle, parseLibrary, putSet, readAssignments,
+    sameValue, serializeLibrary, setAssignments, setInheritableValue, styleUnit, writeAssignments,
 } from './styles.js';
 
 const DRAWN = {
@@ -18,7 +18,8 @@ const DRAWN = {
     font: ['font', 'fontFace', 'fontSize'],
     blur: ['blurEnabled'],
 };
-const LOOK = ['background', 'border', 'radius', 'shadow', 'glow', 'iconShadow', 'text', 'font', 'blur', 'highlightEffect'];
+const LOOK = ['background', 'border', 'radius', 'shadow', 'glow', 'iconShadow', 'textShadow', 'text', 'font', 'blur',
+    'highlightEffect'];
 const EMPTY = newStyle();
 const PARTS = GROUP_STYLES.map(entry => {
     const fields = groupStyleFields(entry.id);
@@ -205,7 +206,7 @@ export function planEverywhere(set, action, options, radius) {
         edit.themeFields = [...theme];
         styles[id] = normalizeStyle(edit);
     }
-    const normalized = normalizeSet({...set, styles}).styles;
+    const {styles: normalized, elements} = normalizeSet({...set, styles});
     const states = {};
     for (const {id} of PARTS) {
         if (sameValue(set.styles[id], normalized[id]))
@@ -219,9 +220,32 @@ export function planEverywhere(set, action, options, radius) {
             if (!sameValue(from, to))
                 units[field] = [from, to];
         }
-        states[id] = {units, added: !set.styles[id], removed: !normalized[id]};
+        const drawn = effectiveStyle(set.styles, id);
+        states[id] = {units, added: !set.styles[id], removed: !normalized[id],
+            theme: THEME_FIELDS.filter(field => leftToTheme(drawn, field, BY_ID.get(id).surface))};
     }
-    return {styles: normalized, states, changed};
+    return {styles: normalized, states, changed, emptied: !Object.keys(elements).length};
+}
+
+// Whether a unit of a stored record (styles.js:styleUnit) can be put back:
+// a damaged record must not stop the start of the extension.
+function validUnit(field, unit) {
+    if (unit?.inherit === true)
+        return field !== 'themeFields';
+    if (!unit || !Object.hasOwn(unit, 'value'))
+        return false;
+    const {value} = unit;
+    if (field === 'themeFields')
+        return Array.isArray(value);
+    const blank = inheritableValue(EMPTY, field);
+    if (value === null || blank === null)
+        return blank === null && (value === null || typeof value === (field === 'radius' ? 'number' : 'object'));
+    return typeof value === typeof blank;
+}
+
+function validPair(field, pair) {
+    return (INHERIT_FIELDS.includes(field) || field === 'themeFields') &&
+        Array.isArray(pair) && validUnit(field, pair[0]) && validUnit(field, pair[1]);
 }
 
 // Only restore units that still hold our value. Even while a page is open
@@ -238,12 +262,14 @@ export function undoStyles(styles, states, kept = new Set()) {
         }
         const now = styles[id] ?? newStateStyle(id);
         const edit = normalizeStyle(now);
-        for (const [field, pair] of Object.entries(change.units)) {
-            if (!(INHERIT_FIELDS.includes(field) || field === 'themeFields') || !Array.isArray(pair))
+        const edited = new Set();
+        const {themeFields, ...units} = change.units;
+        for (const [field, pair] of Object.entries(units)) {
+            if (!validPair(field, pair))
                 continue;
             const [before, after] = pair;
             if (!sameValue(styleUnit(now, field), after)) {
-                kept.add(entry.key);
+                edited.add(field);
                 continue;
             }
             if (before.inherit)
@@ -251,10 +277,31 @@ export function undoStyles(styles, states, kept = new Set()) {
             else
                 ownValue(edit, field, before.value);
         }
-        if (change.added && sameValue(normalizeStyle(edit), normalizeStyle(newStateStyle(id))))
+        // Each field goes back to or from the theme by itself: one edited
+        // since keeps what it has now.
+        const marked = validPair('themeFields', themeFields);
+        if (marked) {
+            const [before, after, left] = [...themeFields.map(unit => unit.value), now.themeFields ?? []];
+            for (const field of THEME_FIELDS.filter(name => left.includes(name) !== after.includes(name)))
+                edited.add(field);
+            edit.themeFields = THEME_FIELDS.filter(field => (edited.has(field) ? left : before).includes(field));
+        }
+        if (edited.size)
+            kept.add(entry.key);
+        restored[id] = normalizeStyle(edit);
+        if (change.added && sameValue(restored[id], normalizeStyle(newStateStyle(id)))) {
             delete restored[id];
-        else
-            restored[id] = normalizeStyle(edit);
+            continue;
+        }
+        if (!marked || !Array.isArray(change.theme))
+            continue;
+        // A later edit that stays, of any field, makes the state a styled
+        // one: what the theme drew before the action would then draw nothing.
+        const drawn = effectiveStyle(restored, id);
+        const lost = change.theme.filter(field => !edited.has(field) && !leftToTheme(drawn, field, entry.surface) &&
+            !(entry.surface && drawn.highlightEffect && ['background', 'border'].includes(field)));
+        if (lost.length)
+            restored[id] = normalizeStyle({...restored[id], themeFields: [...restored[id].themeFields ?? [], ...lost]});
     }
     return restored;
 }
@@ -282,6 +329,20 @@ export function forgetEverywhere(settings, ref) {
         saveRecord(settings, null);
 }
 
+// An action can take the last style of the set in use. No assignment names
+// the set then, so the record does (emptied), until another set is applied
+// (leaveEmptiedSet).
+export function emptiedSetRef(settings, assignments) {
+    const record = readEverywhere(settings);
+    return record?.emptied && !Object.keys(assignments).length ? record.ref : null;
+}
+
+export function leaveEmptiedSet(settings, ref) {
+    const record = readEverywhere(settings);
+    if (record?.emptied && record.ref !== ref)
+        saveRecord(settings, {...record, emptied: false});
+}
+
 // The set an open page works on: as it is now, without the change being
 // tried.
 export function everywhereSet(settings, ref) {
@@ -294,7 +355,8 @@ export function everywhereSet(settings, ref) {
 export function previewEverywhere(settings, ref, action, plan) {
     const record = readEverywhere(settings);
     const previous = record?.pending ? record.previous : record;
-    saveRecord(settings, {ref, action, count: plan.changed.size, states: plan.states, pending: true, previous});
+    saveRecord(settings, {ref, action, count: plan.changed.size, states: plan.states, emptied: plan.emptied,
+        pending: true, previous});
 }
 
 export function applyEverywhere(settings) {
@@ -309,6 +371,8 @@ export function applyEverywhere(settings) {
 
 export function undoEverywhere(settings, pendingOnly = false) {
     const record = readEverywhere(settings);
+    if (!record && settings.get_string(STYLE_EVERYWHERE_KEY))
+        saveRecord(settings, null);
     if (!record || (pendingOnly && !record.pending))
         return;
     // One write, so that a crash leaves either the change and its record or
@@ -317,7 +381,8 @@ export function undoEverywhere(settings, pendingOnly = false) {
         const library = parseLibrary(target.get_string(STYLE_LIBRARY_KEY));
         const set = librarySet(library, record.ref);
         if (set) {
-            const shown = isSetInUse(record.ref, set, readAssignments(target, library));
+            const assignments = readAssignments(target, library);
+            const shown = isSetInUse(record.ref, set, assignments) || emptiedSetRef(target, assignments) === record.ref;
             const styles = undoStyles(set.styles, record.states);
             const next = putSet(library, record.ref, {...set, styles});
             target.set_string(STYLE_LIBRARY_KEY, serializeLibrary(next));
