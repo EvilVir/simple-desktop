@@ -1195,10 +1195,24 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
             !styles.isSetInUse(own[0].ref, own[0].set, assignments))
             throw new Error(`A desktop with the removed ${id} did not keep it: ${own.map(({set}) => set.name)}`);
     }
+    // Changes that are no object stop nothing.
+    for (const builtinSets of [false, 5, 'airDark'])
+        start({builtinSets}, {});
     // The changes stay, a second start adds nothing, and a preview left
     // behind goes back to the kept set.
     const builtinSets = {airDark: {changes: 1, partsRevision: 10, styles: {'taskbar-bar-normal': {own: {radius: 3}}}}};
     const dark = styles.setAssignments('builtin:darkAcrylic', styles.librarySet(styles.parseLibrary(''), 'builtin:darkAcrylic'));
+    // The library, the preview and the assignments change together.
+    let halves = 0;
+    const watchId = main.connect('changed::style-library', () => {
+        const {own: [set], assignments} = read();
+        if (set && !styles.isSetInUse(set.ref, set.set, assignments))
+            halves++;
+    });
+    start({builtinSets}, wear('airDark'));
+    main.disconnect(watchId);
+    if (halves)
+        throw new Error('A stop while keeping a removed set would leave the desktop on the old one');
     const {own: [kept]} = start({builtinSets}, dark, JSON.stringify({ref: 'builtin:darkAcrylic', restore: wear('airDark')}));
     createRoutedSettings(main, legacy).destroy();
     const again = read();

@@ -1,20 +1,25 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
+import Gio from 'gi://Gio';
 import {GROUP_STYLES, groupStyleFields} from '../src/shared/styleGroups.js';
 import {effectiveStyle, unstyledFields} from '../src/shared/styleInheritance.js';
 import {drawnPlaceStyle, styleFieldValue} from '../src/shared/stylePlaces.js';
 import {
     INHERIT_FIELDS, exportSet, importSet, inheritableValue, librarySet, listSets, newSet, newStyle,
-    parseLibrary, putSet, sameValue, serializeLibrary,
+    parseLibrary, putSet, sameValue, serializeLibrary, setAssignments, writeAssignments,
 } from '../src/shared/styles.js';
 import {chosenHighlightEffect} from '../src/shared/highlightEffects/index.js';
 import {SURFACE_PLACES} from '../src/shared/surfaceEffectPlaces.js';
-import {planEverywhere, undoStyles} from '../src/shared/styleEverywhere.js';
+import {
+    applyEverywhere, planEverywhere, previewEverywhere, readEverywhere, undoEverywhere, undoStyles,
+} from '../src/shared/styleEverywhere.js';
+import {applyPreviewedSet, setInUse} from '../src/shared/styleSetState.js';
 
 const library = parseLibrary('');
 const original = serializeLibrary(library);
 const effect = chosenHighlightEffect('mica');
 const shadows = ['shadow', 'glow', 'iconShadow', 'textShadow'];
-const look = ['background', 'border', 'radius', 'shadow', 'glow', 'iconShadow', 'text', 'font', 'blur', 'highlightEffect'];
+const look = ['background', 'border', 'radius', 'shadow', 'glow', 'iconShadow', 'textShadow', 'text', 'font', 'blur',
+    'highlightEffect'];
 const actions = [
     ['font', {font: {family: 'Monospace', size: 17}}, ['font']],
     ['text', {text: {source: 'accent'}}, ['text']],
@@ -103,15 +108,82 @@ for (const [action, options] of actions.slice(0, 3)) {
         equal(search.font.family, 'Monospace', 'search box');
         search.radius = 11;
         equal(undoStyles(styles, plan.states)['startMenu-search-normal'].radius, 11, 'later radius');
+        // The theme look stays around a later edit, of the same field too.
+        const {font} = search;
+        search.radius = null;
+        search.font = {...font, size: 21};
+        const later = undoStyles(styles, plan.states);
+        const kept = effectiveStyle(later, 'startMenu-search-normal');
+        equal(kept.font.size, 21, 'later font');
+        equal(drawnPlaceStyle('startMenuSearchRest', kept).background, newStyle().background, 'theme background after undo');
+        equal(unstyledFields(kept).has('border'), true, 'theme border after undo');
+        equal(Object.keys(later), ['startMenu-search-normal'], 'only the later edit stays');
     }
 }
 // A state a copy leaves alone keeps the theme's look over a parent that got a style.
 {
     const bg = newStyle();
     bg.background.source = 'accent';
-    const set = {...newSet('Copy'), styles: {'otherButtons-buttons-normal': bg}};
-    const {styles} = planEverywhere(set, 'buttons', {source: 'otherButtons'}, () => 6);
+    const textShadow = {color: 'rgb(0,0,0)', transparency: 0, size: 2, spread: 0, offset: 1, angle: 180};
+    const set = {...newSet('Copy'), styles: {'otherButtons-buttons-normal': bg,
+        'appPopups-items-normal': {...newStyle(), textShadow}}};
+    const {styles} = planEverywhere(set, 'buttons', {source: 'otherButtons', folders: true}, () => 6);
+    equal(effectiveStyle(styles, 'appPopups-items-normal').textShadow, null, 'copied text shadow');
     equal(effectiveStyle(styles, 'appButtons-buttons-normal').background.source, 'accent', 'copied background');
     equal(unstyledFields(effectiveStyle(styles, 'appButtons-buttons-attention')).has('background'), true, 'attention');
+}
+// An action that takes the last style of the set in use leaves no
+// assignment that names it: Back, the start after a crash and Undo still
+// give the desktop its set, but not once another set is in use.
+{
+    const settings = new Gio.Settings({schema_id: 'org.gnome.shell.extensions.simple-taskbar'});
+    const ref = 'user:one';
+    const id = 'taskbar-bar-normal';
+    const shadow = {color: 'rgb(0,0,0)', transparency: 0, size: 2, spread: 0, offset: 1, angle: 180};
+    const stored = () => parseLibrary(settings.get_string('style-library'));
+    const active = () => setInUse(settings, stored())?.ref;
+    const write = set => {
+        settings.set_string('style-library', serializeLibrary(putSet(stored(), ref, set)));
+        writeAssignments(settings, setAssignments(ref, librarySet(stored(), ref)));
+    };
+    const start = () => {
+        write({...newSet('One'), styles: {[id]: {...newStyle(), shadow}}});
+        const set = librarySet(stored(), ref);
+        const plan = planEverywhere(set, 'shadows', {fields: shadows});
+        previewEverywhere(settings, ref, 'shadows', plan);
+        write({...set, styles: plan.styles});
+        equal(Object.keys(settings.get_value('style-assignments').deepUnpack()), [], 'emptied set');
+        equal(active(), ref, 'the emptied set is still in use');
+    };
+    const back = () => librarySet(stored(), ref).styles[id]?.shadow?.size;
+    for (const pending of [true, false]) {
+        start();
+        if (!pending)
+            applyEverywhere(settings);
+        undoEverywhere(settings, pending);
+        equal([back(), active(), settings.get_value('style-assignments').deepUnpack().taskbar], [2, ref, `${ref}/${id}`],
+            pending ? 'Back' : 'Undo');
+    }
+    start();
+    const other = setAssignments('builtin:darkAcrylic', librarySet(stored(), 'builtin:darkAcrylic'));
+    writeAssignments(settings, other);
+    undoEverywhere(settings, true);
+    equal([back(), active()], [2, 'builtin:darkAcrylic'], 'Back after a switch to another set');
+    start();
+    applyEverywhere(settings);
+    settings.set_string('style-library', serializeLibrary(putSet(stored(), 'user:two', newSet('Two'))));
+    applyPreviewedSet(settings, 'user:two', false);
+    undoEverywhere(settings);
+    equal([back(), active()], [2, undefined], 'Undo after another set without styles was applied');
+
+    // A damaged record ends at the start; what can be read goes back.
+    write({...newSet('One'), styles: {[id]: {...newStyle(), radius: 7, shadow}}});
+    settings.set_string('style-everywhere', JSON.stringify({ref, action: 'radius', count: 1, pending: true, states: {
+        [id]: {units: {radius: [null, {value: 7}], textAlign: [{value: null}, {value: {textHalign: null, textValign: null}}],
+            shadow: [{value: null}, {value: shadow}], themeFields: [{}, {value: []}]}},
+    }}));
+    undoEverywhere(settings, true);
+    const {radius, shadow: left} = librarySet(stored(), ref).styles[id];
+    equal([radius, left, readEverywhere(settings)], [7, null, null], 'damaged record');
 }
 print('Change everywhere and undo preserve every shipped set and theme surfaces');

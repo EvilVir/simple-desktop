@@ -158,7 +158,7 @@ function bottomBar(toolbar, action, name, apply) {
     };
 }
 
-function openAction(window, settings, action, entry, applied) {
+function openAction(window, settings, action, entry, {active, applied}) {
     const {set, ref} = entry;
     const page = new Adw.PreferencesPage();
     const nav = navigationPage(_(ACTIONS[action][0]), page);
@@ -171,7 +171,7 @@ function openAction(window, settings, action, entry, applied) {
     const changes = changesList(page);
     const bar = bottomBar(nav.child, action, setName(set, isBuiltinRef(ref)), () => {
         save.flush();
-        if (!context.closed && hasChanges) {
+        if (!endIfSwitched() && hasChanges) {
             const record = applyEverywhere(settings);
             navigation.pop();
             if (record)
@@ -179,13 +179,21 @@ function openAction(window, settings, action, entry, applied) {
         }
     });
     let hasChanges = false;
+    // Another writer can switch the desktop to another set, or delete this
+    // one, while the page is open: the change being tried goes back.
+    function endIfSwitched() {
+        if (!context.closed && active()?.ref !== ref) {
+            end();
+            if (navigation.visible_page === nav)
+                navigation.pop();
+        }
+        return context.closed;
+    }
     function update() {
-        if (context.closed)
+        if (endIfSwitched())
             return;
         // Another writer can change the set while the page is open.
         const base = everywhereSet(settings, ref);
-        if (!base)
-            return;
         const plan = planEverywhere(base, action, context.options, place => unstyledRadius(settings, place));
         changes(plan.changed);
         bar(plan.changed.size, !context.count('shadows'));
@@ -195,12 +203,13 @@ function openAction(window, settings, action, entry, applied) {
             return;
         }
         // The record, library and assignments land together, even when
-        // replacing an earlier result while a slider moves.
+        // replacing an earlier result while a slider moves. The set first:
+        // the record before can be what tells that it is the one in use.
         settings.batch(target => {
-            previewEverywhere(target, ref, action, plan);
             writeSet(target, ref, current => {
                 current.styles = plan.styles;
             });
+            previewEverywhere(target, ref, action, plan);
         });
     }
     const end = () => {
@@ -214,6 +223,8 @@ function openAction(window, settings, action, entry, applied) {
     };
     nav._endEverywhere = end;
     whenGone(window, nav, end);
+    for (const key of [STYLE_LIBRARY_KEY, STYLE_ASSIGNMENTS_KEY])
+        signals.connect(settings, 'changed::' + key, endIfSwitched);
     navigation.push(nav);
     update();
 }
@@ -275,7 +286,7 @@ export function addEverywhere(window, settings, connectSettings, appearance) {
             const current = active();
             if (current) {
                 toast?.dismiss();
-                openAction(window, settings, id, current, applied);
+                openAction(window, settings, id, current, {active, applied});
             }
         });
         links.append(rows[id]);

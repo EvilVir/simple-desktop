@@ -1817,6 +1817,35 @@ if (!shows(lightInUse) || settings.get_string('style-preview'))
     next.click('Undo');
     if (next.win._settings.get_string('style-library') !== before || next.win._settings.get_string('style-everywhere'))
         throw new Error('The lasting Undo did not restore the set');
+    // Another writer switches sets while an action is tried: it goes back
+    // and its page closes.
+    const {setInUse} = await import('../src/shared/styleSetState.js');
+    const nextStore = next.win._settings;
+    const inUse = () => setInUse(nextStore, parseLibrary(nextStore.get_string('style-library')))?.ref;
+    const list = next.nav.visible_page;
+    next.go('Turn off all shadows');
+    applySet(nextStore, 'builtin:lightAcrylic', librarySet(parseLibrary(before), 'builtin:lightAcrylic'));
+    if (next.nav.visible_page !== list || nextStore.get_string('style-library') !== before ||
+        nextStore.get_string('style-everywhere') || inUse() !== 'builtin:lightAcrylic')
+        throw new Error('A set switch from outside left the change being tried on the old set');
+    // An action that takes the last style of the set does not count as one.
+    const {newSet, newStyle} = await import('../src/shared/styles.js');
+    const shadow = {color: 'rgb(0,0,0)', transparency: 0, size: 2, spread: 0, offset: 1, angle: 180};
+    const one = addSet(parseLibrary(before), {...newSet('One'),
+        styles: {'taskbar-bar-normal': {...newStyle(''), shadow}}});
+    nextStore.set_string('style-library', serializeLibrary(one.library));
+    applySet(nextStore, one.ref, librarySet(one.library, one.ref));
+    const styled = nextStore.get_string('style-library');
+    next.go('Turn off all shadows');
+    if (next.nav.visible_page === list || Object.keys(nextStore.get_value('style-assignments').deepUnpack()).length)
+        throw new Error('Taking the last style of the set closed the page or left its assignments');
+    next.click('Apply');
+    if (nextStore.get_string('style-library') === styled)
+        throw new Error('Apply did not keep the set without styles');
+    next.click('Undo');
+    if (nextStore.get_string('style-library') !== styled || inUse() !== one.ref ||
+        !Object.keys(nextStore.get_value('style-assignments').deepUnpack()).length)
+        throw new Error('Undo did not bring back the last style of the set in use');
     next.win.close();
 }
 
