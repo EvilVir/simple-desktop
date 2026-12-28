@@ -46,6 +46,7 @@ UNITS=(
     "1 alt_tab_shortcuts"
     "30 alt_tab_title_inherit"
     "5 alt_tab_card_shadow"
+    "8 alt_tab_card_fade"
     "3 start_menu_footer"
     "1 start_menu_footer_widened"
     "8 start_menu_border_sizes"

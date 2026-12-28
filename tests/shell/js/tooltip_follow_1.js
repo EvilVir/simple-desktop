@@ -374,6 +374,53 @@ async ext => {
             JSON.stringify(result);
     };
 
+    // From an icon whose tooltip shows, the pointer passes the next one and
+    // goes: that one shows no tooltip in any frame. Resting on it afterwards
+    // shows its own.
+    state.passes = async place => {
+        const core = ext._core;
+        const taskbar = core.taskbarController;
+        const tips = core.windowPreviews._tooltipController;
+        let row = taskbar.getOrderedApplicationItems()
+            .filter(item => item.mapped && !item._taskbarApp?._simpleTaskbarAppFolder).slice(1, 3);
+        let popup = null;
+        if (place === "folder") {
+            const folder = taskbar.getOrderedApplicationItems().find(item => item._taskbarApp?._simpleTaskbarAppFolder);
+            taskbar.toggleAppFolderPopup(folder, folder);
+            popup = popupOf(core);
+            if (!await waitFor(() => popup._surface?.wrapper?.mapped && popup._surface.wrapper.opacity === 255))
+                return "folder popup did not open";
+            row = popup._surface.members.map(({item}) => item).slice(0, 2);
+        }
+        const [a, b] = row.map(item => centre(item._taskbarSlot ?? item));
+        const names = row.map(item => item._taskbarApp.get_name());
+        const label = () => tips._appTooltip;
+        const shows = name => label()?.visible && label().opacity === 255 && label().text === name;
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), a[0], a[1] - 5);
+        await glide([a[0], a[1] - 5], a, 30);
+        if (!await waitFor(() => shows(names[0])))
+            return `no tooltip on ${names[0]}`;
+        const seen = new Set();
+        const paintId = global.stage.connect("after-paint", () => {
+            if (label().visible && label().opacity > 0)
+                seen.add(label().text);
+        });
+        // Across the icon without a stop, long enough for a loaded machine to
+        // paint a frame meanwhile, then up to where no icon is.
+        const [enter, leave, off] = [[b[0] - 18, b[1]], [b[0] + 18, b[1]], [b[0] + 18, b[1] - 230]];
+        await glide(a, enter, 60);
+        await glide(enter, leave, 120);
+        await glide(leave, off, 90);
+        const gone = await waitFor(() => !label().visible && !tips.item);
+        global.stage.disconnect(paintId);
+        await glide(off, b, 60);
+        const rested = await waitFor(() => shows(names[1]));
+        state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), 640, 100);
+        popup?.close(false);
+        return (gone && rested && [...seen].join() === names[0]) ||
+            JSON.stringify({gone, rested, seen: [...seen], names});
+    };
+
     // Within 1 px of the drawn icon in every frame the tooltip is fully shown.
     state.followed = report => !report.error &&
         Object.values(report.phases).every(phase => phase.drift <= 1 && phase.blurMoved <= 1);

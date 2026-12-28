@@ -35,6 +35,9 @@ function tangentExtent(halfWidth, halfHeight, radius, angle) {
 // framebuffer around them (partialRedrawRepair.js).
 const repairedEffects = new Set();
 let holdUntil = 0;
+// Whether the frame being painted came from a change, not from a repair. The
+// repair expandDamage queues takes the frame over before it is painted.
+let changedFrame = false;
 // How many paints drew a shape from a partial redraw (for tests).
 let partialRedraws = 0;
 
@@ -47,7 +50,8 @@ export function partialShapeRedraws() {
 // The damage that the repairs cause around the shapes is not a change that
 // needs another one, or they would never stop.
 function expandDamage() {
-    if (!isOwnFrame() || GLib.get_monotonic_time() < holdUntil)
+    changedFrame = !isOwnFrame();
+    if (changedFrame || GLib.get_monotonic_time() < holdUntil)
         repairAll();
 }
 
@@ -90,9 +94,10 @@ export class NativeBlurClipEffect extends Clutter.Effect {
 
     // Changes of the surface itself are reported after this effect has
     // painted and redraw the whole shape for as long as they go on, so they
-    // need no timed repair.
+    // need no timed repair: the frame after a changed one, which the repairs
+    // own, is redrawn in full too.
     redrawForSurfaceDamage() {
-        if (isOwnFrame())
+        if (!changedFrame)
             return;
 
         this._repairUntil = 0;
