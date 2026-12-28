@@ -34,6 +34,13 @@ export function historyKey(setId, path, value) {
         `${setId}\n${path}\n${canonicalJson(value)}`, -1).slice(0, 12);
 }
 
+// A data file next to this module; throws when it cannot be read.
+export function readShippedJson(name) {
+    const file = Gio.File.new_for_uri(import.meta.url).get_parent().get_child(name);
+    const [, contents] = file.load_contents(null);
+    return JSON.parse(new TextDecoder().decode(contents));
+}
+
 let shipped = null;
 
 function readHistory() {
@@ -41,10 +48,7 @@ function readHistory() {
         return shipped;
     shipped = new Set();
     try {
-        const file = Gio.File.new_for_uri(import.meta.url).get_parent().get_child(HISTORY_FILE);
-        const [, contents] = file.load_contents(null);
-        const data = JSON.parse(new TextDecoder().decode(contents));
-        for (const key of String(data.keys ?? '').match(/[\da-f]{12}/g) ?? [])
+        for (const key of String(readShippedJson(HISTORY_FILE).keys ?? '').match(/[\da-f]{12}/g) ?? [])
             shipped.add(key);
     } catch (error) {
         // Without the file every value counts as the user's: nothing is lost.

@@ -1040,7 +1040,7 @@ function builtinSet(id, value, options) {
     const changes = isBuiltinChanges(value) ? value : ownCopyChanges(id, value);
     if (!changes)
         return null;
-    const set = normalizeSet(named(layBuiltinChanges(id, changes)));
+    const set = normalizeSet(named(layBuiltinChanges(originalBuiltinSet(id), changes)));
     if (sameValue(set, originalBuiltinSet(id)))
         return null;
     return options.groups === false ? {...set, partsRevision: changes.partsRevision} : set;
@@ -1290,9 +1290,8 @@ function upgradeChanges(raw) {
     return {...raw, styles};
 }
 
-// The built-in set id with the stored changes laid over it, as a raw set.
-function layBuiltinChanges(id, raw) {
-    const original = originalBuiltinSet(id);
+// A built-in set with the stored changes laid over it, as a raw set.
+function layBuiltinChanges(original, raw) {
     const styles = {...original.styles};
     for (const [styleId, changes] of Object.entries(upgradeChanges(raw).styles)) {
         if (!/^[\w-]+$/.test(styleId))
@@ -1310,6 +1309,13 @@ function layBuiltinChanges(id, raw) {
     for (const key of Array.isArray(raw.dropSettings) ? raw.dropSettings : [])
         delete settings[key];
     return {...original, styles, settings};
+}
+
+// A shipped set of any version, normalized, with the changes the library
+// stores for it (retiredBuiltinSets.js).
+export function setWithChanges(shipped, changes) {
+    const set = normalizeSet(shipped);
+    return isBuiltinChanges(changes) ? normalizeSet(layBuiltinChanges(set, changes)) : set;
 }
 
 // The changes a full copy of a built-in set holds that no version of the

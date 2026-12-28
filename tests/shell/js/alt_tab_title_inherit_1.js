@@ -127,7 +127,11 @@ ext => {
             ACRYLIC[look].color)
             return [`${look}: the Normal card text is ${JSON.stringify(normalText)}, not ${ACRYLIC[look].color}`];
         const use = (titles, cards) => {
-            const raw = JSON.parse(JSON.stringify(base));
+            // Each case gives the titles its own styles, not those of the set.
+            // The miniatures go too: their border takes the colour of the
+            // icon, and the stand-in window of read() has none.
+            const raw = Object.fromEntries(Object.entries(JSON.parse(JSON.stringify(base)))
+                .filter(([id]) => !/^altTab-(titles|miniatures)-/.test(id)));
             for (const [state, style] of Object.entries(titles))
                 raw[`altTab-titles-${state}`] = style;
             for (const [state, spread] of Object.entries(cards ? CARD_SHADOWS : {})) {

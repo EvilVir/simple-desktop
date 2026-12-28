@@ -129,7 +129,7 @@ style_set_sizes() {
     # and tray popup icons) and keeps the others as shown.
     check_later 'const {state, dark, saved, shown} = global.setSizes;
         state.restoreOriginalSet(ext._settings, dark);
-        return shown(ext._settings, {...saved, "icon-size": 34, "dock-min-icon-size": 24,
+        return shown(ext._settings, {...saved, "icon-size": 32, "dock-min-icon-size": 30,
             "tray-overflow-menu-icon-size": 20});'
     styles_settled
     # Apply: a set that records the sizes gives them back, one that leaves
