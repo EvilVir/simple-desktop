@@ -24,6 +24,7 @@ import {
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 import {isOwnFrame, joinRepairs, leaveRepairs, repairAll} from './partialRedrawRepair.js';
 import {setUniforms} from './pipelineUniforms.js';
+import {framebufferView, redrawnParts, viewNames} from './redrawClip.js';
 import {PAINT_LEVEL, addPainter} from './surfacePainters.js';
 
 // Draws the surface effect of a layer (a highlight layer, an element, a bar
@@ -223,8 +224,10 @@ class HighlightEffect extends Clutter.Effect {
         this._scale = 1;
         // The margin the last paint volume Clutter asked for was grown by.
         this._volumeMargin = 0;
-        this._texture = null;
-        this._small = null;
+        // The backdrop copies by the stage view they were taken from ('' for
+        // any other framebuffer), each {copy, small, place}: place is where
+        // its last clean copy was taken, or null.
+        this._backdrops = new Map();
         this._downsample = null;
         this._usesWallpaper = false;
         this._repairId = 0;
@@ -336,8 +339,7 @@ class HighlightEffect extends Clutter.Effect {
         // A hidden effect lets its backdrop copy go, also from the pipelines
         // that drew it.
         if (!shown) {
-            this._texture = null;
-            this._small = null;
+            this._backdrops.clear();
             this._downsample = null;
             this.pipelines.clear();
         }
@@ -417,17 +419,11 @@ class HighlightEffect extends Clutter.Effect {
         return true;
     }
 
-    // The framebuffer outside the redraw clip still holds the effect of
-    // the last frame, which a copy must not read back, so a frame that
-    // redraws a part of the copied area is followed by a redraw of all of it,
-    // together with the other effects that read the framebuffer
-    // (partialRedrawRepair.js). A frame a repair caused already redrew the
-    // layer in full, as far as its ancestors let it be drawn: its partial
-    // clip is no reason for another repair.
-    _repairPartialRedraw(actor, paintContext, margin) {
-        const clip = paintContext.get_redraw_clip();
-        if (!clip || this._repairId || isOwnFrame())
-            return;
+    // How the redraw clip covers the layer with a margin around it, in stage
+    // pixels, as far as it is on its monitor. The clip ends at the edges of
+    // the monitor (the view) being painted: past them it never covers
+    // anything, and each repair would ask for the next. Null off the screen.
+    _clipOverlap(clip, actor, margin) {
         const [x, y] = actor.get_transformed_position();
         const [width, height] = actor.get_transformed_size();
         const rect = this._extents;
@@ -435,9 +431,6 @@ class HighlightEffect extends Clutter.Effect {
         rect.y = Math.floor(y - margin);
         rect.width = Math.ceil(x + width + margin) - rect.x;
         rect.height = Math.ceil(y + height + margin) - rect.y;
-        // The clip ends at the edges of the monitor (the view) being
-        // painted, so the copied area is cut to them: past them it is never
-        // contained, and each repair would ask for the next.
         const display = global.display;
         const monitor = display.get_monitor_geometry(display.get_monitor_index_for_rect(rect));
         const right = Math.min(rect.x + rect.width, monitor.x + monitor.width);
@@ -446,9 +439,20 @@ class HighlightEffect extends Clutter.Effect {
         rect.y = Math.max(rect.y, monitor.y);
         rect.width = right - rect.x;
         rect.height = bottom - rect.y;
-        if (rect.width <= 0 || rect.height <= 0)
+        return rect.width > 0 && rect.height > 0 ? clip.contains_rectangle(rect) : null;
+    }
+
+    // What changed behind the layer in a part of it also shows around that
+    // part (a blur, a bend), which this frame does not draw, so a frame that
+    // redraws a part of the copied area is followed by a redraw of all of it,
+    // together with the other effects that read the framebuffer
+    // (partialRedrawRepair.js). A frame a repair caused already redrew the
+    // layer in full, as far as its ancestors let it be drawn: its partial
+    // clip is no reason for another repair.
+    _repairPartialRedraw(actor, clip, margin) {
+        if (!clip || this._repairId || isOwnFrame())
             return;
-        if (clip.contains_rectangle(rect) !== Mtk.RegionOverlap.PART)
+        if (this._clipOverlap(clip, actor, margin) !== Mtk.RegionOverlap.PART)
             return;
         this.repairs++;
         this._repairId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
@@ -459,29 +463,72 @@ class HighlightEffect extends Clutter.Effect {
         });
     }
 
+    // The backdrop of the framebuffer being painted.
+    _backdropOf(view) {
+        const name = view?.name ?? '';
+        let backdrop = this._backdrops.get(name);
+        if (!backdrop) {
+            const names = viewNames();
+            for (const old of this._backdrops.keys()) {
+                if (old && !names.includes(old))
+                    this._backdrops.delete(old);
+            }
+            backdrop = {copy: null, small: null, place: null};
+            this._backdrops.set(name, backdrop);
+        }
+        return backdrop;
+    }
+
+    // Takes what is behind the layer into the copy. A frame that draws the
+    // layer in part (a card over a popup fades) draws only the redraw clip
+    // again: around it the framebuffer holds the last finished frame, with
+    // the layer and all above it, and copying that drew a straight edge along
+    // the clip, until the repair a frame later. The last clean copy still has
+    // the backdrop there, so only the parts drawn again are taken into it,
+    // at once, as a layer node clears the texture it draws into.
+    _takeBackdrop(node, actor, clip, view, framebuffer, backdrop, x, y, box) {
+        const {copy} = backdrop;
+        const empty = box.right <= box.left || box.bottom <= box.top;
+        const place = [x, y, ...Object.values(box)].join();
+        const whole = !clip || this._clipOverlap(clip, actor, 0) === Mtk.RegionOverlap.IN;
+        if (!whole && view && !empty && backdrop.place === place) {
+            for (const {left, top, right, bottom} of redrawnParts(clip, view, box))
+                framebuffer.blit(copy.framebuffer, left, top, left - x, top - y, right - left, bottom - top);
+            return;
+        }
+        backdrop.place = whole || isOwnFrame() ? place : null;
+        const layer = Clutter.LayerNode.new_to_framebuffer(copy.framebuffer, framebufferPipeline());
+        node.add_child(layer);
+        if (empty)
+            return;
+        const blit = Clutter.BlitNode.new(framebuffer);
+        blit.add_blit_rectangle(box.left, box.top, box.left - x, box.top - y,
+            box.right - box.left, box.bottom - box.top);
+        layer.add_child(blit);
+    }
+
     // Copies the framebuffer below the layer and the margin into a texture.
     // Past the edges of the framebuffer (the screen) there is nothing to
     // copy: the reads stop at the last pixels copied (effect_texture_bounds),
     // so a layer at the edge of a screen does not blur in the empty part of
     // the copy and darken there.
     _addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale, values, factor = 1) {
-        this._repairPartialRedraw(actor, paintContext, margin / scale);
+        const clip = paintContext.get_redraw_clip();
+        this._repairPartialRedraw(actor, clip, margin / scale);
         const x = Math.floor(start[0]) - margin;
         const y = Math.floor(start[1]) - margin;
         const width = Math.ceil(end[0]) + margin - x;
         const height = Math.ceil(end[1]) + margin - y;
-        const copy = this._texture = backdropOffscreen(this._texture, width, height);
+        const view = framebufferView(framebuffer);
+        const backdrop = this._backdropOf(view);
+        const copy = backdropOffscreen(backdrop.copy, width, height);
+        if (copy !== backdrop.copy)
+            Object.assign(backdrop, {copy, place: null});
         const left = Math.max(x, 0);
         const top = Math.max(y, 0);
         const right = Math.min(x + width, framebuffer.get_width());
         const bottom = Math.min(y + height, framebuffer.get_height());
-        const layer = Clutter.LayerNode.new_to_framebuffer(copy.framebuffer, framebufferPipeline());
-        node.add_child(layer);
-        if (right > left && bottom > top) {
-            const blit = Clutter.BlitNode.new(framebuffer);
-            blit.add_blit_rectangle(left, top, left - x, top - y, right - left, bottom - top);
-            layer.add_child(blit);
-        }
+        this._takeBackdrop(node, actor, clip, view, framebuffer, backdrop, x, y, {left, top, right, bottom});
         // The centres of the outer texels copied, in texels of the copy.
         const copied = right > left && bottom > top
             ? [left - x + 0.5, top - y + 0.5, right - x - 0.5, bottom - y - 0.5]
@@ -493,7 +540,7 @@ class HighlightEffect extends Clutter.Effect {
             return copy.texture;
         // The smaller copy covers the same part of the screen, so the
         // material reads it at the same places.
-        const small = this._small = downsampleOffscreen(this._small, copy, factor);
+        const small = backdrop.small = downsampleOffscreen(backdrop.small, copy, factor);
         const template = downsamplePipeline();
         if (this._downsample?.template !== template)
             this._downsample = {template, pipeline: template.copy()};

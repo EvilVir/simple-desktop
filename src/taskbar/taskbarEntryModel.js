@@ -6,6 +6,7 @@ import {
     shouldHidePinnedApplications,
     shouldHideUnpinnedApplications,
 } from '../shared/panelApplicationVisibility.js';
+import {sortWindowsByCreation} from './taskbarItemWindows.js';
 
 function windowEntry(app, window, isPinnedPrimary) {
     return {
@@ -372,8 +373,6 @@ export class TaskbarEntryModel {
     }
 
     _sortedWindows(app) {
-        return this._getInterestingWindows(app).sort((a, b) =>
-            a.get_stable_sequence() - b.get_stable_sequence()
-        );
+        return sortWindowsByCreation(this._getInterestingWindows(app));
     }
 }

@@ -116,6 +116,7 @@ export class PanelClockController {
             'changed::default-gnome-panel', () => this.sync(),
             'changed::windows-xp-theme-enabled', () => this.sync(),
             'changed::clock-date-order', () => this.sync(),
+            'changed::clock-date-separator', () => this.sync(),
             'changed::clock-custom-format', () => this.sync(),
             'changed::clock-custom-alignment', () => this.sync(),
             'changed::clock-custom-font-enabled', () => this.sync(),

@@ -181,6 +181,7 @@ const MODE_SETTING_KEYS = new Set([
     'dock-floating',
     'dock-panel-mode-floating',
     'dock-floating-snap-to-edge',
+    'dock-floating-snap-mode',
     'dock-floating-window-gap',
     'dock-panel-height',
     CHOSEN_SIZE_KEYS['dock-panel-height'],
@@ -199,6 +200,7 @@ const MODE_SETTING_KEYS = new Set([
     'start-menu-displaced-overlay-key',
     'start-menu-pinned-apps',
     'taskbar-app-folders',
+    'tray-overflow-visible-icons',
     'notification-badge-hidden-apps',
     // One display-wide hook serves every panel, so these are not per mode.
     ...WINDOW_ATTENTION_SETTING_KEYS,
@@ -210,6 +212,7 @@ const MODE_SETTING_KEYS = new Set([
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',
+    'clock-date-separator',
     'clock-custom-format',
     'clock-custom-alignment',
     'clock-custom-font-enabled',

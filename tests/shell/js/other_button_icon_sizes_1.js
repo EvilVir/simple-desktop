@@ -14,7 +14,7 @@ async ext => {
     Main.panel._rightBox.insert_child_at_index(plain, 0);
     // An AppIndicator stand-in: its icon loads its image at its own size
     // (appindicator's IconActor), which no stylesheet reaches.
-    const app = new Button(0.5, "Test AppIndicator", false);
+    const app = global.testStatusIcon(Button, "Test AppIndicator", false);
     const appIcon = icon();
     appIcon._iconSize = 16;
     appIcon.invalidations = 0;
@@ -26,6 +26,7 @@ async ext => {
     // A legacy tray icon stand-in: an embedded window the indicator sizes.
     global.testTrayIconClass ??= GObject.registerClass({GTypeName: "SimpleTaskbarTestIndicatorTrayIcon"},
         class IndicatorTrayIcon extends Button {
+            isReady() { return Boolean(this._icon); }
             _updateIconSize() {
                 this.updates = (this.updates ?? 0) + 1;
                 this._icon.set({width: 16, height: 16});

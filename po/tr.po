@@ -7993,6 +7993,726 @@ msgstr "Panelin yapılandırılmış saydamlık seviyesini kullan"
 msgid "Use the Dock’s configured transparency level"
 msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 
+#: src/prefs/aboutPage.js:143
+msgid "Sultech"
+msgstr "Sultech"
+
+#: src/prefs/aboutPage.js:144
+msgid "Author"
+msgstr "Yazar"
+
+#: src/prefs/applicationActionRows.js:66
+msgid "Choose what happens when Shift+Clicking an application"
+msgstr "Bir uygulamaya Shift+Tıklanınca ne olacağını seç"
+
+#: src/prefs/applicationActionRows.js:71
+msgid "Choose what happens when Ctrl+Clicking an application"
+msgstr "Bir uygulamaya Ctrl+Tıklanınca ne olacağını seç"
+
+#: src/prefs/applicationActionRows.js:81
+msgid "Choose what happens when Shift+Middle-Clicking an application"
+msgstr "Bir uygulamaya Shift+Orta tıklanınca ne olacağını seç"
+
+#: src/prefs/applicationLabelRows.js:23
+msgid "Label Font Size"
+msgstr "Etiket Yazı Tipi Boyutu"
+
+#: src/prefs/applicationLabelRows.js:28
+msgid "Application title font size in pixels"
+msgstr "Uygulama başlığı yazı tipi boyutu (piksel)"
+
+#: src/prefs/applicationLabelRows.js:32
+msgid "Label Font Weight"
+msgstr "Etiket Yazı Tipi Kalınlığı"
+
+#: src/prefs/applicationLabelRows.js:34
+msgid "Inherit from Theme"
+msgstr "Temadan Devral"
+
+#: src/prefs/applicationLabelRows.js:36
+msgid "Lighter"
+msgstr "Daha İnce"
+
+#: src/prefs/applicationLabelRows.js:38
+msgid "Bolder"
+msgstr "Daha Kalın"
+
+#: src/prefs/applicationLabelRows.js:41
+msgid "Choose the application title font weight"
+msgstr "Uygulama başlığı yazı tipi kalınlığını seç"
+
+#: src/prefs/applicationGroupingRows.js:42
+msgid "Hide Pinned Applications on Secondary Monitors"
+msgstr "İkincil Monitörlerde Sabitlenmiş Uygulamaları Gizle"
+
+#: src/prefs/applicationGroupingRows.js:43
+msgid "Show pinned applications only on the primary monitor"
+msgstr "Sabitlenmiş uygulamaları yalnızca birincil monitörde göster"
+
+#: src/prefs/applicationGroupingRows.js:116
+msgid "Label Options"
+msgstr "Etiket Seçenekleri"
+
+#: src/prefs/applicationGroupingRows.js:117
+msgid "Customize the titles shown beside individual windows"
+msgstr "Tek tek pencerelerin yanında gösterilen başlıkları özelleştir"
+
+#: src/prefs/applicationIconPreview.js:131
+msgid "Preview of application icons"
+msgstr "Uygulama simgelerinin önizlemesi"
+
+#: src/prefs/applicationIconsGroup.js:52
+msgid "Icon Layout"
+msgstr "Simge Yerleşimi"
+
+#: src/prefs/applicationIconsGroup.js:53
+msgid "Advanced Sizing"
+msgstr "Gelişmiş Boyutlandırma"
+
+#: src/prefs/applicationIconsGroup.js:102
+#: src/prefs/defaultPanelIconSizing.js:47
+msgid "Icon Edge Padding"
+msgstr "Simge Kenar Boşluğu"
+
+#: src/prefs/applicationIconsGroup.js:134
+msgid "The panel grows automatically when larger icons need more room"
+msgstr ""
+"Daha büyük simgeler daha fazla yer gerektirdiğinde panel otomatik olarak "
+"büyür"
+
+#: src/prefs/applicationIconsGroup.js:138
+msgid "Space between application icons"
+msgstr "Uygulama simgeleri arasındaki boşluk"
+
+#: src/prefs/applicationIconsGroup.js:139
+msgid "Choose the application icon alignment"
+msgstr "Uygulama simgesi hizalamasını seç"
+
+#: src/prefs/applicationIconsGroup.js:202
+msgid "Style and Position"
+msgstr "Stil ve Konum"
+
+#: src/prefs/applicationIconsGroup.js:203 src/prefs/panelPreferenceRows.js:201
+msgid "Colors"
+msgstr "Renkler"
+
+#: src/prefs/applicationIconsGroup.js:211
+msgid "Choose the shape of indicators around running applications"
+msgstr "Çalışan uygulamaların çevresindeki göstergelerin şeklini seç"
+
+#: src/prefs/applicationIconsGroup.js:223
+msgid "Choose which edge of the application icon to use"
+msgstr "Uygulama simgesinin hangi kenarının kullanılacağını seç"
+
+#: src/prefs/applicationIconsGroup.js:231
+msgid "Choose the indicator thickness in pixels"
+msgstr "Gösterge kalınlığını piksel olarak seç"
+
+#: src/prefs/applicationIconsGroup.js:266
+msgid "Match Icon"
+msgstr "Simgeyle Eşleş"
+
+#: src/prefs/applicationIconsGroup.js:280
+msgid "Use the theme colors, the application icon color, or colors of your own"
+msgstr ""
+"Tema renklerini, uygulama simgesi rengini veya kendi renklerinizi kullanın"
+
+#: src/prefs/applicationIconsGroup.js:284
+msgid "Focused Color"
+msgstr "Odaklanmış Rengi"
+
+#: src/prefs/applicationIconsGroup.js:289
+msgid "Unfocused Color"
+msgstr "Odaklanmamış Rengi"
+
+#: src/prefs/applicationIconsGroup.js:408
+msgid "Badges and Progress"
+msgstr "Rozetler ve İlerleme"
+
+#: src/prefs/applicationIconsGroup.js:448
+msgid ""
+"Space between icons and the Dock edges; lower it to fit larger icons in a "
+"thinner Dock"
+msgstr ""
+"Simgeler ile Dock kenarları arasındaki boşluk; daha büyük simgeleri daha "
+"ince bir Dock'a sığdırmak için azalt"
+
+#: src/prefs/applicationIconsGroup.js:512
+msgid ""
+"Space between icons and the taskbar edges; lower it to fit larger icons in a "
+"thinner taskbar"
+msgstr ""
+"Simgeler ile görev çubuğu kenarları arasındaki boşluk; daha büyük simgeleri "
+"daha ince bir görev çubuğuna sığdırmak için azalt"
+
+#: src/prefs/highlightSettingsGroup.js:45
+msgid "Not used while Custom Highlight Thickness is on"
+msgstr "Özel Vurgulama Kalınlığı açıkken kullanılmaz"
+
+#: src/prefs/highlightSettingsGroup.js:51
+msgid "Not used while Match Thickness to Icon Size is on"
+msgstr "Kalınlığı Simge Boyutuyla Eşleştir açıkken kullanılmaz"
+
+#: src/prefs/highlightSettingsGroup.js:86
+msgid "Hover and Focus Effect"
+msgstr "Üzerine Gelme ve Odaklanma Efekti"
+
+#: src/prefs/highlightSettingsGroup.js:87
+msgid "Choose the highlight texture shown in the preview"
+msgstr "Önizlemede gösterilen vurgu dokusunu seçin"
+
+#: src/prefs/highlightSettingsGroup.js:90
+msgid "Classic"
+msgstr "Klasik"
+
+#: src/prefs/highlightSettingsGroup.js:99 src/prefs/panelShapeRows.js:379
+#: src/prefs/panelItemsPage.js:111
+msgid "Corner Radius"
+msgstr "Köşe Yarıçapı"
+
+#: src/prefs/highlightSettingsGroup.js:103
+msgid "Border radius in pixels"
+msgstr "Kenar yarıçapı (piksel)"
+
+#: src/prefs/highlightSettingsGroup.js:108
+msgid ""
+"Keep the highlight around the icon and running indicator instead of "
+"following the panel thickness"
+msgstr ""
+"Vurgulamayı panel kalınlığını izlemek yerine simge ve çalışan uygulama "
+"göstergesi çevresinde tut"
+
+#: src/prefs/highlightSettingsGroup.js:111
+msgid "Highlight Options"
+msgstr "Vurgulama Seçenekleri"
+
+#: src/prefs/highlightSettingsGroup.js:117
+msgid ""
+"Keep the highlight a fixed size instead of following the panel thickness"
+msgstr "Vurgulamayı panel kalınlığını izlemek yerine sabit boyutta tut"
+
+#: src/prefs/highlightSettingsGroup.js:125
+msgid "Grow the highlight along the panel beyond the application icon"
+msgstr "Vurgulamayı uygulama simgesinin ötesinde panel boyunca büyüt"
+
+#: src/prefs/highlightSettingsGroup.js:147
+msgid "Hover Color"
+msgstr "Üzerine Gelme Rengi"
+
+#: src/prefs/highlightSettingsGroup.js:148
+msgid "Pressed Color"
+msgstr "Basılı Rengi"
+
+#: src/prefs/highlightSettingsGroup.js:155
+#: src/prefs/highlightSettingsGroup.js:161
+msgid "Keep a highlight behind the application that owns the active window"
+msgstr "Etkin pencerenin sahibi olan uygulamanın arkasında bir vurgu tut"
+
+#: src/prefs/highlightSettingsGroup.js:167
+msgid "Use Icon Dominant Color"
+msgstr "Baskın Simge Rengini Kullan"
+
+#: src/prefs/highlightSettingsGroup.js:172
+msgid "Focus Color"
+msgstr "Odak Rengi"
+
+#: src/prefs/highlightSettingsGroup.js:178
+msgid "Opacity"
+msgstr "Opaklık"
+
+#: src/prefs/highlightSettingsGroup.js:205
+msgid "Not used while app labels are shown"
+msgstr "Uygulama etiketleri gösterilirken kullanılmaz"
+
+#: src/prefs/iconStatusRows.js:42
+msgid "Use the running indicator colors or a color of your own"
+msgstr "Çalışan uygulama göstergesi renklerini veya kendi renginizi kullanın"
+
+#: src/prefs/iconStatusRows.js:44
+msgid "Indicator"
+msgstr "Gösterge"
+
+#: src/prefs/iconStatusRows.js:46
+msgid "Custom Color"
+msgstr "Özel Renk"
+
+#: src/prefs/iconStatusRows.js:51
+msgid "Scale the thickness with the icon size or choose it yourself"
+msgstr "Kalınlığı simge boyutuyla ölçekle veya kendiniz seçin"
+
+#: src/prefs/iconStatusRows.js:57
+msgid "Custom Thickness"
+msgstr "Özel Kalınlık"
+
+#: src/prefs/iconStatusRows.js:61
+msgid "Fill thickness of the progress bar in pixels"
+msgstr "İlerleme çubuğu dolgusunun piksel cinsinden kalınlığı"
+
+#: src/prefs/defaultPanelIconSizing.js:41
+msgid "Icon size is limited by the current panel thickness"
+msgstr "Simge boyutu geçerli panel kalınlığıyla sınırlıdır"
+
+#: src/prefs/defaultPanelIconSizing.js:48
+msgid "Space between window icons and the panel edges"
+msgstr "Pencere simgeleri ile panel kenarları arasındaki boşluk"
+
+#: src/prefs/dockAppearanceGroup.js:113
+msgid "Oversized icons shrink automatically when the Dock is made thinner"
+msgstr "Dock inceltildiğinde aşırı büyük simgeler otomatik olarak küçülür"
+
+#: src/prefs/dockAppearanceGroup.js:114
+msgid "Keep the Dock only as thick as its icons need"
+msgstr "Dock'u yalnızca simgelerinin ihtiyaç duyduğu kadar kalın tut"
+
+#: src/prefs/dockAppearanceGroup.js:120
+msgid "Apply Blur My Shell panel blur to the Dock"
+msgstr "Blur My Shell panel bulanıklığını Dock'a uygula"
+
+#: src/prefs/dockAppearanceGroup.js:124
+msgid "Apply Blur My Shell dock blur to the Dock"
+msgstr "Blur My Shell dock bulanıklığını Dock'a uygula"
+
+#: src/prefs/dockAppearanceGroup.js:125
+msgid "Disable Blur My Shell dock blur to use this option"
+msgstr ""
+"Bu seçeneği kullanmak için Blur My Shell dock bulanıklığını devre dışı bırak"
+
+#: src/prefs/dockAppearanceGroup.js:128
+msgid "This Blur My Shell version cannot blur the Dock"
+msgstr "Bu Blur My Shell sürümü Dock'u bulanıklaştıramaz"
+
+#: src/prefs/dockAppearanceGroup.js:136
+msgid "System matches the active GNOME Shell theme"
+msgstr "Sistem, etkin GNOME Shell temasıyla eşleşir"
+
+#: src/prefs/dockAppearanceGroup.js:141
+msgid ""
+"White text uses the dark Dock theme; black text uses the light Dock theme"
+msgstr ""
+"Beyaz metin koyu Dock temasını, siyah metin açık Dock temasını kullanır"
+
+#: src/prefs/dockAppearanceGroup.js:144
+msgid "Transparency and Blur"
+msgstr "Saydamlık ve Bulanıklık"
+
+#: src/prefs/dockAppearanceGroup.js:152
+msgid "Make the Dock background transparent"
+msgstr "Dock arka planını saydam yap"
+
+#: src/prefs/dockAppearanceGroup.js:158
+msgid "Display a thin border along the Dock’s workspace-facing edge"
+msgstr "Dock'un çalışma alanına bakan kenarı boyunca ince bir kenarlık göster"
+
+#: src/prefs/panelShapeRows.js:373
+msgid "Floating Gap"
+msgstr "Yüzen Boşluk"
+
+#: src/prefs/panelShapeRows.js:374
+msgid "Distance between the floating Dock and the screen edge"
+msgstr "Yüzen Dock ile ekran kenarı arasındaki mesafe"
+
+#: src/prefs/panelShapeRows.js:375
+msgid "Distance between the floating taskbar and the screen edge"
+msgstr "Yüzen görev çubuğu ile ekran kenarı arasındaki mesafe"
+
+#: src/prefs/panelShapeRows.js:376
+msgid "Distance between the floating panel and the screen edge"
+msgstr "Yüzen panel ile ekran kenarı arasındaki mesafe"
+
+#: src/prefs/panelShapeRows.js:380
+msgid "Round the corners of the floating or fit-to-contents Dock"
+msgstr "Yüzen veya içeriğe sığan Dock'un köşelerini yuvarla"
+
+#: src/prefs/panelShapeRows.js:381
+msgid "Round the corners of the floating or fit-to-contents taskbar"
+msgstr "Yüzen veya içeriğe sığan görev çubuğunun köşelerini yuvarla"
+
+#: src/prefs/panelShapeRows.js:382
+msgid "Round the corners of the floating or fit-to-contents panel"
+msgstr "Yüzen veya içeriğe sığan panelin köşelerini yuvarla"
+
+#: src/prefs/panelShapeRows.js:384 src/prefs/panelShapeRows.js:390
+msgid "Side Padding"
+msgstr "Yan Dolgu"
+
+#: src/prefs/panelShapeRows.js:386
+msgid "Space inside both ends of the Dock"
+msgstr "Dock'un iki ucu içindeki boşluk"
+
+#: src/prefs/panelShapeRows.js:387
+msgid "Space inside both ends of the taskbar"
+msgstr "Görev çubuğunun iki ucundaki iç boşluk"
+
+#: src/prefs/panelShapeRows.js:388
+msgid "Space inside both ends of the panel"
+msgstr "Panelin iki ucundaki iç boşluk"
+
+#: src/prefs/panelShapeRows.js:392
+msgid "Space inside both ends of the full-width Dock"
+msgstr "Tam genişlikteki Dock’un iki ucundaki iç boşluk"
+
+#: src/prefs/panelShapeRows.js:393
+msgid "Space inside both ends of the full-width taskbar"
+msgstr "Tam genişlikteki görev çubuğunun iki ucundaki iç boşluk"
+
+#: src/prefs/panelShapeRows.js:394
+msgid "Space inside both ends of the full-width panel"
+msgstr "Tam genişlikteki panelin iki ucundaki iç boşluk"
+
+#: src/prefs/panelShapeRows.js:398
+msgid "Space between the highlight and the edges of the Dock"
+msgstr "Vurgu ile Dock kenarları arasındaki boşluk"
+
+#: src/prefs/panelShapeRows.js:399
+msgid "Space between the highlight and the edges of the taskbar"
+msgstr "Vurgu ile görev çubuğunun kenarları arasındaki boşluk"
+
+#: src/prefs/panelShapeRows.js:400
+msgid "Space between the highlight and the edges of the panel"
+msgstr "Vurgu ile panelin kenarları arasındaki boşluk"
+
+#: src/prefs/panelShapeRows.js:403
+msgid "When Windows Get Close"
+msgstr "Pencereler Yaklaştığında"
+
+#: src/prefs/panelShapeRows.js:407
+msgid "Snap to Screen Edge"
+msgstr "Ekran Kenarına Yasla"
+
+#: src/prefs/panelShapeRows.js:409
+msgid ""
+"Close the floating gap and stretch full-length layouts to the screen edge"
+msgstr ""
+"Yüzen boşluğu kapat ve tam uzunluktaki düzenleri ekran kenarına kadar uzat"
+
+#: src/prefs/panelShapeRows.js:413
+msgid "Windows to Snap For"
+msgstr "Yaslanmayı Tetikleyen Pencereler"
+
+#: src/prefs/panelShapeRows.js:415
+msgid "Maximized or tiled windows"
+msgstr "Büyütülmüş veya döşenmiş pencereler"
+
+#: src/prefs/panelShapeRows.js:416
+msgid "Any nearby window"
+msgstr "Yakındaki herhangi bir pencere"
+
+#: src/prefs/panelShapeRows.js:421
+msgid "Maximized Window Gap"
+msgstr "Büyütülmüş Pencere Boşluğu"
+
+#: src/prefs/panelShapeRows.js:427
+msgid "Distance between maximized windows and the floating Dock"
+msgstr "Büyütülmüş pencereler ile yüzen Dock arasındaki mesafe"
+
+#: src/prefs/panelShapeRows.js:428
+msgid "Distance between maximized windows and the floating taskbar"
+msgstr "Büyütülmüş pencereler ile yüzen görev çubuğu arasındaki mesafe"
+
+#: src/prefs/panelShapeRows.js:429
+msgid "Distance between maximized windows and the floating panel"
+msgstr "Ekranı kaplayan pencereler ile yüzen panel arasındaki mesafe"
+
+#: src/prefs/locationsGroup.js:20
+msgid "Projects"
+msgstr "Projeler"
+
+#: src/prefs/locationsGroup.js:20
+msgid "Add the Projects folder"
+msgstr "Projeler klasörünü ekle"
+
+#: src/prefs/panelAppearancePage.js:81
+msgid "Oversized icons shrink automatically when the taskbar is reduced"
+msgstr ""
+"Görev çubuğu küçültüldüğünde aşırı büyük simgeler otomatik olarak küçülür"
+
+#: src/prefs/panelAppearancePage.js:82
+msgid "Oversized icons shrink automatically when the panel is reduced"
+msgstr "Panel küçültüldüğünde fazla büyük simgeler otomatik olarak küçülür"
+
+#: src/prefs/panelAppearancePage.js:85
+msgid "Keep the taskbar only as thick as its icons need"
+msgstr "Görev çubuğunu yalnızca simgelerinin ihtiyaç duyduğu kadar kalın tut"
+
+#: src/prefs/panelAppearancePage.js:86
+msgid "Keep the panel only as thick as its icons need"
+msgstr "Paneli yalnızca simgelerinin gerektirdiği kadar kalın tut"
+
+#: src/prefs/panelAppearancePage.js:155
+msgid ""
+"System matches the active GNOME Shell theme, independently of application "
+"colours"
+msgstr ""
+"Sistem, uygulama renklerinden bağımsız olarak etkin GNOME Shell temasıyla "
+"eşleşir"
+
+#: src/prefs/panelAppearancePage.js:161
+msgid ""
+"White text uses the dark taskbar theme; black text uses the light taskbar "
+"theme"
+msgstr ""
+"Beyaz metin koyu görev çubuğu temasını, siyah metin açık görev çubuğu "
+"temasını kullanır"
+
+#: src/prefs/panelAppearancePage.js:162
+msgid ""
+"White text uses the dark panel theme; black text uses the light panel theme"
+msgstr ""
+"Beyaz metin koyu panel temasını, siyah metin açık panel temasını kullanır"
+
+#: src/prefs/panelAppearancePage.js:171
+msgid "Make the taskbar background transparent"
+msgstr "Görev çubuğu arka planını saydam yap"
+
+#: src/prefs/panelAppearancePage.js:171
+msgid "Make the panel background transparent"
+msgstr "Panel arka planını saydam yap"
+
+#: src/prefs/panelAppearancePage.js:181
+msgid "Display a thin border along the taskbar’s workspace-facing edge"
+msgstr ""
+"Görev çubuğunun çalışma alanına bakan kenarı boyunca ince bir kenarlık göster"
+
+#: src/prefs/panelAppearancePage.js:181
+msgid "Display a thin border along the panel’s workspace-facing edge"
+msgstr "Panelin çalışma alanına bakan kenarı boyunca ince bir kenarlık göster"
+
+#: src/prefs/panelPreferenceRows.js:76
+msgid "Fixed"
+msgstr "Sabit"
+
+#: src/prefs/panelPreferenceRows.js:92 src/prefs/panelPreferenceRows.js:142
+msgid "Level"
+msgstr "Seviye"
+
+#: src/prefs/panelPreferenceRows.js:99
+msgid "Windows That Restore It"
+msgstr "Onu Geri Getiren Pencereler"
+
+#: src/prefs/panelPreferenceRows.js:102
+msgid "Windows that bring back the level above when they are near"
+msgstr "Yakın olduklarında üst seviyeyi geri getiren pencereler"
+
+#: src/prefs/panelPreferenceRows.js:111
+msgid "How close a window must be to bring back the level above"
+msgstr ""
+"Üst seviyeyi geri getirmek için bir pencerenin ne kadar yakın olması "
+"gerektiği"
+
+#: src/prefs/panelPreferenceRows.js:116
+msgid "Level Without Windows"
+msgstr "Pencere Yokken Seviye"
+
+#: src/prefs/panelPreferenceRows.js:120
+msgid "Transparency while no matching window is near; 0% is opaque"
+msgstr "Yakında eşleşen pencere yokken saydamlık; %0 opaktır"
+
+#: src/prefs/panelPreferenceRows.js:131
+msgid "Time taken to change between the two levels"
+msgstr "İki seviye arasında geçiş süresi"
+
+#: src/prefs/panelPreferenceRows.js:142
+msgid "Level Near Windows"
+msgstr "Pencerelere Yakınken Seviye"
+
+#: src/prefs/panelPreferenceRows.js:174
+msgid "Fill"
+msgstr "Dolgu"
+
+#: src/prefs/panelPreferenceRows.js:175
+msgid "Use the theme color, one chosen color, or a blend of two colors"
+msgstr "Tema rengini, seçilen bir rengi veya iki rengin karışımını kullanın"
+
+#: src/prefs/panelPreferenceRows.js:199
+msgid "First Color"
+msgstr "Birinci Renk"
+
+#: src/prefs/panelPreferenceRows.js:202
+msgid "The gradient blends from the first color to the second"
+msgstr "Gradyan birinci renkten ikinci renge geçer"
+
+#: src/prefs/panelPreferenceRows.js:210
+msgid "Direction"
+msgstr "Yön"
+
+#: src/prefs/panelPreferenceRows.js:216
+msgid "Choose how the gradient flows"
+msgstr "Degradenin nasıl akacağını seç"
+
+#: src/prefs/panelPreferenceRows.js:222
+msgid "White"
+msgstr "Beyaz"
+
+#: src/prefs/panelPreferenceRows.js:263 src/prefs/panelPreferenceRows.js:274
+#: src/prefs/panelPreferenceRows.js:275
+msgid "Show Border"
+msgstr "Kenarlığı Göster"
+
+#: src/prefs/panelPreferenceRows.js:274
+msgid "Show Border in Dark Mode"
+msgstr "Koyu Modda Kenarlığı Göster"
+
+#: src/prefs/panelPreferenceRows.js:275
+msgid "Show Border in Light Mode"
+msgstr "Açık Modda Kenarlığı Göster"
+
+#: src/prefs/panelItemsPage.js:78
+msgid "Button Padding"
+msgstr "Düğme Dolgusu"
+
+#: src/prefs/panelItemsPage.js:79
+msgid "Auto"
+msgstr "Otomatik"
+
+#: src/prefs/panelItemsPage.js:92
+msgid "Quick Settings Icon Spacing"
+msgstr "Hızlı Ayarlar Simge Aralığı"
+
+#: src/prefs/panelItemsPage.js:100
+msgid "Space between the Quick Settings status icons"
+msgstr "Hızlı Ayarlar durum simgeleri arasındaki boşluk"
+
+#: src/prefs/panelItemsPage.js:122
+msgid "Match Application Highlight"
+msgstr "Uygulama Vurgusunu Kullan"
+
+#: src/prefs/panelItemsPage.js:125
+msgid ""
+"Give the clock, Quick Settings and extension indicators the hover highlight "
+"style, size and corner radius of application icons"
+msgstr ""
+"Saate, Hızlı Ayarlara ve uzantı göstergelerine uygulama simgelerinin üzerine "
+"gelme vurgusu stilini, boyutunu ve köşe yarıçapını uygula"
+
+#: src/prefs/panelItemsPage.js:374
+msgid ""
+"Space between taskbar buttons. Auto uses Just Perfection’s value when it is "
+"configured, otherwise 3 px"
+msgstr ""
+"Görev çubuğu düğmeleri arasındaki boşluk. Otomatik, yapılandırılmışsa Just "
+"Perfection değerini, aksi halde 3 px kullanır"
+
+#: src/prefs/panelItemsPage.js:375
+msgid ""
+"Space between panel buttons. Auto uses Just Perfection’s value when it is "
+"configured, otherwise 3 px"
+msgstr ""
+"Panel düğmeleri arasındaki boşluk. Otomatik, yapılandırılmışsa Just "
+"Perfection değerini, aksi halde 3 px kullanır"
+
+#: src/prefs/panelItemsPage.js:378
+msgid "Rounding of the clock, Quick Settings and other taskbar item highlights"
+msgstr ""
+"Saat, Hızlı Ayarlar ve diğer görev çubuğu öğesi vurgularının yuvarlaklığı"
+
+#: src/prefs/panelItemsPage.js:379
+msgid "Rounding of the clock, Quick Settings and other panel item highlights"
+msgstr "Saat, Hızlı Ayarlar ve diğer panel öğesi vurgularının yuvarlaklığı"
+
+#: src/prefs/panelItemOptionRows.js:66
+msgid "Date Separator"
+msgstr "Tarih Ayırıcı"
+
+#: src/prefs/panelItemOptionRows.js:73
+msgid "Character between the day, month and year in the Windows-style clock"
+msgstr "Windows tarzı saatte gün, ay ve yıl arasındaki karakter"
+
+#: src/prefs/panelItemOptionRows.js:101
+msgid "Maximum Width"
+msgstr "En Fazla Genişlik"
+
+#: src/prefs/panelItemOptionRows.js:126
+msgid "Width in pixels; height is used when the panel or Dock is vertical"
+msgstr ""
+"Piksel cinsinden genişlik; panel veya Dock dikeyken yükseklik kullanılır"
+
+#: src/prefs/panelItemOptionRows.js:131
+msgid "Invisible Button"
+msgstr "Görünmez Düğme"
+
+#: src/prefs/panelItemOptionRows.js:132
+msgid ""
+"Leave the button undrawn while it stays clickable and still highlights on "
+"hover"
+msgstr ""
+"Düğme tıklanabilir kalırken ve üzerine gelindiğinde hâlâ vurgulanırken "
+"çizilmeden bırak"
+
+#: src/prefs/panelItemOptionRows.js:137
+msgid "Custom Separator Color"
+msgstr "Özel Ayırıcı Rengi"
+
+#: src/prefs/panelItemOptionRows.js:138
+msgid "Use a chosen color for the Show Desktop separator"
+msgstr "Masaüstünü Göster ayırıcısı için seçilen bir renk kullan"
+
+#: src/prefs/panelItemOptionRows.js:143
+msgid "Separator Color"
+msgstr "Ayırıcı Rengi"
+
+#: src/prefs/preferencesDialogs.js:24
+msgid ""
+"This will restore taskbar and Start Menu settings. Pinned taskbar apps and "
+"Start Menu items, including folders and their order, will be kept."
+msgstr ""
+"Bu, görev çubuğu ve Başlat Menüsü ayarlarını geri yükler. Sabitlenmiş görev "
+"çubuğu uygulamaları ve klasörler ile sıralamaları dahil Başlat Menüsü "
+"öğeleri korunur."
+
+#: src/prefs/preferencesDialogs.js:25
+msgid ""
+"This will restore panel and Start Menu settings. Pinned apps and Start Menu "
+"items, including folders and their order, will be kept."
+msgstr ""
+"Bu işlem panel ve Başlat Menüsü ayarlarını geri yükler. Klasörler ve "
+"sıraları dahil sabitlenmiş uygulamalar ve Başlat Menüsü öğeleri korunur."
+
+#: src/prefs/runningIndicatorPreview.js:77
+msgid "Preview of running application indicators"
+msgstr "Çalışan uygulama göstergelerinin önizlemesi"
+
+#: src/prefs/windowSwitchingGroup.js:136
+msgid "Maximum Preview Size"
+msgstr "En Fazla Önizleme Boyutu"
+
+#: src/prefs/windowSwitchingGroup.js:141
+msgid "Largest preview height in pixels; widths follow each window’s shape"
+msgstr ""
+"En büyük önizleme yüksekliği (piksel); genişlikler her pencerenin şeklini "
+"izler"
+
+#: src/prefs/panelSubpages.js:107
+msgid "Size and Position"
+msgstr "Boyut ve Konum"
+
+#: src/prefs/panelSubpages.js:108
+msgid "Thickness, length, and screen edge"
+msgstr "Kalınlık, uzunluk ve ekran kenarı"
+
+#: src/prefs/panelSubpages.js:117
+msgid "Theme, colours, transparency, and borders"
+msgstr "Tema, renkler, saydamlık ve kenarlıklar"
+
+#: src/prefs/panelSubpages.js:156
+msgid "Icon Appearance"
+msgstr "Simge Görünümü"
+
+#: src/prefs/panelSubpages.js:157
+msgid "Size, spacing, padding, alignment, and highlight style"
+msgstr "Boyut, aralık, dolgu, hizalama ve vurgu stili"
+
+#: src/prefs/panelSubpages.js:174
+msgid "Running Indicators"
+msgstr "Çalışan Uygulama Göstergeleri"
+
+#: src/prefs/panelSubpages.js:175
+msgid "Position, style, size, and colours"
+msgstr "Konum, stil, boyut ve renkler"
+
+#: src/prefs/startIconChooser.js:182
+msgid "Browse Files…"
+msgstr "Dosyalara Göz At…"
+
 #~ msgid "Ungroup the applications. They stay pinned."
 #~ msgstr "Uygulamaların grubunu çözer. Sabitlenmiş kalırlar."
 
@@ -8053,22 +8773,6 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 #~ msgid "Window popups"
 #~ msgstr "Pencere açılır pencereleri"
 
-#~ msgid "Hover and Focus Effect"
-#~ msgstr "Üzerine Gelme ve Odaklanma Efekti"
-
-#~ msgid "Classic"
-#~ msgstr "Klasik"
-
-#~ msgid "Match Application Highlight"
-#~ msgstr "Uygulama Vurgusunu Kullan"
-
-#~ msgid ""
-#~ "Give the clock, Quick Settings and extension indicators the hover "
-#~ "highlight style, size and corner radius of application icons"
-#~ msgstr ""
-#~ "Saate, Hızlı Ayarlara ve uzantı göstergelerine uygulama simgelerinin "
-#~ "üzerine gelme vurgusu stilini, boyutunu ve köşe yarıçapını uygula"
-
 #~ msgid "100% is the normal highlight"
 #~ msgstr "%100 normal vurgudur"
 
@@ -8102,9 +8806,6 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 #~ msgid "Drawn on top of the mark"
 #~ msgstr "İşaretin üzerine çizilir"
 
-#~ msgid "Custom Thickness"
-#~ msgstr "Özel Kalınlık"
-
 #~ msgid "Automatic thickness in the folder popup"
 #~ msgstr "Klasör açılır penceresinde otomatik kalınlık"
 
@@ -8126,9 +8827,6 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 #~ "Açılır pencerede uygulamaların üzerine gelince ve odaklanınca vurguyu "
 #~ "göster"
 
-#~ msgid "Quick Settings Icon Spacing"
-#~ msgstr "Hızlı Ayarlar Simge Aralığı"
-
 #~ msgid "How the lines of the custom clock line up"
 #~ msgstr "Özel saatin satırlarının nasıl hizalanacağı"
 
@@ -8137,16 +8835,6 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 
 #~ msgid "Size of the icons in the menu"
 #~ msgstr "Menüdeki simgelerin boyutu"
-
-#~ msgid "Invisible Button"
-#~ msgstr "Görünmez Düğme"
-
-#~ msgid ""
-#~ "Leave the button undrawn while it stays clickable and still highlights on "
-#~ "hover"
-#~ msgstr ""
-#~ "Düğme tıklanabilir kalırken ve üzerine gelindiğinde hâlâ vurgulanırken "
-#~ "çizilmeden bırak"
 
 #~ msgid "Dynamic Transparency"
 #~ msgstr "Dinamik Saydamlık"
@@ -8196,147 +8884,20 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 #~ msgid "Menu popups"
 #~ msgstr "Açılır menüler"
 
-#~ msgid "Label Font Size"
-#~ msgstr "Etiket Yazı Tipi Boyutu"
-
-#~ msgid "Application title font size in pixels"
-#~ msgstr "Uygulama başlığı yazı tipi boyutu (piksel)"
-
-#~ msgid "Label Font Weight"
-#~ msgstr "Etiket Yazı Tipi Kalınlığı"
-
-#~ msgid "Bolder"
-#~ msgstr "Daha Kalın"
-
-#~ msgid "Choose the application title font weight"
-#~ msgstr "Uygulama başlığı yazı tipi kalınlığını seç"
-
-#~ msgid "Label Options"
-#~ msgstr "Etiket Seçenekleri"
-
-#~ msgid "Customize the titles shown beside individual windows"
-#~ msgstr "Tek tek pencerelerin yanında gösterilen başlıkları özelleştir"
-
-#~ msgid "Preview of application icons"
-#~ msgstr "Uygulama simgelerinin önizlemesi"
-
-#~ msgid "The panel grows automatically when larger icons need more room"
-#~ msgstr ""
-#~ "Daha büyük simgeler daha fazla yer gerektirdiğinde panel otomatik olarak "
-#~ "büyür"
-
-#~ msgid "Space between application icons"
-#~ msgstr "Uygulama simgeleri arasındaki boşluk"
-
-#~ msgid "Choose the application icon alignment"
-#~ msgstr "Uygulama simgesi hizalamasını seç"
-
 #~ msgid ""
 #~ "Shape, position, size and offset are in the Indicators part of the style "
 #~ "set"
 #~ msgstr ""
 #~ "Şekil, konum, boyut ve kaydırma stil setinin Göstergeler bölümündedir"
 
-#~ msgid "Badges and Progress"
-#~ msgstr "Rozetler ve İlerleme"
-
-#~ msgid "Choose the highlight texture shown in the preview"
-#~ msgstr "Önizlemede gösterilen vurgu dokusunu seçin"
-
-#~ msgid "Highlight Options"
-#~ msgstr "Vurgulama Seçenekleri"
-
-#~ msgid "Hover Color"
-#~ msgstr "Üzerine Gelme Rengi"
-
-#~ msgid "Pressed Color"
-#~ msgstr "Basılı Rengi"
-
-#~ msgid "Use Icon Dominant Color"
-#~ msgstr "Baskın Simge Rengini Kullan"
-
-#~ msgid "Focus Color"
-#~ msgstr "Odak Rengi"
-
-#~ msgid "Fill thickness of the progress bar in pixels"
-#~ msgstr "İlerleme çubuğu dolgusunun piksel cinsinden kalınlığı"
-
 #~ msgid "Not used while automatic thickness in the folder popup is on"
 #~ msgstr "Klasör açılır penceresinde otomatik kalınlık açıkken kullanılmaz"
-
-#~ msgid "Icon size is limited by the current panel thickness"
-#~ msgstr "Simge boyutu geçerli panel kalınlığıyla sınırlıdır"
-
-#~ msgid "Oversized icons shrink automatically when the Dock is made thinner"
-#~ msgstr "Dock inceltildiğinde aşırı büyük simgeler otomatik olarak küçülür"
-
-#~ msgid "Keep the Dock only as thick as its icons need"
-#~ msgstr "Dock'u yalnızca simgelerinin ihtiyaç duyduğu kadar kalın tut"
-
-#~ msgid "Apply Blur My Shell panel blur to the Dock"
-#~ msgstr "Blur My Shell panel bulanıklığını Dock'a uygula"
-
-#~ msgid "Apply Blur My Shell dock blur to the Dock"
-#~ msgstr "Blur My Shell dock bulanıklığını Dock'a uygula"
-
-#~ msgid "Disable Blur My Shell dock blur to use this option"
-#~ msgstr ""
-#~ "Bu seçeneği kullanmak için Blur My Shell dock bulanıklığını devre dışı "
-#~ "bırak"
-
-#~ msgid "This Blur My Shell version cannot blur the Dock"
-#~ msgstr "Bu Blur My Shell sürümü Dock'u bulanıklaştıramaz"
-
-#~ msgid "System matches the active GNOME Shell theme"
-#~ msgstr "Sistem, etkin GNOME Shell temasıyla eşleşir"
-
-#~ msgid "Transparency and Blur"
-#~ msgstr "Saydamlık ve Bulanıklık"
 
 #~ msgid ""
 #~ "Use the Window touching look of the style while a window touches the Dock"
 #~ msgstr ""
 #~ "Bir pencere Dock’a temas ederken stilin “Pencere temas ediyor” görünümünü "
 #~ "kullan"
-
-#~ msgid "Corner Radius"
-#~ msgstr "Köşe Yarıçapı"
-
-#~ msgid "Round the corners of the floating or fit-to-contents Dock"
-#~ msgstr "Yüzen veya içeriğe sığan Dock'un köşelerini yuvarla"
-
-#~ msgid "Round the corners of the floating or fit-to-contents taskbar"
-#~ msgstr "Yüzen veya içeriğe sığan görev çubuğunun köşelerini yuvarla"
-
-#~ msgid "Round the corners of the floating or fit-to-contents panel"
-#~ msgstr "Yüzen veya içeriğe sığan panelin köşelerini yuvarla"
-
-#~ msgid "Space between the highlight and the edges of the Dock"
-#~ msgstr "Vurgu ile Dock kenarları arasındaki boşluk"
-
-#~ msgid "Space between the highlight and the edges of the panel"
-#~ msgstr "Vurgu ile panelin kenarları arasındaki boşluk"
-
-#~ msgid "Oversized icons shrink automatically when the taskbar is reduced"
-#~ msgstr ""
-#~ "Görev çubuğu küçültüldüğünde aşırı büyük simgeler otomatik olarak küçülür"
-
-#~ msgid "Oversized icons shrink automatically when the panel is reduced"
-#~ msgstr "Panel küçültüldüğünde fazla büyük simgeler otomatik olarak küçülür"
-
-#~ msgid "Keep the taskbar only as thick as its icons need"
-#~ msgstr ""
-#~ "Görev çubuğunu yalnızca simgelerinin ihtiyaç duyduğu kadar kalın tut"
-
-#~ msgid "Keep the panel only as thick as its icons need"
-#~ msgstr "Paneli yalnızca simgelerinin gerektirdiği kadar kalın tut"
-
-#~ msgid ""
-#~ "System matches the active GNOME Shell theme, independently of application "
-#~ "colours"
-#~ msgstr ""
-#~ "Sistem, uygulama renklerinden bağımsız olarak etkin GNOME Shell temasıyla "
-#~ "eşleşir"
 
 #~ msgid ""
 #~ "Use the Window touching look of the style while a window touches the "
@@ -8365,38 +8926,6 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 #~ msgid "Swap the background and gradient colors"
 #~ msgstr "Arka plan ve geçiş renklerini değiştir"
 
-#~ msgid "Choose how the gradient flows"
-#~ msgstr "Degradenin nasıl akacağını seç"
-
-#~ msgid "Button Padding"
-#~ msgstr "Düğme Dolgusu"
-
-#~ msgid "Auto"
-#~ msgstr "Otomatik"
-
-#~ msgid ""
-#~ "Space between taskbar buttons. Auto uses Just Perfection’s value when it "
-#~ "is configured, otherwise 3 px"
-#~ msgstr ""
-#~ "Görev çubuğu düğmeleri arasındaki boşluk. Otomatik, yapılandırılmışsa "
-#~ "Just Perfection değerini, aksi halde 3 px kullanır"
-
-#~ msgid ""
-#~ "Space between panel buttons. Auto uses Just Perfection’s value when it is "
-#~ "configured, otherwise 3 px"
-#~ msgstr ""
-#~ "Panel düğmeleri arasındaki boşluk. Otomatik, yapılandırılmışsa Just "
-#~ "Perfection değerini, aksi halde 3 px kullanır"
-
-#~ msgid ""
-#~ "Rounding of the clock, Quick Settings and other taskbar item highlights"
-#~ msgstr ""
-#~ "Saat, Hızlı Ayarlar ve diğer görev çubuğu öğesi vurgularının yuvarlaklığı"
-
-#~ msgid ""
-#~ "Rounding of the clock, Quick Settings and other panel item highlights"
-#~ msgstr "Saat, Hızlı Ayarlar ve diğer panel öğesi vurgularının yuvarlaklığı"
-
 #~ msgid "Custom Font"
 #~ msgstr "Özel Yazı Tipi"
 
@@ -8407,19 +8936,6 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 
 #~ msgid "Space between the edge of the menu and the icons"
 #~ msgstr "Menünün kenarı ile simgeler arasındaki boşluk"
-
-#~ msgid "Width in pixels; height is used when the panel or Dock is vertical"
-#~ msgstr ""
-#~ "Piksel cinsinden genişlik; panel veya Dock dikeyken yükseklik kullanılır"
-
-#~ msgid "Custom Separator Color"
-#~ msgstr "Özel Ayırıcı Rengi"
-
-#~ msgid "Use a chosen color for the Show Desktop separator"
-#~ msgstr "Masaüstünü Göster ayırıcısı için seçilen bir renk kullan"
-
-#~ msgid "Separator Color"
-#~ msgstr "Ayırıcı Rengi"
 
 #~ msgid ""
 #~ "The colors and styles of the light theme return to their defaults on the "
@@ -8552,126 +9068,14 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 #~ msgid "Reset the themes of the taskbar and the Dock?"
 #~ msgstr "Görev çubuğunun ve Dock'un temaları sıfırlansın mı?"
 
-#~ msgid "Preview of running application indicators"
-#~ msgstr "Çalışan uygulama göstergelerinin önizlemesi"
-
 #~ msgid "Theme, size, spacing, icons, popups and style sets"
 #~ msgstr "Tema, boyut, aralık, simgeler, açılır pencereler ve stil setleri"
-
-#~ msgid "Running Indicators"
-#~ msgstr "Çalışan Uygulama Göstergeleri"
-
-#~ msgid "Position, style, size, and colours"
-#~ msgstr "Konum, stil, boyut ve renkler"
 
 #~ msgid "Drawn like the highlight of your taskbar style"
 #~ msgstr "Görev çubuğu stilinizin vurgusu gibi çizilir"
 
-#~ msgid "Size and Position"
-#~ msgstr "Boyut ve Konum"
-
-#~ msgid "Thickness, length, and screen edge"
-#~ msgstr "Kalınlık, uzunluk ve ekran kenarı"
-
 #~ msgid "Space between the edge of the box and the previews"
 #~ msgstr "Kutunun kenarı ile önizlemeler arasındaki boşluk"
-
-#~ msgid "Icon Layout"
-#~ msgstr "Simge Yerleşimi"
-
-#~ msgid "Advanced Sizing"
-#~ msgstr "Gelişmiş Boyutlandırma"
-
-#~ msgid "Icon Edge Padding"
-#~ msgstr "Simge Kenar Boşluğu"
-
-#~ msgid ""
-#~ "Space between icons and the Dock edges; lower it to fit larger icons in a "
-#~ "thinner Dock"
-#~ msgstr ""
-#~ "Simgeler ile Dock kenarları arasındaki boşluk; daha büyük simgeleri daha "
-#~ "ince bir Dock'a sığdırmak için azalt"
-
-#~ msgid ""
-#~ "Space between icons and the taskbar edges; lower it to fit larger icons "
-#~ "in a thinner taskbar"
-#~ msgstr ""
-#~ "Simgeler ile görev çubuğu kenarları arasındaki boşluk; daha büyük "
-#~ "simgeleri daha ince bir görev çubuğuna sığdırmak için azalt"
-
-#~ msgid "Not used while Custom Highlight Thickness is on"
-#~ msgstr "Özel Vurgulama Kalınlığı açıkken kullanılmaz"
-
-#~ msgid "Border radius in pixels"
-#~ msgstr "Kenar yarıçapı (piksel)"
-
-#~ msgid ""
-#~ "Keep the highlight around the icon and running indicator instead of "
-#~ "following the panel thickness"
-#~ msgstr ""
-#~ "Vurgulamayı panel kalınlığını izlemek yerine simge ve çalışan uygulama "
-#~ "göstergesi çevresinde tut"
-
-#~ msgid ""
-#~ "Keep the highlight a fixed size instead of following the panel thickness"
-#~ msgstr "Vurgulamayı panel kalınlığını izlemek yerine sabit boyutta tut"
-
-#~ msgid "Grow the highlight along the panel beyond the application icon"
-#~ msgstr "Vurgulamayı uygulama simgesinin ötesinde panel boyunca büyüt"
-
-#~ msgid "Not used while app labels are shown"
-#~ msgstr "Uygulama etiketleri gösterilirken kullanılmaz"
-
-#~ msgid "Space between window icons and the panel edges"
-#~ msgstr "Pencere simgeleri ile panel kenarları arasındaki boşluk"
-
-#~ msgid "Floating Gap"
-#~ msgstr "Yüzen Boşluk"
-
-#~ msgid "Distance between the floating Dock and the screen edge"
-#~ msgstr "Yüzen Dock ile ekran kenarı arasındaki mesafe"
-
-#~ msgid "Distance between the floating panel and the screen edge"
-#~ msgstr "Yüzen panel ile ekran kenarı arasındaki mesafe"
-
-#~ msgid "Side Padding"
-#~ msgstr "Yan Dolgu"
-
-#~ msgid "Space inside both ends of the Dock"
-#~ msgstr "Dock'un iki ucu içindeki boşluk"
-
-#~ msgid "Space inside both ends of the panel"
-#~ msgstr "Panelin iki ucundaki iç boşluk"
-
-#~ msgid "Space inside both ends of the full-width Dock"
-#~ msgstr "Tam genişlikteki Dock’un iki ucundaki iç boşluk"
-
-#~ msgid "Space inside both ends of the full-width taskbar"
-#~ msgstr "Tam genişlikteki görev çubuğunun iki ucundaki iç boşluk"
-
-#~ msgid "Space inside both ends of the full-width panel"
-#~ msgstr "Tam genişlikteki panelin iki ucundaki iç boşluk"
-
-#~ msgid "Maximized Window Gap"
-#~ msgstr "Büyütülmüş Pencere Boşluğu"
-
-#~ msgid "Distance between maximized windows and the floating Dock"
-#~ msgstr "Büyütülmüş pencereler ile yüzen Dock arasındaki mesafe"
-
-#~ msgid "Distance between maximized windows and the floating taskbar"
-#~ msgstr "Büyütülmüş pencereler ile yüzen görev çubuğu arasındaki mesafe"
-
-#~ msgid "Distance between maximized windows and the floating panel"
-#~ msgstr "Ekranı kaplayan pencereler ile yüzen panel arasındaki mesafe"
-
-#~ msgid "Maximum Preview Size"
-#~ msgstr "En Fazla Önizleme Boyutu"
-
-#~ msgid "Icon Appearance"
-#~ msgstr "Simge Görünümü"
-
-#~ msgid "Size, spacing, padding, alignment, and highlight style"
-#~ msgstr "Boyut, aralık, dolgu, hizalama ve vurgu stili"
 
 #~ msgid "Popup Layout"
 #~ msgstr "Açılır Pencere Düzeni"
@@ -8684,18 +9088,6 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 
 #~ msgid "Popup Animation"
 #~ msgstr "Açılır Pencere Animasyonu"
-
-#~ msgid "Style and Position"
-#~ msgstr "Stil ve Konum"
-
-#~ msgid "Choose the shape of indicators around running applications"
-#~ msgstr "Çalışan uygulamaların çevresindeki göstergelerin şeklini seç"
-
-#~ msgid "Choose which edge of the application icon to use"
-#~ msgstr "Uygulama simgesinin hangi kenarının kullanılacağını seç"
-
-#~ msgid "Choose the indicator thickness in pixels"
-#~ msgstr "Gösterge kalınlığını piksel olarak seç"
 
 #~ msgid ""
 #~ "Move indicators across the icon and its highlight: negative values move "
@@ -8754,27 +9146,6 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 #~ msgid "Current look saved"
 #~ msgstr "Geçerli görünüm kaydedildi"
 
-#~ msgid "Match Icon"
-#~ msgstr "Simgeyle Eşleş"
-
-#~ msgid ""
-#~ "Use the theme colors, the application icon color, or colors of your own"
-#~ msgstr ""
-#~ "Tema renklerini, uygulama simgesi rengini veya kendi renklerinizi kullanın"
-
-#~ msgid "Focused Color"
-#~ msgstr "Odaklanmış Rengi"
-
-#~ msgid "Unfocused Color"
-#~ msgstr "Odaklanmamış Rengi"
-
-#~ msgid "Use the running indicator colors or a color of your own"
-#~ msgstr ""
-#~ "Çalışan uygulama göstergesi renklerini veya kendi renginizi kullanın"
-
-#~ msgid "Custom Color"
-#~ msgstr "Özel Renk"
-
 #~ msgid "Use Gradient"
 #~ msgstr "Degrade Kullan"
 
@@ -8798,9 +9169,6 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 
 #~ msgid "Higher values blur more"
 #~ msgstr "Daha yüksek değerler daha fazla bulanıklaştırır"
-
-#~ msgid "Show Border"
-#~ msgstr "Kenarlığı Göster"
 
 #~ msgid "Custom Font Size"
 #~ msgstr "Özel Yazı Tipi Boyutu"
@@ -9139,3 +9507,779 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 
 #~ msgid "Web"
 #~ msgstr "Web"
+
+#~ msgid "Layouts"
+#~ msgstr "Düzenler"
+
+#~ msgid "Unavailable while auto-hide or dodge windows is enabled"
+#~ msgstr "Otomatik gizleme veya pencerelerden kaçınma etkinken kullanılamaz"
+
+#~ msgid ""
+#~ "Turn on the Eleven Start Menu or Spotlight in General to use these "
+#~ "options."
+#~ msgstr ""
+#~ "Bu seçenekleri kullanmak için Genel bölümünde Eleven Başlat Menüsü’nü "
+#~ "veya Spotlight’ı açın."
+
+#~ msgid "Extra Items"
+#~ msgstr "Ek Öğeler"
+
+#~ msgid "Dodge"
+#~ msgstr "Kaçınma"
+
+#~ msgid "Delayed"
+#~ msgstr "Gecikmeli"
+
+#~ msgid "Drag to reorder, or press Alt+Up or Alt+Down"
+#~ msgstr ""
+#~ "Yeniden sıralamak için sürükleyin veya Alt+Yukarı ya da Alt+Aşağı "
+#~ "tuşlarına basın"
+
+#~ msgid "Show This Item"
+#~ msgstr "Bu Öğeyi Göster"
+
+#~ msgid "Other Items"
+#~ msgstr "Diğer Öğeler"
+
+#~ msgid "Dock Thickness"
+#~ msgstr "Dock Kalınlığı"
+
+#~ msgid "Dock Corner Radius"
+#~ msgstr "Dock Köşe Yarıçapı"
+
+#~ msgid "Fast"
+#~ msgstr "Hızlı"
+
+#~ msgid "Slow"
+#~ msgstr "Yavaş"
+
+#~ msgid "Maximum Taskbar Length"
+#~ msgstr "Maksimum Görev Çubuğu Uzunluğu"
+
+#~ msgid "Maximum Panel Length"
+#~ msgstr "En Fazla Panel Uzunluğu"
+
+#~ msgid "Taskbar Thickness"
+#~ msgstr "Görev Çubuğu Kalınlığı"
+
+#~ msgid "Panel Thickness"
+#~ msgstr "Panel Kalınlığı"
+
+#~ msgid "Taskbar Items"
+#~ msgstr "Görev Çubuğu Öğeleri"
+
+#~ msgid "Taskbar Button Padding"
+#~ msgstr "Görev Çubuğu Düğme Dolgusu"
+
+#~ msgid "Taskbar Buttons Corner Radius"
+#~ msgstr "Görev Çubuğu Düğmeleri Köşe Yarıçapı"
+
+#~ msgid "Panel Items"
+#~ msgstr "Panel Öğeleri"
+
+#~ msgid "Panel Buttons Corner Radius"
+#~ msgstr "Panel Düğmeleri Köşe Yarıçapı"
+
+#~ msgid "Taskbar Menus Require Click"
+#~ msgstr "Görev Çubuğu Menüleri Tıklama Gerektirir"
+
+#~ msgid "Taskbar-aligned Notification Banners"
+#~ msgstr "Görev Çubuğuna Hizalı Bildirim Şeritleri"
+
+#~ msgid "Nautilus Folder Shortcuts"
+#~ msgstr "Nautilus Klasör Kısayolları"
+
+#~ msgid "Choose when the bar hides and how it is revealed"
+#~ msgstr "Çubuğun ne zaman gizleneceğini ve nasıl gösterileceğini seçin"
+
+#~ msgid "Follow Taskbar/Dock Theme"
+#~ msgstr "Görev Çubuğu/Dock Temasını İzle"
+
+#~ msgid "Follow Panel/Dock Theme"
+#~ msgstr "Panel/Dock Temasını İzle"
+
+#~ msgid "V-Shell manages the app grid while it is enabled"
+#~ msgstr "V-Shell etkinken uygulama ızgarasını o yönetir"
+
+#~ msgid "Click Action Options"
+#~ msgstr "Tıklama Eylemi Seçenekleri"
+
+#~ msgid "Application Click Actions"
+#~ msgstr "Uygulama Tıklama Eylemleri"
+
+#~ msgid "Customize actions for modifier and middle clicks"
+#~ msgstr "Değiştirici tuş ve orta tıklama eylemlerini özelleştir"
+
+#~ msgid "Intellihide Options"
+#~ msgstr "Intellihide Seçenekleri"
+
+#~ msgid "After Pushing Against the Edge"
+#~ msgstr "Kenara Bastırdıktan Sonra"
+
+#~ msgid "Application Label Options"
+#~ msgstr "Uygulama Etiketi Seçenekleri"
+
+#~ msgid "Customize labels on uncombined applications"
+#~ msgstr "Birleştirilmemiş uygulamalardaki etiketleri özelleştir"
+
+#~ msgid "Application Label Width"
+#~ msgstr "Uygulama Etiketi Genişliği"
+
+#~ msgid "Control the width of application title labels"
+#~ msgstr "Uygulama başlığı etiketlerinin genişliğini kontrol et"
+
+#~ msgid "Animation time in milliseconds"
+#~ msgstr "Animasyon süresi (milisaniye)"
+
+#~ msgid "Animation Profile"
+#~ msgstr "Animasyon Profili"
+
+#~ msgid "Adjust the profile selected in the application icon settings"
+#~ msgstr "Uygulama simgesi ayarlarında seçilen profili ayarla"
+
+#~ msgid "Application Icon Appearance"
+#~ msgstr "Uygulama Simgesi Görünümü"
+
+#~ msgid "Adjust icon size, spacing, and hover/focus effects"
+#~ msgstr ""
+#~ "Simge boyutunu, aralığını ve üzerine gelme/odaklanma efektlerini ayarla"
+
+#~ msgid "Choose the effect used by application icons"
+#~ msgstr "Uygulama simgelerinin kullandığı efekti seç"
+
+#~ msgid "Application Layout and Behavior"
+#~ msgstr "Uygulama Düzeni ve Davranışı"
+
+#~ msgid "Configure window grouping, badges, and progress bars"
+#~ msgstr "Pencere gruplamayı, rozetleri ve ilerleme çubuklarını yapılandır"
+
+#~ msgid ""
+#~ "Choose which applications appear and how they are grouped and indicated"
+#~ msgstr ""
+#~ "Hangi uygulamaların görüneceğini ve nasıl gruplanıp belirtileceğini seç"
+
+#~ msgid "Pinned Application Behavior"
+#~ msgstr "Sabitlenmiş Uygulama Davranışı"
+
+#~ msgid "Combine Application Windows"
+#~ msgstr "Uygulama Pencerelerini Birleştir"
+
+#~ msgid "Notification Badge Options"
+#~ msgstr "Bildirim Rozeti Seçenekleri"
+
+#~ msgid "Make notification badges larger or smaller than their automatic size"
+#~ msgstr ""
+#~ "Bildirim rozetlerini otomatik boyutlarından daha büyük veya daha küçük "
+#~ "yapın"
+
+#~ msgid "Choose which corner of the application icon shows the badge"
+#~ msgstr "Rozetin uygulama simgesinin hangi köşesinde gösterileceğini seçin"
+
+#~ msgid ""
+#~ "Configure the position, style, size, and colours of running indicators"
+#~ msgstr ""
+#~ "Çalışan uygulama göstergelerinin konumunu, stilini, boyutunu ve "
+#~ "renklerini yapılandır"
+
+#~ msgid "Running Indicator Position"
+#~ msgstr "Çalışan Uygulama Göstergesi Konumu"
+
+#~ msgid "Running Indicator Style"
+#~ msgstr "Çalışan Uygulama Göstergesi Stili"
+
+#~ msgid "Running Indicator Size"
+#~ msgstr "Çalışan Uygulama Göstergesi Boyutu"
+
+#~ msgid "Custom Indicator Colors"
+#~ msgstr "Özel Gösterge Renkleri"
+
+#~ msgid "Color the focused indicator from the application icon"
+#~ msgstr "Odaklanan göstergeyi uygulama simgesine göre renklendir"
+
+#~ msgid "Application Overflow"
+#~ msgstr "Uygulama Taşması"
+
+#~ msgid "Choose how overflowing applications are handled"
+#~ msgstr "Taşan uygulamaların nasıl ele alınacağını seç"
+
+#~ msgid "Running Application Isolation"
+#~ msgstr "Çalışan Uygulama Yalıtımı"
+
+#~ msgid ""
+#~ "Limit this panel’s running windows to the current workspace or monitor"
+#~ msgstr ""
+#~ "Bu panelin çalışan pencerelerini geçerli çalışma alanı veya monitörle "
+#~ "sınırla"
+
+#~ msgid "Limit running applications to the current workspace or monitor"
+#~ msgstr "Çalışan uygulamaları geçerli çalışma alanı veya monitörle sınırla"
+
+#~ msgid "Clicking"
+#~ msgstr "Tıklama"
+
+#~ msgid "Choose what happens when an application icon is clicked"
+#~ msgstr "Bir uygulama simgesine tıklandığında ne olacağını seç"
+
+#~ msgid "Choose what happens when the pointer rests on an application icon"
+#~ msgstr ""
+#~ "İşaretçi bir uygulama simgesinin üzerinde durduğunda ne olacağını seç"
+
+#~ msgid "Choose how application icons animate when clicked or hovered"
+#~ msgstr ""
+#~ "Uygulama simgelerinin tıklanınca veya üzerine gelinince nasıl "
+#~ "canlandırılacağını seç"
+
+#~ msgid "Window Click Actions"
+#~ msgstr "Pencere Tıklama Eylemleri"
+
+#~ msgid "Scroll App/Icon Action"
+#~ msgstr "Uygulama/Simge Kaydırma Eylemi"
+
+#~ msgid "Follow Taskbar Scroll Delay"
+#~ msgstr "Görev Çubuğu Kaydırma Gecikmesini İzle"
+
+#~ msgid "Configure Scroll Delay"
+#~ msgstr "Kaydırma Gecikmesini Yapılandır"
+
+#~ msgid "Follow Dock Scroll Delay"
+#~ msgstr "Dock Kaydırma Gecikmesini İzle"
+
+#~ msgid "Application Hover Action"
+#~ msgstr "Uygulama Üzerine Gelme Eylemi"
+
+#~ msgid "Choose the animation used when windows are minimized or restored"
+#~ msgstr ""
+#~ "Pencereler küçültüldüğünde veya geri yüklendiğinde kullanılan animasyonu "
+#~ "seç"
+
+#~ msgid "Set how far the highlight reaches across the panel"
+#~ msgstr "Vurgulamanın panel boyunca ne kadar uzanacağını ayarla"
+
+#~ msgid "Highlight Border Radius"
+#~ msgstr "Vurgulama Kenar Yarıçapı"
+
+#~ msgid "Has no effect while the panel thickness follows the icon size"
+#~ msgstr "Panel kalınlığı simge boyutunu izlerken etkisi yoktur"
+
+#~ msgid "Highlight Thickness"
+#~ msgstr "Vurgulama Kalınlığı"
+
+#~ msgid "Size across the panel in pixels"
+#~ msgstr "Panel boyunca boyut (piksel)"
+
+#~ msgid "Highlight Length"
+#~ msgstr "Vurgulama Uzunluğu"
+
+#~ msgid "Size along the panel in pixels"
+#~ msgstr "Panel boyunca uzunluk (piksel)"
+
+#~ msgid "Hover Highlight"
+#~ msgstr "Üzerine Gelme Vurgusu"
+
+#~ msgid "Customize the hover and pressed highlight"
+#~ msgstr "Üzerine gelme ve basılı vurgusunu özelleştir"
+
+#~ msgid "Focused Application Highlight"
+#~ msgstr "Odaklanmış Uygulama Vurgusu"
+
+#~ msgid "Customize the highlight for the focused application"
+#~ msgstr "Odaklanmış uygulama için vurguyu özelleştir"
+
+#~ msgid "Custom Focus Highlight Color"
+#~ msgstr "Özel Odak Vurgu Rengi"
+
+#~ msgid "Focus Highlight Opacity"
+#~ msgstr "Odak Vurgu Opaklığı"
+
+#~ msgid "Opacity percentage"
+#~ msgstr "Opaklık yüzdesi"
+
+#~ msgid "Switch to the Classic highlight style to use this setting"
+#~ msgstr "Bu ayarı kullanmak için Klasik vurgulama stiline geç"
+
+#~ msgid "GNOME Clock"
+#~ msgstr "GNOME Saati"
+
+#~ msgid "Choose how the taskbar shows the time and date"
+#~ msgstr "Görev çubuğunun saati ve tarihi nasıl göstereceğini seç"
+
+#~ msgid "Pinned and Running Applications"
+#~ msgstr "Sabitlenmiş ve Çalışan Uygulamalar"
+
+#~ msgid "Control which applications appear on the taskbar"
+#~ msgstr "Görev çubuğunda hangi uygulamaların görüneceğini kontrol et"
+
+#~ msgid ""
+#~ "Show every window of a pinned application beside it instead of with the "
+#~ "running applications, when Combine Application Windows is Only When Full "
+#~ "or Never"
+#~ msgstr ""
+#~ "Uygulama Pencerelerini Birleştir ayarı Yalnızca Dolduğunda veya Asla "
+#~ "olduğunda, sabitlenmiş bir uygulamanın her penceresini çalışan "
+#~ "uygulamalarla birlikte değil, yanında göster"
+
+#~ msgid "Size the Dock to its contents; turn off for a full-width Dock"
+#~ msgstr "Dock'u içeriğine göre boyutlandır; tam genişlikte Dock için kapat"
+
+#~ msgid "Dock Position"
+#~ msgstr "Dock Konumu"
+
+#~ msgid "Place the Dock at a different screen edge from the taskbar"
+#~ msgstr "Dock'u görev çubuğundan farklı bir ekran kenarına yerleştir"
+
+#~ msgid "Choose how thick the Dock is when Dynamic Dock is off"
+#~ msgstr "Dinamik Dock kapalıyken Dock'un ne kadar kalın olacağını seç"
+
+#~ msgid "Choose the Dock length, floating and corners"
+#~ msgstr "Dock uzunluğunu, yüzen modu ve köşeleri seç"
+
+#~ msgid "Theme and Styling"
+#~ msgstr "Tema ve Biçimlendirme"
+
+#~ msgid "Choose the Dock theme, colours, gradient, and text appearance"
+#~ msgstr "Dock temasını, renklerini, degradesini ve metin görünümünü seç"
+
+#~ msgid "Follow System Theme"
+#~ msgstr "Sistem Temasını İzle"
+
+#~ msgid "Choose the colour scheme when system matching is off"
+#~ msgstr "Sistem eşleştirmesi kapalıyken renk şemasını seç"
+
+#~ msgid "Applies to the floating Dock, including Dynamic and Static Blur"
+#~ msgstr "Yüzen Dock için geçerlidir; Dinamik ve Statik Bulanıklık dahil"
+
+#~ msgid "Adjust transparency according to the selected window state"
+#~ msgstr "Saydamlığı seçilen pencere durumuna göre ayarla"
+
+#~ msgid "Configure Dock transparency and Blur My Shell integration"
+#~ msgstr "Dock saydamlığını ve Blur My Shell entegrasyonunu yapılandır"
+
+#~ msgid "Enable Transparency"
+#~ msgstr "Saydamlığı Etkinleştir"
+
+#~ msgid "Dock Dynamic Transparency Options"
+#~ msgstr "Dock Dinamik Saydamlık Seçenekleri"
+
+#~ msgid "Use a chosen color instead of the light or dark theme color"
+#~ msgstr "Açık veya koyu tema rengi yerine seçilen bir renk kullan"
+
+#~ msgid "Blend the Dock color with a second color"
+#~ msgstr "Dock rengini ikinci bir renkle harmanla"
+
+#~ msgid "Dock Gradient Color"
+#~ msgstr "Dock Degrade Rengi"
+
+#~ msgid "Dock Gradient Direction"
+#~ msgstr "Dock Degrade Yönü"
+
+#~ msgid "Choose whether to show a border in light and dark themes"
+#~ msgstr "Açık ve koyu temalarda kenarlık gösterilip gösterilmeyeceğini seç"
+
+#~ msgid "Choose which windows restore the configured panel transparency"
+#~ msgstr ""
+#~ "Hangi pencerelerin yapılandırılmış panel saydamlığını geri yükleyeceğini "
+#~ "seç"
+
+#~ msgid ""
+#~ "Select the window state that returns the configured panel transparency"
+#~ msgstr ""
+#~ "Yapılandırılmış panel saydamlığını geri getiren pencere durumunu seç"
+
+#~ msgid "Distance from the panel that restores its configured transparency"
+#~ msgstr "Yapılandırılmış saydamlığını geri yükleyen panelden uzaklık"
+
+#~ msgid "Transparency Without a Matching Window"
+#~ msgstr "Eşleşen Pencere Olmadan Saydamlık"
+
+#~ msgid "Transparency Animation Duration"
+#~ msgstr "Saydamlık Animasyonu Süresi"
+
+#~ msgid "Transition time in milliseconds"
+#~ msgstr "Geçiş süresi (milisaniye)"
+
+#~ msgid "Floating Dock"
+#~ msgstr "Yüzen Dock"
+
+#~ msgid "Floating Panel Mode"
+#~ msgstr "Yüzen Panel Modu"
+
+#~ msgid "Reveal the Dock when the pointer reaches its screen edge"
+#~ msgstr "İşaretçi ekran kenarına ulaştığında Dock'u göster"
+
+#~ msgid "Dock Auto-hide and Window Dodge"
+#~ msgstr "Dock Otomatik Gizleme ve Pencerelerden Kaçınma"
+
+#~ msgid "Hide the Dock when a qualifying window overlaps it"
+#~ msgstr "Uygun bir pencere üzerine bindiğinde Dock'u gizle"
+
+#~ msgid "Dock Scroll"
+#~ msgstr "Dock Kaydırma"
+
+#~ msgid "Configure scrolling over empty Dock space"
+#~ msgstr "Boş Dock alanı üzerinde kaydırmayı yapılandır"
+
+#~ msgid "Action used when scrolling over empty Dock space"
+#~ msgstr "Boş Dock alanı üzerinde kaydırılırken kullanılan eylem"
+
+#~ msgid "Minimum delay between Dock scroll actions in milliseconds"
+#~ msgstr "Dock kaydırma eylemleri arasındaki minimum gecikme (milisaniye)"
+
+#~ msgid "Choose which monitors show the Dock"
+#~ msgstr "Hangi monitörlerin Dock'u göstereceğini seç"
+
+#~ msgid "Enable Bottom Hot Edge"
+#~ msgstr "Alt Sıcak Kenarı Etkinleştir"
+
+#~ msgid "Hot Edge Animation"
+#~ msgstr "Sıcak Kenar Animasyonu"
+
+#~ msgid "Drive and Volume Options"
+#~ msgstr "Sürücü ve Birim Seçenekleri"
+
+#~ msgid "Choose which drives and network volumes appear"
+#~ msgstr "Hangi sürücülerin ve ağ birimlerinin görüneceğini seç"
+
+#~ msgid "Common Folders"
+#~ msgstr "Yaygın Klasörler"
+
+#~ msgid "Choose which common folders appear"
+#~ msgstr "Hangi yaygın klasörlerin görüneceğini seç"
+
+#~ msgid "Show Trash"
+#~ msgstr "Çöp Kutusu'nu Göster"
+
+#~ msgid "Taskbar Position"
+#~ msgstr "Görev Çubuğu Konumu"
+
+#~ msgid "Place the taskbar at a screen edge"
+#~ msgstr "Görev çubuğunu bir ekran kenarına yerleştir"
+
+#~ msgid "Choose how thick the taskbar is"
+#~ msgstr "Görev çubuğunun ne kadar kalın olacağını seç"
+
+#~ msgid "Choose dynamic sizing and floating independently"
+#~ msgstr "Dinamik boyutlandırmayı ve yüzen modu bağımsız olarak seç"
+
+#~ msgid "Dynamic Panel Mode"
+#~ msgstr "Dinamik Panel Modu"
+
+#~ msgid "Size the taskbar to its contents and expand as items are added"
+#~ msgstr ""
+#~ "Görev çubuğunu içeriğine göre boyutlandır ve öğe eklendikçe genişlet"
+
+#~ msgid ""
+#~ "Not used in Default GNOME Panel mode, where Panel Height sets the "
+#~ "thickness"
+#~ msgstr ""
+#~ "Panel Yüksekliği'nin kalınlığı belirlediği Varsayılan GNOME Paneli "
+#~ "modunda kullanılmaz"
+
+#~ msgid "Space inside both ends of the dynamic or floating taskbar"
+#~ msgstr "Dinamik veya yüzen görev çubuğunun iki ucu içindeki boşluk"
+
+#~ msgid ""
+#~ "Not available with the Default GNOME Panel: set the Taskbar Thickness "
+#~ "below and the window icons resize to fit"
+#~ msgstr ""
+#~ "Varsayılan GNOME Paneli ile kullanılamaz: aşağıdan Görev Çubuğu "
+#~ "Kalınlığı'nı ayarla; pencere simgeleri sığacak şekilde yeniden "
+#~ "boyutlandırılır"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Panel Mode, which always matches the thickness to "
+#~ "the icon size"
+#~ msgstr ""
+#~ "Dinamik Panel Modunda kullanılamaz; bu mod kalınlığı her zaman simge "
+#~ "boyutuyla eşleştirir"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Panel Mode: change the Icon Size to make the "
+#~ "taskbar bigger"
+#~ msgstr ""
+#~ "Dinamik Panel Modunda kullanılamaz: görev çubuğunu büyütmek için Simge "
+#~ "Boyutunu değiştirin"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Dock mode, which always matches the thickness to "
+#~ "the icon size"
+#~ msgstr ""
+#~ "Dinamik Dock modunda kullanılamaz; bu mod kalınlığı her zaman simge "
+#~ "boyutuyla eşleştirir"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Dock mode: change the Icon Size to make the Dock "
+#~ "bigger"
+#~ msgstr ""
+#~ "Dinamik Dock modunda kullanılamaz: Dock'u büyütmek için Simge Boyutunu "
+#~ "değiştirin"
+
+#~ msgid "Choose the taskbar theme, colours, gradient, and text appearance"
+#~ msgstr ""
+#~ "Görev çubuğu temasını, renklerini, degradesini ve metin görünümünü seç"
+
+#~ msgid "Control the taskbar background transparency"
+#~ msgstr "Görev çubuğu arka plan saydamlığını kontrol et"
+
+#~ msgid "Dynamic Transparency Options"
+#~ msgstr "Dinamik Saydamlık Seçenekleri"
+
+#~ msgid "Custom Taskbar Color"
+#~ msgstr "Özel Görev Çubuğu Rengi"
+
+#~ msgid "Taskbar Color"
+#~ msgstr "Görev Çubuğu Rengi"
+
+#~ msgid "Use Taskbar Gradient"
+#~ msgstr "Görev Çubuğu Degradesini Kullan"
+
+#~ msgid "Blend the taskbar color with a second color"
+#~ msgstr "Görev çubuğu rengini ikinci bir renkle harmanla"
+
+#~ msgid "Taskbar Gradient Color"
+#~ msgstr "Görev Çubuğu Degrade Rengi"
+
+#~ msgid "Taskbar Gradient Direction"
+#~ msgstr "Görev Çubuğu Degrade Yönü"
+
+#~ msgid "Taskbar Text Color"
+#~ msgstr "Görev Çubuğu Metin Rengi"
+
+#~ msgid "Remember different settings for horizontal and vertical layouts"
+#~ msgstr "Yatay ve dikey düzenler için farklı ayarları hatırla"
+
+#~ msgid "Configure optional taskbar items and the folder menu."
+#~ msgstr "İsteğe bağlı görev çubuğu öğelerini ve klasör menüsünü yapılandır."
+
+#~ msgid "Move items only within their current taskbar position."
+#~ msgstr "Öğeleri yalnızca geçerli görev çubuğu konumları içinde taşı."
+
+#~ msgid "Optional features you can turn on or off"
+#~ msgstr "Açıp kapatabileceğiniz isteğe bağlı özellikler"
+
+#~ msgid "Focused Application Options"
+#~ msgstr "Odaktaki Uygulama Seçenekleri"
+
+#~ msgid "Label"
+#~ msgstr "Etiket"
+
+#~ msgid "Move items only within their current Dock position."
+#~ msgstr "Öğeleri yalnızca geçerli Dock konumları içinde taşı."
+
+#~ msgid "Taskbar Mode Options"
+#~ msgstr "Görev Çubuğu Modu Seçenekleri"
+
+#~ msgid "Dock Mode Options"
+#~ msgstr "Dock Modu Seçenekleri"
+
+#~ msgid "Default GNOME Panel Options"
+#~ msgstr "Varsayılan GNOME Paneli Seçenekleri"
+
+#~ msgid "Windows XP Theme Overview Behavior"
+#~ msgstr "Windows XP Teması Genel Bakış Davranışı"
+
+#~ msgid "Windows 10 Theme Overview Behavior"
+#~ msgstr "Windows 10 Teması Genel Bakış Davranışı"
+
+#~ msgid ""
+#~ "Overview and running window options for the GNOME panel used with the Dock"
+#~ msgstr ""
+#~ "Dock ile birlikte kullanılan GNOME paneli için genel bakış ve çalışan "
+#~ "pencere seçenekleri"
+
+#~ msgid "Progress Bar Options"
+#~ msgstr "İlerleme Çubuğu Seçenekleri"
+
+#~ msgid "Choose the color of the progress bar fill"
+#~ msgstr "İlerleme çubuğu dolgusunun rengini seç"
+
+#~ msgid "Follow Running Indicator Colors"
+#~ msgstr "Çalışan Uygulama Göstergesi Renklerini İzle"
+
+#~ msgid "Custom Progress Bar Color"
+#~ msgstr "Özel İlerleme Çubuğu Rengi"
+
+#~ msgid "Choose how thick the progress bar fill is"
+#~ msgstr "İlerleme çubuğu dolgusunun ne kadar kalın olacağını seç"
+
+#~ msgid "Automatic Thickness"
+#~ msgstr "Otomatik Kalınlık"
+
+#~ msgid "Close"
+#~ msgstr "Kapat"
+
+#~ msgid "Running Indicator Reserve"
+#~ msgstr "Çalışan Uygulama Göstergesi Rezervi"
+
+#~ msgid "Enable Reserve"
+#~ msgstr "Rezervi Etkinleştir"
+
+#~ msgid "Show Desktop Button Options"
+#~ msgstr "Masaüstünü Göster Düğmesi Seçenekleri"
+
+#~ msgid "Choose what the button does after you restore a window"
+#~ msgstr "Bir pencereyi geri yükledikten sonra düğmenin ne yapacağını seç"
+
+#~ msgid "Customize the Show Desktop button"
+#~ msgstr "Masaüstünü Göster düğmesini özelleştir"
+
+#~ msgid "Start Button Options"
+#~ msgstr "Başlat Düğmesi Seçenekleri"
+
+#~ msgid "Alignment and Menu"
+#~ msgstr "Hizalama ve Menü"
+
+#~ msgid "Alignment, padding, icon, and separator"
+#~ msgstr "Hizalama, dolgu, simge ve ayırıcı"
+
+#~ msgid "Choose the Start button position or follow application alignment"
+#~ msgstr "Başlat düğmesi konumunu seç veya uygulama hizalamasını izle"
+
+#~ msgid "Manual Alignment"
+#~ msgstr "Manuel Hizalama"
+
+#~ msgid "Used when the Start button does not follow applications"
+#~ msgstr "Başlat düğmesi uygulamaları izlemediğinde kullanılır"
+
+#~ msgid "Configure padding, separators, icons, and button visibility"
+#~ msgstr "Dolguyu, ayırıcıları, simgeleri ve düğme görünürlüğünü yapılandır"
+
+#~ msgid "Show Start Button Separator"
+#~ msgstr "Başlat Düğmesi Ayırıcısını Göster"
+
+#~ msgid "Custom Start Button Icon"
+#~ msgstr "Özel Başlat Düğmesi Simgesi"
+
+#~ msgid "Using the built-in icon"
+#~ msgstr "Yerleşik simge kullanılıyor"
+
+#~ msgid "Configure Start Menu content and behavior"
+#~ msgstr "Başlat Menüsü içeriğini ve davranışını yapılandır"
+
+#~ msgid "Start Menu Appearance"
+#~ msgstr "Başlat Menüsü Görünümü"
+
+#~ msgid "Configure the Start Menu theme and transparency"
+#~ msgstr "Başlat Menüsü temasını ve saydamlığını yapılandır"
+
+#~ msgid "Choose which folders appear beside the Settings icon"
+#~ msgstr "Ayarlar simgesinin yanında hangi klasörlerin görüneceğini seç"
+
+#~ msgid "Start Button Context Menu"
+#~ msgstr "Başlat Düğmesi Bağlam Menüsü"
+
+#~ msgid "Configure Start menu shortcuts"
+#~ msgstr "Başlat Menüsü kısayollarını yapılandır"
+
+#~ msgid "Configure Start menu shortcuts."
+#~ msgstr "Başlat Menüsü kısayollarını yapılandır."
+
+#~ msgid "Open All Apps by Default"
+#~ msgstr "Tüm Uygulamaları Varsayılan Olarak Aç"
+
+#~ msgid "Skip Pinned and open directly to applications and categories"
+#~ msgstr "Sabitlenenleri atla ve doğrudan uygulamalar ile kategorilere geç"
+
+#~ msgid "Hide Pinned App Titles"
+#~ msgstr "Sabitlenmiş Uygulama Başlıklarını Gizle"
+
+#~ msgid "Organize All Apps into Categories"
+#~ msgstr "Tüm Uygulamaları Kategorilere Düzenle"
+
+#~ msgid "Browse applications by category in the Start menu"
+#~ msgstr "Başlat Menüsü'nde uygulamalara kategoriye göre göz at"
+
+#~ msgid "Show Folder Shortcuts"
+#~ msgstr "Klasör Kısayollarını Göster"
+
+#~ msgid "Add selected system shortcuts to the Start button context menu"
+#~ msgstr "Seçili sistem kısayollarını Başlat düğmesinin bağlam menüsüne ekle"
+
+#~ msgid "Turn on the Super shortcut to change the Overview shortcut"
+#~ msgstr "Genel Bakış kısayolunu değiştirmek için Super kısayolunu aç"
+
+#~ msgid "Turn off the Super shortcut to use a custom shortcut"
+#~ msgstr "Özel bir kısayol kullanmak için Super kısayolunu kapat"
+
+#~ msgid "Turn off Super+Tab to use a custom shortcut"
+#~ msgstr "Özel bir kısayol kullanmak için Super+Tab'ı kapat"
+
+#~ msgid "Auto-hide Taskbar"
+#~ msgstr "Görev Çubuğunu Otomatik Gizle"
+
+#~ msgid "Reveal the taskbar when the pointer reaches its screen edge"
+#~ msgstr "İşaretçi ekran kenarına ulaştığında görev çubuğunu göster"
+
+#~ msgid "Taskbar Auto-hide and Window Dodge"
+#~ msgstr "Görev Çubuğu Otomatik Gizleme ve Pencerelerden Kaçınma"
+
+#~ msgid "Hide the taskbar when a qualifying window overlaps it"
+#~ msgstr "Uygun bir pencere üzerine bindiğinde görev çubuğunu gizle"
+
+#~ msgid "Taskbar Scroll"
+#~ msgstr "Görev Çubuğu Kaydırma"
+
+#~ msgid "Configure scrolling over empty taskbar space"
+#~ msgstr "Boş görev çubuğu alanı üzerinde kaydırmayı yapılandır"
+
+#~ msgid "Configure taskbar menu activation and notification banner placement"
+#~ msgstr ""
+#~ "Görev çubuğu menüsü etkinleştirmesini ve bildirim başlığı yerleşimini "
+#~ "yapılandır"
+
+#~ msgid "Choose the task manager and which monitors show the taskbar"
+#~ msgstr ""
+#~ "Görev yöneticisini ve hangi monitörlerin görev çubuğunu göstereceğini seç"
+
+#~ msgid "Preview Timing"
+#~ msgstr "Önizleme Zamanlaması"
+
+#~ msgid "Control when previews open and close"
+#~ msgstr "Önizlemelerin ne zaman açılıp kapanacağını kontrol et"
+
+#~ msgid "Show a window above other windows while hovering its preview"
+#~ msgstr ""
+#~ "Önizlemesinin üzerine gelindiğinde pencereyi diğerlerinin üstünde göster"
+
+#~ msgid "Enable Window Peeking"
+#~ msgstr "Pencere Gözetlemeyi Etkinleştir"
+
+#~ msgid "Enable Dodge Windows"
+#~ msgstr "Pencerelerden Kaçınmayı Etkinleştir"
+
+#~ msgid ""
+#~ "Pointer reveal, timing and Overview behaviour for auto-hide and dodge "
+#~ "windows"
+#~ msgstr ""
+#~ "Otomatik gizleme ve pencerelerden kaçınma için işaretçiyle gösterme, "
+#~ "zamanlama ve Genel Bakış davranışı"
+
+#~ msgid "Switch directly between open windows using live previews."
+#~ msgstr ""
+#~ "Canlı önizlemeler kullanarak açık pencereler arasında doğrudan geçiş yap."
+
+#~ msgid "Enable Grid Alt-Tab"
+#~ msgstr "Izgara Alt-Tab'ı Etkinleştir"
+
+#~ msgid "Applies to the GNOME app grid in every mode"
+#~ msgstr "Her modda GNOME uygulama ızgarası için geçerlidir"
+
+#~ msgid "App Grid Layout"
+#~ msgstr "Uygulama Izgarası Düzeni"
+
+#~ msgid "App Grid Rows"
+#~ msgstr "Uygulama Izgarası Satırları"
+
+#~ msgid "Application Icons"
+#~ msgstr "Uygulama Simgeleri"
+
+#~ msgid "Clicking, Scrolling and Hovering"
+#~ msgstr "Tıklama, Kaydırma ve Üzerine Gelme"
+
+#~ msgid "Scrolling, Menus, and Monitors"
+#~ msgstr "Kaydırma, Menüler ve Monitörler"
+
+#~ msgid "Dock Items"
+#~ msgstr "Dock Öğeleri"
+
+#~ msgid "macOS Dock Mode Options"
+#~ msgstr "macOS Dock Modu Seçenekleri"

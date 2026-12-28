@@ -891,7 +891,7 @@ surface_effects() {
         state.autohide = ext._settings.get_boolean("panel-autohide-enabled");
         ext._settings.set_boolean("panel-autohide-enabled", false);
         const tray = ext._trayOverflowController;
-        state.indicator = new tray._button.constructor(0.5, "Surface tray indicator", true);
+        state.indicator = global.testStatusIcon(tray._button.constructor, "Surface tray indicator", true);
         state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
         Main.panel.addToStatusArea("appindicator-surface-test", state.indicator);
         ext._settings.set_boolean("tray-overflow-enabled", true);

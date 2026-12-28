@@ -208,7 +208,7 @@ async () => {
     let trayIndicator = null;
     const trayEntry = async () => {
         if (!trayIndicator) {
-            trayIndicator = new (tray()._button.constructor)(0.5, "Unstyled tray", false);
+            trayIndicator = global.testStatusIcon((tray()._button.constructor), "Unstyled tray", false);
             const content = new St.BoxLayout();
             content.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
             content.add_child(new St.Label({text: "Tray", y_align: Clutter.ActorAlign.CENTER}));

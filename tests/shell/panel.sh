@@ -826,6 +826,32 @@ touched_surface_effect() {
     # starts in; the Overview comes back at the end.
     check 'global.touchedOverview = Main.overview.visible; Main.overview.hide(); return true;'
     wait_until 'return !Main.overview.visible && !Main.overview.animationInProgress;'
+    test "Check that nearby snapping includes a full-height window beyond the inner style margin"
+    check 'const s = ext._settings;
+        s.set_boolean("taskbar-floating", true);
+        s.set_boolean("taskbar-dynamic", false);
+        s.set_boolean("panel-autohide-enabled", false);
+        s.set_boolean("panel-dodge-windows-enabled", false);
+        s.set_boolean("taskbar-floating-snap-to-edge", false);
+        s.set_string("taskbar-floating-snap-mode", "nearby-windows");
+        s.set_string("style-library", JSON.stringify({version: 2, sets: {gap: {name: "Gap", styles: {
+            "taskbar-bar-normal": {margin: {top: 30, right: 12, bottom: 3, left: 18}},
+        }}}}));
+        s.set_value("style-assignments", new imports.gi.GLib.Variant("a{ss}", {taskbar: "user:gap/taskbar-bar-normal"}));
+        global.display.get_tab_list(0, null)[0].maximize();
+        return true;'
+    wait_until 'return global.display.get_tab_list(0, null)[0].maximized_vertically &&
+        ext._primaryPanelController.getPanelEdgeGap() === 3;'
+    check 'ext._settings.set_boolean("taskbar-floating-snap-to-edge", true); return true;'
+    wait_until 'return ext._primaryPanelController.getPanelEdgeGap() === 0;'
+    check 'global.display.get_tab_list(0, null)[0].unmaximize();
+        for (const key of ["taskbar-floating", "taskbar-dynamic", "panel-autohide-enabled",
+            "panel-dodge-windows-enabled", "taskbar-floating-snap-to-edge", "taskbar-floating-snap-mode",
+            "style-library", "style-assignments"])
+            ext._settings.reset(key);
+        return true;'
+    wait_until 'return !global.display.get_tab_list(0, null)[0].maximized_vertically;'
+    test "Check that a bar a window touches draws the surface effect of its Window touching state"
     check_async "$(js touched_surface_effect_1)"
     local bar touched maximized wanted
     for bar in taskbar dock; do

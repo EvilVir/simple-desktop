@@ -12,6 +12,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Workspace, WorkspaceLayout} from 'resource:///org/gnome/shell/ui/workspace.js';
 import {
     SecondaryMonitorDisplay,
+    WorkspacesView,
 } from 'resource:///org/gnome/shell/ui/workspacesView.js';
 import {SafeInjectionManager} from '../injectionManager.js';
 
@@ -34,6 +35,7 @@ import {
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 const OVERVIEW_LABEL_MARGIN = 60;
 const STARTUP_OVERVIEW_DELAY = 600;
+const MAX_WORKSPACE_WIDTH_RATIO = 0.92;
 const DESKTOP_DOCK_UUIDS = [
     'dash-to-dock@micxgx.gmail.com',
     'ubuntu-dock@ubuntu.com',
@@ -65,15 +67,11 @@ export class OverviewIntegration {
         this._spreadHiddenId = 0;
         this._oldHasWorkspaces = null;
         this._tracker = Shell.WindowTracker.get_default();
-        this._startupState = null;
         this._startupOverviewId = 0;
         this._maximizedWindowDrag = null;
     }
 
     enable() {
-        this._startupState = {
-            hasOverview: Main.sessionMode.hasOverview,
-        };
         this._settings.connectObject(
             'changed::default-gnome-panel', () => {
                 this._syncStartupOverview();
@@ -140,20 +138,21 @@ export class OverviewIntegration {
             this
         );
         if (Main.layoutManager._startingUp) {
-            Main.layoutManager.connectObject('startup-complete', () => {
-                if (this._startupState) {
-                    const startInOverview =
-                        this._shouldStartInOverview();
-                    Main.sessionMode.hasOverview = startInOverview ||
-                        this._startupState.hasOverview;
-                    if (startInOverview)
+            Main.layoutManager.connectObject(
+                'startup-prepared', () => this._syncStartupOverview(),
+                'startup-complete', () => {
+                    Main.sessionMode.hasOverview = true;
+                    if (this._shouldStartInOverview())
                         this._queueStartupOverview();
                     else
                         Main.overview.hide();
-                }
-            }, this);
+                },
+                this
+            );
+            this._syncStartupOverview();
+            if (Main.overview.visible && !this._shouldStartInOverview())
+                Main.overview.hide();
         }
-        this._syncStartupOverview();
         this._syncDashVisibility();
         this._watchDashVisibility();
         this._adaptAllocation();
@@ -175,7 +174,8 @@ export class OverviewIntegration {
         this._injectionManager.clear();
         this._injectionManager = null;
         this._bottomInsets = null;
-        this._restoreStartupOverview();
+        if (Main.layoutManager._startingUp)
+            Main.sessionMode.hasOverview = true;
         this._restoreDash(restoreVisible);
         this.queueRelayout();
         this._maximizedWindowDrag = null;
@@ -315,20 +315,8 @@ export class OverviewIntegration {
     }
 
     _syncStartupOverview() {
-        if (!this._startupState)
-            return;
-
-        const startInOverview = this._shouldStartInOverview();
         if (Main.layoutManager._startingUp)
-            Main.sessionMode.hasOverview = startInOverview;
-    }
-
-    _restoreStartupOverview() {
-        if (!this._startupState)
-            return;
-
-        Main.sessionMode.hasOverview = this._startupState.hasOverview;
-        this._startupState = null;
+            Main.sessionMode.hasOverview = this._shouldStartInOverview();
     }
 
     _syncDashVisibility() {
@@ -478,6 +466,23 @@ export class OverviewIntegration {
             }
         );
         this._injectionManager.overrideMethod(
+            Object.getPrototypeOf(controls.layout_manager),
+            '_computeWorkspacesBoxForState',
+            originalCompute => function (...args) {
+                const thumbnails = this._workspacesThumbnails;
+                if (!thumbnails.visible || extensionIsActive(V_SHELL_UUID))
+                    return originalCompute.apply(this, args);
+
+                const [state, box, searchHeight, dashHeight, , spacing] = args;
+                const [preferredHeight] = thumbnails.get_preferred_height(box.get_width());
+                const drawnHeight = Math.min(
+                    preferredHeight * thumbnails.expandFraction,
+                    this._workAreaBox.get_height() * thumbnails.maxThumbnailScale
+                );
+                return originalCompute.call(this, state, box, searchHeight, dashHeight, drawnHeight, spacing);
+            }
+        );
+        this._injectionManager.overrideMethod(
             SecondaryMonitorDisplay.prototype,
             'vfunc_allocate',
             originalAllocate => function (box) {
@@ -512,6 +517,39 @@ export class OverviewIntegration {
             }
         );
         this._injectionManager.overrideMethod(
+            WorkspacesView.prototype,
+            '_updateWorkspacesState',
+            originalUpdate => function () {
+                originalUpdate.call(this);
+                if (!integration._shouldRevealNextWorkspace(this))
+                    return;
+
+                const direction = this.text_direction === Clutter.TextDirection.RTL ? -1 : 1;
+                const strength = direction * (1 - this._fitModeAdjustment.value) / 2;
+                this._workspaces.forEach((workspace, index) => {
+                    const distance = Math.clamp(index - this._scrollAdjustment.value, -1, 1);
+                    workspace.set_pivot_point(0.5 - distance * strength, 0.5);
+                });
+            }
+        );
+        this._injectionManager.overrideMethod(
+            WorkspacesView.prototype,
+            '_getFirstFitSingleWorkspaceBox',
+            originalGetBox => function (box, spacing, vertical) {
+                if (this._workspaces.length < 2 || !integration._shouldRevealNextWorkspace(this))
+                    return originalGetBox.call(this, box, spacing, vertical);
+
+                const [width, height] = box.get_size();
+                const [, maxHeight] = this._workspaces[0].get_preferred_height(width * MAX_WORKSPACE_WIDTH_RATIO);
+                const progress = Math.clamp(this._overviewAdjustment.value, 0, 1);
+                const inset = Math.max(height - maxHeight, 0) * progress / 2;
+                const cappedBox = box.copy();
+                cappedBox.y1 += inset;
+                cappedBox.y2 -= inset;
+                return originalGetBox.call(this, cappedBox, spacing, vertical);
+            }
+        );
+        this._injectionManager.overrideMethod(
             WorkspaceLayout.prototype,
             '_adjustSpacingAndPadding',
             originalAdjust => function (rowSpacing, colSpacing, containerBox) {
@@ -536,6 +574,12 @@ export class OverviewIntegration {
                 return result;
             }
         );
+    }
+
+    _shouldRevealNextWorkspace(workspacesView) {
+        return this._dashState !== null &&
+            workspacesView._monitorIndex === Main.layoutManager.primaryIndex &&
+            !extensionIsActive(V_SHELL_UUID);
     }
 
     _panelOverviewInset() {

@@ -36,7 +36,7 @@ ext => {
         }
     });
     const add = (role, icon) => {
-        const indicator = new tray._button.constructor(0.5, role, true);
+        const indicator = global.testStatusIcon(tray._button.constructor, role, true);
         indicator.add_child(icon);
         Main.panel.addToStatusArea(role, indicator);
         return indicator;

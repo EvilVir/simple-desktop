@@ -1162,7 +1162,7 @@ export class ExtensionPanelController {
             blurActive,
             nativeBlurActive,
             floating,
-            radius: floating ? floatingPanelCornerRadius(this._settings, this._monitor, touched) : 0,
+            radius: floating ? floatingPanelCornerRadius(this._settings, this._geometryController.getPanelEdgeGap(), touched) : 0,
         }));
         this._syncShowDesktopPanelCorner();
     }

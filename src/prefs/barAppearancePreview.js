@@ -56,7 +56,7 @@ const DARK_BACKGROUND = DEFAULT_PANEL_BACKGROUND.dark.map(channel => channel / 2
 const LIGHT_FOREGROUND = [0.12, 0.13, 0.16];
 const CLOCK_KEYS = ['clock-format', 'clock-show-seconds', 'clock-show-weekday', 'clock-show-date', 'text-scaling-factor'];
 const CLOCK_STYLE_KEYS = [
-    'clock-style', 'default-panel-clock-style', 'clock-date-order',
+    'clock-style', 'default-panel-clock-style', 'clock-date-order', 'clock-date-separator',
     'clock-custom-format', 'clock-custom-alignment',
     'panel-height', 'panel-height-follow-icon-size', 'icon-size',
 ];

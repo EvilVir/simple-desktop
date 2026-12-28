@@ -18,6 +18,8 @@ import {POPUP_RADIUS_SCOPES} from './cornerRadius.js';
 export const EFFECT_FIELDS = Object.freeze(['shadow', 'glow', 'iconShadow', 'textShadow']);
 export const MAX_SHADOW_SIZE = 80;
 export const MAX_SHADOW_SPREAD = 80;
+// A shadow falls this far at most, to the side of its angle or, below zero,
+// to the opposite one.
 export const MAX_SHADOW_OFFSET = 40;
 const DEFAULT_SHADOW_ANGLE = 180;
 export const TEXT_SHADOW_OUTLINE_PROPERTY = '-simple-taskbar-text-shadow';
@@ -89,7 +91,7 @@ export function normalizeEffect(raw) {
         transparency: integer(raw.transparency, 0, 100, 50),
         size: legacy ? 0 : integer(raw.size, 0, MAX_SHADOW_SIZE, 0),
         spread: integer(legacy ? raw.size : raw.spread, 0, MAX_SHADOW_SPREAD, 8),
-        offset: integer(raw.offset, 0, MAX_SHADOW_OFFSET, 0),
+        offset: integer(raw.offset, -MAX_SHADOW_OFFSET, MAX_SHADOW_OFFSET, 0),
         angle: integer(raw.angle, 0, 359, DEFAULT_SHADOW_ANGLE),
         ...raw.source === ACCENT_SOURCE ? {source: ACCENT_SOURCE} : {},
     };

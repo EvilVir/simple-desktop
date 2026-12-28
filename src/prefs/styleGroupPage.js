@@ -178,10 +178,10 @@ export function navigationPage(title, page) {
 // setting, of the stylesheet of the extension, or of the GNOME Shell theme
 // for the popups it draws (a pill shows as the largest radius).
 const UNSTYLED_RADIUS = {
-    'spotlight-corner-radius': 16,
+    'spotlight-corner-radius': 24,
     'start-menu-app-corner-radius': 7,
     'start-menu-button-corner-radius': 6,
-    'start-menu-search-corner-radius': 7,
+    'start-menu-search-corner-radius': 40,
     'start-menu-heading-corner-radius': 0,
     'start-menu-footer-corner-radius': 11,
     'folder-popup-title-corner-radius': 0,
@@ -192,6 +192,7 @@ const UNSTYLED_RADIUS = {
     // The stylesheet rounds the preview box, but nothing clips the window.
     'alt-tab-miniature-corner-radius': 0,
     'tray-item-corner-radius': 6,
+    'show-desktop-corner-radius': 0,
     'popup-corner-radius': 20,
     'app-folder-popup-corner-radius': 14,
     'tray-overflow-corner-radius': 8,
@@ -211,6 +212,12 @@ export function currentBar(settings) {
 
 export function unstyledRadius(settings, placeId) {
     const key = partRadiusKey(placeId);
+    if (settings.get_boolean('windows-xp-theme-enabled')) {
+        if (key === 'start-menu-search-corner-radius')
+            return 7;
+        if (key === 'spotlight-corner-radius')
+            return 16;
+    }
     // Each bar keeps its stored radius without a style
     // (cornerRadius.js:BAR_RADIUS_KEY).
     if (key === 'window-miniature-corner-radius')

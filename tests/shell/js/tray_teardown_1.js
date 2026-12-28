@@ -3,9 +3,13 @@
 // Check tray teardown before the rescan
 ext => {
     ext._settings.set_boolean("tray-overflow-enabled", true);
+    class IndicatorTrayIcon {
+        constructor(container) { this.container = container; }
+        isReady() { return true; }
+    }
     for (const [name, visible] of [["visible", true], ["hidden", false], ["gone", true]]) {
         const container = new imports.gi.St.Widget({visible});
-        Main.panel.statusArea["appindicator-" + name] = {container};
+        Main.panel.statusArea["appindicator-" + name] = new IndicatorTrayIcon(container);
         ext._trayOverflowController._onPanelChildAdded(container);
         if (name === "gone") {
             container.destroy();

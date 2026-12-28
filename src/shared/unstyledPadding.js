@@ -7,7 +7,7 @@ import {titleTextAlign} from './elementStyle.js';
 import {elementStyleKey} from './elementStylePlaces.js';
 import {appFolderMemberUnstyledPadding} from './panelSizing.js';
 import {POPUP_SPACING_KEYS, popupLength} from './popupSpacing.js';
-import {WINDOW_CLOSE_BUTTON_KEYS} from './styleOptionPages/windowPopups.js';
+import {WINDOW_CLOSE_BUTTON_KEYS, WINDOW_PREVIEW_ICON_KEYS} from './styleOptionPages/windowPopups.js';
 
 const PREVIEW_PADDING = 8;
 // stylesheet.css: .simple-taskbar-tray-overflow-menu.
@@ -25,7 +25,7 @@ const START_MENU_PADDING = Object.freeze({
     // The application lists; the pinned tiles take no padding.
     apps: sides(7, 12),
     buttons: sides(7, 10),
-    search: sides(0, 12),
+    search: sides(0, 16),
     headings: sides(0),
     footer: sides(11, 30),
 });
@@ -35,10 +35,18 @@ const START_MENU_PADDING = Object.freeze({
 // enhanced or not, keeps room for the close button at the end of the title,
 // also at rest, so the title stays put when the button shows. With the
 // button switched off a title aligned to the middle or the end takes that
-// room (audit item Q1).
+// room (audit item Q1). A title aligned to the left starts where the
+// miniature does, or right after the icon beside it, unless the close button
+// sits in that corner.
 export function previewTitlePadding(settings, halign) {
     const padding = settings.get_boolean('window-preview-enhanced-style') ? sides(3, 31) : sides(2, 22, 0, 6);
-    if (!settings.get_boolean(WINDOW_CLOSE_BUTTON_KEYS.visible)) {
+    const buttonVisible = settings.get_boolean(WINDOW_CLOSE_BUTTON_KEYS.visible);
+    if (halign === 'left' && !(buttonVisible && settings.get_string(WINDOW_CLOSE_BUTTON_KEYS.position) === 'top-left')) {
+        const besideIcon = settings.get_boolean(WINDOW_PREVIEW_ICON_KEYS.visible) &&
+            settings.get_string(WINDOW_PREVIEW_ICON_KEYS.position) !== 'preview';
+        padding.left = besideIcon ? TITLE_END_PADDING : 0;
+    }
+    if (!buttonVisible) {
         if (halign === 'center')
             padding.right = padding.left;
         else if (halign === 'right')
@@ -102,6 +110,8 @@ export function drawnPadding(settings, groupId, partId) {
     // stylesheet.css, the .simple-taskbar-windows-start-* rules. Buttons start
     // from the footer and icon buttons; the navigation button pads 6 px
     // above and below.
+    if (groupId === 'startMenu' && partId === 'search' && settings.get_boolean('windows-xp-theme-enabled'))
+        return sides(0, 12);
     if (groupId === 'startMenu' && partId in START_MENU_PADDING)
         return START_MENU_PADDING[partId];
     // A tooltip is GNOME's dash label: 6 px above and below, 12 px at the

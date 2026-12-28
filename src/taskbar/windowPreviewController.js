@@ -59,7 +59,7 @@ import {
     panelUsesLightTheme,
 } from '../themeUtils.js';
 import {getScrollDelta, PanelScrollDirection, pointerButtonIsPressed} from '../inputUtils.js';
-import {sortWindowsByRecentUse, windowsForTaskbarItem} from './taskbarItemWindows.js';
+import {sortWindowsByCreation, windowsForTaskbarItem} from './taskbarItemWindows.js';
 import {IconDominantColorCache} from './iconDominantColor.js';
 import {
     acquireMprisPlayerWatcher,
@@ -816,7 +816,7 @@ export class WindowPreviewController {
             this.hide();
             return;
         }
-        const windows = sortWindowsByRecentUse(this._previewWindows(item));
+        const windows = sortWindowsByCreation(this._previewWindows(item));
         if (windows.length === 0)
             return;
 
@@ -1766,7 +1766,7 @@ export class WindowPreviewController {
         const button = item._taskbarButton;
         const menu = this._previewMenus.get(button);
         const previewBox = menu?.previewBox;
-        const windows = sortWindowsByRecentUse(this._previewWindows(item));
+        const windows = sortWindowsByCreation(this._previewWindows(item));
         if (!previewBox || windows.length === 0) {
             this.hide(true);
             return;
@@ -2088,11 +2088,9 @@ export class WindowPreviewController {
                 fallbackEffects: effects,
                 popupText: popupText.css,
                 popupTextShadow: popupText.textShadow,
-                // The room for a close button switched off, else that of the
-                // stylesheet.
-                themePadding: this._settings.get_boolean(WINDOW_CLOSE_BUTTON_KEYS.visible) ? null
-                    : previewTitlePadding(this._settings,
-                        titleTextAlign(this._settings, titlePlace, text?.align).halign),
+                // The stylesheet keeps the same room while nothing changes it.
+                themePadding: previewTitlePadding(this._settings,
+                    titleTextAlign(this._settings, titlePlace, text?.align).halign),
             };
             // A vertically aligned title, by its own style or the card's,
             // moves in its row and the gap below it.
@@ -2131,10 +2129,8 @@ export class WindowPreviewController {
         preview.connect('notify::hover', actor => {
             if (actor.hover)
                 this._peekController.schedule(window, actor);
-            else {
-                this._peekController.cancel();
-                this._peekController.restore();
-            }
+            else
+                this._peekController.leave();
         });
 
         this._addCloseButton(preview, window, enhanced, menu);

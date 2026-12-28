@@ -287,7 +287,7 @@ async ext => {
         // put when the button shows. With the button switched off Center is
         // the middle and Right ends as far from the edge as Left starts,
         // whether the title or its card aligns it, and the Padding row
-        // starts from the padding drawn.
+        // starts from the padding drawn. Left starts where the miniature does.
         async titleEnds() {
             const wrong = [];
             const {drawnPadding} = await load("src/shared/unstyledPadding.js");
@@ -297,6 +297,7 @@ async ext => {
             for (const enhanced of [false, true]) {
                 settings.set_boolean("window-preview-enhanced-style", enhanced);
                 const [room, start] = enhanced ? [31, 31] : [22, 6];
+                const ICON = "window-preview-icon-visible", CORNER = "window-preview-close-button-position";
                 for (const visible of [true, false]) {
                     // The preview stays open while the style changes.
                     const button = {"windowPopups-closeButtons-normal": {options: {[VISIBLE]: visible}}};
@@ -317,7 +318,7 @@ async ext => {
                         const name = `${enhanced ? "enhanced " : ""}${id} ${align} ${visible ? "with" : "without"} the button`;
                         const got = await read({[id]: {textHalign: align}}, state === "hover");
                         const right = {
-                            left: got.before === start,
+                            left: got.before === 0,
                             center: Math.abs(got.after - got.before - (visible ? room - start : 0)) <= 1,
                             right: Math.abs(got.after - (visible ? room : 6)) <= 1,
                         }[align];
@@ -334,6 +335,22 @@ async ext => {
                         wrong.push("The preview closed");
                     card.set_hover(false);
                     await closePreview();
+                    // Beside the icon Left starts right after it, and past a
+                    // close button in its own corner.
+                    if (visible) {
+                        const left = {"windowPopups-titles-normal": {textHalign: "left"}};
+                        const icon = {"windowPopups-icons-normal": {options: {[ICON]: true}}};
+                        const corner = {"windowPopups-closeButtons-normal": {options: {[VISIBLE]: true, [CORNER]: "top-left"}}};
+                        for (const [name, raw, wanted] of [["beside the icon", icon, 6], ["beside the button", corner, start]]) {
+                            await use({...left, ...raw});
+                            const opened = await openPreview(false);
+                            await painted();
+                            const before = box(opened.title.clutter_text)[0] - box(opened.title)[0];
+                            if (before !== wanted)
+                                wrong.push(`${enhanced ? "enhanced " : ""}left ${name}: ${before}`);
+                            await closePreview();
+                        }
+                    }
                 }
             }
             settings.reset("window-preview-enhanced-style");

@@ -76,11 +76,13 @@ const DECLARATIONS = UNIFORMS + boxEdge('effect_edge');
 // A shape at the rounded end of a bar (syncStyleEffects), with a shader of
 // its own, so every other shape is drawn as before. It is a box cut from the
 // end of a longer one: effect_end points to that end, whose curve may be
-// longer than the box. effect_radii are the corners of the bar, whose box
+// longer than the box; effect_end_inner rounds the corners of the cut, if
+// the shape has some there. effect_radii are the corners of the bar, whose box
 // effect_bar (from the corner of the shape) holds the shadow.
 const END_DECLARATIONS = `${UNIFORMS}
     uniform vec2 effect_end;
     uniform float effect_end_radius;
+    uniform float effect_end_inner;
     uniform vec4 effect_bar;
 ${boxEdge('effect_bar_edge')}
     float effect_edge(vec2 position, vec2 half_size) {
@@ -88,6 +90,10 @@ ${boxEdge('effect_bar_edge')}
         vec2 extent = effect_end.x != 0.0 ? half_size : half_size.yx;
         vec2 corner = along - extent + vec2(effect_end_radius);
         float curve = length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - effect_end_radius;
+        if (effect_end_inner > 0.0) {
+            vec2 inner = vec2(-along.x, along.y) - extent + vec2(effect_end_inner);
+            return max(curve, length(max(inner, 0.0)) + min(max(inner.x, inner.y), 0.0) - effect_end_inner);
+        }
         vec2 cut = vec2(curve, -along.x - extent.x);
         return length(max(cut, 0.0)) + min(max(cut.x, cut.y), 0.0);
     }
@@ -200,13 +206,14 @@ class StyleEffect extends Clutter.Effect {
     }
 
     _endUniforms({x, y}) {
-        const {direction, radius, bar} = this._end;
+        const {direction, radius, innerRadius = 0, bar} = this._end;
         const [width, height] = bar.get_size();
         const origin = this.get_actor().apply_relative_transform_to_point(bar, new Graphene.Point3D());
         const theme = bar.get_theme_node();
         return {
             effect_end: direction,
             effect_end_radius: [radius],
+            effect_end_inner: [innerRadius],
             effect_bar: [-origin.x - x, -origin.y - y, width, height],
             effect_radii: CORNERS.map(corner =>
                 Math.min(theme.get_border_radius(corner), width / 2, height / 2)),
@@ -285,10 +292,10 @@ function touch(actor) {
 // Gives the actor the shadow and the glow, or takes them away when both are
 // null. With a shape, a descendant of the actor, they follow the box and corners
 // of that descendant, so they show while the child itself is faded out. A
-// shape at the rounded end of a bar ({direction, radius, bar}: the unit vector
-// to that end, the radius of its two corners and the actor of the bar) counts
-// only as far as its parent, which clips it, shows it, and its shadow stays
-// inside the bar. bottom puts them under the gradient of the actor.
+// shape at the rounded end of a bar ({direction, radius, innerRadius, bar}: the
+// unit vector to that end, the radius of its two corners there and of the two
+// others, and the actor of the bar) counts only as far as its parent, which
+// clips it, shows it, and its shadow stays inside the bar. bottom puts them under the gradient of the actor.
 export function syncStyleEffects(actor, {shadow = null, glow = null, bottom = false} = {}, shape = null, end = null) {
     if (!shadow && shadowRedirects.delete(actor))
         releaseCachingRedirect(actor);

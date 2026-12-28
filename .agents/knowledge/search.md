@@ -21,3 +21,4 @@ Last verified: 2026-12-12
 - `src/startMenu/startButtonController.js:StartButtonController` constructor runs `_createButtonActors` and `_connectButtonSignals` before the menu controller and keybindings. `_connectStateSignals` connects `_connectMenuModeSignals`, `_connectButtonStyleSignals`, `_connectMenuContentSignals`, `_connectVisibilityAndKeybindingSignals` and `_connectMenuThemeSignals`.
 
 - `src/startMenu/startMenuController.js:SourcePressGuard` consumes a press on an already-open menu source and cancels its pending reset when the menu is destroyed.
+- `src/startMenu/startMenuController.js:StartMenuController._createMenu` selects separate XP and modern Start menu and Spotlight rules in `stylesheet.css`. `syncTransparency` preserves the XP gradient and lets compatible Blur My Shell versions follow the modern Spotlight radius.

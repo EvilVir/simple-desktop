@@ -14,7 +14,7 @@ async ext => {
         trayItemHover: "user:b/trayPopups-trayItems-hover",
     }));
     const role = "appindicator-tray-border";
-    const indicator = new tray._button.constructor(0.5, role, true);
+    const indicator = global.testStatusIcon(tray._button.constructor, role, true);
     indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
     Main.panel.addToStatusArea(role, indicator);
     settings.set_boolean("tray-overflow-enabled", true);

@@ -5,7 +5,7 @@ ext => {
     const {St} = imports.gi;
     const settings = ext._settings;
     const tray = ext._trayOverflowController;
-    const indicator = new tray._button.constructor(0.5, "Glass tray indicator", true);
+    const indicator = global.testStatusIcon(tray._button.constructor, "Glass tray indicator", true);
     indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
     Main.panel.addToStatusArea("appindicator-glass-test", indicator);
     settings.set_boolean("tray-overflow-enabled", true);

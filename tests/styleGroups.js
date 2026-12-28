@@ -34,8 +34,11 @@ const popupOnlyKeys = new Set([
 // Rows only the window previews show. The Alt-Tab Cards page hides Vertical
 // alignment: its title moves only by its own, and the built-in Acrylic sets
 // store one on the cards that never moved it (fix list F34,
-// styleGroupData.js).
-const previewOnlyFields = new Map([['cards', ['textValign']]]);
+// styleGroupData.js). Its Popups page hides the margin: nothing lies beside
+// the switcher.
+const previewOnlyFields = new Map([['cards', ['textValign']], ['popups', ['margin']]]);
+if (groupStyleFields('altTab-popups-normal').has('margin') || !groupStyleFields('altTab-cards-normal').has('margin'))
+    throw new Error('Alt-Tab offers a margin for its popup, or none for its cards');
 function windowEditorContents(groupId) {
     return GROUP_STYLES.filter(({group}) => group.id === groupId).map(({id, part, state}) => ({
         part: part.id,
@@ -1341,6 +1344,11 @@ await wait(100);
 const heightSlider = find(navigation.visible_page, widget => widget.title === 'Maximum height' && 'get_adjustment' in widget);
 if (heightSlider?.get_adjustment().get_lower() !== 60 || !altTabRow('Maximum width'))
     throw new Error(`The Alt-Tab miniature height starts at ${heightSlider?.get_adjustment().get_lower()}`);
+// The margin of the cards is the gap between them, and says so.
+altTabParts.active_name = 'cards';
+await wait(100);
+if (!altTabRow('Space between cards') || altTabRow('Margins'))
+    throw new Error('The margin row of the Alt-Tab cards is not named Space between cards');
 navigation.pop();
 await wait(100);
 
@@ -1739,7 +1747,6 @@ if (sample())
 if (!shows(lightInUse) || settings.get_string('style-preview'))
     throw new Error('Closing the window did not end the preview');
 
-
 // Change everywhere previews on entry, cancels on Back and leaves one
 // undo after Apply, including across preferences processes.
 {
@@ -1809,4 +1816,25 @@ if (!shows(lightInUse) || settings.get_string('style-preview'))
     if (next.win._settings.get_string('style-library') !== before || next.win._settings.get_string('style-everywhere'))
         throw new Error('The lasting Undo did not restore the set');
     next.win.close();
+}
+
+// Tray pins are personal even when the new mode has no saved profile.
+{
+    const {applyMode} = await import('../src/prefs/panelModeGroup.js');
+    const {writeChanges} = await import('../src/shared/settingsUtils.js');
+    const {createRoutedSettings} = await import('../src/shared/routedSettings.js');
+    const profile = createRoutedSettings(settings.mainSettings, {settings_schema: {list_keys: () => []}});
+    const key = 'tray-overflow-visible-icons';
+    const pins = ['status:app1', 'status:app2', 'legacy:Mail'];
+    profile.set_strv(key, pins);
+    const sets = parseLibrary(profile.get_string('style-library'));
+    applySet(profile, 'builtin:darkAcrylic', librarySet(sets, 'builtin:darkAcrylic'));
+    if (profile.get_strv(key).join() !== pins.join())
+        throw new Error('Applying a style set replaced personal tray pins');
+    for (const mode of ['dock', 'taskbar']) {
+        writeChanges(profile, target => applyMode(target, mode));
+        if (profile.get_strv(key).join() !== pins.join())
+            throw new Error(`The ${mode} mode replaced personal tray pins`);
+    }
+    profile.destroy();
 }
