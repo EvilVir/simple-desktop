@@ -123,7 +123,7 @@ function acrylicStyles(look) {
         'appButtons-buttons-pressed': {background: state.pressed},
         'appButtons-buttons-active': {...state.focus, shadow: look.low, highlightEffect: GLASS},
         'appButtons-buttons-open': look.raised,
-        'appButtons-buttons-attention': {options: {'app-attention-animation': 'hop', 'window-attention-spark-enabled': true,
+        'appButtons-buttons-attention': {...look.attention, options: {'app-attention-animation': 'hop', 'window-attention-spark-enabled': true,
             'window-attention-spark-trail': 100, 'window-attention-spark-color-source': 'dominant',
             'window-attention-spark-color': rgb(look.iconless), 'window-attention-border-width': 2}},
         // Only the member icons, no tile.
@@ -149,7 +149,7 @@ function acrylicStyles(look) {
         'appPopups-items-normal': {text, iconShadow: look.iconShadow},
         'appPopups-items-hover': {...state.hover, shadow: look.high, glow: null, highlightEffect: GLASS},
         'appPopups-items-active': {...state.focus, ...look.folderFocus, shadow: look.high, glow: null, highlightEffect: GLASS},
-        'appPopups-items-attention': {background: iconColor(look.tint, 75), border: look.rim, highlightEffect: GLASS,
+        'appPopups-items-attention': {background: iconColor(look.tint, 75), border: look.rim, ...look.attention, highlightEffect: GLASS,
             options: {'folder-item-attention-spark-color': rgb(look.iconless), 'folder-item-attention-spark-color-source': 'dominant',
                 'folder-item-attention-spark-enabled': true, 'folder-item-attention-spark-path': 'button'}},
         'trayPopups-popups-normal': {...popup, text, textShadow: look.textShadow, options: {'tray-overflow-menu-icon-size': 20,
@@ -167,7 +167,7 @@ function acrylicStyles(look) {
         'windowPopups-cards-normal': {padding: pad(4)},
         'windowPopups-cards-hover': {...look.cardHover, radius: 8, shadow: null, glow: null, highlightEffect: GLASS},
         'windowPopups-cards-pressed': look.cardPressed,
-        'windowPopups-cards-attention': {border: look.rim, highlightEffect: GLASS},
+        'windowPopups-cards-attention': {border: look.rim, ...look.attention, highlightEffect: GLASS},
         'windowPopups-closeButtons-normal': {...look.closeButton, options: {'window-preview-close-button-offset-x': -6}},
         ...look.closeButtonHover ? {'windowPopups-closeButtons-hover': look.closeButtonHover} : {},
         // The corners of the grid are the theme's.
@@ -241,14 +241,17 @@ const darkAcrylic = acrylicStyles({
 // --------------------------------------------------------- Light Acrylic
 // Milk glass: denser than the smoke, so ink reads on it over a black
 // wallpaper too. Every border is the white hairline of the dark set, as the
-// user asked, so a state is told by its fill: a tint of ink, which shows on
-// white; the shadows are navy and soft. No glow:
-// it would only show on dark.
+// user asked, except on what asks for attention. So a state is told by its
+// fill: a tint of ink, which shows on white; the shadows are navy and soft.
+// No glow: it would only show on dark.
 
 const INK = [24, 32, 48], NAVY = [38, 58, 104], SLATE = [56, 70, 98], COOL = [224, 234, 250];
 // A magnified button stands half on the wallpaper, where a tint of ink would
 // turn black over a dark one: its tile is frosted glass of its own.
 const FROST = [188, 200, 226], FROST_PRESSED = [160, 174, 206];
+// The edge of what asks for attention: shows on the glass and on a dark
+// wallpaper, and is no focus edge.
+const ALERT = [186, 50, 12];
 const softHigh = shade(NAVY, 72, 8);
 const lightRaised = {shadow: shade(NAVY, 70, 12, {offset: 4}), glow: null};
 const lightAcrylic = acrylicStyles({
@@ -264,6 +267,7 @@ const lightAcrylic = acrylicStyles({
     },
     running: {background: {source: 'theme'}, border: {source: 'theme'}},
     folderFocus: {},
+    attention: {border: line(ALERT)},
     trayFocus: {background: iconColor(SLATE, 75), border: RIM},
     // The colour of an icon can be as light as the bar: ink reads on every
     // ground.
