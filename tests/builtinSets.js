@@ -256,26 +256,26 @@ for (const [id, set] of Object.entries(SETS)) {
     }
 }
 assert(!low.length, `Text below 4.5:1:\n${low.join('\n')}`);
-// The marks of Light Acrylic that carry a meaning reach 3:1 on what they
-// stand on: the running dots and the edge of the focused, selected or
-// attention item.
-for (const [styleId, field, stack] of [
-    ...BAR.flatMap(bar => ['running', 'active'].map(state => [`appButtons-indicators-${state}`, 'background', [bar]])),
-    ...BAR.map(bar => ['appButtons-buttons-active', 'border', [bar]]),
-    ['appPopups-items-active', 'border', ['appPopups-popups-normal']],
-    ['trayPopups-trayItems-active', 'border', ['trayPopups-popups-normal']],
-    ['altTab-cards-hover', 'border', ['altTab-popups-normal']],
-    ...BAR.map(bar => ['appButtons-buttons-attention', 'border', [bar]]),
-    ['appPopups-items-attention', 'border', ['appPopups-popups-normal']],
-    ['windowPopups-cards-attention', 'border', ['windowPopups-popups-normal']],
-]) {
+// The running dots of Light Acrylic reach 3:1 on the bar. Its borders do not
+// have to: the user asked for one white border at 80 % transparency
+// everywhere, in both sets (2026-12-28), which hardly shows on white. Every
+// border a style draws is that one; the line of Show desktop is hidden.
+for (const [styleId, bar] of BAR.flatMap(name => ['running', 'active'].map(state => [`appButtons-indicators-${state}`, name]))) {
     const {styles} = SETS.lightAcrylic;
     const colorsOf = {accent: accentColor('yellow'), icon: ICON_COLORS[1]};
-    const ground = stack.reduce((below, layer) => shown(effectiveStyle(styles, layer), below, colorsOf, true), WALLPAPERS);
-    const mark = effectiveStyle(styles, styleId)[field];
+    const ground = shown(effectiveStyle(styles, bar), WALLPAPERS, colorsOf, true);
+    const mark = effectiveStyle(styles, styleId).background;
     const worst = Math.min(...ground.map(c =>
         ratio(over(painted(mark, colorsOf).slice(0, 3), c, 1 - mark.transparency / 100), c)));
-    assert(mark.source === COLOR_SOURCE.CUSTOM && worst >= 3, `The ${field} of ${styleId} reaches ${worst.toFixed(2)}:1 on ${stack}`);
+    assert(mark.source === COLOR_SOURCE.CUSTOM && worst >= 3, `${styleId} reaches ${worst.toFixed(2)}:1 on ${bar}`);
+}
+const RIM = {source: COLOR_SOURCE.CUSTOM, color: 'rgb(255,255,255)', width: 1, transparency: 80};
+for (const [id, set] of Object.entries(SETS)) {
+    for (const {id: styleId} of GROUP_STYLES) {
+        const border = effectiveStyle(set.styles, styleId)?.border;
+        assert(!border || border.source === COLOR_SOURCE.THEME || border.transparency === 100 || sameValue(border, RIM),
+            `${id} ${styleId} has the border ${JSON.stringify(border)}`);
+    }
 }
 for (const id of Object.keys(SETS)) {
     for (const styleId of ['tooltips-tooltips-normal', 'appButtons-buttons-normal', 'appButtons-buttons-active',

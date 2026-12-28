@@ -123,7 +123,7 @@ function acrylicStyles(look) {
         'appButtons-buttons-pressed': {background: state.pressed},
         'appButtons-buttons-active': {...state.focus, shadow: look.low, highlightEffect: GLASS},
         'appButtons-buttons-open': look.raised,
-        'appButtons-buttons-attention': {...look.attention, options: {'app-attention-animation': 'hop', 'window-attention-spark-enabled': true,
+        'appButtons-buttons-attention': {options: {'app-attention-animation': 'hop', 'window-attention-spark-enabled': true,
             'window-attention-spark-trail': 100, 'window-attention-spark-color-source': 'dominant',
             'window-attention-spark-color': rgb(look.iconless), 'window-attention-border-width': 2}},
         // Only the member icons, no tile.
@@ -149,7 +149,7 @@ function acrylicStyles(look) {
         'appPopups-items-normal': {text, iconShadow: look.iconShadow},
         'appPopups-items-hover': {...state.hover, shadow: look.high, glow: null, highlightEffect: GLASS},
         'appPopups-items-active': {...state.focus, ...look.folderFocus, shadow: look.high, glow: null, highlightEffect: GLASS},
-        'appPopups-items-attention': {background: iconColor(look.tint, 75), border: look.rim, ...look.attention, highlightEffect: GLASS,
+        'appPopups-items-attention': {background: iconColor(look.tint, 75), border: look.rim, highlightEffect: GLASS,
             options: {'folder-item-attention-spark-color': rgb(look.iconless), 'folder-item-attention-spark-color-source': 'dominant',
                 'folder-item-attention-spark-enabled': true, 'folder-item-attention-spark-path': 'button'}},
         'trayPopups-popups-normal': {...popup, text, textShadow: look.textShadow, options: {'tray-overflow-menu-icon-size': 20,
@@ -167,13 +167,13 @@ function acrylicStyles(look) {
         'windowPopups-cards-normal': {padding: pad(4)},
         'windowPopups-cards-hover': {...look.cardHover, radius: 8, shadow: null, glow: null, highlightEffect: GLASS},
         'windowPopups-cards-pressed': look.cardPressed,
-        'windowPopups-cards-attention': {border: look.rim, ...look.attention, highlightEffect: acrylic(60, 60, 30)},
+        'windowPopups-cards-attention': {border: look.rim, highlightEffect: acrylic(60, 60, 30)},
         'windowPopups-closeButtons-normal': {...look.closeButton, options: {'window-preview-close-button-offset-x': -6}},
         ...look.closeButtonHover ? {'windowPopups-closeButtons-hover': look.closeButtonHover} : {},
         // The corners of the grid are the theme's.
         'altTab-popups-normal': {...popup, radius: null, text, font: semibold, padding: pad(8)},
         'altTab-titles-normal': cardTitle,
-        'altTab-miniatures-normal': {border: look.miniature, radius: 12, padding: {...pad(0), top: 4}},
+        'altTab-miniatures-normal': {border: look.rim, radius: 12, padding: {...pad(0), top: 4}},
         'altTab-cards-normal': {text, textHalign: 'left', textValign: 'center', padding: pad(12)},
         'altTab-cards-hover': {...look.selected, shadow: look.high, glow: null, highlightEffect: GLASS},
         'altTab-cards-pressed': look.cardPressed,
@@ -220,7 +220,6 @@ const darkAcrylic = acrylicStyles({
     },
     running: {background: {source: 'theme', color: rgb(WHITE)}, border: {...RIM, source: 'theme'}},
     folderFocus: {},
-    miniature: RIM,
     trayFocus: {background: iconColor(WHITE, 75)},
     indicator: {running: iconColor(WHITE), focused: iconColor(WHITE)},
     badge: {border: RIM, shadow: shade(BLACK, 40, 5, {offset: 2})},
@@ -241,58 +240,52 @@ const darkAcrylic = acrylicStyles({
 
 // --------------------------------------------------------- Light Acrylic
 // Milk glass: denser than the smoke, so ink reads on it over a black
-// wallpaper too. What was a white hairline is an ink one, and a state is a
-// tint of ink, which shows on white; the shadows are navy and soft. No glow:
+// wallpaper too. Every border is the white hairline of the dark set, as the
+// user asked, so a state is told by its fill: a tint of ink, which shows on
+// white; the shadows are navy and soft. No glow:
 // it would only show on dark.
 
 const INK = [24, 32, 48], NAVY = [38, 58, 104], SLATE = [56, 70, 98], COOL = [224, 234, 250];
-const HAIRLINE = line(NAVY, 78);
-// The mark of the focused app and the selected window: 3:1 on the glass.
-const FOCUS_LINE = line(SLATE, 15);
 // A magnified button stands half on the wallpaper, where a tint of ink would
 // turn black over a dark one: its tile is frosted glass of its own.
 const FROST = [188, 200, 226], FROST_PRESSED = [160, 174, 206];
-// Shows on the glass and on a dark wallpaper, and is no focus edge.
-const ALERT = [186, 50, 12];
 const softHigh = shade(NAVY, 72, 8);
 const lightRaised = {shadow: shade(NAVY, 70, 12, {offset: 4}), glow: null};
 const lightAcrylic = acrylicStyles({
-    theme: 'light', text: ink(INK), themeText: {text: ink(INK)}, iconless: SLATE, tint: SLATE, edge: NAVY, rim: HAIRLINE,
+    theme: 'light', text: ink(INK), themeText: {text: ink(INK)}, iconless: SLATE, tint: SLATE, edge: NAVY, rim: RIM,
     low: shade(NAVY, 78, 4), high: softHigh, raised: lightRaised, iconShadow: shade(NAVY, 72, 4), textShadow: null,
-    bar: {background: bg(WHITE, 20), border: HAIRLINE, shadow: shade(NAVY, 78, 16)},
-    dock: {background: bg(WHITE, 20, [COOL]), border: line(ACCENT, 50), glow: null,
+    bar: {background: bg(WHITE, 20), border: RIM, shadow: shade(NAVY, 78, 16)},
+    dock: {background: bg(WHITE, 20, [COOL]), border: RIM, glow: null,
         shadow: shade(NAVY, 65, 30, {offset: 3, angle: 0})},
     state: {
-        hover: {background: bg(FROST, 25), border: line(NAVY, 65)},
+        hover: {background: bg(FROST, 25), border: RIM},
         pressed: bg(FROST_PRESSED, 20),
-        focus: {background: iconColor(SLATE, 75), border: FOCUS_LINE},
+        focus: {background: iconColor(SLATE, 75), border: RIM},
     },
     running: {background: {source: 'theme'}, border: {source: 'theme'}},
     folderFocus: {},
-    miniature: {...iconColor(SLATE, 50), width: 1},
-    attention: {border: line(ALERT)},
-    trayFocus: {background: iconColor(SLATE, 75), border: FOCUS_LINE},
+    trayFocus: {background: iconColor(SLATE, 75), border: RIM},
     // The colour of an icon can be as light as the bar: ink reads on every
     // ground.
     indicator: {running: bg(SLATE), focused: bg(INK)},
-    badge: {border: line(WHITE), shadow: shade(NAVY, 55, 5, {offset: 2})},
+    badge: {border: RIM, shadow: shade(NAVY, 55, 5, {offset: 2})},
     progress: {'progress-bar-follow-indicator-colors': true, 'progress-bar-track-color': rgb(WHITE),
         'progress-bar-track-border-color': rgb([82, 96, 122]), 'progress-bar-track-border-width': 1,
         'progress-bar-corner-radius': -1},
     other: {
-        hover: {background: bg(NAVY, 90), border: line(NAVY, 65)},
-        pressed: {background: bg(NAVY, 78), border: line(ACCENT, 45), glow: null},
-        open: {background: bg(WHITE), border: line(ACCENT), ...lightRaised},
+        hover: {background: bg(NAVY, 90), border: RIM},
+        pressed: {background: bg(NAVY, 78), border: RIM, glow: null},
+        open: {background: bg(WHITE), border: RIM, ...lightRaised},
     },
     showDesktop: {hover: bg(NAVY, 85), pressed: bg(NAVY, 75)},
-    popup: {background: bg(WHITE, 22), border: HAIRLINE, radius: 12, highlightEffect: GLASS, shadow: softHigh},
+    popup: {background: bg(WHITE, 22), border: RIM, radius: 12, highlightEffect: GLASS, shadow: softHigh},
     tooltip: bg(WHITE, 12),
-    cardHover: {background: bg(NAVY, 91), border: line(NAVY, 65)},
-    selected: {background: bg(NAVY, 90), border: FOCUS_LINE},
+    cardHover: {background: bg(NAVY, 91), border: RIM},
+    selected: {background: bg(NAVY, 90), border: RIM},
     cardPressed: {background: bg(NAVY, 80), shadow: null, glow: null},
-    closeButton: {background: bg(WHITE, 10), border: line(NAVY, 65), text: ink(INK)},
+    closeButton: {background: bg(WHITE, 10), border: RIM, text: ink(INK)},
     closeButtonHover: {background: bg([200, 24, 36]), text: ink(WHITE)},
-    startMenu: bg(WHITE, 18), menuHover: {background: bg(NAVY, 90), border: line(NAVY, 65)}, menuPressed: bg(NAVY, 78),
+    startMenu: bg(WHITE, 18), menuHover: {background: bg(NAVY, 90), border: RIM}, menuPressed: bg(NAVY, 78),
 });
 
 // In the order the preferences list them.

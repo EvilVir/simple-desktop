@@ -14,10 +14,12 @@ Source: `tools/builtin-sets.js` (one function for the shapes of both Acrylic set
 - Attention is told by movement and colour, not by a border: the icon hops and a spark in its colour runs round the button; folder items and preview cards also get a fill or a grain. With animations off a still frame in the colour of the running dot stands round the app button (`taskbarWindowAttention.js:_syncHighlight`).
 
 ## Light Acrylic
-- Milk glass, denser than the smoke, so ink text reads over a black wallpaper too. The white hairline is a navy one, a hovered or pressed state is a tint of navy (white on white would not show), shadows are navy, and there is no glow. An app button in a magnified row stands half on the wallpaper, so its hovered and pressed tiles are frosted glass of their own (`tools/builtin-sets.js:FROST`): the tint turned black there.
-- Attention is an orange-red edge (`tools/builtin-sets.js:ALERT`): slate looked like focus and vanished over a dark wallpaper. Without a border of its own the edge takes the colour of the running dots (`taskbarWindowAttention.js:_syncHighlight`).
+- Milk glass, denser than the smoke, so ink text reads over a black wallpaper too. Shadows are navy, and there is no glow.
+- Every border is the same white at 80 % as in Dark Acrylic (user, 2026-12-28; `tests/builtinSets.js` checks it in both sets). It hardly shows on white, so a state is told by its fill: a tint of navy, or the colour of the icon for the focused app. The version with navy and slate borders and an orange-red attention edge is the one before the commit that made them white.
+- An app button in a magnified row stands half on the wallpaper, so its hovered and pressed tiles are frosted glass of their own (`tools/builtin-sets.js:FROST`): a tint turned black there.
+- The running dots are slate, ink when focused: the colour of an icon can be as light as the bar. They reach 3:1 on the glass, text 4.5:1 with every accent and icon colour.
+- Attention of an app button names no border on purpose: with animations off the still frame would drop the transparency and stand white on white; without one it takes the slate of the running dots.
 - Close buttons are styled white in the window previews and in Alt-Tab, since the Shell theme's own are dark on a dark desktop.
-- The focused app keeps the tint of its icon but its edge is slate, and the running dots are slate, ink when focused: the colour of an icon can be as light as the bar. Marks with a meaning reach 3:1 on the glass, text 4.5:1 with every accent and icon colour.
 
 ## Rules of both
 - Folders: only member icons, no tile, no app names, no folder name.

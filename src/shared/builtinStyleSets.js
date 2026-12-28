@@ -528,7 +528,7 @@ export const BUILTIN_SETS = Object.freeze({
         styles: {
             'taskbar-bar-normal': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 20},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 78},
+                border: {source: 'custom', transparency: 80},
                 radius: 12,
                 padding: {top: 4, right: 0, bottom: 4, left: 16},
                 margin: {top: 1, right: 1, bottom: 1, left: 1},
@@ -550,7 +550,7 @@ export const BUILTIN_SETS = Object.freeze({
                     transparency: 20,
                     gradient: {enabled: true, color: 'rgb(224,234,250)'},
                 },
-                border: {source: 'accent', transparency: 50},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 65, size: 0, spread: 30, offset: 3, angle: 0},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {'dock-panel-theme-follow-system': false, 'dock-panel-theme': 'light'},
@@ -576,7 +576,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appButtons-buttons-hover': {
                 background: {source: 'custom', color: 'rgb(188,200,226)', transparency: 25},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 65},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 78, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
@@ -593,7 +593,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appButtons-buttons-active': {
                 background: {source: 'dominant', color: 'rgb(56,70,98)', transparency: 75},
-                border: {source: 'custom', color: 'rgb(56,70,98)', transparency: 15},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 78, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
@@ -609,7 +609,6 @@ export const BUILTIN_SETS = Object.freeze({
                 ],
             },
             'appButtons-buttons-attention': {
-                border: {source: 'custom', color: 'rgb(186,50,12)'},
                 options: {
                     'app-attention-animation': 'hop',
                     'window-attention-spark-enabled': true,
@@ -619,8 +618,8 @@ export const BUILTIN_SETS = Object.freeze({
                     'window-attention-border-width': 2,
                 },
                 inherit: [
-                    'background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
-                    'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect',
+                    'background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin',
+                    'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect',
                 ],
             },
             'appButtons-folderIcons-normal': {
@@ -645,7 +644,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appButtons-badges-normal': {
                 background: {source: 'custom', color: 'rgb(224,27,36)', gradient: {enabled: true, color: 'rgb(122,0,16)'}},
-                border: {source: 'custom'},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom'},
                 font: {family: 'Sans', weight: 700},
                 shadow: {color: 'rgb(38,58,104)', transparency: 55, size: 0, spread: 5, offset: 2, angle: 180},
@@ -668,7 +667,7 @@ export const BUILTIN_SETS = Object.freeze({
             'otherButtons-buttons-normal': {text: {source: 'custom', color: 'rgb(24,32,48)'}, options: {'quick-settings-icon-spacing': -1}},
             'otherButtons-buttons-hover': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 90},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 65},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 78, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
@@ -678,7 +677,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'otherButtons-buttons-pressed': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 78},
-                border: {source: 'accent', transparency: 45},
+                border: {source: 'custom', transparency: 80},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
                     'textShadow', 'highlightEffect',
@@ -686,7 +685,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'otherButtons-buttons-active': {
                 background: {source: 'custom', color: 'rgb(255,255,255)'},
-                border: {source: 'accent'},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 70, size: 0, spread: 12, offset: 4, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -720,7 +719,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appPopups-popups-normal': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 22},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 78},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 radius: 12,
                 shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
@@ -739,7 +738,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appPopups-items-hover': {
                 background: {source: 'custom', color: 'rgb(188,200,226)', transparency: 25},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 65},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
@@ -749,7 +748,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appPopups-items-active': {
                 background: {source: 'dominant', color: 'rgb(56,70,98)', transparency: 75},
-                border: {source: 'custom', color: 'rgb(56,70,98)', transparency: 15},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
@@ -759,7 +758,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appPopups-items-attention': {
                 background: {source: 'dominant', color: 'rgb(56,70,98)', transparency: 75},
-                border: {source: 'custom', color: 'rgb(186,50,12)'},
+                border: {source: 'custom', transparency: 80},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {
                     'folder-item-attention-spark-color': 'rgb(56,70,98)',
@@ -774,7 +773,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'trayPopups-popups-normal': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 22},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 78},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 radius: 12,
                 shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
@@ -789,7 +788,7 @@ export const BUILTIN_SETS = Object.freeze({
             'trayPopups-trayItems-normal': {text: {source: 'custom', color: 'rgb(24,32,48)'}, padding: {top: 12, right: 12, bottom: 12, left: 12}},
             'trayPopups-trayItems-hover': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 90},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 65},
+                border: {source: 'custom', transparency: 80},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
                     'textShadow', 'highlightEffect',
@@ -797,7 +796,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'trayPopups-trayItems-active': {
                 background: {source: 'dominant', color: 'rgb(56,70,98)', transparency: 75},
-                border: {source: 'custom', color: 'rgb(56,70,98)', transparency: 15},
+                border: {source: 'custom', transparency: 80},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow',
                     'glow', 'iconShadow', 'textShadow', 'highlightEffect',
@@ -805,7 +804,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'startMenu-popups-normal': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 18},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 78},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
@@ -813,7 +812,7 @@ export const BUILTIN_SETS = Object.freeze({
             'startMenu-apps-normal': {text: {source: 'custom', color: 'rgb(24,32,48)'}, radius: 8},
             'startMenu-apps-hover': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 90},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 65},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
@@ -837,7 +836,7 @@ export const BUILTIN_SETS = Object.freeze({
             'startMenu-buttons-normal': {text: {source: 'custom', color: 'rgb(24,32,48)'}, radius: 8},
             'startMenu-buttons-hover': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 90},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 65},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
@@ -853,7 +852,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'windowPopups-popups-normal': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 22},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 78},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 radius: 12,
                 padding: {top: 8, right: 8, bottom: 8, left: 8},
@@ -880,7 +879,7 @@ export const BUILTIN_SETS = Object.freeze({
             'windowPopups-cards-normal': {padding: {top: 4, right: 4, bottom: 4, left: 4}},
             'windowPopups-cards-hover': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 91},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 65},
+                border: {source: 'custom', transparency: 80},
                 radius: 8,
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'iconShadow', 'textShadow'],
@@ -893,7 +892,7 @@ export const BUILTIN_SETS = Object.freeze({
                 ],
             },
             'windowPopups-cards-attention': {
-                border: {source: 'custom', color: 'rgb(186,50,12)'},
+                border: {source: 'custom', transparency: 80},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}},
                 inherit: [
                     'background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
@@ -902,7 +901,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'windowPopups-closeButtons-normal': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 10},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 65},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 options: {'window-preview-close-button-offset-x': -6},
             },
@@ -916,7 +915,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'altTab-popups-normal': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 22},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 78},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 font: {weight: 600},
                 padding: {top: 8, right: 8, bottom: 8, left: 8},
@@ -925,7 +924,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'altTab-titles-normal': {font: {weight: 600}, textHalign: 'left'},
             'altTab-miniatures-normal': {
-                border: {source: 'dominant', color: 'rgb(56,70,98)', transparency: 50},
+                border: {source: 'custom', transparency: 80},
                 radius: 12,
                 padding: {top: 4, right: 0, bottom: 0, left: 0},
             },
@@ -937,7 +936,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'altTab-cards-hover': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 90},
-                border: {source: 'custom', color: 'rgb(56,70,98)', transparency: 15},
+                border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
@@ -954,7 +953,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'altTab-closeButtons-normal': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 10},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 65},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 options: {
                     'grid-alt-tab-close-button-offset-x': -6,
@@ -972,7 +971,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'tooltips-tooltips-normal': {
                 background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 12},
-                border: {source: 'custom', color: 'rgb(38,58,104)', transparency: 78},
+                border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 font: {weight: 600},
                 radius: 12,
