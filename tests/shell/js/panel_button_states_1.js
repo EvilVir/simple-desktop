@@ -43,7 +43,7 @@ async () => {
     menu.menu.addMenuItem(new PopupMenu.PopupMenuItem("One"));
     Main.panel.addToStatusArea("states-menu", menu, 0, "left");
     // An indicator, so that the tray button shows.
-    const indicator = new PanelMenu.Button(0.5, "Tray");
+    const indicator = global.testStatusIcon(PanelMenu.Button, "Tray");
     indicator.add_child(icon());
     Main.panel.addToStatusArea("appindicator-states", indicator, 0, "right");
     const plain = new St.Button({style_class: "panel-button", child: icon()});

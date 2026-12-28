@@ -8005,6 +8005,724 @@ msgstr "Использовать заданный уровень прозрач�
 msgid "Use the Dock’s configured transparency level"
 msgstr "Использовать заданный уровень прозрачности дока"
 
+#: src/prefs/aboutPage.js:143
+msgid "Sultech"
+msgstr "Sultech"
+
+#: src/prefs/aboutPage.js:144
+msgid "Author"
+msgstr "Автор"
+
+#: src/prefs/applicationActionRows.js:66
+msgid "Choose what happens when Shift+Clicking an application"
+msgstr "Выберите действие при Shift+щелчке по приложению"
+
+#: src/prefs/applicationActionRows.js:71
+msgid "Choose what happens when Ctrl+Clicking an application"
+msgstr "Выберите действие при Ctrl+щелчке по приложению"
+
+#: src/prefs/applicationActionRows.js:81
+msgid "Choose what happens when Shift+Middle-Clicking an application"
+msgstr "Выберите действие при Shift+щелчке средней кнопкой по приложению"
+
+#: src/prefs/applicationLabelRows.js:23
+msgid "Label Font Size"
+msgstr "Размер шрифта подписи"
+
+#: src/prefs/applicationLabelRows.js:28
+msgid "Application title font size in pixels"
+msgstr "Размер шрифта заголовка приложения в пикселях"
+
+#: src/prefs/applicationLabelRows.js:32
+msgid "Label Font Weight"
+msgstr "Начертание шрифта подписи"
+
+#: src/prefs/applicationLabelRows.js:34
+msgid "Inherit from Theme"
+msgstr "Наследовать от темы"
+
+#: src/prefs/applicationLabelRows.js:36
+msgid "Lighter"
+msgstr "Светлее"
+
+#: src/prefs/applicationLabelRows.js:38
+msgid "Bolder"
+msgstr "Жирнее"
+
+#: src/prefs/applicationLabelRows.js:41
+msgid "Choose the application title font weight"
+msgstr "Выберите начертание шрифта заголовка приложения"
+
+#: src/prefs/applicationGroupingRows.js:42
+msgid "Hide Pinned Applications on Secondary Monitors"
+msgstr "Скрывать закреплённые приложения на дополнительных мониторах"
+
+#: src/prefs/applicationGroupingRows.js:43
+msgid "Show pinned applications only on the primary monitor"
+msgstr "Показывать закреплённые приложения только на основном мониторе"
+
+#: src/prefs/applicationGroupingRows.js:116
+msgid "Label Options"
+msgstr "Параметры подписей"
+
+#: src/prefs/applicationGroupingRows.js:117
+msgid "Customize the titles shown beside individual windows"
+msgstr "Настроить заголовки, отображаемые рядом с отдельными окнами"
+
+#: src/prefs/applicationIconPreview.js:131
+msgid "Preview of application icons"
+msgstr "Предпросмотр значков приложений"
+
+#: src/prefs/applicationIconsGroup.js:52
+msgid "Icon Layout"
+msgstr "Расположение значков"
+
+#: src/prefs/applicationIconsGroup.js:53
+msgid "Advanced Sizing"
+msgstr "Дополнительные размеры"
+
+#: src/prefs/applicationIconsGroup.js:102
+#: src/prefs/defaultPanelIconSizing.js:47
+msgid "Icon Edge Padding"
+msgstr "Отступ значков от краёв"
+
+#: src/prefs/applicationIconsGroup.js:134
+msgid "The panel grows automatically when larger icons need more room"
+msgstr ""
+"Панель автоматически расширяется, когда крупные значки требуют больше места"
+
+#: src/prefs/applicationIconsGroup.js:138
+msgid "Space between application icons"
+msgstr "Расстояние между значками приложений"
+
+#: src/prefs/applicationIconsGroup.js:139
+msgid "Choose the application icon alignment"
+msgstr "Выберите выравнивание значков приложений"
+
+#: src/prefs/applicationIconsGroup.js:202
+msgid "Style and Position"
+msgstr "Стиль и положение"
+
+#: src/prefs/applicationIconsGroup.js:203 src/prefs/panelPreferenceRows.js:201
+msgid "Colors"
+msgstr "Цвета"
+
+#: src/prefs/applicationIconsGroup.js:211
+msgid "Choose the shape of indicators around running applications"
+msgstr "Выберите форму индикаторов вокруг запущенных приложений"
+
+#: src/prefs/applicationIconsGroup.js:223
+msgid "Choose which edge of the application icon to use"
+msgstr "Выберите край значка приложения, который будет использоваться"
+
+#: src/prefs/applicationIconsGroup.js:231
+msgid "Choose the indicator thickness in pixels"
+msgstr "Выберите толщину индикатора в пикселях"
+
+#: src/prefs/applicationIconsGroup.js:266
+msgid "Match Icon"
+msgstr "Как значок"
+
+#: src/prefs/applicationIconsGroup.js:280
+msgid "Use the theme colors, the application icon color, or colors of your own"
+msgstr "Использовать цвета темы, цвет значка приложения или свои цвета"
+
+#: src/prefs/applicationIconsGroup.js:284
+msgid "Focused Color"
+msgstr "Цвет активного"
+
+#: src/prefs/applicationIconsGroup.js:289
+msgid "Unfocused Color"
+msgstr "Цвет неактивного"
+
+#: src/prefs/applicationIconsGroup.js:408
+msgid "Badges and Progress"
+msgstr "Значки и прогресс"
+
+#: src/prefs/applicationIconsGroup.js:448
+msgid ""
+"Space between icons and the Dock edges; lower it to fit larger icons in a "
+"thinner Dock"
+msgstr ""
+"Расстояние между значками и краями Dock; уменьшите его, чтобы разместить "
+"более крупные значки в более тонком Dock"
+
+#: src/prefs/applicationIconsGroup.js:512
+msgid ""
+"Space between icons and the taskbar edges; lower it to fit larger icons in a "
+"thinner taskbar"
+msgstr ""
+"Расстояние между значками и краями панели задач; уменьшите его, чтобы "
+"разместить более крупные значки на более тонкой панели задач"
+
+#: src/prefs/highlightSettingsGroup.js:45
+msgid "Not used while Custom Highlight Thickness is on"
+msgstr "Не используется, пока включено «Своя толщина подсветки»"
+
+#: src/prefs/highlightSettingsGroup.js:51
+msgid "Not used while Match Thickness to Icon Size is on"
+msgstr ""
+"Не используется, пока включено «Подстраивать толщину под размер значков»"
+
+#: src/prefs/highlightSettingsGroup.js:86
+msgid "Hover and Focus Effect"
+msgstr "Эффект наведения и фокуса"
+
+#: src/prefs/highlightSettingsGroup.js:87
+msgid "Choose the highlight texture shown in the preview"
+msgstr "Выберите текстуру подсветки, показанную в предпросмотре"
+
+#: src/prefs/highlightSettingsGroup.js:90
+msgid "Classic"
+msgstr "Классический"
+
+#: src/prefs/highlightSettingsGroup.js:99 src/prefs/panelShapeRows.js:379
+#: src/prefs/panelItemsPage.js:111
+msgid "Corner Radius"
+msgstr "Радиус скругления углов"
+
+#: src/prefs/highlightSettingsGroup.js:103
+msgid "Border radius in pixels"
+msgstr "Радиус скругления в пикселях"
+
+#: src/prefs/highlightSettingsGroup.js:108
+msgid ""
+"Keep the highlight around the icon and running indicator instead of "
+"following the panel thickness"
+msgstr ""
+"Ограничивать подсветку значком и индикатором запуска, а не толщиной панели"
+
+#: src/prefs/highlightSettingsGroup.js:111
+msgid "Highlight Options"
+msgstr "Параметры подсветки"
+
+#: src/prefs/highlightSettingsGroup.js:117
+msgid ""
+"Keep the highlight a fixed size instead of following the panel thickness"
+msgstr "Сохранять фиксированный размер подсветки вместо толщины панели"
+
+#: src/prefs/highlightSettingsGroup.js:125
+msgid "Grow the highlight along the panel beyond the application icon"
+msgstr "Растягивать подсветку вдоль панели за пределы значка приложения"
+
+#: src/prefs/highlightSettingsGroup.js:147
+msgid "Hover Color"
+msgstr "Цвет при наведении"
+
+#: src/prefs/highlightSettingsGroup.js:148
+msgid "Pressed Color"
+msgstr "Цвет при нажатии"
+
+#: src/prefs/highlightSettingsGroup.js:155
+#: src/prefs/highlightSettingsGroup.js:161
+msgid "Keep a highlight behind the application that owns the active window"
+msgstr "Сохранять подсветку за приложением, которому принадлежит активное окно"
+
+#: src/prefs/highlightSettingsGroup.js:167
+msgid "Use Icon Dominant Color"
+msgstr "Использовать доминирующий цвет значка"
+
+#: src/prefs/highlightSettingsGroup.js:172
+msgid "Focus Color"
+msgstr "Цвет фокуса"
+
+#: src/prefs/highlightSettingsGroup.js:178
+msgid "Opacity"
+msgstr "Непрозрачность"
+
+#: src/prefs/highlightSettingsGroup.js:205
+msgid "Not used while app labels are shown"
+msgstr "Не используется, пока показаны подписи приложений"
+
+#: src/prefs/iconStatusRows.js:42
+msgid "Use the running indicator colors or a color of your own"
+msgstr "Использовать цвета индикаторов запущенных приложений или свой цвет"
+
+#: src/prefs/iconStatusRows.js:44
+msgid "Indicator"
+msgstr "Индикатор"
+
+#: src/prefs/iconStatusRows.js:46
+msgid "Custom Color"
+msgstr "Свой цвет"
+
+#: src/prefs/iconStatusRows.js:51
+msgid "Scale the thickness with the icon size or choose it yourself"
+msgstr ""
+"Масштабировать толщину по размеру значков или выбрать её самостоятельно"
+
+#: src/prefs/iconStatusRows.js:57
+msgid "Custom Thickness"
+msgstr "Своя толщина"
+
+#: src/prefs/iconStatusRows.js:61
+msgid "Fill thickness of the progress bar in pixels"
+msgstr "Толщина заливки индикатора прогресса в пикселях"
+
+#: src/prefs/defaultPanelIconSizing.js:41
+msgid "Icon size is limited by the current panel thickness"
+msgstr "Размер значков ограничен текущей толщиной панели"
+
+#: src/prefs/defaultPanelIconSizing.js:48
+msgid "Space between window icons and the panel edges"
+msgstr "Расстояние между значками окон и краями панели"
+
+#: src/prefs/dockAppearanceGroup.js:113
+msgid "Oversized icons shrink automatically when the Dock is made thinner"
+msgstr ""
+"Слишком большие значки автоматически уменьшаются при уменьшении толщины Dock"
+
+#: src/prefs/dockAppearanceGroup.js:114
+msgid "Keep the Dock only as thick as its icons need"
+msgstr "Ограничивать толщину Dock размером его значков"
+
+#: src/prefs/dockAppearanceGroup.js:120
+msgid "Apply Blur My Shell panel blur to the Dock"
+msgstr "Применить размытие панели Blur My Shell к Dock"
+
+#: src/prefs/dockAppearanceGroup.js:124
+msgid "Apply Blur My Shell dock blur to the Dock"
+msgstr "Применить размытие дока Blur My Shell к Dock"
+
+#: src/prefs/dockAppearanceGroup.js:125
+msgid "Disable Blur My Shell dock blur to use this option"
+msgstr ""
+"Отключите размытие дока в Blur My Shell, чтобы использовать эту настройку"
+
+#: src/prefs/dockAppearanceGroup.js:128
+msgid "This Blur My Shell version cannot blur the Dock"
+msgstr "Эта версия Blur My Shell не может размывать Dock"
+
+#: src/prefs/dockAppearanceGroup.js:136
+msgid "System matches the active GNOME Shell theme"
+msgstr "«Системная» соответствует активной теме GNOME Shell"
+
+#: src/prefs/dockAppearanceGroup.js:141
+msgid ""
+"White text uses the dark Dock theme; black text uses the light Dock theme"
+msgstr "Белый текст использует тёмную тему Dock, а чёрный — светлую"
+
+#: src/prefs/dockAppearanceGroup.js:144
+msgid "Transparency and Blur"
+msgstr "Прозрачность и размытие"
+
+#: src/prefs/dockAppearanceGroup.js:152
+msgid "Make the Dock background transparent"
+msgstr "Сделать фон Dock прозрачным"
+
+#: src/prefs/dockAppearanceGroup.js:158
+msgid "Display a thin border along the Dock’s workspace-facing edge"
+msgstr ""
+"Показывать тонкую границу вдоль края Dock, обращённого к рабочему "
+"пространству"
+
+#: src/prefs/panelShapeRows.js:373
+msgid "Floating Gap"
+msgstr "Отступ плавающей панели"
+
+#: src/prefs/panelShapeRows.js:374
+msgid "Distance between the floating Dock and the screen edge"
+msgstr "Расстояние между плавающим Dock и краем экрана"
+
+#: src/prefs/panelShapeRows.js:375
+msgid "Distance between the floating taskbar and the screen edge"
+msgstr "Расстояние между плавающей панелью задач и краем экрана"
+
+#: src/prefs/panelShapeRows.js:376
+msgid "Distance between the floating panel and the screen edge"
+msgstr "Расстояние между плавающей панелью и краем экрана"
+
+#: src/prefs/panelShapeRows.js:380
+msgid "Round the corners of the floating or fit-to-contents Dock"
+msgstr "Скруглить углы плавающего Dock или Dock по содержимому"
+
+#: src/prefs/panelShapeRows.js:381
+msgid "Round the corners of the floating or fit-to-contents taskbar"
+msgstr "Скруглить углы плавающей панели задач или панели задач по содержимому"
+
+#: src/prefs/panelShapeRows.js:382
+msgid "Round the corners of the floating or fit-to-contents panel"
+msgstr "Скруглить углы плавающей панели или панели по содержимому"
+
+#: src/prefs/panelShapeRows.js:384 src/prefs/panelShapeRows.js:390
+msgid "Side Padding"
+msgstr "Боковые внутренние отступы"
+
+#: src/prefs/panelShapeRows.js:386
+msgid "Space inside both ends of the Dock"
+msgstr "Внутренние отступы на обоих концах Dock"
+
+#: src/prefs/panelShapeRows.js:387
+msgid "Space inside both ends of the taskbar"
+msgstr "Внутренний отступ на обоих концах панели задач"
+
+#: src/prefs/panelShapeRows.js:388
+msgid "Space inside both ends of the panel"
+msgstr "Внутренний отступ на обоих концах панели"
+
+#: src/prefs/panelShapeRows.js:392
+msgid "Space inside both ends of the full-width Dock"
+msgstr "Внутренние отступы на обоих концах Dock во всю ширину экрана"
+
+#: src/prefs/panelShapeRows.js:393
+msgid "Space inside both ends of the full-width taskbar"
+msgstr "Внутренние отступы на обоих концах панели задач во всю ширину экрана"
+
+#: src/prefs/panelShapeRows.js:394
+msgid "Space inside both ends of the full-width panel"
+msgstr "Внутренний отступ на обоих концах панели во всю ширину"
+
+#: src/prefs/panelShapeRows.js:398
+msgid "Space between the highlight and the edges of the Dock"
+msgstr "Расстояние между подсветкой и краями Dock"
+
+#: src/prefs/panelShapeRows.js:399
+msgid "Space between the highlight and the edges of the taskbar"
+msgstr "Расстояние между подсветкой и краями панели задач"
+
+#: src/prefs/panelShapeRows.js:400
+msgid "Space between the highlight and the edges of the panel"
+msgstr "Расстояние между подсветкой и краями панели"
+
+#: src/prefs/panelShapeRows.js:403
+msgid "When Windows Get Close"
+msgstr "Когда окна приближаются"
+
+#: src/prefs/panelShapeRows.js:407
+msgid "Snap to Screen Edge"
+msgstr "Прижимать к краю экрана"
+
+#: src/prefs/panelShapeRows.js:409
+msgid ""
+"Close the floating gap and stretch full-length layouts to the screen edge"
+msgstr ""
+"Убирать плавающий отступ и растягивать полноразмерные макеты до края экрана"
+
+#: src/prefs/panelShapeRows.js:413
+msgid "Windows to Snap For"
+msgstr "Прижимать для окон"
+
+#: src/prefs/panelShapeRows.js:415
+msgid "Maximized or tiled windows"
+msgstr "Развёрнутые или размещённые плиткой окна"
+
+#: src/prefs/panelShapeRows.js:416
+msgid "Any nearby window"
+msgstr "Любое окно поблизости"
+
+#: src/prefs/panelShapeRows.js:421
+msgid "Maximized Window Gap"
+msgstr "Отступ от развёрнутых окон"
+
+#: src/prefs/panelShapeRows.js:427
+msgid "Distance between maximized windows and the floating Dock"
+msgstr "Расстояние между развёрнутыми окнами и плавающим Dock"
+
+#: src/prefs/panelShapeRows.js:428
+msgid "Distance between maximized windows and the floating taskbar"
+msgstr "Расстояние между развёрнутыми окнами и плавающей панелью задач"
+
+#: src/prefs/panelShapeRows.js:429
+msgid "Distance between maximized windows and the floating panel"
+msgstr "Расстояние между развёрнутыми окнами и плавающей панелью"
+
+#: src/prefs/locationsGroup.js:20
+msgid "Projects"
+msgstr "Проекты"
+
+#: src/prefs/locationsGroup.js:20
+msgid "Add the Projects folder"
+msgstr "Добавить папку «Проекты»"
+
+#: src/prefs/panelAppearancePage.js:81
+msgid "Oversized icons shrink automatically when the taskbar is reduced"
+msgstr "Крупные значки автоматически уменьшаются при уменьшении панели задач"
+
+#: src/prefs/panelAppearancePage.js:82
+msgid "Oversized icons shrink automatically when the panel is reduced"
+msgstr "Слишком большие значки автоматически уменьшаются при уменьшении панели"
+
+#: src/prefs/panelAppearancePage.js:85
+msgid "Keep the taskbar only as thick as its icons need"
+msgstr "Сохранять панель задач только такой толщины, какая нужна значкам"
+
+#: src/prefs/panelAppearancePage.js:86
+msgid "Keep the panel only as thick as its icons need"
+msgstr "Делать панель не толще, чем нужно её значкам"
+
+#: src/prefs/panelAppearancePage.js:155
+msgid ""
+"System matches the active GNOME Shell theme, independently of application "
+"colours"
+msgstr ""
+"«Системная» соответствует активной теме GNOME Shell независимо от цветов "
+"приложений"
+
+#: src/prefs/panelAppearancePage.js:161
+msgid ""
+"White text uses the dark taskbar theme; black text uses the light taskbar "
+"theme"
+msgstr "Белый текст использует тёмную тему панели задач, а чёрный — светлую"
+
+#: src/prefs/panelAppearancePage.js:162
+msgid ""
+"White text uses the dark panel theme; black text uses the light panel theme"
+msgstr ""
+"Белый текст использует тёмную тему панели; чёрный текст использует светлую "
+"тему панели"
+
+#: src/prefs/panelAppearancePage.js:171
+msgid "Make the taskbar background transparent"
+msgstr "Сделать фон панели задач прозрачным"
+
+#: src/prefs/panelAppearancePage.js:171
+msgid "Make the panel background transparent"
+msgstr "Сделать фон панели прозрачным"
+
+#: src/prefs/panelAppearancePage.js:181
+msgid "Display a thin border along the taskbar’s workspace-facing edge"
+msgstr ""
+"Показывать тонкую границу вдоль края панели задач, обращённого к рабочему "
+"пространству"
+
+#: src/prefs/panelAppearancePage.js:181
+msgid "Display a thin border along the panel’s workspace-facing edge"
+msgstr ""
+"Показывать тонкую рамку вдоль края панели, обращённого к рабочей области"
+
+#: src/prefs/panelPreferenceRows.js:76
+msgid "Fixed"
+msgstr "Фиксированная"
+
+#: src/prefs/panelPreferenceRows.js:92 src/prefs/panelPreferenceRows.js:142
+msgid "Level"
+msgstr "Уровень"
+
+#: src/prefs/panelPreferenceRows.js:99
+msgid "Windows That Restore It"
+msgstr "Окна, которые восстанавливают её"
+
+#: src/prefs/panelPreferenceRows.js:102
+msgid "Windows that bring back the level above when they are near"
+msgstr "Окна, которые возвращают верхний уровень, когда находятся рядом"
+
+#: src/prefs/panelPreferenceRows.js:111
+msgid "How close a window must be to bring back the level above"
+msgstr "Насколько близко должно быть окно, чтобы вернуть верхний уровень"
+
+#: src/prefs/panelPreferenceRows.js:116
+msgid "Level Without Windows"
+msgstr "Уровень без окон"
+
+#: src/prefs/panelPreferenceRows.js:120
+msgid "Transparency while no matching window is near; 0% is opaque"
+msgstr "Прозрачность, пока рядом нет подходящего окна; 0% — непрозрачно"
+
+#: src/prefs/panelPreferenceRows.js:131
+msgid "Time taken to change between the two levels"
+msgstr "Время перехода между двумя уровнями"
+
+#: src/prefs/panelPreferenceRows.js:142
+msgid "Level Near Windows"
+msgstr "Уровень рядом с окнами"
+
+#: src/prefs/panelPreferenceRows.js:174
+msgid "Fill"
+msgstr "Заливка"
+
+#: src/prefs/panelPreferenceRows.js:175
+msgid "Use the theme color, one chosen color, or a blend of two colors"
+msgstr "Использовать цвет темы, выбранный цвет или смешение двух цветов"
+
+#: src/prefs/panelPreferenceRows.js:199
+msgid "First Color"
+msgstr "Первый цвет"
+
+#: src/prefs/panelPreferenceRows.js:202
+msgid "The gradient blends from the first color to the second"
+msgstr "Градиент переходит от первого цвета ко второму"
+
+#: src/prefs/panelPreferenceRows.js:210
+msgid "Direction"
+msgstr "Направление"
+
+#: src/prefs/panelPreferenceRows.js:216
+msgid "Choose how the gradient flows"
+msgstr "Выберите направление градиента"
+
+#: src/prefs/panelPreferenceRows.js:222
+msgid "White"
+msgstr "Белый"
+
+#: src/prefs/panelPreferenceRows.js:263 src/prefs/panelPreferenceRows.js:274
+#: src/prefs/panelPreferenceRows.js:275
+msgid "Show Border"
+msgstr "Показывать рамку"
+
+#: src/prefs/panelPreferenceRows.js:274
+msgid "Show Border in Dark Mode"
+msgstr "Показывать границу в тёмном режиме"
+
+#: src/prefs/panelPreferenceRows.js:275
+msgid "Show Border in Light Mode"
+msgstr "Показывать границу в светлом режиме"
+
+#: src/prefs/panelItemsPage.js:78
+msgid "Button Padding"
+msgstr "Отступы кнопок"
+
+#: src/prefs/panelItemsPage.js:79
+msgid "Auto"
+msgstr "Авто"
+
+#: src/prefs/panelItemsPage.js:92
+msgid "Quick Settings Icon Spacing"
+msgstr "Расстояние между значками быстрых настроек"
+
+#: src/prefs/panelItemsPage.js:100
+msgid "Space between the Quick Settings status icons"
+msgstr "Расстояние между значками состояния быстрых настроек"
+
+#: src/prefs/panelItemsPage.js:122
+msgid "Match Application Highlight"
+msgstr "Использовать подсветку приложений"
+
+#: src/prefs/panelItemsPage.js:125
+msgid ""
+"Give the clock, Quick Settings and extension indicators the hover highlight "
+"style, size and corner radius of application icons"
+msgstr ""
+"Применять к часам, быстрым настройкам и индикаторам расширений стиль "
+"подсветки при наведении, размер и радиус скругления углов значков приложений"
+
+#: src/prefs/panelItemsPage.js:374
+msgid ""
+"Space between taskbar buttons. Auto uses Just Perfection’s value when it is "
+"configured, otherwise 3 px"
+msgstr ""
+"Расстояние между кнопками панели задач. «Авто» использует значение Just "
+"Perfection, если оно задано, иначе 3 px"
+
+#: src/prefs/panelItemsPage.js:375
+msgid ""
+"Space between panel buttons. Auto uses Just Perfection’s value when it is "
+"configured, otherwise 3 px"
+msgstr ""
+"Расстояние между кнопками панели. «Авто» использует значение Just "
+"Perfection, если оно задано, иначе 3 px"
+
+#: src/prefs/panelItemsPage.js:378
+msgid "Rounding of the clock, Quick Settings and other taskbar item highlights"
+msgstr ""
+"Скругление подсветки часов, быстрых настроек и других элементов панели задач"
+
+#: src/prefs/panelItemsPage.js:379
+msgid "Rounding of the clock, Quick Settings and other panel item highlights"
+msgstr "Скругление подсветки часов, быстрых настроек и других элементов панели"
+
+#: src/prefs/panelItemOptionRows.js:66
+msgid "Date Separator"
+msgstr "Разделитель даты"
+
+#: src/prefs/panelItemOptionRows.js:73
+msgid "Character between the day, month and year in the Windows-style clock"
+msgstr "Символ между днём, месяцем и годом в часах в стиле Windows"
+
+#: src/prefs/panelItemOptionRows.js:101
+msgid "Maximum Width"
+msgstr "Максимальная ширина"
+
+#: src/prefs/panelItemOptionRows.js:126
+msgid "Width in pixels; height is used when the panel or Dock is vertical"
+msgstr ""
+"Ширина в пикселях; при вертикальной панели или Dock используется высота"
+
+#: src/prefs/panelItemOptionRows.js:131
+msgid "Invisible Button"
+msgstr "Невидимая кнопка"
+
+#: src/prefs/panelItemOptionRows.js:132
+msgid ""
+"Leave the button undrawn while it stays clickable and still highlights on "
+"hover"
+msgstr ""
+"Не отрисовывать кнопку, оставляя её доступной для нажатия и по-прежнему "
+"подсвечиваемой при наведении"
+
+#: src/prefs/panelItemOptionRows.js:137
+msgid "Custom Separator Color"
+msgstr "Пользовательский цвет разделителя"
+
+#: src/prefs/panelItemOptionRows.js:138
+msgid "Use a chosen color for the Show Desktop separator"
+msgstr "Использовать выбранный цвет для разделителя «Показать рабочий стол»"
+
+#: src/prefs/panelItemOptionRows.js:143
+msgid "Separator Color"
+msgstr "Цвет разделителя"
+
+#: src/prefs/preferencesDialogs.js:24
+msgid ""
+"This will restore taskbar and Start Menu settings. Pinned taskbar apps and "
+"Start Menu items, including folders and their order, will be kept."
+msgstr ""
+"Это восстановит настройки панели задач и меню «Пуск». Закреплённые "
+"приложения панели задач и элементы меню «Пуск», включая папки и их порядок, "
+"будут сохранены."
+
+#: src/prefs/preferencesDialogs.js:25
+msgid ""
+"This will restore panel and Start Menu settings. Pinned apps and Start Menu "
+"items, including folders and their order, will be kept."
+msgstr ""
+"Будут восстановлены настройки панели и меню «Пуск». Закреплённые приложения "
+"и элементы меню «Пуск», включая папки и их порядок, сохранятся."
+
+#: src/prefs/runningIndicatorPreview.js:77
+msgid "Preview of running application indicators"
+msgstr "Предпросмотр индикаторов запущенных приложений"
+
+#: src/prefs/windowSwitchingGroup.js:136
+msgid "Maximum Preview Size"
+msgstr "Максимальный размер эскиза"
+
+#: src/prefs/windowSwitchingGroup.js:141
+msgid "Largest preview height in pixels; widths follow each window’s shape"
+msgstr ""
+"Наибольшая высота миниатюры в пикселях; ширина зависит от пропорций окна"
+
+#: src/prefs/panelSubpages.js:107
+msgid "Size and Position"
+msgstr "Размер и положение"
+
+#: src/prefs/panelSubpages.js:108
+msgid "Thickness, length, and screen edge"
+msgstr "Толщина, длина и край экрана"
+
+#: src/prefs/panelSubpages.js:117
+msgid "Theme, colours, transparency, and borders"
+msgstr "Тема, цвета, прозрачность и границы"
+
+#: src/prefs/panelSubpages.js:156
+msgid "Icon Appearance"
+msgstr "Внешний вид значков"
+
+#: src/prefs/panelSubpages.js:157
+msgid "Size, spacing, padding, alignment, and highlight style"
+msgstr "Размер, интервалы, отступы, выравнивание и стиль подсветки"
+
+#: src/prefs/panelSubpages.js:174
+msgid "Running Indicators"
+msgstr "Индикаторы запущенных приложений"
+
+#: src/prefs/panelSubpages.js:175
+msgid "Position, style, size, and colours"
+msgstr "Положение, стиль, размер и цвета"
+
+#: src/prefs/startIconChooser.js:182
+msgid "Browse Files…"
+msgstr "Обзор файлов…"
+
 #~ msgid "Ungroup the applications. They stay pinned."
 #~ msgstr "Разгруппировать приложения. Они останутся закреплёнными."
 
@@ -8065,23 +8783,6 @@ msgstr "Использовать заданный уровень прозрач�
 #~ msgid "Window popups"
 #~ msgstr "Всплывающие окна окон"
 
-#~ msgid "Hover and Focus Effect"
-#~ msgstr "Эффект наведения и фокуса"
-
-#~ msgid "Classic"
-#~ msgstr "Классический"
-
-#~ msgid "Match Application Highlight"
-#~ msgstr "Использовать подсветку приложений"
-
-#~ msgid ""
-#~ "Give the clock, Quick Settings and extension indicators the hover "
-#~ "highlight style, size and corner radius of application icons"
-#~ msgstr ""
-#~ "Применять к часам, быстрым настройкам и индикаторам расширений стиль "
-#~ "подсветки при наведении, размер и радиус скругления углов значков "
-#~ "приложений"
-
 #~ msgid "100% is the normal highlight"
 #~ msgstr "100% — обычная подсветка"
 
@@ -8115,9 +8816,6 @@ msgstr "Использовать заданный уровень прозрач�
 #~ msgid "Drawn on top of the mark"
 #~ msgstr "Рисуется поверх отметки"
 
-#~ msgid "Custom Thickness"
-#~ msgstr "Своя толщина"
-
 #~ msgid "Automatic thickness in the folder popup"
 #~ msgstr "Автоматическая толщина во всплывающем окне папки"
 
@@ -8139,9 +8837,6 @@ msgstr "Использовать заданный уровень прозрач�
 #~ "Показывать подсветку при наведении и фокусе для приложений во всплывающем "
 #~ "окне"
 
-#~ msgid "Quick Settings Icon Spacing"
-#~ msgstr "Расстояние между значками быстрых настроек"
-
 #~ msgid "How the lines of the custom clock line up"
 #~ msgstr "Как выравниваются строки своих часов"
 
@@ -8150,16 +8845,6 @@ msgstr "Использовать заданный уровень прозрач�
 
 #~ msgid "Size of the icons in the menu"
 #~ msgstr "Размер значков в меню"
-
-#~ msgid "Invisible Button"
-#~ msgstr "Невидимая кнопка"
-
-#~ msgid ""
-#~ "Leave the button undrawn while it stays clickable and still highlights on "
-#~ "hover"
-#~ msgstr ""
-#~ "Не отрисовывать кнопку, оставляя её доступной для нажатия и по-прежнему "
-#~ "подсвечиваемой при наведении"
 
 #~ msgid "Dynamic Transparency"
 #~ msgstr "Динамическая прозрачность"
@@ -8209,41 +8894,6 @@ msgstr "Использовать заданный уровень прозрач�
 #~ msgid "Menu popups"
 #~ msgstr "Всплывающие меню"
 
-#~ msgid "Label Font Size"
-#~ msgstr "Размер шрифта подписи"
-
-#~ msgid "Application title font size in pixels"
-#~ msgstr "Размер шрифта заголовка приложения в пикселях"
-
-#~ msgid "Label Font Weight"
-#~ msgstr "Начертание шрифта подписи"
-
-#~ msgid "Bolder"
-#~ msgstr "Жирнее"
-
-#~ msgid "Choose the application title font weight"
-#~ msgstr "Выберите начертание шрифта заголовка приложения"
-
-#~ msgid "Label Options"
-#~ msgstr "Параметры подписей"
-
-#~ msgid "Customize the titles shown beside individual windows"
-#~ msgstr "Настроить заголовки, отображаемые рядом с отдельными окнами"
-
-#~ msgid "Preview of application icons"
-#~ msgstr "Предпросмотр значков приложений"
-
-#~ msgid "The panel grows automatically when larger icons need more room"
-#~ msgstr ""
-#~ "Панель автоматически расширяется, когда крупные значки требуют больше "
-#~ "места"
-
-#~ msgid "Space between application icons"
-#~ msgstr "Расстояние между значками приложений"
-
-#~ msgid "Choose the application icon alignment"
-#~ msgstr "Выберите выравнивание значков приложений"
-
 #~ msgid ""
 #~ "Shape, position, size and offset are in the Indicators part of the style "
 #~ "set"
@@ -8251,108 +8901,14 @@ msgstr "Использовать заданный уровень прозрач�
 #~ "Форма, положение, размер и смещение находятся в части «Индикаторы» набора "
 #~ "стилей"
 
-#~ msgid "Badges and Progress"
-#~ msgstr "Значки и прогресс"
-
-#~ msgid "Choose the highlight texture shown in the preview"
-#~ msgstr "Выберите текстуру подсветки, показанную в предпросмотре"
-
-#~ msgid "Highlight Options"
-#~ msgstr "Параметры подсветки"
-
-#~ msgid "Hover Color"
-#~ msgstr "Цвет при наведении"
-
-#~ msgid "Pressed Color"
-#~ msgstr "Цвет при нажатии"
-
-#~ msgid "Use Icon Dominant Color"
-#~ msgstr "Использовать доминирующий цвет значка"
-
-#~ msgid "Focus Color"
-#~ msgstr "Цвет фокуса"
-
-#~ msgid "Fill thickness of the progress bar in pixels"
-#~ msgstr "Толщина заливки индикатора прогресса в пикселях"
-
 #~ msgid "Not used while automatic thickness in the folder popup is on"
 #~ msgstr ""
 #~ "Не используется, пока включена автоматическая толщина во всплывающем окне "
 #~ "папки"
 
-#~ msgid "Icon size is limited by the current panel thickness"
-#~ msgstr "Размер значков ограничен текущей толщиной панели"
-
-#~ msgid "Oversized icons shrink automatically when the Dock is made thinner"
-#~ msgstr ""
-#~ "Слишком большие значки автоматически уменьшаются при уменьшении толщины "
-#~ "Dock"
-
-#~ msgid "Keep the Dock only as thick as its icons need"
-#~ msgstr "Ограничивать толщину Dock размером его значков"
-
-#~ msgid "Apply Blur My Shell panel blur to the Dock"
-#~ msgstr "Применить размытие панели Blur My Shell к Dock"
-
-#~ msgid "Apply Blur My Shell dock blur to the Dock"
-#~ msgstr "Применить размытие дока Blur My Shell к Dock"
-
-#~ msgid "Disable Blur My Shell dock blur to use this option"
-#~ msgstr ""
-#~ "Отключите размытие дока в Blur My Shell, чтобы использовать эту настройку"
-
-#~ msgid "This Blur My Shell version cannot blur the Dock"
-#~ msgstr "Эта версия Blur My Shell не может размывать Dock"
-
-#~ msgid "System matches the active GNOME Shell theme"
-#~ msgstr "«Системная» соответствует активной теме GNOME Shell"
-
-#~ msgid "Transparency and Blur"
-#~ msgstr "Прозрачность и размытие"
-
 #~ msgid ""
 #~ "Use the Window touching look of the style while a window touches the Dock"
 #~ msgstr "Использовать вид «Касание окна» из стиля, пока окно касается Dock"
-
-#~ msgid "Corner Radius"
-#~ msgstr "Радиус скругления углов"
-
-#~ msgid "Round the corners of the floating or fit-to-contents Dock"
-#~ msgstr "Скруглить углы плавающего Dock или Dock по содержимому"
-
-#~ msgid "Round the corners of the floating or fit-to-contents taskbar"
-#~ msgstr ""
-#~ "Скруглить углы плавающей панели задач или панели задач по содержимому"
-
-#~ msgid "Round the corners of the floating or fit-to-contents panel"
-#~ msgstr "Скруглить углы плавающей панели или панели по содержимому"
-
-#~ msgid "Space between the highlight and the edges of the Dock"
-#~ msgstr "Расстояние между подсветкой и краями Dock"
-
-#~ msgid "Space between the highlight and the edges of the panel"
-#~ msgstr "Расстояние между подсветкой и краями панели"
-
-#~ msgid "Oversized icons shrink automatically when the taskbar is reduced"
-#~ msgstr ""
-#~ "Крупные значки автоматически уменьшаются при уменьшении панели задач"
-
-#~ msgid "Oversized icons shrink automatically when the panel is reduced"
-#~ msgstr ""
-#~ "Слишком большие значки автоматически уменьшаются при уменьшении панели"
-
-#~ msgid "Keep the taskbar only as thick as its icons need"
-#~ msgstr "Сохранять панель задач только такой толщины, какая нужна значкам"
-
-#~ msgid "Keep the panel only as thick as its icons need"
-#~ msgstr "Делать панель не толще, чем нужно её значкам"
-
-#~ msgid ""
-#~ "System matches the active GNOME Shell theme, independently of application "
-#~ "colours"
-#~ msgstr ""
-#~ "«Системная» соответствует активной теме GNOME Shell независимо от цветов "
-#~ "приложений"
 
 #~ msgid ""
 #~ "Use the Window touching look of the style while a window touches the "
@@ -8377,40 +8933,6 @@ msgstr "Использовать заданный уровень прозрач�
 #~ msgid "Swap the background and gradient colors"
 #~ msgstr "Поменять местами цвет фона и градиента"
 
-#~ msgid "Choose how the gradient flows"
-#~ msgstr "Выберите направление градиента"
-
-#~ msgid "Button Padding"
-#~ msgstr "Отступы кнопок"
-
-#~ msgid "Auto"
-#~ msgstr "Авто"
-
-#~ msgid ""
-#~ "Space between taskbar buttons. Auto uses Just Perfection’s value when it "
-#~ "is configured, otherwise 3 px"
-#~ msgstr ""
-#~ "Расстояние между кнопками панели задач. «Авто» использует значение Just "
-#~ "Perfection, если оно задано, иначе 3 px"
-
-#~ msgid ""
-#~ "Space between panel buttons. Auto uses Just Perfection’s value when it is "
-#~ "configured, otherwise 3 px"
-#~ msgstr ""
-#~ "Расстояние между кнопками панели. «Авто» использует значение Just "
-#~ "Perfection, если оно задано, иначе 3 px"
-
-#~ msgid ""
-#~ "Rounding of the clock, Quick Settings and other taskbar item highlights"
-#~ msgstr ""
-#~ "Скругление подсветки часов, быстрых настроек и других элементов панели "
-#~ "задач"
-
-#~ msgid ""
-#~ "Rounding of the clock, Quick Settings and other panel item highlights"
-#~ msgstr ""
-#~ "Скругление подсветки часов, быстрых настроек и других элементов панели"
-
 #~ msgid "Custom Font"
 #~ msgstr "Свой шрифт"
 
@@ -8421,19 +8943,6 @@ msgstr "Использовать заданный уровень прозрач�
 
 #~ msgid "Space between the edge of the menu and the icons"
 #~ msgstr "Расстояние между краем меню и значками"
-
-#~ msgid "Width in pixels; height is used when the panel or Dock is vertical"
-#~ msgstr ""
-#~ "Ширина в пикселях; при вертикальной панели или Dock используется высота"
-
-#~ msgid "Custom Separator Color"
-#~ msgstr "Пользовательский цвет разделителя"
-
-#~ msgid "Use a chosen color for the Show Desktop separator"
-#~ msgstr "Использовать выбранный цвет для разделителя «Показать рабочий стол»"
-
-#~ msgid "Separator Color"
-#~ msgstr "Цвет разделителя"
 
 #~ msgid ""
 #~ "The colors and styles of the light theme return to their defaults on the "
@@ -8566,126 +9075,14 @@ msgstr "Использовать заданный уровень прозрач�
 #~ msgid "Reset the themes of the taskbar and the Dock?"
 #~ msgstr "Сбросить темы панели задач и Dock?"
 
-#~ msgid "Preview of running application indicators"
-#~ msgstr "Предпросмотр индикаторов запущенных приложений"
-
 #~ msgid "Theme, size, spacing, icons, popups and style sets"
 #~ msgstr "Тема, размер, интервалы, значки, всплывающие окна и наборы стилей"
-
-#~ msgid "Running Indicators"
-#~ msgstr "Индикаторы запущенных приложений"
-
-#~ msgid "Position, style, size, and colours"
-#~ msgstr "Положение, стиль, размер и цвета"
 
 #~ msgid "Drawn like the highlight of your taskbar style"
 #~ msgstr "Рисуется как подсветка выбранного стиля панели задач"
 
-#~ msgid "Size and Position"
-#~ msgstr "Размер и положение"
-
-#~ msgid "Thickness, length, and screen edge"
-#~ msgstr "Толщина, длина и край экрана"
-
 #~ msgid "Space between the edge of the box and the previews"
 #~ msgstr "Расстояние между краем блока и миниатюрами"
-
-#~ msgid "Icon Layout"
-#~ msgstr "Расположение значков"
-
-#~ msgid "Advanced Sizing"
-#~ msgstr "Дополнительные размеры"
-
-#~ msgid "Icon Edge Padding"
-#~ msgstr "Отступ значков от краёв"
-
-#~ msgid ""
-#~ "Space between icons and the Dock edges; lower it to fit larger icons in a "
-#~ "thinner Dock"
-#~ msgstr ""
-#~ "Расстояние между значками и краями Dock; уменьшите его, чтобы разместить "
-#~ "более крупные значки в более тонком Dock"
-
-#~ msgid ""
-#~ "Space between icons and the taskbar edges; lower it to fit larger icons "
-#~ "in a thinner taskbar"
-#~ msgstr ""
-#~ "Расстояние между значками и краями панели задач; уменьшите его, чтобы "
-#~ "разместить более крупные значки на более тонкой панели задач"
-
-#~ msgid "Not used while Custom Highlight Thickness is on"
-#~ msgstr "Не используется, пока включено «Своя толщина подсветки»"
-
-#~ msgid "Border radius in pixels"
-#~ msgstr "Радиус скругления в пикселях"
-
-#~ msgid ""
-#~ "Keep the highlight around the icon and running indicator instead of "
-#~ "following the panel thickness"
-#~ msgstr ""
-#~ "Ограничивать подсветку значком и индикатором запуска, а не толщиной панели"
-
-#~ msgid ""
-#~ "Keep the highlight a fixed size instead of following the panel thickness"
-#~ msgstr "Сохранять фиксированный размер подсветки вместо толщины панели"
-
-#~ msgid "Grow the highlight along the panel beyond the application icon"
-#~ msgstr "Растягивать подсветку вдоль панели за пределы значка приложения"
-
-#~ msgid "Not used while app labels are shown"
-#~ msgstr "Не используется, пока показаны подписи приложений"
-
-#~ msgid "Space between window icons and the panel edges"
-#~ msgstr "Расстояние между значками окон и краями панели"
-
-#~ msgid "Floating Gap"
-#~ msgstr "Отступ плавающей панели"
-
-#~ msgid "Distance between the floating Dock and the screen edge"
-#~ msgstr "Расстояние между плавающим Dock и краем экрана"
-
-#~ msgid "Distance between the floating panel and the screen edge"
-#~ msgstr "Расстояние между плавающей панелью и краем экрана"
-
-#~ msgid "Side Padding"
-#~ msgstr "Боковые внутренние отступы"
-
-#~ msgid "Space inside both ends of the Dock"
-#~ msgstr "Внутренние отступы на обоих концах Dock"
-
-#~ msgid "Space inside both ends of the panel"
-#~ msgstr "Внутренний отступ на обоих концах панели"
-
-#~ msgid "Space inside both ends of the full-width Dock"
-#~ msgstr "Внутренние отступы на обоих концах Dock во всю ширину экрана"
-
-#~ msgid "Space inside both ends of the full-width taskbar"
-#~ msgstr ""
-#~ "Внутренние отступы на обоих концах панели задач во всю ширину экрана"
-
-#~ msgid "Space inside both ends of the full-width panel"
-#~ msgstr "Внутренний отступ на обоих концах панели во всю ширину"
-
-#~ msgid "Maximized Window Gap"
-#~ msgstr "Отступ от развёрнутых окон"
-
-#~ msgid "Distance between maximized windows and the floating Dock"
-#~ msgstr "Расстояние между развёрнутыми окнами и плавающим Dock"
-
-#~ msgid "Distance between maximized windows and the floating taskbar"
-#~ msgstr "Расстояние между развёрнутыми окнами и плавающей панелью задач"
-
-#~ msgid "Distance between maximized windows and the floating panel"
-#~ msgstr "Расстояние между развёрнутыми окнами и плавающей панелью"
-
-#~ msgid "Maximum Preview Size"
-#~ msgstr "Максимальный размер эскиза"
-
-#~ msgid "Icon Appearance"
-#~ msgstr "Внешний вид значков"
-
-#~ msgid "Size, spacing, padding, alignment, and highlight style"
-#~ msgstr "Размер, интервалы, отступы, выравнивание и стиль подсветки"
 
 #~ msgid "Popup Layout"
 #~ msgstr "Расположение всплывающего окна"
@@ -8698,18 +9095,6 @@ msgstr "Использовать заданный уровень прозрач�
 
 #~ msgid "Popup Animation"
 #~ msgstr "Анимация всплывающего окна"
-
-#~ msgid "Style and Position"
-#~ msgstr "Стиль и положение"
-
-#~ msgid "Choose the shape of indicators around running applications"
-#~ msgstr "Выберите форму индикаторов вокруг запущенных приложений"
-
-#~ msgid "Choose which edge of the application icon to use"
-#~ msgstr "Выберите край значка приложения, который будет использоваться"
-
-#~ msgid "Choose the indicator thickness in pixels"
-#~ msgstr "Выберите толщину индикатора в пикселях"
 
 #~ msgid ""
 #~ "Move indicators across the icon and its highlight: negative values move "
@@ -8770,25 +9155,6 @@ msgstr "Использовать заданный уровень прозрач�
 #~ msgid "Current look saved"
 #~ msgstr "Текущий вид сохранён"
 
-#~ msgid "Match Icon"
-#~ msgstr "Как значок"
-
-#~ msgid ""
-#~ "Use the theme colors, the application icon color, or colors of your own"
-#~ msgstr "Использовать цвета темы, цвет значка приложения или свои цвета"
-
-#~ msgid "Focused Color"
-#~ msgstr "Цвет активного"
-
-#~ msgid "Unfocused Color"
-#~ msgstr "Цвет неактивного"
-
-#~ msgid "Use the running indicator colors or a color of your own"
-#~ msgstr "Использовать цвета индикаторов запущенных приложений или свой цвет"
-
-#~ msgid "Custom Color"
-#~ msgstr "Свой цвет"
-
 #~ msgid "Use Gradient"
 #~ msgstr "Использовать градиент"
 
@@ -8812,9 +9178,6 @@ msgstr "Использовать заданный уровень прозрач�
 
 #~ msgid "Higher values blur more"
 #~ msgstr "Чем больше значение, тем сильнее размытие"
-
-#~ msgid "Show Border"
-#~ msgstr "Показывать рамку"
 
 #~ msgid "Custom Font Size"
 #~ msgstr "Свой размер шрифта"
@@ -9153,3 +9516,785 @@ msgstr "Использовать заданный уровень прозрач�
 
 #~ msgid "Web"
 #~ msgstr "Веб"
+
+#~ msgid "Layouts"
+#~ msgstr "Макеты"
+
+#~ msgid "Unavailable while auto-hide or dodge windows is enabled"
+#~ msgstr ""
+#~ "Недоступно, когда включено автоматическое скрытие или уклонение от окон"
+
+#~ msgid ""
+#~ "Turn on the Eleven Start Menu or Spotlight in General to use these "
+#~ "options."
+#~ msgstr ""
+#~ "Включите меню «Пуск» Eleven или Spotlight в разделе «Общие», чтобы "
+#~ "использовать эти параметры."
+
+#~ msgid "Extra Items"
+#~ msgstr "Дополнительные элементы"
+
+#~ msgid "Dodge"
+#~ msgstr "Уклонение"
+
+#~ msgid "Delayed"
+#~ msgstr "С задержкой"
+
+#~ msgid "Drag to reorder, or press Alt+Up or Alt+Down"
+#~ msgstr "Перетащите для изменения порядка или нажмите Alt+Вверх или Alt+Вниз"
+
+#~ msgid "Show This Item"
+#~ msgstr "Показывать этот элемент"
+
+#~ msgid "Other Items"
+#~ msgstr "Другие элементы"
+
+#~ msgid "Dock Thickness"
+#~ msgstr "Толщина Dock"
+
+#~ msgid "Dock Corner Radius"
+#~ msgstr "Радиус скругления углов Dock"
+
+#~ msgid "Fast"
+#~ msgstr "Быстро"
+
+#~ msgid "Slow"
+#~ msgstr "Медленно"
+
+#~ msgid "Maximum Taskbar Length"
+#~ msgstr "Максимальная длина панели задач"
+
+#~ msgid "Maximum Panel Length"
+#~ msgstr "Максимальная длина панели"
+
+#~ msgid "Taskbar Thickness"
+#~ msgstr "Толщина панели задач"
+
+#~ msgid "Panel Thickness"
+#~ msgstr "Толщина панели"
+
+#~ msgid "Taskbar Items"
+#~ msgstr "Элементы панели задач"
+
+#~ msgid "Taskbar Button Padding"
+#~ msgstr "Внутренний отступ кнопок панели задач"
+
+#~ msgid "Taskbar Buttons Corner Radius"
+#~ msgstr "Радиус скругления кнопок панели задач"
+
+#~ msgid "Panel Items"
+#~ msgstr "Элементы панели"
+
+#~ msgid "Panel Buttons Corner Radius"
+#~ msgstr "Радиус углов кнопок панели"
+
+#~ msgid "Taskbar Menus Require Click"
+#~ msgstr "Для открытия меню панели задач требуется щелчок"
+
+#~ msgid "Taskbar-aligned Notification Banners"
+#~ msgstr "Уведомления вдоль панели задач"
+
+#~ msgid "Nautilus Folder Shortcuts"
+#~ msgstr "Ярлыки папок Nautilus"
+
+#~ msgid "Choose when the bar hides and how it is revealed"
+#~ msgstr "Выберите, когда панель скрывается и как появляется"
+
+#~ msgid "Follow Taskbar/Dock Theme"
+#~ msgstr "Следовать теме панели задач/Dock"
+
+#~ msgid "Follow Panel/Dock Theme"
+#~ msgstr "Следовать теме панели/Dock"
+
+#~ msgid "V-Shell manages the app grid while it is enabled"
+#~ msgstr "V-Shell управляет сеткой приложений, пока оно включено"
+
+#~ msgid "Click Action Options"
+#~ msgstr "Параметры действий по щелчку"
+
+#~ msgid "Application Click Actions"
+#~ msgstr "Действия по щелчку на приложениях"
+
+#~ msgid "Customize actions for modifier and middle clicks"
+#~ msgstr "Настройте действия для щелчков с модификаторами и средней кнопкой"
+
+#~ msgid "Intellihide Options"
+#~ msgstr "Настройки умного скрытия"
+
+#~ msgid "After Pushing Against the Edge"
+#~ msgstr "После нажатия на край"
+
+#~ msgid "Application Label Options"
+#~ msgstr "Подписи приложений"
+
+#~ msgid "Customize labels on uncombined applications"
+#~ msgstr "Настройте подписи несгруппированных приложений"
+
+#~ msgid "Application Label Width"
+#~ msgstr "Ширина подписи приложения"
+
+#~ msgid "Control the width of application title labels"
+#~ msgstr "Управляйте шириной подписей заголовков приложений"
+
+#~ msgid "Animation time in milliseconds"
+#~ msgstr "Длительность анимации в миллисекундах"
+
+#~ msgid "Animation Profile"
+#~ msgstr "Профиль анимации"
+
+#~ msgid "Adjust the profile selected in the application icon settings"
+#~ msgstr "Настройте профиль, выбранный в параметрах значков приложений"
+
+#~ msgid "Application Icon Appearance"
+#~ msgstr "Внешний вид значков приложений"
+
+#~ msgid "Adjust icon size, spacing, and hover/focus effects"
+#~ msgstr "Настройте размер, интервалы и эффекты наведения и фокуса значков"
+
+#~ msgid "Choose the effect used by application icons"
+#~ msgstr "Выберите эффект для значков приложений"
+
+#~ msgid "Application Layout and Behavior"
+#~ msgstr "Расположение и поведение приложений"
+
+#~ msgid "Configure window grouping, badges, and progress bars"
+#~ msgstr ""
+#~ "Настройте группировку окон, значки уведомлений и индикаторы выполнения"
+
+#~ msgid ""
+#~ "Choose which applications appear and how they are grouped and indicated"
+#~ msgstr ""
+#~ "Выберите, какие приложения отображать, как их группировать и обозначать"
+
+#~ msgid "Pinned Application Behavior"
+#~ msgstr "Поведение закреплённых приложений"
+
+#~ msgid "Combine Application Windows"
+#~ msgstr "Объединять окна приложений"
+
+#~ msgid "Notification Badge Options"
+#~ msgstr "Параметры значков уведомлений"
+
+#~ msgid "Make notification badges larger or smaller than their automatic size"
+#~ msgstr ""
+#~ "Сделать значки уведомлений больше или меньше их автоматического размера"
+
+#~ msgid "Choose which corner of the application icon shows the badge"
+#~ msgstr ""
+#~ "Выберите, в каком углу значка приложения показывать значок уведомлений"
+
+#~ msgid ""
+#~ "Configure the position, style, size, and colours of running indicators"
+#~ msgstr "Настройте положение, стиль, размер и цвета индикаторов запуска"
+
+#~ msgid "Running Indicator Position"
+#~ msgstr "Положение индикатора запуска"
+
+#~ msgid "Running Indicator Style"
+#~ msgstr "Стиль индикаторов запущенных приложений"
+
+#~ msgid "Running Indicator Size"
+#~ msgstr "Размер индикатора запуска"
+
+#~ msgid "Custom Indicator Colors"
+#~ msgstr "Свои цвета индикаторов"
+
+#~ msgid "Color the focused indicator from the application icon"
+#~ msgstr "Окрашивать индикатор активного приложения в цвет его значка"
+
+#~ msgid "Application Overflow"
+#~ msgstr "Переполнение приложений"
+
+#~ msgid "Choose how overflowing applications are handled"
+#~ msgstr "Выберите способ обработки приложений, не помещающихся в панели"
+
+#~ msgid "Running Application Isolation"
+#~ msgstr "Изоляция запущенных приложений"
+
+#~ msgid ""
+#~ "Limit this panel’s running windows to the current workspace or monitor"
+#~ msgstr ""
+#~ "Ограничить запущенные окна этой панели текущим рабочим столом или "
+#~ "монитором"
+
+#~ msgid "Limit running applications to the current workspace or monitor"
+#~ msgstr ""
+#~ "Ограничить запущенные приложения текущим рабочим столом или монитором"
+
+#~ msgid "Clicking"
+#~ msgstr "Щелчок"
+
+#~ msgid "Choose what happens when an application icon is clicked"
+#~ msgstr "Выбор действия при щелчке по значку приложения"
+
+#~ msgid "Choose what happens when the pointer rests on an application icon"
+#~ msgstr "Выбор действия при наведении указателя на значок приложения"
+
+#~ msgid "Choose how application icons animate when clicked or hovered"
+#~ msgstr "Выберите анимацию значков приложений при нажатии или наведении"
+
+#~ msgid "Window Click Actions"
+#~ msgstr "Действия по щелчку на окнах"
+
+#~ msgid "Scroll App/Icon Action"
+#~ msgstr "Действие прокрутки приложения/значка"
+
+#~ msgid "Follow Taskbar Scroll Delay"
+#~ msgstr "Использовать задержку прокрутки панели задач"
+
+#~ msgid "Configure Scroll Delay"
+#~ msgstr "Настроить задержку прокрутки"
+
+#~ msgid "Follow Dock Scroll Delay"
+#~ msgstr "Использовать задержку прокрутки док-панели"
+
+#~ msgid "Application Hover Action"
+#~ msgstr "Действие при наведении на приложение"
+
+#~ msgid "Choose the animation used when windows are minimized or restored"
+#~ msgstr "Выбор анимации при сворачивании и восстановлении окон"
+
+#~ msgid "Set how far the highlight reaches across the panel"
+#~ msgstr "Задайте, насколько далеко подсветка простирается по панели"
+
+#~ msgid "Highlight Border Radius"
+#~ msgstr "Радиус скругления углов подсветки"
+
+#~ msgid "Has no effect while the panel thickness follows the icon size"
+#~ msgstr "Не действует, пока толщина панели подстраивается под размер значков"
+
+#~ msgid "Highlight Thickness"
+#~ msgstr "Толщина подсветки"
+
+#~ msgid "Size across the panel in pixels"
+#~ msgstr "Размер поперёк панели в пикселях"
+
+#~ msgid "Highlight Length"
+#~ msgstr "Длина подсветки"
+
+#~ msgid "Size along the panel in pixels"
+#~ msgstr "Размер вдоль панели в пикселях"
+
+#~ msgid "Hover Highlight"
+#~ msgstr "Подсветка при наведении"
+
+#~ msgid "Customize the hover and pressed highlight"
+#~ msgstr "Настройка подсветки при наведении и нажатии"
+
+#~ msgid "Focused Application Highlight"
+#~ msgstr "Подсветка приложения в фокусе"
+
+#~ msgid "Customize the highlight for the focused application"
+#~ msgstr "Настройка подсветки активного приложения"
+
+#~ msgid "Custom Focus Highlight Color"
+#~ msgstr "Пользовательский цвет подсветки фокуса"
+
+#~ msgid "Focus Highlight Opacity"
+#~ msgstr "Непрозрачность подсветки фокуса"
+
+#~ msgid "Opacity percentage"
+#~ msgstr "Непрозрачность в процентах"
+
+#~ msgid "Switch to the Classic highlight style to use this setting"
+#~ msgstr ""
+#~ "Для использования этого параметра выберите классический стиль подсветки"
+
+#~ msgid "GNOME Clock"
+#~ msgstr "Часы GNOME"
+
+#~ msgid "Choose how the taskbar shows the time and date"
+#~ msgstr "Выберите способ отображения времени и даты на панели задач"
+
+#~ msgid "Pinned and Running Applications"
+#~ msgstr "Закреплённые и запущенные приложения"
+
+#~ msgid "Control which applications appear on the taskbar"
+#~ msgstr "Управление приложениями, отображаемыми на панели задач"
+
+#~ msgid ""
+#~ "Show every window of a pinned application beside it instead of with the "
+#~ "running applications, when Combine Application Windows is Only When Full "
+#~ "or Never"
+#~ msgstr ""
+#~ "Показывать каждое окно закреплённого приложения рядом с ним, а не среди "
+#~ "запущенных приложений, когда «Объединять окна приложений» установлено в "
+#~ "«Только при заполнении» или «Никогда»"
+
+#~ msgid "Size the Dock to its contents; turn off for a full-width Dock"
+#~ msgstr ""
+#~ "Подгонять размер Dock под содержимое; отключите для растягивания на всю "
+#~ "ширину"
+
+#~ msgid "Dock Position"
+#~ msgstr "Расположение Dock"
+
+#~ msgid "Place the Dock at a different screen edge from the taskbar"
+#~ msgstr "Разместить Dock у края экрана, отличного от края панели задач"
+
+#~ msgid "Choose how thick the Dock is when Dynamic Dock is off"
+#~ msgstr "Выберите толщину Dock, когда динамический Dock отключён"
+
+#~ msgid "Choose the Dock length, floating and corners"
+#~ msgstr "Выбор длины, плавающего режима и углов Dock"
+
+#~ msgid "Theme and Styling"
+#~ msgstr "Тема и оформление"
+
+#~ msgid "Choose the Dock theme, colours, gradient, and text appearance"
+#~ msgstr "Выберите тему Dock, цвета, градиент и внешний вид текста"
+
+#~ msgid "Follow System Theme"
+#~ msgstr "Следовать системной теме"
+
+#~ msgid "Choose the colour scheme when system matching is off"
+#~ msgstr "Выберите цветовую схему, когда системное соответствие отключено"
+
+#~ msgid "Applies to the floating Dock, including Dynamic and Static Blur"
+#~ msgstr ""
+#~ "Применяется к плавающему Dock, включая динамическое и статическое размытие"
+
+#~ msgid "Adjust transparency according to the selected window state"
+#~ msgstr "Настраивать прозрачность в соответствии с выбранным состоянием окна"
+
+#~ msgid "Configure Dock transparency and Blur My Shell integration"
+#~ msgstr "Настройте прозрачность Dock и интеграцию с Blur My Shell"
+
+#~ msgid "Enable Transparency"
+#~ msgstr "Включить прозрачность"
+
+#~ msgid "Dock Dynamic Transparency Options"
+#~ msgstr "Параметры динамической прозрачности дока"
+
+#~ msgid "Use a chosen color instead of the light or dark theme color"
+#~ msgstr "Использовать выбранный цвет вместо цвета светлой или тёмной темы"
+
+#~ msgid "Blend the Dock color with a second color"
+#~ msgstr "Смешивать цвет Dock со вторым цветом"
+
+#~ msgid "Dock Gradient Color"
+#~ msgstr "Цвет градиента Dock"
+
+#~ msgid "Dock Gradient Direction"
+#~ msgstr "Направление градиента Dock"
+
+#~ msgid "Choose whether to show a border in light and dark themes"
+#~ msgstr "Выберите, показывать ли границу в светлой и тёмной темах"
+
+#~ msgid "Choose which windows restore the configured panel transparency"
+#~ msgstr ""
+#~ "Выберите, какие окна восстанавливают настроенную прозрачность панели"
+
+#~ msgid ""
+#~ "Select the window state that returns the configured panel transparency"
+#~ msgstr ""
+#~ "Выберите состояние окна, при котором восстанавливается настроенная "
+#~ "прозрачность панели"
+
+#~ msgid "Distance from the panel that restores its configured transparency"
+#~ msgstr ""
+#~ "Расстояние от панели, при котором восстанавливается настроенная "
+#~ "прозрачность"
+
+#~ msgid "Transparency Without a Matching Window"
+#~ msgstr "Прозрачность без подходящего окна"
+
+#~ msgid "Transparency Animation Duration"
+#~ msgstr "Длительность анимации прозрачности"
+
+#~ msgid "Transition time in milliseconds"
+#~ msgstr "Длительность перехода в миллисекундах"
+
+#~ msgid "Floating Dock"
+#~ msgstr "Плавающий Dock"
+
+#~ msgid "Floating Panel Mode"
+#~ msgstr "Плавающий режим панели"
+
+#~ msgid "Reveal the Dock when the pointer reaches its screen edge"
+#~ msgstr "Показывать док, когда указатель достигает края экрана"
+
+#~ msgid "Dock Auto-hide and Window Dodge"
+#~ msgstr "Автоскрытие и избегание окон Dock"
+
+#~ msgid "Hide the Dock when a qualifying window overlaps it"
+#~ msgstr "Скрывать Dock, когда подходящее окно перекрывает его"
+
+#~ msgid "Dock Scroll"
+#~ msgstr "Прокрутка Dock"
+
+#~ msgid "Configure scrolling over empty Dock space"
+#~ msgstr "Настройте прокрутку по пустому пространству Dock"
+
+#~ msgid "Action used when scrolling over empty Dock space"
+#~ msgstr "Действие при прокрутке по пустому пространству Dock"
+
+#~ msgid "Minimum delay between Dock scroll actions in milliseconds"
+#~ msgstr ""
+#~ "Минимальная задержка между действиями прокрутки Dock в миллисекундах"
+
+#~ msgid "Choose which monitors show the Dock"
+#~ msgstr "Выбор мониторов, на которых показывается Dock"
+
+#~ msgid "Enable Bottom Hot Edge"
+#~ msgstr "Включить нижнюю активную область"
+
+#~ msgid "Hot Edge Animation"
+#~ msgstr "Анимация активного края"
+
+#~ msgid "Drive and Volume Options"
+#~ msgstr "Параметры накопителей и томов"
+
+#~ msgid "Choose which drives and network volumes appear"
+#~ msgstr "Выберите, какие накопители и сетевые тома отображать"
+
+#~ msgid "Common Folders"
+#~ msgstr "Общие папки"
+
+#~ msgid "Choose which common folders appear"
+#~ msgstr "Выберите, какие общие папки отображать"
+
+#~ msgid "Show Trash"
+#~ msgstr "Показывать Корзину"
+
+#~ msgid "Taskbar Position"
+#~ msgstr "Положение панели задач"
+
+#~ msgid "Place the taskbar at a screen edge"
+#~ msgstr "Разместить панель задач у края экрана"
+
+#~ msgid "Choose how thick the taskbar is"
+#~ msgstr "Выбор толщины панели задач"
+
+#~ msgid "Choose dynamic sizing and floating independently"
+#~ msgstr "Независимая настройка динамического размера и плавающего режима"
+
+#~ msgid "Dynamic Panel Mode"
+#~ msgstr "Динамический режим панели"
+
+#~ msgid "Size the taskbar to its contents and expand as items are added"
+#~ msgstr ""
+#~ "Подгонять размер панели задач под содержимое и расширять её при "
+#~ "добавлении элементов"
+
+#~ msgid ""
+#~ "Not used in Default GNOME Panel mode, where Panel Height sets the "
+#~ "thickness"
+#~ msgstr ""
+#~ "Не используется в режиме стандартной панели GNOME, где толщину задаёт "
+#~ "высота панели"
+
+#~ msgid "Space inside both ends of the dynamic or floating taskbar"
+#~ msgstr ""
+#~ "Внутренние отступы на обоих концах динамической или плавающей панели задач"
+
+#~ msgid ""
+#~ "Not available with the Default GNOME Panel: set the Taskbar Thickness "
+#~ "below and the window icons resize to fit"
+#~ msgstr ""
+#~ "Недоступно со стандартной панелью GNOME: задайте толщину панели задач "
+#~ "ниже, и значки окон подстроятся под неё"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Panel Mode, which always matches the thickness to "
+#~ "the icon size"
+#~ msgstr ""
+#~ "Недоступно в динамическом режиме панели, который всегда подгоняет толщину "
+#~ "под размер значков"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Panel Mode: change the Icon Size to make the "
+#~ "taskbar bigger"
+#~ msgstr ""
+#~ "Недоступно в динамическом режиме панели: измените размер значков, чтобы "
+#~ "увеличить панель задач"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Dock mode, which always matches the thickness to "
+#~ "the icon size"
+#~ msgstr ""
+#~ "Недоступно в режиме «Динамический Dock», который всегда подгоняет толщину "
+#~ "под размер значков"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Dock mode: change the Icon Size to make the Dock "
+#~ "bigger"
+#~ msgstr ""
+#~ "Недоступно в режиме «Динамический Dock»: измените размер значков, чтобы "
+#~ "увеличить Dock"
+
+#~ msgid "Choose the taskbar theme, colours, gradient, and text appearance"
+#~ msgstr "Выберите тему панели задач, цвета, градиент и внешний вид текста"
+
+#~ msgid "Control the taskbar background transparency"
+#~ msgstr "Настройте прозрачность фона панели задач"
+
+#~ msgid "Dynamic Transparency Options"
+#~ msgstr "Параметры динамической прозрачности"
+
+#~ msgid "Custom Taskbar Color"
+#~ msgstr "Свой цвет панели задач"
+
+#~ msgid "Taskbar Color"
+#~ msgstr "Цвет панели задач"
+
+#~ msgid "Use Taskbar Gradient"
+#~ msgstr "Использовать градиент панели задач"
+
+#~ msgid "Blend the taskbar color with a second color"
+#~ msgstr "Смешивать цвет панели задач со вторым цветом"
+
+#~ msgid "Taskbar Gradient Color"
+#~ msgstr "Цвет градиента панели задач"
+
+#~ msgid "Taskbar Gradient Direction"
+#~ msgstr "Направление градиента панели задач"
+
+#~ msgid "Taskbar Text Color"
+#~ msgstr "Цвет текста панели задач"
+
+#~ msgid "Remember different settings for horizontal and vertical layouts"
+#~ msgstr ""
+#~ "Запоминать разные настройки для горизонтального и вертикального "
+#~ "расположения"
+
+#~ msgid "Configure optional taskbar items and the folder menu."
+#~ msgstr "Настройте дополнительные элементы панели задач и меню папок."
+
+#~ msgid "Move items only within their current taskbar position."
+#~ msgstr "Перемещать элементы только внутри их текущей области панели задач."
+
+#~ msgid "Optional features you can turn on or off"
+#~ msgstr "Дополнительные функции, которые можно включить или выключить"
+
+#~ msgid "Focused Application Options"
+#~ msgstr "Параметры активного приложения"
+
+#~ msgid "Label"
+#~ msgstr "Подпись"
+
+#~ msgid "Move items only within their current Dock position."
+#~ msgstr "Перемещать элементы только внутри их текущей области Dock."
+
+#~ msgid "Taskbar Mode Options"
+#~ msgstr "Параметры режима панели задач"
+
+#~ msgid "Dock Mode Options"
+#~ msgstr "Параметры режима Dock"
+
+#~ msgid "Default GNOME Panel Options"
+#~ msgstr "Параметры стандартной панели GNOME"
+
+#~ msgid "Windows XP Theme Overview Behavior"
+#~ msgstr "Поведение обзора темы Windows XP"
+
+#~ msgid "Windows 10 Theme Overview Behavior"
+#~ msgstr "Поведение обзора темы Windows 10"
+
+#~ msgid ""
+#~ "Overview and running window options for the GNOME panel used with the Dock"
+#~ msgstr ""
+#~ "Параметры обзора и запущенных окон для панели GNOME, используемой вместе "
+#~ "с Dock"
+
+#~ msgid "Progress Bar Options"
+#~ msgstr "Параметры индикаторов выполнения"
+
+#~ msgid "Choose the color of the progress bar fill"
+#~ msgstr "Выберите цвет заливки индикатора выполнения"
+
+#~ msgid "Follow Running Indicator Colors"
+#~ msgstr "Использовать цвета индикаторов запущенных приложений"
+
+#~ msgid "Custom Progress Bar Color"
+#~ msgstr "Свой цвет индикатора выполнения"
+
+#~ msgid "Choose how thick the progress bar fill is"
+#~ msgstr "Выберите толщину заливки индикатора выполнения"
+
+#~ msgid "Automatic Thickness"
+#~ msgstr "Автоматическая толщина"
+
+#~ msgid "Close"
+#~ msgstr "Закрыть"
+
+#~ msgid "Running Indicator Reserve"
+#~ msgstr "Отступ индикатора запущенного приложения"
+
+#~ msgid "Enable Reserve"
+#~ msgstr "Включить отступ"
+
+#~ msgid "Show Desktop Button Options"
+#~ msgstr "Параметры кнопки «Показать рабочий стол»"
+
+#~ msgid "Choose what the button does after you restore a window"
+#~ msgstr "Выберите действие кнопки после восстановления окна"
+
+#~ msgid "Customize the Show Desktop button"
+#~ msgstr "Настройте кнопку «Показать рабочий стол»"
+
+#~ msgid "Start Button Options"
+#~ msgstr "Параметры кнопки «Пуск»"
+
+#~ msgid "Alignment and Menu"
+#~ msgstr "Выравнивание и меню"
+
+#~ msgid "Alignment, padding, icon, and separator"
+#~ msgstr "Выравнивание, отступ, значок и разделитель"
+
+#~ msgid "Choose the Start button position or follow application alignment"
+#~ msgstr ""
+#~ "Выберите положение кнопки «Пуск» или используйте выравнивание приложений"
+
+#~ msgid "Manual Alignment"
+#~ msgstr "Ручное выравнивание"
+
+#~ msgid "Used when the Start button does not follow applications"
+#~ msgstr "Используется, когда кнопка «Пуск» не следует за приложениями"
+
+#~ msgid "Configure padding, separators, icons, and button visibility"
+#~ msgstr "Настройка отступа, разделителей, значков и видимости кнопки"
+
+#~ msgid "Show Start Button Separator"
+#~ msgstr "Показывать разделитель кнопки «Пуск»"
+
+#~ msgid "Custom Start Button Icon"
+#~ msgstr "Пользовательский значок кнопки «Пуск»"
+
+#~ msgid "Using the built-in icon"
+#~ msgstr "Используется встроенный значок"
+
+#~ msgid "Configure Start Menu content and behavior"
+#~ msgstr "Настройте содержимое и поведение меню «Пуск»"
+
+#~ msgid "Start Menu Appearance"
+#~ msgstr "Внешний вид меню «Пуск»"
+
+#~ msgid "Configure the Start Menu theme and transparency"
+#~ msgstr "Настройте тему и прозрачность меню «Пуск»"
+
+#~ msgid "Choose which folders appear beside the Settings icon"
+#~ msgstr ""
+#~ "Выберите папки, которые будут отображаться рядом со значком настроек"
+
+#~ msgid "Start Button Context Menu"
+#~ msgstr "Контекстное меню кнопки «Пуск»"
+
+#~ msgid "Configure Start menu shortcuts"
+#~ msgstr "Настройка сочетаний клавиш меню «Пуск»"
+
+#~ msgid "Configure Start menu shortcuts."
+#~ msgstr "Настройте сочетания клавиш для меню «Пуск»."
+
+#~ msgid "Open All Apps by Default"
+#~ msgstr "Открывать «Все приложения» по умолчанию"
+
+#~ msgid "Skip Pinned and open directly to applications and categories"
+#~ msgstr "Пропускать закреплённые и сразу открывать приложения и категории"
+
+#~ msgid "Hide Pinned App Titles"
+#~ msgstr "Скрывать названия закреплённых приложений"
+
+#~ msgid "Organize All Apps into Categories"
+#~ msgstr "Разбить все приложения по категориям"
+
+#~ msgid "Browse applications by category in the Start menu"
+#~ msgstr "Просматривать приложения по категориям в меню «Пуск»"
+
+#~ msgid "Show Folder Shortcuts"
+#~ msgstr "Показывать ярлыки папок"
+
+#~ msgid "Add selected system shortcuts to the Start button context menu"
+#~ msgstr ""
+#~ "Добавить выбранные системные ярлыки в контекстное меню кнопки «Пуск»"
+
+#~ msgid "Turn on the Super shortcut to change the Overview shortcut"
+#~ msgstr ""
+#~ "Включите сочетание с Super, чтобы изменить сочетание клавиш для обзора"
+
+#~ msgid "Turn off the Super shortcut to use a custom shortcut"
+#~ msgstr ""
+#~ "Отключите сочетание с Super, чтобы использовать пользовательское "
+#~ "сочетание клавиш"
+
+#~ msgid "Turn off Super+Tab to use a custom shortcut"
+#~ msgstr ""
+#~ "Отключите Super+Tab, чтобы использовать пользовательское сочетание клавиш"
+
+#~ msgid "Auto-hide Taskbar"
+#~ msgstr "Автоматически скрывать панель задач"
+
+#~ msgid "Reveal the taskbar when the pointer reaches its screen edge"
+#~ msgstr "Показывать панель задач, когда указатель достигает края экрана"
+
+#~ msgid "Taskbar Auto-hide and Window Dodge"
+#~ msgstr "Автоскрытие и избегание окон панели задач"
+
+#~ msgid "Hide the taskbar when a qualifying window overlaps it"
+#~ msgstr "Скрывать панель задач, когда подходящее окно перекрывает её"
+
+#~ msgid "Taskbar Scroll"
+#~ msgstr "Прокрутка панели задач"
+
+#~ msgid "Configure scrolling over empty taskbar space"
+#~ msgstr "Настройте прокрутку по пустому пространству панели задач"
+
+#~ msgid "Configure taskbar menu activation and notification banner placement"
+#~ msgstr ""
+#~ "Настройте активацию меню панели задач и расположение баннеров уведомлений"
+
+#~ msgid "Choose the task manager and which monitors show the taskbar"
+#~ msgstr ""
+#~ "Выбор диспетчера задач и мониторов, на которых показывается панель задач"
+
+#~ msgid "Preview Timing"
+#~ msgstr "Задержки эскизов"
+
+#~ msgid "Control when previews open and close"
+#~ msgstr "Управляйте открытием и закрытием эскизов"
+
+#~ msgid "Show a window above other windows while hovering its preview"
+#~ msgstr "Показывать окно поверх остальных при наведении на его эскиз"
+
+#~ msgid "Enable Window Peeking"
+#~ msgstr "Включить предпросмотр окна"
+
+#~ msgid "Enable Dodge Windows"
+#~ msgstr "Включить обход окон"
+
+#~ msgid ""
+#~ "Pointer reveal, timing and Overview behaviour for auto-hide and dodge "
+#~ "windows"
+#~ msgstr ""
+#~ "Показ указателем, задержки и поведение в обзоре для автоскрытия и обхода "
+#~ "окон"
+
+#~ msgid "Switch directly between open windows using live previews."
+#~ msgstr "Переключайтесь между открытыми окнами с помощью живых миниатюр."
+
+#~ msgid "Enable Grid Alt-Tab"
+#~ msgstr "Включить сетку Alt-Tab"
+
+#~ msgid "Applies to the GNOME app grid in every mode"
+#~ msgstr "Применяется к сетке приложений GNOME во всех режимах"
+
+#~ msgid "App Grid Layout"
+#~ msgstr "Расположение сетки приложений"
+
+#~ msgid "App Grid Rows"
+#~ msgstr "Строки сетки приложений"
+
+#~ msgid "Application Icons"
+#~ msgstr "Значки приложений"
+
+#~ msgid "Clicking, Scrolling and Hovering"
+#~ msgstr "Нажатие, прокрутка и наведение"
+
+#~ msgid "Scrolling, Menus, and Monitors"
+#~ msgstr "Прокрутка, меню и мониторы"
+
+#~ msgid "Dock Items"
+#~ msgstr "Элементы Dock"
+
+#~ msgid "macOS Dock Mode Options"
+#~ msgstr "Параметры режима Dock macOS"

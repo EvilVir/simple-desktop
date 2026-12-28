@@ -23,7 +23,7 @@ async ext => {
     const taskbar = ext._core.taskbarController;
     state.folder = taskbar.getAppFolderModel().createFolder(apps[0], apps[1]);
     const tray = ext._trayOverflowController;
-    state.indicator = new tray._button.constructor(0.5, "Painted shadow indicator", true);
+    state.indicator = global.testStatusIcon(tray._button.constructor, "Painted shadow indicator", true);
     state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
     Main.panel.addToStatusArea("appindicator-painted-shadow", state.indicator);
     settings.set_boolean("tray-overflow-enabled", true);

@@ -68,6 +68,7 @@ import {plainStyleCss} from '../shared/plainStyle.js';
 import {SPOTLIGHT_RADIUS_KEY, styledRadius} from '../shared/cornerRadius.js';
 import {paddingCss, SPOTLIGHT_PADDING_KEY, stylePaddingCss} from '../shared/stylePadding.js';
 import {StartMenuItemStyles} from './startMenuItemStyles.js';
+import {setStyleClass} from '../shared/styleUtils.js';
 import {
     blurMyShellHasKey,
     getBlurMyShellChildSettings,
@@ -75,6 +76,7 @@ import {
 } from '../shared/blurMyShellUtils.js';
 import {
     blurMyShellStylesPopups,
+    blurMyShellFollowsPopupRadius,
     getPanelBlur,
     getPopupBlur,
 } from '../integration/blurMyShellRuntime.js';
@@ -95,6 +97,8 @@ const SPOTLIGHT_WIDTH = 680;
 const SPOTLIGHT_HEIGHT = 480;
 const SPOTLIGHT_TOP_RATIO = 0.22;
 const SPOTLIGHT_CLASS = 'simple-taskbar-spotlight';
+const SPOTLIGHT_IDLE_CLASS = 'simple-taskbar-spotlight-idle';
+const BLUR_MY_SHELL_SURFACE_CLASSES = ['bms-popup-blur-target', 'bms-redraw-blur-instant'];
 const BLURRED_CLASS =
     'simple-taskbar-windows-start-blurred';
 
@@ -145,6 +149,7 @@ export class StartMenuController {
         this._getPanelHeight = params.getPanelHeight;
         this._settings = settings;
         this._spotlight = Boolean(params.spotlight);
+        this._windowsXp = settings.get_boolean('windows-xp-theme-enabled');
         this._spotlightAnchor = null;
         this._onOpenStateChanged = params.onOpenStateChanged;
         this._onSourceContextMenu = params.onSourceContextMenu;
@@ -274,6 +279,8 @@ export class StartMenuController {
             panelArrowSide(settings)
         );
         this._menu.actor.add_style_class_name('simple-taskbar-windows-start-menu');
+        this._menu.actor.add_style_class_name(this._windowsXp
+            ? 'simple-taskbar-start-xp' : 'simple-taskbar-start-modern');
         this._menu.actor.hide();
         Main.uiGroup.add_child(this._menu.actor);
         // PopupMenu.destroy() detaches from its current sourceActor, which
@@ -596,6 +603,10 @@ export class StartMenuController {
         this._spotlightAnchor = new St.Widget({width: 0, height: 0, opacity: 0});
         Main.uiGroup.add_child(this._spotlightAnchor);
         this._menu.actor.add_style_class_name(SPOTLIGHT_CLASS);
+        if (!this._windowsXp) {
+            for (const styleClass of BLUR_MY_SHELL_SURFACE_CLASSES)
+                this._menu.box.add_style_class_name(styleClass);
+        }
         this._header.hide();
         this._footerController.actor.hide();
         this._body.hide();
@@ -674,10 +685,11 @@ export class StartMenuController {
             syncSurfaceGradient(box, null);
             style = popupStyle.surface ? plainStyleCss({...popupStyle.surface, custom: false}) : '';
         }
-        const corners = thirdPartyBlur ? this._blurMyShellCornerStyle() : null;
+        const follows = this._spotlight && !this._windowsXp && thirdPartyBlur && blurMyShellFollowsPopupRadius();
+        const corners = thirdPartyBlur && !follows ? this._blurMyShellCornerStyle() : null;
         // Blur My Shell blurs the corners it gives the box, so a style part
         // keeps them.
-        const spotlightRadius = this._spotlight && !thirdPartyBlur
+        const spotlightRadius = this._spotlight && (!thirdPartyBlur || follows)
             ? styledRadius(this._settings, SPOTLIGHT_RADIUS_KEY, -1)
             : -1;
         // The shadow and glow of the Spotlight part, or of the popup style.
@@ -726,15 +738,23 @@ export class StartMenuController {
         }
 
         const opacity = panelTransparencyOpacity(this._settings);
-        const gradientStart = light ? '249, 250, 253' : '42, 42, 47';
-        const gradientEnd = light ? '230, 234, 242' : '30, 30, 34';
+        if (this._windowsXp) {
+            const gradientStart = light ? '249, 250, 253' : '42, 42, 47';
+            const gradientEnd = light ? '230, 234, 242' : '30, 30, 34';
+            this._menu.box.set_style(
+                'background: transparent; ' +
+                'background-gradient-direction: vertical; ' +
+                `background-gradient-start: rgba(${gradientStart}, ` +
+                    `${opacity.toFixed(2)}); ` +
+                `background-gradient-end: rgba(${gradientEnd}, ` +
+                    `${opacity.toFixed(2)});` + style + shape
+            );
+            return;
+        }
+        const surface = light ? '243, 243, 243' : '32, 32, 32';
         this._menu.box.set_style(
-            'background: transparent; ' +
-            'background-gradient-direction: vertical; ' +
-            `background-gradient-start: rgba(${gradientStart}, ` +
-                `${opacity.toFixed(2)}); ` +
-            `background-gradient-end: rgba(${gradientEnd}, ` +
-                `${opacity.toFixed(2)});` + style + shape
+            'background-gradient-direction: none; ' +
+            `background-color: rgba(${surface}, ${opacity.toFixed(2)});` + style + shape
         );
     }
 
@@ -1091,6 +1111,7 @@ export class StartMenuController {
             reactive: true,
             can_focus: true,
             track_hover: true,
+            accessible_name: labelText,
             child: box,
         });
         this._itemStyles.add(button, 'startMenuNav');
@@ -1547,6 +1568,7 @@ export class StartMenuController {
         const height = this._body.visible
             ? Math.round(Math.min(SPOTLIGHT_HEIGHT, available))
             : 0;
+        setStyleClass(this._menu.actor, SPOTLIGHT_IDLE_CLASS, !this._body.visible);
         this._setRootSize(width, height);
     }
 

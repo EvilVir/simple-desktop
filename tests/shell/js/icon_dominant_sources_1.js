@@ -21,7 +21,7 @@ async ext => {
     global.settings.set_strv("favorite-apps", ["org.gnome.Calculator.desktop", "org.gnome.TextEditor.desktop"]);
     const taskbar = ext._core.taskbarController;
     const tray = ext._trayOverflowController;
-    state.indicator = new tray._button.constructor(0.5, "Icon dominant indicator", true);
+    state.indicator = global.testStatusIcon(tray._button.constructor, "Icon dominant indicator", true);
     state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
     Main.panel.addToStatusArea("appindicator-icon-dominant", state.indicator);
     settings.set_boolean("tray-overflow-enabled", true);

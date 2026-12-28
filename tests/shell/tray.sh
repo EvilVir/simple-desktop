@@ -19,6 +19,13 @@ popup_dismissal() {
         const container = new imports.gi.St.Widget({visible: true});
         Main.panel.statusArea[role] = {container};
         tray._onPanelChildAdded(container);
+        if (!container.visible)
+            throw new Error("A role prefix alone was treated as a tray icon");
+        Main.panel.statusArea[role] = new class IndicatorStatusIcon {
+            container = container;
+            icon = {_indicator: {id: "test"}};
+        }();
+        tray._onPanelChildAdded(container);
         const hidden = !container.visible;
         ext._settings.set_boolean("tray-overflow-enabled", false);
         const restored = container.visible;
@@ -87,6 +94,20 @@ tray_hit_areas() {
         settings.set_boolean("tray-overflow-enabled", true);
         return global.testTrayHit.clicks === 1;'
     sleep 0.5  # settle
+    test "Check that the tray arrow turns only at the panel that opened the menu"
+    check 'const tray = ext._trayOverflowController;
+        const second = global.testTrayHit.second = tray.createSecondaryButton();
+        Main.panel._rightBox.add_child(second);
+        return true;'
+    wait_tray "($laid_out)(state.second)"
+    check 'const tray = ext._trayOverflowController;
+        tray._toggleMenuFrom(global.testTrayHit.second);
+        return tray._menu.isOpen;'
+    wait_tray 'state.second.child.rotation_angle_z === 180 && ext._trayOverflowController._icon.rotation_angle_z === 0'
+    check 'ext._trayOverflowController.close(); return true;'
+    wait_tray 'state.second.child.rotation_angle_z === 0'
+    check 'ext._trayOverflowController.destroySecondaryButton(global.testTrayHit.second); return true;'
+    test "Check panel and overflow tray hit areas"
     check 'const tray = ext._trayOverflowController;
         tray._toggleMenuFrom(tray._button);
         return tray._menu.isOpen;'

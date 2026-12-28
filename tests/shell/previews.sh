@@ -761,6 +761,37 @@ undrawn_windows() {
         sleep 0.1
     done
     echo "Open preview after the new window drew: $result"
+    test "Check that window previews refresh in opening order"
+    check 'const previews = ext._core.windowPreviews;
+        const item = global.testUndrawn.item;
+        const windows = previews._previewWindows(item).sort((a, b) => b.get_stable_sequence() - a.get_stable_sequence());
+        const seen = [];
+        const create = previews._createWindowPreview;
+        const list = previews._previewWindows;
+        try {
+            previews._previewWindows = () => windows.slice();
+            previews._createWindowPreview = function (window, ...args) {
+                seen.push(window);
+                return create.call(this, window, ...args);
+            };
+            previews._refresh(item);
+            return seen.length === 2 && seen[0] === windows[1] && seen[1] === windows[0];
+        } finally {
+            previews._createWindowPreview = create;
+            previews._previewWindows = list;
+        }'
+    # Leaving a card ended its peek at once, and the next one began only after
+    # its delay, so the desktop flashed between two (user video 2026-12-28).
+    test "Check that a peek hands over between two previews without showing the desktop"
+    local calculator
+    gnome-calculator >/dev/null 2>&1 &
+    calculator=$!
+    wait_until 'return global.display.get_tab_list(0, null).some(window =>
+        window.get_wm_class() === "org.gnome.Calculator" &&
+        window.get_compositor_private()?.get_size().every(size => size > 0));'
+    check_async "$(js peek_hand_over_1)" 30
+    kill "$calculator"
+    wait "$calculator" 2>/dev/null || :
     check 'const state = global.testUndrawn;
         ext._core.windowPreviews.hide();
         state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);

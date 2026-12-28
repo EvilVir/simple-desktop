@@ -63,10 +63,11 @@ const SUBTLE_SCREEN_INDICATORS_CLASS =
     'simple-taskbar-subtle-screen-indicators';
 
 export class PrimaryPanelThemeController {
-    constructor(settings, oldPanelStyle, getPanelGeometry) {
+    constructor(settings, oldPanelStyle, getPanelGeometry, getPanelEdgeGap) {
         this._settings = settings;
         this._oldPanelStyle = oldPanelStyle;
         this._getPanelGeometry = getPanelGeometry;
+        this._getPanelEdgeGap = getPanelEdgeGap;
         this._blurMyShellPanelSettings = null;
         this._transparencyRepairId = 0;
         this._blurMyShellSyncId = 0;
@@ -199,11 +200,9 @@ export class PrimaryPanelThemeController {
         const dynamic = !windowsXpThemeEnabled && this._settings.get_boolean('transparency-on-unmaximized');
         const getGeometry = () => this._getPanelGeometry(monitor);
         const radius = floating
-            ? floatingPanelCornerRadius(this._settings, monitor,
+            ? floatingPanelCornerRadius(this._settings, this._getPanelEdgeGap(),
                 dynamicTransparencyStyle(this._settings, dynamic, monitor, getGeometry).touched)
             : 0;
-        const baseStyle = (this._oldPanelStyle ?? '')
-            .replace(/border-radius\s*:[^;]+;?/g, '').replace(/^[\s;]+|[\s;]+$/g, '');
         if (floating)
             Main.panel.add_style_class_name('simple-taskbar-floating');
         else
@@ -220,7 +219,7 @@ export class PrimaryPanelThemeController {
             nativeBlurActive,
             floating,
             radius,
-            baseStyle,
+            baseStyle: this._oldPanelStyle,
         }));
     }
 
@@ -260,7 +259,7 @@ export class PrimaryPanelThemeController {
         Main.panel.remove_style_class_name(XP_PANEL_CLASS);
         Main.panel.remove_style_class_name(WINDOWS_10_PANEL_CLASS);
         Main.panel.remove_style_class_name(SUBTLE_SCREEN_INDICATORS_CLASS);
-        Main.panel.set_style(this._oldPanelStyle ?? '');
+        Main.panel.set_style(this._oldPanelStyle);
     }
 
     _removeIdles() {
@@ -289,6 +288,7 @@ export class PrimaryPanelThemeController {
         this._stSettings = null;
         this._oldPanelStyle = null;
         this._getPanelGeometry = null;
+        this._getPanelEdgeGap = null;
         this._settings = null;
     }
 

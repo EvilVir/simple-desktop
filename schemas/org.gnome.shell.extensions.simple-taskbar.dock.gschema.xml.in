@@ -60,7 +60,8 @@
     </key>
     <mirrors prefix="dock-">
       <mirror of="taskbar-floating-gap" name="dock-floating-gap"><summary>Gap between the floating Dock and the screen edge</summary></mirror>
-      <mirror of="taskbar-floating-snap-to-edge" name="dock-floating-snap-to-edge"><summary>Snap the floating Dock to the screen edge when a window is maximized</summary></mirror>
+      <mirror of="taskbar-floating-snap-to-edge" name="dock-floating-snap-to-edge"><summary>Close the floating Dock gap when the windows chosen in dock-floating-snap-mode need it</summary></mirror>
+      <mirror of="taskbar-floating-snap-mode" name="dock-floating-snap-mode"><summary>Windows that snap the floating Dock to the screen edge</summary></mirror>
       <mirror of="taskbar-floating-window-gap" name="dock-floating-window-gap"><summary>Gap between maximized windows and the floating Dock when snapping is disabled</summary></mirror>
       <mirror of="taskbar-side-padding" name="dock-side-padding"><summary>Padding inside both ends of the Dock</summary></mirror>
       <mirror of="taskbar-full-width-side-padding" name="dock-full-width-side-padding"><summary>Padding inside both ends of the full-width Dock</summary></mirror>

@@ -304,9 +304,10 @@ export class StartMenuItemStyles {
         syncStyleEffects(entry, effects);
         syncContentShadows(entry, {iconShadow: effects.iconShadow});
         const frame = searchBorderWidth(elementSurface(this._settings, SEARCH_PLACES[0]));
+        const kind = this._settings.get_boolean('windows-xp-theme-enabled') ? 'spotlightSearchXp' : 'spotlightSearch';
         setItemStyle(entry, base + stateFadeCss(this._settings, SEARCH_PLACES) + searchSurfaceCss(entry, look, frame) +
             placeRadiusCss(this._settings, place) + paddingCss(kindPadding(placePadding(this._settings, place),
-                this._spotlight ? 'spotlightSearch' : null)) + textShadowCss(effects.textShadow));
+                this._spotlight ? kind : null)) + textShadowCss(effects.textShadow));
     }
 
     _syncFooter() {

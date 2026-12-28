@@ -16,7 +16,7 @@ ext => {
         styles: {"taskbar-bar-normal": {padding: pad}}}}}));
     settings.set_value("style-assignments", new GLib.Variant("a{ss}", {taskbar: "user:edge/taskbar-bar-normal"}));
     const tray = ext._trayOverflowController;
-    state.indicator = new tray._button.constructor(0.5, "Edge tray indicator", true);
+    state.indicator = global.testStatusIcon(tray._button.constructor, "Edge tray indicator", true);
     state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
     Main.panel.addToStatusArea("appindicator-edge-test", state.indicator);
     state.pointer = global.stage.context.get_backend().get_default_seat()

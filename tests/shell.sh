@@ -46,6 +46,7 @@ UNITS=(
     "1 alt_tab_shortcuts"
     "30 alt_tab_title_inherit"
     "5 alt_tab_card_shadow"
+    "8 alt_tab_card_fade"
     "3 start_menu_footer"
     "1 start_menu_footer_widened"
     "8 start_menu_border_sizes"
@@ -176,6 +177,19 @@ shard_units=" $(printf '%s\n' "${UNITS[@]}" | awk -v shard="${shard_spec%/*}" -v
     }' | sort -n | tr '\n' ' ') "
 # Let the freshly started Shell settle before the first measurement.
 sleep 2
+# AppIndicator supplies a ready StatusNotifier item, not just a role prefix.
+shell_eval '(() => {
+    global.testStatusIcon = (Button, id, dummyMenu = false) => {
+        global.testStatusIconClass ??= imports.gi.GObject.registerClass(
+            {GTypeName: "SimpleTaskbarTestIndicatorStatusIcon"},
+            class IndicatorStatusIcon extends Button {});
+        const button = new global.testStatusIconClass(0.5, id, dummyMenu);
+        button._indicator = {id, title: "Test indicator"};
+        button.icon = {_indicator: button._indicator};
+        return button;
+    };
+    return true;
+})()' >/dev/null
 shard_helpers=0 shard_at=0
 for shard_entry in "${UNITS[@]}"; do
     shard_at=$((shard_at + 1))

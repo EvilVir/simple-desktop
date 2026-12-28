@@ -100,6 +100,7 @@ const UNCARRIED_KEYS = new Set([
     STYLE_ASSIGNMENTS_KEY,
     'start-menu-pinned-apps',
     'taskbar-app-folders',
+    'tray-overflow-visible-icons',
     'system-menu-custom-items',
     'system-menu-control-state',
     'folder-menu-uri',

@@ -242,7 +242,7 @@ async ext => {
     let indicator = null;
     const trayPopup = async () => {
         if (!indicator) {
-            indicator = new tray._button.constructor(0.5, "Padding rows", false);
+            indicator = global.testStatusIcon(tray._button.constructor, "Padding rows", false);
             const content = new St.BoxLayout();
             content.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
             content.add_child(new St.Label({text: "Tray", y_align: Clutter.ActorAlign.CENTER}));
