@@ -1102,6 +1102,15 @@ tooltip_follow() {
     check_async 'const state = global.testTooltipFollow;
         const prepared = await state.prepare({type: "simple", place: "bar"});
         return prepared === true ? await state.stopsWithAnimation() : prepared;' 20
+    # While a tooltip shows, the next icon showed its own at once, so one the
+    # pointer only passed flashed its name (user video 2026-12-28).
+    test "Check that an icon the pointer only passes shows no tooltip"
+    local passed
+    for passed in bar folder; do
+        check_async 'const state = global.testTooltipFollow;
+            const prepared = await state.prepare({type: "magnify", place: "'"$passed"'"});
+            return prepared === true ? await state.passes("'"$passed"'") : prepared;' 30
+    done
     check 'global.testTooltipFollow.cleanUp();
         return true;'
     toggle DisableExtension 2

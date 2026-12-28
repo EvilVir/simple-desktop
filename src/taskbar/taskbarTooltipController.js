@@ -15,6 +15,13 @@ const APP_TOOLTIP_SHOW_TIME = 150;
 const APP_TOOLTIP_HIDE_TIME = 100;
 const APP_TOOLTIP_CLOSE_DELAY = 300;
 const APP_TOOLTIP_GAP = 8;
+// From one icon to the next the tooltip waits only this long. It then still
+// waits until the pointer moves no further than the distance within a check:
+// slower than that, the tooltip has faded in before the pointer is across
+// an icon.
+const APP_TOOLTIP_SWITCH_DELAY = 100;
+const REST_CHECK_TIME = 50;
+const REST_DISTANCE = 8;
 
 export class TaskbarTooltipController {
     constructor({settings, getItemAtPointer, getHoverAnimationOutwardReserve,
@@ -86,20 +93,36 @@ export class TaskbarTooltipController {
             (this._tooltipTimeoutId || this._appTooltip?.visible))
             return;
 
-        if (this._tooltipTimeoutId)
-            GLib.Source.remove(this._tooltipTimeoutId);
-        const delay = this._appTooltip?.visible ? 0 : APP_TOOLTIP_DELAY;
+        this._clearTimeout('_tooltipTimeoutId');
+        const switching = this._appTooltip?.visible;
+        // The tooltip of the icon before fades out where it is.
+        if (switching)
+            this._hide(true);
         this._setTooltipItem(item);
-        this._tooltipTimeoutId = GLib.timeout_add(
-            GLib.PRIORITY_DEFAULT,
-            delay,
-            () => {
-                this._tooltipTimeoutId = 0;
-                if (this._tooltipItem === item && item.mapped)
-                    this._showTooltip(item);
+        this._showAtRest(item, (switching ? APP_TOOLTIP_SWITCH_DELAY : APP_TOOLTIP_DELAY) - REST_CHECK_TIME);
+    }
+
+    // Shows the tooltip after the delay once the pointer rests on the icon,
+    // so an icon it only passes shows none.
+    _showAtRest(item, delay, from = null) {
+        this._tooltipTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, delay, () => {
+            this._tooltipTimeoutId = 0;
+            if (this._tooltipItem !== item || !item.mapped)
                 return GLib.SOURCE_REMOVE;
-            }
-        );
+
+            const [x, y] = global.get_pointer();
+            if (from && Math.hypot(x - from.x, y - from.y) <= REST_DISTANCE)
+                this._showTooltip(item);
+            else
+                this._showAtRest(item, REST_CHECK_TIME, {x, y});
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // Whether the tooltip shows for its item, not for the one before it
+    // while it waits.
+    get _shows() {
+        return Boolean(this._appTooltip?.visible && this._tooltipItem && !this._tooltipTimeoutId);
     }
 
     hide(animate = true) {
@@ -112,7 +135,7 @@ export class TaskbarTooltipController {
     scheduleClose() {
         if (!this._tooltipItem)
             return;
-        if (!this._appTooltip?.visible) {
+        if (!this._shows) {
             this.hide();
             return;
         }
@@ -139,7 +162,7 @@ export class TaskbarTooltipController {
     }
 
     _syncCloseTimer() {
-        if (!this._tooltipItem || !this._appTooltip?.visible) {
+        if (!this._shows) {
             this._stopCloseWatch();
             return;
         }
@@ -207,6 +230,7 @@ export class TaskbarTooltipController {
     }
 
     _showTooltip(item) {
+        this._clearTimeout('_tooltipTimeoutId');
         if (!this._appTooltip) {
             this._appTooltip = new St.Label({style_class: 'dash-label'});
             this._appTooltip.hide();
@@ -239,7 +263,7 @@ export class TaskbarTooltipController {
     }
 
     syncPosition() {
-        if (!this._appTooltip?.visible || !this._tooltipItem)
+        if (!this._shows)
             return;
 
         const magnifiedAnchor = this._magnifiedAnchorRect(this._tooltipItem);
@@ -252,14 +276,14 @@ export class TaskbarTooltipController {
     // stops with the animation. Stage updates run only while something
     // animates, so this adds no frames.
     follow() {
-        if (this._followId || !this._appTooltip?.visible || !this._tooltipItem)
+        if (this._followId || !this._shows)
             return;
 
         this._followId = global.stage.connect('before-update', () => this._followFrame());
     }
 
     _followFrame() {
-        if (!this._appTooltip?.visible || !this._tooltipItem) {
+        if (!this._shows) {
             this._stopFollow();
             return;
         }

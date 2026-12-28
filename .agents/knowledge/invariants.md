@@ -14,6 +14,7 @@ No user-confirmed regression tests recorded yet.
 - The progress fill starts at the start of the reading direction, on the taskbar, in folder popups and on a vertical bar — `tests/shell/taskbar.sh:progress_geometry`.
 - An Alt-Tab card fades without an edge around it on a popup with Acrylic or blur (user video 2026-12-28) — `tests/shell/alttab.sh:alt_tab_card_fade`.
 - Moving from one window preview to the next never shows the desktop in between, and leaving both restores every window (user video 2026-12-28) — `tests/shell/previews.sh:undrawn_windows`.
+- An icon the pointer only passes shows no tooltip, on the bar and in a folder popup (user video 2026-12-28) — `tests/shell/taskbar.sh:tooltip_follow`.
 
 ## Decisions
 
