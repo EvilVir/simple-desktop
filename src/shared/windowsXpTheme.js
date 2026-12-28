@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gio from 'gi://Gio';
+
 import {
     getWindowsXpPanelItemOrder,
 } from './panelItemOrder.js';
@@ -14,6 +16,7 @@ import {
     setStringArray,
 } from './settingsUtils.js';
 
+export const RESOURCE_PATH = '/org/gnome/Shell/Extensions/simple-taskbar';
 export const WINDOWS_XP_COLOR_SCHEME_KEY = 'windows-xp-color-scheme';
 export const WINDOWS_XP_DEFAULT_COLOR_SCHEME = 'blue';
 export const WINDOWS_XP_PANEL_HEIGHT = 30;
@@ -24,6 +27,10 @@ export const WINDOWS_XP_COMBINE_MODE = 'when-full';
 export const WINDOWS_XP_PANEL_POSITION = 'bottom';
 export const WINDOWS_XP_CLOCK_POSITION = 'right';
 export const WINDOWS_XP_SYSTEM_MENU_POSITION = 'right';
+
+export function windowsXpIcon(path) {
+    return new Gio.FileIcon({file: Gio.File.new_for_uri(`resource://${RESOURCE_PATH}/${path}`)});
+}
 
 export function applyWindowsXpThemeAppearance(settings) {
     setBoolean(settings, 'panel-theme-follow-system', false);

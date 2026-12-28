@@ -6,11 +6,11 @@ import {QuickSettingsXpIconController} from './quickSettingsXpIconController.js'
 import {VolumeMixerController} from './volumeMixerController.js';
 
 export class QuickSettingsIntegrations {
-    constructor(settings, extensionDir, quickSettings) {
+    constructor(settings, quickSettings) {
         this._controllers = [
             new VolumeMixerController(settings, quickSettings),
             new QuickSettingsPowerController(settings, quickSettings),
-            new QuickSettingsXpIconController(settings, extensionDir, quickSettings),
+            new QuickSettingsXpIconController(settings, quickSettings),
         ];
     }
 

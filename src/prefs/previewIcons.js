@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Gdk from 'gi://Gdk';
+import GdkPixbuf from 'gi://GdkPixbuf';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
@@ -9,7 +10,7 @@ import Cairo from 'cairo';
 
 import {iconDominantColor} from '../shared/iconColor.js';
 import {bundledStartIconFile, startButtonGIcon} from '../shared/startIcons.js';
-import {WINDOWS_XP_DEFAULT_COLOR_SCHEME} from '../shared/windowsXpTheme.js';
+import {RESOURCE_PATH, WINDOWS_XP_DEFAULT_COLOR_SCHEME} from '../shared/windowsXpTheme.js';
 
 const WINDOWS_XP_BLUE_IMAGES = {
     'start-button-normal': 'icons/start/xp/start-button-normal.png',
@@ -137,12 +138,12 @@ export function createStartImagePainter(area) {
                 ? WINDOWS_XP_BLUE_IMAGES[name]
                 : `themes/windows-xp/${colorScheme}/${name}.png`;
             if (!windowsXpImages.has(path))
-                windowsXpImages.set(path, Cairo.ImageSurface.createFromPNG(EXTENSION_DIR.resolve_relative_path(path).get_path()));
+                windowsXpImages.set(path, GdkPixbuf.Pixbuf.new_from_resource(`${RESOURCE_PATH}/${path}`));
             const image = windowsXpImages.get(path);
             cr.save();
             cr.translate(x, y);
-            cr.scale(width / image.getWidth(), height / image.getHeight());
-            cr.setSourceSurface(image, 0, 0);
+            cr.scale(width / image.width, height / image.height);
+            Gdk.cairo_set_source_pixbuf(cr, image, 0, 0);
             cr.paint();
             cr.restore();
         },

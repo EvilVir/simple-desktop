@@ -38,7 +38,16 @@ if ! command -v glib-compile-schemas >/dev/null 2>&1; then
     exit 1
 fi
 
+if ! command -v glib-compile-resources >/dev/null 2>&1; then
+    echo "glib-compile-resources is required for the bundled artwork." >&2
+    exit 1
+fi
+
 glib-compile-schemas "$SOURCE_DIR/schemas"
+glib-compile-resources \
+    --sourcedir="$SOURCE_DIR/resources" \
+    --target="$SOURCE_DIR/simple-taskbar.gresource" \
+    "$SOURCE_DIR/resources/simple-taskbar.gresource.xml"
 
 mkdir -p "$EXTENSIONS_DIR"
 

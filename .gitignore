@@ -1,3 +1,4 @@
 dist/
 schemas/gschemas.compiled
+simple-taskbar.gresource
 *.shell-extension.zip

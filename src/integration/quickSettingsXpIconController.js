@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import Gio from 'gi://Gio';
-
-const ASSET_DIRECTORY = ['icons', 'taskbar', 'xp', 'quick-settings'];
+import {windowsXpIcon} from '../shared/windowsXpTheme.js';
 
 const ASSETS = Object.freeze({
     acPower: 'ac_power.png',
@@ -86,9 +84,8 @@ function getVolumeAsset(iconName) {
 }
 
 export class QuickSettingsXpIconController {
-    constructor(settings, extensionDir, quickSettings) {
+    constructor(settings, quickSettings) {
         this._settings = settings;
-        this._extensionDir = extensionDir;
         this._quickSettings = quickSettings;
         this._indicatorBox = quickSettings._indicators;
         this._records = new Map();
@@ -112,7 +109,6 @@ export class QuickSettingsXpIconController {
         this._assetIcons.clear();
         this._indicatorBox = null;
         this._quickSettings = null;
-        this._extensionDir = null;
         this._settings = null;
     }
 
@@ -334,11 +330,7 @@ export class QuickSettingsXpIconController {
         if (icon)
             return icon;
 
-        let file = this._extensionDir;
-        for (const directory of ASSET_DIRECTORY)
-            file = file.get_child(directory);
-        file = file.get_child(assetName);
-        icon = new Gio.FileIcon({file});
+        icon = windowsXpIcon(`icons/taskbar/xp/quick-settings/${assetName}`);
         this._assetIcons.set(assetName, icon);
         return icon;
     }

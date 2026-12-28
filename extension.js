@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 
@@ -63,6 +64,8 @@ import {CLICK_ACTION} from './src/shared/interactionActions.js';
 
 export default class SimpleTaskbarExtension extends Extension {
     enable() {
+        this._resource = Gio.Resource.load(`${this.path}/simple-taskbar.gresource`);
+        Gio.resources_register(this._resource);
         this._rebuildId = 0;
         this._appSystem = Shell.AppSystem.get_default();
         this._tracker = Shell.WindowTracker.get_default();
@@ -200,7 +203,6 @@ export default class SimpleTaskbarExtension extends Extension {
         );
         this._quickSettingsIntegrations = new QuickSettingsIntegrations(
             this._settings,
-            this.dir,
             Main.panel.statusArea.quickSettings
         );
         this._quickSettingsIntegrations.enable();
@@ -327,6 +329,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._applicationSettings = null;
         this._settings = null;
         this._panelHeight = null;
+        Gio.resources_unregister(this._resource);
+        this._resource = null;
     }
 
     _queueRebuild() {
@@ -369,7 +373,6 @@ export default class SimpleTaskbarExtension extends Extension {
         this._showDesktopButtonController =
             new ShowDesktopButtonController(
                 this._settings,
-                this.dir,
                 () => this._core.windowController.toggleDesktop(),
                 button => {
                     this._showDesktopButton = button;

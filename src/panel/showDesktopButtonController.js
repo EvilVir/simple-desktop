@@ -2,18 +2,16 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import St from 'gi://St';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
-import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
+import {WINDOWS_XP_PANEL_HEIGHT, windowsXpIcon} from '../shared/windowsXpTheme.js';
 
 export class ShowDesktopButtonController {
-    constructor(settings, extensionDir, onClicked, onReplaced) {
+    constructor(settings, onClicked, onReplaced) {
         this._settings = settings;
-        this._extensionDir = extensionDir;
         this._onClicked = onClicked;
         this._onReplaced = onReplaced;
         this._button = null;
@@ -50,7 +48,6 @@ export class ShowDesktopButtonController {
         this._destroyButton();
         this._onReplaced = null;
         this._onClicked = null;
-        this._extensionDir = null;
         this._settings = null;
     }
 
@@ -71,13 +68,7 @@ export class ShowDesktopButtonController {
 
     _createButton() {
         const icon = new St.Icon({
-            gicon: new Gio.FileIcon({
-                file: this._extensionDir
-                    .get_child('icons')
-                    .get_child('taskbar')
-                    .get_child('xp')
-                    .get_child('desktop.png'),
-            }),
+            gicon: windowsXpIcon('icons/taskbar/xp/desktop.png'),
             icon_size: 16,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,

@@ -100,7 +100,6 @@ export class ExtensionPanelController {
             settings = this._applicationSettings;
         }
         this._settings = settings;
-        this._extensionDir = extensionDir;
         this._monitor = monitor;
         this._isSecondaryMonitor = monitor.index !== Main.layoutManager.primaryIndex;
         this._visiblePanelItemIds = visiblePanelItemIds;
@@ -298,7 +297,6 @@ export class ExtensionPanelController {
             );
             this._quickSettingsIntegrations = new QuickSettingsIntegrations(
                 this._settings,
-                this._extensionDir,
                 quickSettings
             );
             this._quickSettingsIntegrations.enable();
@@ -459,7 +457,6 @@ export class ExtensionPanelController {
         this._rightBox = null;
         this._notificationAreaController = null;
         this._monitor = null;
-        this._extensionDir = null;
         this._visiblePanelItemIds = null;
         if (this._applicationSettings) {
             this._applicationSettings.destroy();
