@@ -1,33 +1,36 @@
 # Looks of the built-in style sets
 
-Source: `tools/builtin-sets.js` (one function per family). How sets are stored and generated: [settings.md](settings.md). Original Dark and Original Light are the stock look, measured, and not part of this.
+Source: `tools/builtin-sets.js` (one function for the shapes of both Acrylic sets, one look each for the colours). How sets are stored and generated: [settings.md](settings.md). Original Dark and Original Light are the stock look, measured, and not part of this.
 
-## Rules of every set
-- Dark and light are two designs, each drawn for its own ground. Never mirror one into the other: the user found the mirrored Light Acrylic ugly (2026-12-26). Light has white or milky surfaces, navy to grey text and soft coloured shadows; dark has near-black ones.
-- The system accent is for rims, plates, rings and blooms. No text stands on it, but on the plates of Signal, where a name the user turns on is white with a solid dark outline: no single text colour reads on all nine accents.
-- The focused app is the strongest thing on the bar, an app that calls the second, hover the third.
+## Decisions
+- 2026-12-28 (user): four built-in sets only. Air, Signal, Outline and Horizon were removed ("they suck"): no invented style families.
+- 2026-12-28 (user): Dark Acrylic is the user's own look, value by value (`tools/builtin-sets.js:darkAcrylic`). Change a value only when the user does, also where it breaks a rule below.
+- 2026-12-28 (user): Light Acrylic is that set made for a light ground: same shapes, sizes, corners, spacing, effects and options, own colours. Not a negative: the mirrored Light Acrylic was rejected as ugly on 2026-12-26.
+
+## Dark Acrylic
+- Smoked glass: black, a white hairline at 20 %, short soft shadows, no accent rim. The focused app is tinted with the colour of its icon, running dots take that colour, running apps have no tile.
+- Below 4.5:1 over a bright wallpaper, kept as the user's: the tooltip (a quarter opaque), a pressed row of the Start menu, the focused button of a white icon on the dock (`tests/builtinSets.js:USER_CHOICES`).
+- 2026-12-28 (user): every border that is drawn is white at 80 % transparency (`tools/builtin-sets.js:RIM`): no accent, icon or grey border. An element without a border gets none; the line of Show desktop stays hidden. The user's stored copy held two older borders and a grain as own changes: `styles.js:REPLACED_VALUES` lets them follow the set once.
+- No grain anywhere, in both sets (user, 2026-12-28; `tests/builtinSets.js`). The preview card of a window that asks for attention has only the white border left, which hardly shows in Light Acrylic.
+- Attention is told by movement and colour: the icon hops and a spark in its colour runs round the button; folder items also get a fill and the white border, which stays below the spark (user, 2026-12-28). With animations off a still frame in the colour of the running dot stands round the app button (`taskbarWindowAttention.js:_syncHighlight`).
+
+## Light Acrylic
+- Milk glass, denser than the smoke, so ink text reads over a black wallpaper too. Shadows are navy, and there is no glow.
+- Every border is the same white at 80 % as in Dark Acrylic (user, 2026-12-28; `tests/builtinSets.js` checks it in both sets). It hardly shows on white, so a state is told by its fill: a tint of navy, or the colour of the icon for the focused app. The version with navy and slate borders and an orange-red attention edge is the one before the commit that made them white.
+- An app button in a magnified row stands half on the wallpaper, so its hovered and pressed tiles are frosted glass of their own (`tools/builtin-sets.js:FROST`): a tint turned black there.
+- The running dots are slate, ink when focused: the colour of an icon can be as light as the bar. They reach 3:1 on the glass, text 4.5:1 with every accent and icon colour.
+- Attention of an app button names no border on purpose: with animations off the still frame would drop the transparency and stand white on white; without one it takes the slate of the running dots.
+- Close buttons are styled white in the window previews and in Alt-Tab, since the Shell theme's own are dark on a dark desktop.
+
+## Rules of both
 - Folders: only member icons, no tile, no app names, no folder name.
 - No heavy halo round the icons (rejected): shadows are short and low.
-- Sizes stay the user's: every set has the icon sizes Dark Acrylic always had, and only Outline needs more air round an icon.
-- Text reaches 4.5:1 and marks that carry a meaning 3:1 with every accent. Two exceptions the user asked for: the attention spark and the running dots in the colour of the icon.
-
-## Families
-- Acrylic: smoked glass (dark), milk glass (light). An accent rim, and a raised tile for focused, hovered and open apps. Magnify, fan folders. The set the user works with, so its motion and options stay as they were.
-- Air: the bar of Acrylic without tiles. Only the focused app has a tile (user); everything else is told by motion, dots and the icon's own shadow. The folder popup has no surface.
-- Signal: an enamel road sign. Flat plates edge to edge, square corners, one colour, no motion, apps on the left, a line above each open app. Dark: the accent is a frame, and an app that calls is a full plate. Light: the focused app is the plate, and an app that calls turns black.
-- Outline: ink on paper. A floating bar, hairline circles with clear air round the icon, a ring for every running app and a double accent ring with a tint for the focused one. The user chose this variant over one with rings for the focused app only. Nothing stands beneath the icons, so the number of windows does not show.
-- Horizon: light behind the edge of the screen. The accent blooms from the bar and round the focused app; the pills below the icons carry the state.
-- After the attention animation an app that called keeps a quiet mark until its window is focused (our choice, 2026-12-26, not asked for by the user). Air: a bloom of the accent round the icon, no fill. Outline: a circle filled with the accent, denser than the focused tint and without its ring, with the spark in ink. The bloom is the shadow and glow of the mark, because the Attention state draws no icon shadow (`elementStylePlaces.js:UNDRAWN_FIELDS`; `taskbarAppearanceController.js:_syncStateEffects` takes it from the state below).
-
-## What each set changes besides looks
-- Air: click motion. Horizon: click and hover motion (the icon grows inside its tile).
-- Signal: apps on the left, no hover, click or folder motion, no space at the ends of the bar.
-- Outline: the bar floats, no hover motion, a smaller attention wiggle.
+- The attention spark takes the colour of the icon, as the user asked, also where that falls short of 3:1.
 
 ## Limits of the extension found on the way
-- An indicator cannot be switched off, and one at 100 % transparency falls back to grey (`runningIndicator.js:_resolveColors`). Outline hides it at 99 % and 1 px.
+- An indicator cannot be switched off, and one at 100 % transparency falls back to grey (`runningIndicator.js:_resolveColors`); 99 % and 1 px hide it.
 - The highlight of an app button is as tall as icon, paddings and 5 px for the indicators: a circle needs 15 px of vertical and 20 px of horizontal padding.
-- Notification badges and preview close buttons have no corner radius, and the tray arrow has no padding: Signal has round ones, and Outline a pill round the arrow.
+- Notification badges and preview close buttons have no corner radius, and the tray arrow has no padding.
 - With animations off the attention border stands still in the border colour of the Attention style, also at 100 % transparency: give it a colour that fits.
 
 ## Change everywhere (approved by the user, 2026-12-28)

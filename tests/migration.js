@@ -1167,6 +1167,51 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         throw new Error(`A preview of a removed set gave ${previewed.preview}`);
 }
 
+// The built-in sets removed without a replacement (retiredBuiltinSets.js):
+// a desktop that uses one keeps its look, the user's changes included, as an
+// own set of that name; one only previewed is not kept.
+{
+    const styles = await import('../src/shared/styles.js');
+    const {readShippedJson} = await import('../src/shared/builtinSetHistory.js');
+    const {RETIRED_BUILTIN_SETS} = await import('../src/shared/retiredBuiltinSets.js');
+    const shipped = readShippedJson('retiredBuiltinSets.json');
+    const whole = id => styles.normalizeSet({...shipped.sets[id], settings: {...shipped.settings, ...shipped.sets[id].settings}});
+    const read = () => {
+        const library = styles.parseLibrary(main.get_string('style-library'));
+        return {library, own: Object.entries(library.sets).map(([id, set]) => ({ref: `user:${id}`, set})),
+            assignments: main.get_value('style-assignments').deepUnpack()};
+    };
+    const start = (library, assignments, preview = '') => {
+        main.set_string('style-library', JSON.stringify({version: 2, sets: {}, ...library}));
+        main.set_value('style-assignments', new GLib.Variant('a{ss}', assignments));
+        main.set_string('style-preview', preview);
+        createRoutedSettings(main, legacy).destroy();
+        return read();
+    };
+    const wear = id => styles.setAssignments(`builtin:${id}`, whole(id));
+    for (const id of RETIRED_BUILTIN_SETS) {
+        const {own, assignments} = start({}, wear(id));
+        if (own.length !== 1 || !styles.sameValue(own[0].set, whole(id)) ||
+            !styles.isSetInUse(own[0].ref, own[0].set, assignments))
+            throw new Error(`A desktop with the removed ${id} did not keep it: ${own.map(({set}) => set.name)}`);
+    }
+    // The changes stay, a second start adds nothing, and a preview left
+    // behind goes back to the kept set.
+    const builtinSets = {airDark: {changes: 1, partsRevision: 10, styles: {'taskbar-bar-normal': {own: {radius: 3}}}}};
+    const dark = styles.setAssignments('builtin:darkAcrylic', styles.librarySet(styles.parseLibrary(''), 'builtin:darkAcrylic'));
+    const {own: [kept]} = start({builtinSets}, dark, JSON.stringify({ref: 'builtin:darkAcrylic', restore: wear('airDark')}));
+    createRoutedSettings(main, legacy).destroy();
+    const again = read();
+    const {restore} = JSON.parse(main.get_string('style-preview'));
+    if (again.own.length !== 1 || kept.set.name !== 'Air Dark' || kept.set.styles['taskbar-bar-normal'].radius !== 3 ||
+        !styles.isSetInUse(kept.ref, kept.set, restore) || Object.keys(again.library.builtinSets).length)
+        throw new Error(`A changed Air Dark became ${JSON.stringify([again.own.length, kept.set.name])}`);
+    if (start({}, wear('airDark'), JSON.stringify({ref: 'builtin:airDark', restore: dark})).own.length)
+        throw new Error('A removed set that was only previewed was kept');
+    for (const key of ['style-library', 'style-assignments', 'style-preview', 'style-options-migrated'])
+        main.reset(key);
+}
+
 // The set in use keeps every setting the desktop gets, also while another
 // set is previewed, and ending the preview puts the styles in use back.
 {
@@ -2185,10 +2230,14 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         throw new Error('The duplicate of a changed built-in set is not the whole set');
 
     // A desktop with Dark or Light Acrylic from before their new designs
-    // (2026-12-26), whose styles had fewer places: it draws the new design
-    // in full, still in use, and keeps the user's own changes on it.
-    const older = ref => Object.fromEntries(Object.entries(setAssignments(ref, librarySet(parseLibrary(''), ref)))
-        .filter(([, styleRef]) => !/-(focusedHover|open|running)$|\/trayPopups-trayItems-active$/.test(styleRef)));
+    // (2026-12-26), whose styles had fewer places, and one no longer in
+    // them: it draws the new design in full, still in use, and keeps the
+    // user's own changes on it.
+    const older = ref => ({
+        ...Object.fromEntries(Object.entries(setAssignments(ref, librarySet(parseLibrary(''), ref)))
+            .filter(([, styleRef]) => !/-(open|running)$|\/(startMenu-|trayPopups-trayItems-active$)/.test(styleRef))),
+        highlightFocusHover: `${ref}/appButtons-buttons-focusedHover`,
+    });
     for (const id of ['darkAcrylic', 'lightAcrylic']) {
         const ref = builtinSetRef(id);
         for (const own of [null, {radius: 3}]) {
@@ -2204,6 +2253,24 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
                 throw new Error(`A desktop with the old ${id}, own changes ${JSON.stringify(own)}, did not take the new design`);
         }
     }
+
+    // Two borders the user gave Dark Acrylic were replaced by the white one
+    // of the whole set, and a grain by none, each at its own revision
+    // (2026-12-28): stored before, they follow the set; another border, or
+    // the same one chosen since, stays.
+    const border = (source, transparency) => ({own: {border: {source, color: 'rgb(255,255,255)', width: 1, transparency}}});
+    const bordered = (partsRevision, miniature) => {
+        const grain = {own: {highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}}}};
+        const styles = {'appPopups-items-active': border('dominant', 80), 'altTab-miniatures-normal': miniature,
+            'windowPopups-cards-attention': grain};
+        const text = JSON.stringify({version: 2, sets: {}, builtinSets: {darkAcrylic: {...changes(styles), partsRevision}}});
+        return Object.keys(JSON.parse(serializeLibrary(parseLibrary(text))).builtinSets.darkAcrylic?.styles ?? {});
+    };
+    if (bordered(10, border('dominant', 50)).length ||
+        !sameJson(bordered(10, border('accent', 50)), ['altTab-miniatures-normal']) ||
+        !sameJson(bordered(11, border('dominant', 50)), ['appPopups-items-active', 'altTab-miniatures-normal']) ||
+        bordered(SET_PARTS_REVISION, border('dominant', 50)).length !== 3)
+        throw new Error('The replaced values of Dark Acrylic do not follow the set, or a chosen one went');
 
     // Applying the set as it ships and capturing the desktop into it keeps
     // it unchanged: nothing is stored.

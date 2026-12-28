@@ -1281,7 +1281,8 @@ activate('Window previews');
 await wait(100);
 await checkCloseButtonTitles('Window previews');
 if (toggleNames(toggleGroupOf('popups')).join() !== 'popups,titles,icons,miniatures,cards,closeButtons' ||
-    previewParts() !== 'cards,closeButtons,miniatures,popups,titles')
+    // Dark Acrylic shows the icons of the applications.
+    previewParts() !== 'cards,closeButtons,icons,miniatures,popups,titles')
     throw new Error(`The window previews show ${toggleNames(toggleGroupOf('popups'))}, preview ${previewParts()}`);
 // The distance from the icon is off at the leftmost position.
 const distance = slider('Custom preview distance');
@@ -1313,7 +1314,8 @@ await wait(100);
 await checkCloseButtonTitles('Alt-Tab');
 const altTabParts = toggleGroupOf('popups');
 if (!altTabParts || toggleLabels(altTabParts).join() !== 'Popups,Titles,Icons,Window miniature,Window cards,Close buttons' ||
-    previewParts() !== 'cards,icons,miniatures,popups,titles')
+    // Dark Acrylic shows the close buttons.
+    previewParts() !== 'cards,closeButtons,icons,miniatures,popups,titles')
     throw new Error(`Alt-Tab shows ${altTabParts && toggleNames(altTabParts)}, preview ${previewParts()}`);
 // The grid uses the same placement of the size and spacing controls as
 // Window previews while retaining its size keys and lower height limit.

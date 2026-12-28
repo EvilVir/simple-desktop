@@ -8,9 +8,8 @@
 //
 // Environment: APPLY_SHOTS (a folder for screenshots of the dialog, the
 // restore button of a page and the Manage Set row); WALK (a regular
-// expression: the sets whose pages are all opened, about 12 s each. By
-// default those that ever held stored copies and the two new ones that
-// change the most besides looks).
+// expression: the sets whose pages are all opened, about 12 s each; all by
+// default).
 import Adw from 'gi://Adw';
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
@@ -18,7 +17,7 @@ import {GROUP_STYLES, STYLE_GROUPS} from '../src/shared/styleGroups.js';
 import {find, findAll, openPreferences, wait} from './prefsWindow.js';
 
 const SHOTS = GLib.getenv('APPLY_SHOTS');
-const WALK = new RegExp(GLib.getenv('WALK') ?? 'Acrylic|Original|Signal Light|Outline Dark');
+const WALK = new RegExp(GLib.getenv('WALK') ?? '.');
 const presented = [];
 const present = Adw.AlertDialog.prototype.present;
 Adw.AlertDialog.prototype.present = function (...args) {

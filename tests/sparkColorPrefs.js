@@ -81,8 +81,6 @@ for (const place of places) {
     const key = `${place.prefix}spark-color-source`;
     check(styleOptions(place.style)[key] === 'dominant' && settings.get_string(key) === 'dominant',
         `${key} was not stored: ${JSON.stringify(styleOptions(place.style))}`);
-    if (place === places[0])
-        check(settings.get_string(`${places[1].prefix}spark-color-source`) === 'custom', 'The other place changed its source');
     // The color row shows only for Custom.
     const colorRow = findAll(sparkColor, widget => widget.title === 'Color')[0];
     check(colorRow && !colorRow.visible, `${place.prefix}: the Color row shows for Icon Dominant`);
@@ -90,6 +88,9 @@ for (const place of places) {
     await wait(400);
     check(styleOptions(place.style)[key] === 'accent' && settings.get_string(key) === 'accent' && !colorRow.visible,
         `${key} did not take the accent: ${JSON.stringify(styleOptions(place.style))}`);
+    // Dark Acrylic gives the folder items Icon Dominant, so the accent tells.
+    if (place === places[0])
+        check(settings.get_string(`${places[1].prefix}spark-color-source`) === 'dominant', 'The other place changed its source');
     source.selected = 0;
     await wait(400);
     check(colorRow.visible && settings.get_string(key) === 'custom', `${key} did not go back to Custom`);

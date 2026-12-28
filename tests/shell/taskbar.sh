@@ -67,13 +67,14 @@ attention_look() {
     # While its mark shows, an item at rest draws the look of the Attention
     # style in place of the look of its state: an own fill, border and round
     # corners, and nothing of the state for an own Background or Border off
-    # (also with the surface effect of Dark Acrylic turned off). Application
+    # (also with the surface effect of Dark Acrylic turned off). A folder item
+    # keeps that border while the spark is on. Application
     # buttons, folder icons on the bar and folder popup items alike.
     test "Check that a marked app button, folder icon and folder item draw the Attention look in place of their state"
     toggle EnableExtension 1
     check_async "$(js attention_look_1)"
     local name points
-    for name in button-own button-off folder-off member-own member-off acrylic-off; do
+    for name in button-own button-off folder-off member-own member-spark-own member-off acrylic-off; do
         check_async "return await global.testAttentionLook.show(\"$name\");" 15
         points=$(shell_eval 'global.testAttentionLook.points.fill.concat(global.testAttentionLook.points.edge,
             global.testAttentionLook.points.corner).join(" ")')

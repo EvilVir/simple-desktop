@@ -570,8 +570,8 @@ mode_return_look() {
     # left a thinner, see-through bar), and Windows XP and Windows 10 took
     # the style off the taskbar (N38, N39). Windows 10 also takes only the
     # surface effect off a bar, which then drew over the gradient of the bar
-    # (surfacePainters.js), so its card also runs with a set of the other
-    # families that have both.
+    # (surfacePainters.js), so its card also runs with two removed sets
+    # that have both (retiredBuiltinSets.js), as sets of the user.
     test "Check that the bar looks the same after the Windows XP, Windows 10 and macOS Dock cards and back"
     toggle EnableExtension 1
     check_async "$(js mode_return_look_1)"

@@ -49,6 +49,9 @@ async () => {
     // and surface effect off.
     const off = {background: {...OFF, gradient: fill(GREEN).gradient}, border: {...OFF, width: 4},
         highlightEffect: null, inherit: ["radius", "padding", "margin", "iconSize", "text", "font"]};
+    // The same with the spark on, whose still line covers only the outer pixel.
+    const spark = {...own, options: {"folder-item-attention-spark-enabled": true,
+        "folder-item-attention-border-width": 1}};
     const userSet = (part, attention) => styles.normalizeSet({name: "Att", partsRevision: styles.SET_PARTS_REVISION,
         styles: {[`${part}-normal`]: normal, [`${part}-attention`]: attention}});
     // The set of the user: Dark Acrylic with its Attention background and
@@ -66,6 +69,7 @@ async () => {
         "button-off": {set: () => userSet("appButtons-buttons", off), item: "button"},
         "folder-off": {set: () => userSet("appButtons-buttons", off), item: "folder"},
         "member-own": {set: () => userSet("appPopups-items", own), item: "member"},
+        "member-spark-own": {set: () => userSet("appPopups-items", spark), item: "member"},
         "member-off": {set: () => userSet("appPopups-items", off), item: "member"},
         "acrylic-off": {set: acrylic, item: "button"},
     };

@@ -591,8 +591,26 @@ function moveLegacyEffect(raw, styles) {
         giveStatesEffect(styles, effect);
 }
 
+// Values the user gave Dark Acrylic, which shipped as the set for a day before
+// the user replaced them (decisions of 2026-12-28): two borders by the white
+// hairline of the whole set, and the grain of a preview that asks for
+// attention by none. Changes stored before the revision hold them as the
+// user's own; they follow the set now (withoutReplacedValues). Chosen again
+// later, they stay.
+const ONE_BORDER_REVISION = 11;
+const NO_GRAIN_REVISION = 12;
+const dominantBorder = transparency => ({border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, transparency}});
+const REPLACED_VALUES = {
+    darkAcrylic: [
+        {revision: ONE_BORDER_REVISION, styleId: 'appPopups-items-active', values: dominantBorder(80)},
+        {revision: ONE_BORDER_REVISION, styleId: 'altTab-miniatures-normal', values: dominantBorder(50)},
+        {revision: NO_GRAIN_REVISION, styleId: 'windowPopups-cards-attention',
+            values: {highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}}}},
+    ],
+};
+
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
-    CARD_HOVER_TEXT_REVISION, ...SPLIT_PARTS.map(split => split.revision));
+    CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, ...SPLIT_PARTS.map(split => split.revision));
 
 // A hover card style stored before its text was drawn inherits the text,
 // font and alignment it leaves empty, so the hovered card follows Normal.
@@ -1052,10 +1070,10 @@ function builtinSet(id, value, options) {
     const named = set => ({...set, name: BUILTIN_SETS[id].name, theme: BUILTIN_SETS[id].theme});
     if (options.groups === false && !isBuiltinChanges(value))
         return normalizeSet(named({theme: BUILTIN_SETS[id].theme, ...value}), options);
-    const changes = isBuiltinChanges(value) ? value : ownCopyChanges(id, value);
+    const changes = isBuiltinChanges(value) ? withoutReplacedValues(id, value) : ownCopyChanges(id, value);
     if (!changes)
         return null;
-    const set = normalizeSet(named(layBuiltinChanges(id, changes)));
+    const set = normalizeSet(named(layBuiltinChanges(originalBuiltinSet(id), changes)));
     if (sameValue(set, originalBuiltinSet(id)))
         return null;
     return options.groups === false ? {...set, partsRevision: changes.partsRevision} : set;
@@ -1309,9 +1327,24 @@ function upgradeChanges(raw) {
     return {...raw, styles};
 }
 
-// The built-in set id with the stored changes laid over it, as a raw set.
-function layBuiltinChanges(id, raw) {
-    const original = originalBuiltinSet(id);
+// The stored changes of a built-in set without the values a later version
+// replaced (REPLACED_VALUES).
+function withoutReplacedValues(id, changes) {
+    const replaced = (REPLACED_VALUES[id] ?? []).filter(({revision}) => !(changes.partsRevision >= revision));
+    if (!replaced.length)
+        return changes;
+    const styles = {...object(changes.styles)};
+    for (const {styleId, values} of replaced) {
+        const own = object(styles[styleId]?.own);
+        const kept = Object.entries(own).filter(([unit, value]) => !(unit in values && sameValue(value, values[unit])));
+        if (kept.length < Object.keys(own).length)
+            styles[styleId] = {...styles[styleId], own: Object.fromEntries(kept)};
+    }
+    return {...changes, styles};
+}
+
+// A built-in set with the stored changes laid over it, as a raw set.
+function layBuiltinChanges(original, raw) {
     const styles = {...original.styles};
     for (const [styleId, changes] of Object.entries(upgradeChanges(raw).styles)) {
         if (!/^[\w-]+$/.test(styleId))
@@ -1329,6 +1362,13 @@ function layBuiltinChanges(id, raw) {
     for (const key of Array.isArray(raw.dropSettings) ? raw.dropSettings : [])
         delete settings[key];
     return {...original, styles, settings};
+}
+
+// A shipped set of any version, normalized, with the changes the library
+// stores for it (retiredBuiltinSets.js).
+export function setWithChanges(shipped, changes) {
+    const set = normalizeSet(shipped);
+    return isBuiltinChanges(changes) ? normalizeSet(layBuiltinChanges(set, changes)) : set;
 }
 
 // The changes a full copy of a built-in set holds that no version of the
