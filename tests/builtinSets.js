@@ -275,6 +275,8 @@ for (const [id, set] of Object.entries(SETS)) {
         const border = effectiveStyle(set.styles, styleId)?.border;
         assert(!border || border.source === COLOR_SOURCE.THEME || border.transparency === 100 || sameValue(border, RIM),
             `${id} ${styleId} has the border ${JSON.stringify(border)}`);
+        const effect = effectiveStyle(set.styles, styleId)?.highlightEffect;
+        assert(!effect?.options?.grain, `${id} ${styleId} has grain`);
     }
 }
 for (const id of Object.keys(SETS)) {

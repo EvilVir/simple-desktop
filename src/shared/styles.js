@@ -577,18 +577,26 @@ function moveLegacyEffect(raw, styles) {
         giveStatesEffect(styles, effect);
 }
 
-// The borders the user gave Dark Acrylic, which shipped as the set for a day
-// before every border of it became the white hairline (user decision
-// 2026-12-28). Changes stored before hold them as the user's own; they follow
-// the set now (withoutReplacedValues). Chosen again later, they stay.
+// Values the user gave Dark Acrylic, which shipped as the set for a day before
+// the user replaced them (decisions of 2026-12-28): two borders by the white
+// hairline of the whole set, and the grain of a preview that asks for
+// attention by none. Changes stored before the revision hold them as the
+// user's own; they follow the set now (withoutReplacedValues). Chosen again
+// later, they stay.
 const ONE_BORDER_REVISION = 11;
+const NO_GRAIN_REVISION = 12;
 const dominantBorder = transparency => ({border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, transparency}});
 const REPLACED_VALUES = {
-    darkAcrylic: {'appPopups-items-active': dominantBorder(80), 'altTab-miniatures-normal': dominantBorder(50)},
+    darkAcrylic: [
+        {revision: ONE_BORDER_REVISION, styleId: 'appPopups-items-active', values: dominantBorder(80)},
+        {revision: ONE_BORDER_REVISION, styleId: 'altTab-miniatures-normal', values: dominantBorder(50)},
+        {revision: NO_GRAIN_REVISION, styleId: 'windowPopups-cards-attention',
+            values: {highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}}}},
+    ],
 };
 
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
-    CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, ...SPLIT_PARTS.map(split => split.revision));
+    CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, ...SPLIT_PARTS.map(split => split.revision));
 
 // A hover card style stored before its text was drawn inherits the text,
 // font and alignment it leaves empty, so the hovered card follows Normal.
@@ -1304,11 +1312,11 @@ function upgradeChanges(raw) {
 // The stored changes of a built-in set without the values a later version
 // replaced (REPLACED_VALUES).
 function withoutReplacedValues(id, changes) {
-    const replaced = REPLACED_VALUES[id];
-    if (!replaced || changes.partsRevision >= ONE_BORDER_REVISION)
+    const replaced = (REPLACED_VALUES[id] ?? []).filter(({revision}) => !(changes.partsRevision >= revision));
+    if (!replaced.length)
         return changes;
     const styles = {...object(changes.styles)};
-    for (const [styleId, values] of Object.entries(replaced)) {
+    for (const {styleId, values} of replaced) {
         const own = object(styles[styleId]?.own);
         const kept = Object.entries(own).filter(([unit, value]) => !(unit in values && sameValue(value, values[unit])));
         if (kept.length < Object.keys(own).length)

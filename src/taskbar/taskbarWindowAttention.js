@@ -488,7 +488,9 @@ export class TaskbarWindowAttentionController {
             `simple-taskbar-attention-mark${look ? ` ${look.styleClass}` : ''}`
         );
         let style = highlightCss(mark, look) || 'background-color: rgba(255, 255, 255, 0.35);';
-        const drawn = surface && spark
+        // A folder item keeps the border of its own Attention style below the
+        // spark.
+        const drawn = surface && spark && !folderSurface?.border
             ? {...surface, border: null, borderWidth: 0}
             : surface;
         if (drawn?.custom)

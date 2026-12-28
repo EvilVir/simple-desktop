@@ -167,7 +167,7 @@ function acrylicStyles(look) {
         'windowPopups-cards-normal': {padding: pad(4)},
         'windowPopups-cards-hover': {...look.cardHover, radius: 8, shadow: null, glow: null, highlightEffect: GLASS},
         'windowPopups-cards-pressed': look.cardPressed,
-        'windowPopups-cards-attention': {border: look.rim, highlightEffect: acrylic(60, 60, 30)},
+        'windowPopups-cards-attention': {border: look.rim, highlightEffect: GLASS},
         'windowPopups-closeButtons-normal': {...look.closeButton, options: {'window-preview-close-button-offset-x': -6}},
         ...look.closeButtonHover ? {'windowPopups-closeButtons-hover': look.closeButtonHover} : {},
         // The corners of the grid are the theme's.

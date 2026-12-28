@@ -11,7 +11,7 @@
 const N_ = text => text;
 
 // The parts revision the styles below are written in (styles.js).
-const PARTS_REVISION = 11;
+const PARTS_REVISION = 12;
 
 // The settings every set carries besides its styles, as printed GVariants.
 // Keys left out return to their defaults when a set is applied.
@@ -456,7 +456,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'windowPopups-cards-attention': {
                 border: {source: 'custom', transparency: 80},
-                highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}},
+                highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
                     'shadow', 'glow', 'iconShadow', 'textShadow',
@@ -893,7 +893,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'windowPopups-cards-attention': {
                 border: {source: 'custom', transparency: 80},
-                highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}},
+                highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
                     'shadow', 'glow', 'iconShadow', 'textShadow',
