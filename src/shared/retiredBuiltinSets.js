@@ -2,7 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {readShippedJson} from './builtinSetHistory.js';
-import {STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY, STYLE_PREVIEW_KEY, addSet, builtinSetRef, parseLibrary,
+import {STYLE_ASSIGNMENTS_KEY, STYLE_LIBRARY_KEY, STYLE_PREVIEW_KEY, addSet, batched, builtinSetRef, parseLibrary,
     serializeLibrary, setWithChanges, splitStyleRef, styleRef, writeAssignments} from './styles.js';
 import {readPreview} from './styleSetState.js';
 
@@ -18,16 +18,19 @@ const SETS_FILE = 'retiredBuiltinSets.json';
 
 function storedChanges(text) {
     try {
-        return JSON.parse(text || '{}')?.builtinSets ?? {};
+        const changes = JSON.parse(text || '{}')?.builtinSets;
+        return changes && typeof changes === 'object' ? changes : {};
     } catch {
         return {};
     }
 }
 
 // Runs before anything reads the library, which drops the changes of a set
-// that no longer ships. The library goes first, so no style is missing once
-// the assignments name the kept set. A set that was only previewed is not
-// kept: the preview left behind ends at the next start.
+// that no longer ships. The library, the preview and the assignments go in
+// one write: a stop in between would leave the desktop on the removed set,
+// and the next start would keep it a second time, without the changes. A set
+// that was only previewed is not kept: the preview left behind ends at the
+// next start.
 export function keepRetiredBuiltinSets(settings) {
     const text = settings.get_string(STYLE_LIBRARY_KEY);
     const changes = storedChanges(text);
@@ -58,10 +61,12 @@ export function keepRetiredBuiltinSets(settings) {
         const {setRef, styleId} = splitStyleRef(ref) ?? {};
         return [placeId, refs.has(setRef) ? styleRef(refs.get(setRef), styleId) : ref];
     }));
-    settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
-    if (preview) {
-        settings.set_string(STYLE_PREVIEW_KEY,
-            JSON.stringify({...preview, ref: refs.get(preview.ref) ?? preview.ref, restore: moved(preview.restore)}));
-    }
-    writeAssignments(settings, moved(assignments));
+    batched(settings, target => {
+        target.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
+        if (preview) {
+            target.set_string(STYLE_PREVIEW_KEY, JSON.stringify(
+                {...preview, ref: refs.get(preview.ref) ?? preview.ref, restore: moved(preview.restore)}));
+        }
+        writeAssignments(target, moved(assignments));
+    });
 }
