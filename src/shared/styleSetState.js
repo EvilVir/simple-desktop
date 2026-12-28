@@ -3,6 +3,7 @@
 
 import GLib from 'gi://GLib';
 
+import {forgetEverywhere} from './styleEverywhere.js';
 import {SETTING_OVERRIDE_LOCKS} from './stylePlaces.js';
 import {
     SET_THEME_KEY_NAMES,
@@ -164,6 +165,7 @@ export function applyPreviewedSet(settings, ref, builtin) {
     captureSetInUse(settings);
     let library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
     if (builtin) {
+        forgetEverywhere(settings, ref);
         library = restoreSet(library, ref);
         settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
     }
@@ -182,6 +184,7 @@ export function dropPreview(settings) {
 // desktop too when the set is in use. The sizes the original leaves out
 // stay as they were shown before (styles.js:keepSizes).
 export function restoreOriginalSet(settings, ref) {
+    forgetEverywhere(settings, ref);
     const library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
     const inUse = isSetInUse(ref, librarySet(library, ref), inUseAssignments(settings, library));
     const sizes = shownSizes(settings);

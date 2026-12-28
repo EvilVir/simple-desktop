@@ -1486,12 +1486,12 @@ export class WindowPreviewController {
         // The visible box uses margin inside the BoxPointer's outer
         // allocation, so the usual anchoring and screen-edge clamp apply.
         const margin = styleMarginCss(this._settings, WINDOW_POPUP_MARGIN_KEY);
-        const {css, blur, surface} = popupSurfaceStyle(
+        const {css, blur, surface, text} = popupSurfaceStyle(
             this._settings, POPUP_STYLE_SCOPES.preview, menu.previewLight, menu.box);
         const style = css + margin;
         // The stylesheet colours the titles, so the popup's text reaches
         // them only through their style.
-        menu.previewTitleText = popupTitleText(surface,
+        menu.previewTitleText = popupTitleText({text},
             popupEffects(this._settings, POPUP_STYLE_SCOPES.preview).textShadow);
         if (applyPopupCss(menu.box, menu.previewBoxStyle, [style], menu.previewStyled)) {
             menu.previewStyled = Boolean(style);

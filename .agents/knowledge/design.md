@@ -29,3 +29,9 @@ Source: `tools/builtin-sets.js` (one function per family). How sets are stored a
 - The highlight of an app button is as tall as icon, paddings and 5 px for the indicators: a circle needs 15 px of vertical and 20 px of horizontal padding.
 - Notification badges and preview close buttons have no corner radius, and the tray arrow has no padding: Signal has round ones, and Outline a pill round the arrow.
 - With animations off the attention border stands still in the border colour of the Attention style, also at 100 % transparency: give it a colour that fits.
+
+## Change everywhere (approved by the user, 2026-12-28)
+- One-time actions on the set in use, not rules: single elements can be changed afterwards. The desktop shows the result while the page is open, it stays only after Apply, and one Undo (toast and a row on the list) lasts until the next action.
+- Actions: turn off all shadows, same surface effect, same font, same style for all taskbar buttons; under More settings corner radius, borders, text color, turn off all gradients.
+- Font, text color and corner radius reach every element that has the field, also those without a style (folder popup titles, Start menu search box, headings, footer). Such an element gets only that field and keeps the background, border, padding and other colors of the theme. This replaces the "4 elements stay as they are" of the mockup.
+- Borders change only where a border exists. Copying the buttons takes color, border, corners, shadows, text and surface effect of each state; sizes, spacing and indicators stay. Items in folder popups and in the tray menu are changed only when ticked.

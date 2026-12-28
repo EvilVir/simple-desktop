@@ -2701,6 +2701,10 @@
       <default>''</default>
       <summary>App button sample shown while editing a style</summary>
     </key>
+    <key name="style-everywhere" type="s">
+      <default>''</default>
+      <summary>Pending change or last change everywhere to undo</summary>
+    </key>
     <key name="style-preview" type="s">
       <default>''</default>
       <summary>Style set preview</summary>
