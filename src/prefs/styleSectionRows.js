@@ -750,7 +750,7 @@ function addBlurSection({connectSettings, style, fields, queueSave, revert, forc
 }
 
 function addShapeSections({connectSettings, style, fields, queueSave, revert, forcePaste, markInherit, addGroup},
-    {want, inherited, radiusShown, marginShown, paddingSides}) {
+    {want, inherited, radiusShown, marginShown, paddingSides, lookTitles}) {
     const shapeOptions = {connectSettings, queueSave, revert, inherited, forcePaste};
     const shapeRow = (field, row) => {
         markInherit(row, field);
@@ -763,7 +763,8 @@ function addShapeSections({connectSettings, style, fields, queueSave, revert, fo
         shapeRow('padding', sidesRow(style, 'padding', {...shapeOptions, shownSides: paddingSides}));
     // Margins are the space a floating bar keeps around it.
     if (want('margin') && draws(fields, 'margin') && marginShown)
-        shapeRow('margin', sidesRow(style, 'margin', shapeOptions));
+        shapeRow('margin', sidesRow(style, 'margin',
+            {...shapeOptions, title: lookTitles.margin ? _(lookTitles.margin) : _('Margins')}));
 }
 
 function addTextSection({connectSettings, style, fields, queueSave, revert, edit, forcePaste, markInherit,
@@ -864,7 +865,7 @@ export function addStyleSections(sink, {connectSettings, style, original, fields
     if (want('blur') && draws(fields, 'blurEnabled'))
         addBlurSection(editing);
     if (draws(fields, 'radius', 'padding', 'margin'))
-        addShapeSections(editing, {want, inherited, radiusShown, marginShown, paddingSides});
+        addShapeSections(editing, {want, inherited, radiusShown, marginShown, paddingSides, lookTitles});
     if (want('iconSize') && draws(fields, 'iconSize'))
         addIconSizeSection(editing);
     if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign'))
@@ -1014,14 +1015,14 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
 // The padding or the margins of a state, inherited like its corners until
 // it has its own. While the sides are linked one slider sets all four.
 // shownSides lists the sides an element pads, or null for all four.
-function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, forcePaste, shownSides = null}) {
+function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, forcePaste, shownSides = null,
+    title = _('Padding')}) {
     const SIDES = [
         ['top', pgettext('padding side', 'Top')],
         ['right', pgettext('padding side', 'Right')],
         ['bottom', pgettext('padding side', 'Bottom')],
         ['left', pgettext('padding side', 'Left')],
     ];
-    const title = field === 'margin' ? _('Margins') : _('Padding');
     const upper = field === 'margin' ? MAX_MARGIN : MAX_PADDING;
     const row = new Adw.ExpanderRow({title});
     const shown = () => style[field] ?? inherited[field];
