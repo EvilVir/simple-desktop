@@ -211,9 +211,13 @@ check(Math.max(...largest.values()) <= 255, `Reset changed ${JSON.stringify([...
 // and Super+Tab that exclude each other): the default, as before.
 const unreset = toggled.filter(key => !settings.storedValue(key).equal(main.get_default_value(key)));
 check(unreset.length === 0, `Reset left ${unreset.length} values: ${unreset.slice(0, 6).join(' ')}`);
+// The undo of a change everywhere belongs to the sets before the import.
+main.set_string('style-library', JSON.stringify({version: 2, sets: {mine: {name: 'Mine', styles: {}}}}));
+main.set_string('style-everywhere', JSON.stringify({ref: 'builtin:darkAcrylic', action: 'font', count: 1, states: {}}));
 largest.clear();
 button('Import…').emit('clicked');
 await wait(500);
+check(!main.get_string('style-everywhere'), 'Import kept the undo of the sets before it');
 check(Math.max(...largest.values()) <= 255, `Import changed ${JSON.stringify([...largest])} keys at once`);
 const unimported = toggled.filter(key => settings.storedValue(key).print(true) !== exported[key]);
 check(unimported.length === 0, `Import missed ${unimported.length} values: ${unimported.slice(0, 6).join(' ')}`);
