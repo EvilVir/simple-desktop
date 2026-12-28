@@ -2088,11 +2088,9 @@ export class WindowPreviewController {
                 fallbackEffects: effects,
                 popupText: popupText.css,
                 popupTextShadow: popupText.textShadow,
-                // The room for a close button switched off, else that of the
-                // stylesheet.
-                themePadding: this._settings.get_boolean(WINDOW_CLOSE_BUTTON_KEYS.visible) ? null
-                    : previewTitlePadding(this._settings,
-                        titleTextAlign(this._settings, titlePlace, text?.align).halign),
+                // The stylesheet keeps the same room while nothing changes it.
+                themePadding: previewTitlePadding(this._settings,
+                    titleTextAlign(this._settings, titlePlace, text?.align).halign),
             };
             // A vertically aligned title, by its own style or the card's,
             // moves in its row and the gap below it.

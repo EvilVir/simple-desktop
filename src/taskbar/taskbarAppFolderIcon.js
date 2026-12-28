@@ -21,6 +21,7 @@ import {gradientBackgroundStyle} from '../shared/gradientStyle.js';
 import {loadBytesPixbuf, loadIconPixbuf, pixbufAlpha} from '../shared/iconPixels.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {fanSlotsAt, folderIconLayouts} from '../shared/taskbarAppFolderLayouts.js';
+import {TaskbarItemContainer} from './taskbarItemContainer.js';
 
 export const APP_FOLDER_ICON_SETTING_KEYS = withThemedSiblings([
     'app-folder-icon-style',
@@ -524,7 +525,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._slots = [];
         this._icons = [];
         this._badge = null;
-        this._hoverButton = null;
+        this._hoverHost = null;
         this._showMotionIcons = false;
         this._motionSlots = null;
         this._cutoutLayer = null;
@@ -546,12 +547,12 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         this._iconShadowKey = '';
         this.connectObject(
             'resource-scale-changed', () => this._queueCutout(),
-            'notify::mapped', () => this._syncHoverButton(),
+            'notify::mapped', () => this._syncHoverHost(),
             this
         );
         this.connect('destroy', () => {
-            this._hoverButton?.disconnectObject(this);
-            this._hoverButton = null;
+            this._hoverHost?.disconnectObject(this);
+            this._hoverHost = null;
             St.TextureCache.get_default().disconnectObject(this);
             this._dropCutoutSurface();
             this._cutoutSources = [];
@@ -616,7 +617,7 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         else if (outlineChanged)
             this._queueCutout();
         if (motionChanged)
-            this._syncHoverButton();
+            this._syncHoverHost();
     }
 
     // The icon shadow of the button's state (styleEffects.js:readEffect),
@@ -922,24 +923,33 @@ export const TaskbarAppFolderIcon = GObject.registerClass({
         return mask;
     }
 
-    _syncHoverButton() {
-        let button = null;
+    // The pointer over the folder is the hover of its taskbar item: Magnify
+    // draws the icon as a clone that takes the pointer from the button and
+    // passes its hover on to the item (taskbarHoverAnimationCloneController.js:
+    // _setCloneHover). Outside the taskbar it is that of the button.
+    _syncHoverHost() {
+        let host = null;
         if (this.mapped && this._appearance.hoverMotion !== 'none') {
-            button = this.get_parent();
-            while (button && !(button instanceof St.Button))
-                button = button.get_parent();
+            for (let actor = this.get_parent(); actor; actor = actor.get_parent()) {
+                if (actor instanceof TaskbarItemContainer) {
+                    host = actor;
+                    break;
+                }
+                if (!host && actor instanceof St.Button)
+                    host = actor;
+            }
         }
-        if (button === this._hoverButton)
+        if (host === this._hoverHost)
             return;
 
-        this._hoverButton?.disconnectObject(this);
-        this._hoverButton = button;
-        button?.connectObject('notify::hover', () => this._folderHoverChanged(), this);
+        this._hoverHost?.disconnectObject(this);
+        this._hoverHost = host;
+        host?.connectObject('notify::hover', () => this._folderHoverChanged(), this);
         this._folderHoverChanged();
     }
 
     _folderHoverChanged() {
-        const hovered = this._hoverButton?.hover ?? false;
+        const hovered = this._hoverHost?.hover ?? false;
         const {hoverMotion} = this._appearance;
         if (!hovered || !St.Settings.get().enable_animations) {
             if (this._showMotionIcons)

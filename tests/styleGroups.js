@@ -34,8 +34,11 @@ const popupOnlyKeys = new Set([
 // Rows only the window previews show. The Alt-Tab Cards page hides Vertical
 // alignment: its title moves only by its own, and the built-in Acrylic sets
 // store one on the cards that never moved it (fix list F34,
-// styleGroupData.js).
-const previewOnlyFields = new Map([['cards', ['textValign']]]);
+// styleGroupData.js). Its Popups page hides the margin: nothing lies beside
+// the switcher.
+const previewOnlyFields = new Map([['cards', ['textValign']], ['popups', ['margin']]]);
+if (groupStyleFields('altTab-popups-normal').has('margin') || !groupStyleFields('altTab-cards-normal').has('margin'))
+    throw new Error('Alt-Tab offers a margin for its popup, or none for its cards');
 function windowEditorContents(groupId) {
     return GROUP_STYLES.filter(({group}) => group.id === groupId).map(({id, part, state}) => ({
         part: part.id,
@@ -1341,6 +1344,11 @@ await wait(100);
 const heightSlider = find(navigation.visible_page, widget => widget.title === 'Maximum height' && 'get_adjustment' in widget);
 if (heightSlider?.get_adjustment().get_lower() !== 60 || !altTabRow('Maximum width'))
     throw new Error(`The Alt-Tab miniature height starts at ${heightSlider?.get_adjustment().get_lower()}`);
+// The margin of the cards is the gap between them, and says so.
+altTabParts.active_name = 'cards';
+await wait(100);
+if (!altTabRow('Space between cards') || altTabRow('Margins'))
+    throw new Error('The margin row of the Alt-Tab cards is not named Space between cards');
 navigation.pop();
 await wait(100);
 

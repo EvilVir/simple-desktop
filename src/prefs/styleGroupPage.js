@@ -192,6 +192,7 @@ const UNSTYLED_RADIUS = {
     // The stylesheet rounds the preview box, but nothing clips the window.
     'alt-tab-miniature-corner-radius': 0,
     'tray-item-corner-radius': 6,
+    'show-desktop-corner-radius': 0,
     'popup-corner-radius': 20,
     'app-folder-popup-corner-radius': 14,
     'tray-overflow-corner-radius': 8,

@@ -11,6 +11,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {HIGHLIGHT_THEME, highlightTheme} from '../shared/highlightSettings.js';
 import {NO_EFFECTS, connectElementStyles, elementEffects, elementStyleAssigned, elementSurface} from '../shared/elementStyle.js';
+import {placeRadius} from '../shared/cornerRadius.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -45,7 +46,7 @@ export function showDesktopPanelCorner({
     rightBox,
     thickness,
 }) {
-    if (!hasGeometry || settings.get_boolean('windows-xp-theme-enabled'))
+    if (settings.get_boolean('windows-xp-theme-enabled'))
         return null;
 
     const box = button?.get_parent();
@@ -54,21 +55,24 @@ export function showDesktopPanelCorner({
 
     const visibleChildren = box.get_children().filter(child => child.visible);
     let edge = null;
-    if (box === leftBox && visibleChildren[0] === button)
+    if (hasGeometry && box === leftBox && visibleChildren[0] === button)
         edge = 'start';
-    else if (box === rightBox && visibleChildren.at(-1) === button)
+    else if (hasGeometry && box === rightBox && visibleChildren.at(-1) === button)
         edge = 'end';
-    if (!edge)
-        return null;
 
+    // Away from the ends of the panel, and on a panel without corners, only a
+    // style rounds the button, by its own radius (free). The button is then
+    // measured where it is, as on a bar with padding.
+    const free = !edge;
     const themeNode = panel.get_theme_node();
     return {
         edge,
+        free,
         panel,
-        radius: themeNode.get_border_radius(St.Corner.TOPLEFT),
+        radius: free ? 0 : themeNode.get_border_radius(St.Corner.TOPLEFT),
         border: themeNode.get_border_width(St.Side.TOP),
         thickness,
-        padded: padded ? panel : null,
+        padded: padded || free ? panel : null,
     };
 }
 
@@ -106,6 +110,7 @@ function paddedCorner(corner, button, vertical) {
         : Math.min(origin.y, panel.height - origin.y - height);
     return {
         edge: corner.edge,
+        free: corner.free,
         radius: Math.max(0, Math.round(corner.radius - Math.max(along, across, corner.border))),
         border: 0,
         thickness: Math.round(vertical ? width : height),
@@ -195,9 +200,14 @@ export class ShowDesktopButtonController {
     }
 
     // The corner of the bar the button rounds, measured again on a bar with
-    // padding.
-    _corner() {
+    // padding; null where neither the bar nor a radius of the style rounds
+    // the button.
+    _corner(ownRadius) {
         const corner = this._panelCorner;
+        if (corner?.free && ownRadius <= 0) {
+            this._paddedCorner = null;
+            return null;
+        }
         if (!corner?.padded)
             return corner;
 
@@ -213,7 +223,7 @@ export class ShowDesktopButtonController {
 
         this._cornerLaterId = global.compositor.get_laters().add(Meta.LaterType.BEFORE_REDRAW, () => {
             this._cornerLaterId = 0;
-            if (this._button && this._panelCorner?.padded) {
+            if (this._button && this._panelCorner?.padded && this._paddedCorner) {
                 const corner = paddedCorner(this._panelCorner, this._button, panelIsVertical(this._settings));
                 if (JSON.stringify(corner) !== JSON.stringify(this._paddedCorner))
                     this._syncStyle();
@@ -359,8 +369,10 @@ export class ShowDesktopButtonController {
         const own = assigned ? elementSurface(this._settings, ownPlace) : null;
         const surface = own;
         const effects = assigned ? elementEffects(this._settings, ownPlace) : NO_EFFECTS;
+        const ownRadius = placeRadius(this._settings, ownPlace, 0);
+        const corner = this._corner(ownRadius);
         // The highlight must stay mapped through states with no visible fill.
-        this._syncIcon(Boolean(own || effects.shadow || effects.glow), Boolean(this._panelCorner));
+        this._syncIcon(Boolean(own || effects.shadow || effects.glow), Boolean(corner));
         const fill = surface?.custom ? CLEAR_BUTTON_FILL : '';
         // The button takes the padding of its state along the bar, also from
         // a style that sets only a padding (which counts as no style: it
@@ -387,15 +399,23 @@ export class ShowDesktopButtonController {
             ? this._settings.get_int(elementStyleKey('showDesktopRest', 'borderWidth')) : 0;
         this._button.x_expand = vertical;
         this._button.y_expand = !vertical;
-        const corner = this._corner();
+        const left = this._button.has_style_class_name('simple-taskbar-show-desktop-left');
+        this._lineLeft = left;
         if (corner) {
-            this._button.set_style(`${dimension} border-width: 0;${marginStyle}${fill || ' background-color: transparent;'}`);
-            this._syncCornerVisual(corner, width, vertical, lineColor, surface, false, lineWidth, effects);
+            // Away from the end of the bar the line keeps its room beside the
+            // fill, as without a radius.
+            const lineRoom = corner.free ? lineWidth || 1 : 0;
+            const buttonStyle = `${lineRoom ? this._dimension(width + lineRoom, vertical) : dimension} border-width: 0;` +
+                `${marginStyle}${fill || ' background-color: transparent;'}`;
+            this._button.set_style(buttonStyle);
+            const radiusStyle = this._syncCornerVisual(corner.free ? {...corner, edge: left ? 'start' : 'end'} : corner,
+                width, vertical, lineColor, surface, false, lineWidth, effects, ownRadius, lineRoom);
+            // The hover look of the shell theme draws on the button itself.
+            if (ownRadius > 0)
+                this._button.set_style(`${buttonStyle} ${radiusStyle}`);
             return;
         }
 
-        const left = this._button.has_style_class_name('simple-taskbar-show-desktop-left');
-        this._lineLeft = left;
         const side = vertical ? left ? 'bottom' : 'top' : left ? 'right' : 'left';
         // Border off draws no line in the room the theme line takes, so
         // nothing beside the button moves.
@@ -475,20 +495,27 @@ export class ShowDesktopButtonController {
         return button.hover || button.has_style_pseudo_class('focus') ? 'showDesktopHover' : 'showDesktopRest';
     }
 
-    _syncCornerVisual(corner, width, vertical, lineColor, surface, fade, lineWidth, effects) {
+    // Draws the button in the corner of the bar. A radius of its own rounds
+    // its other corners too, and the corners of the bar no less than the bar
+    // does. Returns the corners as CSS.
+    _syncCornerVisual(corner, width, vertical, lineColor, surface, fade, lineWidth, effects, ownRadius, lineRoom) {
         const {edge, radius, border, thickness} = corner;
-        const cornerRadius = Math.max(0, Math.min(radius, thickness / 2) - border);
         const extent = thickness - border * 2;
+        const barCorner = Math.max(0, Math.min(radius, thickness / 2) - border);
+        const cornerRadius = Math.max(barCorner, Math.min(ownRadius, width / 2, extent / 2));
+        // What the curve of the bar leaves of the button for its inner corners.
+        const innerRadius = Math.min(ownRadius, Math.max(0, width - cornerRadius), extent / 2);
         const start = edge === 'start';
         const fillLength = Math.max(width, cornerRadius);
-        const lineInset = width >= cornerRadius ? 0
+        // Over the fill the line stays between its rounded corners.
+        const lineInset = width >= cornerRadius ? lineRoom ? 0 : innerRadius
             : Math.ceil(cornerRadius - Math.sqrt(cornerRadius ** 2 - (cornerRadius - width) ** 2));
         const corners = vertical
             ? [start, start, !start, !start]
             : [start, !start, !start, start];
-        const radii = corners.map(rounded => `${rounded ? cornerRadius : 0}px`).join(' ');
-        const fillOffset = start ? 0 : width - fillLength;
-        const lineOffset = start ? width - lineWidth : 0;
+        const radii = corners.map(rounded => `${rounded ? cornerRadius : innerRadius}px`).join(' ');
+        const fillOffset = start ? 0 : lineRoom + width - fillLength;
+        const lineOffset = start ? lineRoom + width - lineWidth : 0;
         const [x, y, fillWidth, fillHeight] = vertical
             ? [0, fillOffset, extent, fillLength]
             : [fillOffset, 0, fillLength, extent];
@@ -509,12 +536,14 @@ export class ShowDesktopButtonController {
         // be too narrow for: the effects follow the part the button shows,
         // as the fill does.
         const direction = start ? -1 : 1;
-        this._syncElementLayer(surface, radiusStyle, fade, effects, cornerRadius > 0 ? {
+        this._syncElementLayer(surface, radiusStyle, fade, effects, barCorner > 0 ? {
             direction: vertical ? [0, direction] : [direction, 0],
             radius: cornerRadius,
+            innerRadius,
             bar: this._panelCorner.panel,
         } : null);
         this._cornerLine.set_style(lineColor ? `background-color: ${lineColor};` : null);
+        return radiusStyle;
     }
 
     _destroyButton() {

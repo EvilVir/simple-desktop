@@ -25,6 +25,7 @@ export const ALT_TAB_TITLE_RADIUS_KEY = 'alt-tab-title-corner-radius';
 export const ALT_TAB_CARD_RADIUS_KEY = 'alt-tab-card-corner-radius';
 export const ALT_TAB_MINIATURE_RADIUS_KEY = 'alt-tab-miniature-corner-radius';
 const TRAY_ITEM_RADIUS_KEY = 'tray-item-corner-radius';
+const SHOW_DESKTOP_RADIUS_KEY = 'show-desktop-corner-radius';
 // The taskbar and the dock share the radius of the Bar style; without one
 // each keeps its stored radius.
 export const BAR_RADIUS_KEY = 'bar-corner-radius';
@@ -70,6 +71,7 @@ const NORMAL_RADIUS_KEYS = Object.freeze({
     altTabItemRest: ALT_TAB_CARD_RADIUS_KEY,
     altTabMiniature: ALT_TAB_MINIATURE_RADIUS_KEY,
     trayItemRest: TRAY_ITEM_RADIUS_KEY,
+    showDesktopRest: SHOW_DESKTOP_RADIUS_KEY,
     popups: POPUP_RADIUS_KEY,
     ...Object.fromEntries(Object.entries(POPUP_RADIUS_SCOPES)
         .map(([placeId, scope]) => [placeId, popupRadiusKey(scope)])),
