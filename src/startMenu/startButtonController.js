@@ -743,6 +743,7 @@ export class StartButtonController {
         }, this);
         this._settings.connectObject('changed::windows-xp-theme-enabled', () => {
             this._menuController.closeMenus();
+            this._forEachMenu(menu => menu.syncWindowsXpLook());
             this._syncWindowsXpStartButton();
             this.applyAppearance(
                 this._iconSize,

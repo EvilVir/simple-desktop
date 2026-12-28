@@ -224,3 +224,13 @@ start_menu_button_align() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+start_menu_windows_xp() {
+    # The Windows XP switch in a running session: the Start menu and
+    # Spotlight took their look only when they were built.
+    test "Check that the Windows XP switch changes the Start menu and Spotlight at once"
+    toggle EnableExtension 1
+    check_async "$(js start_menu_windows_xp_1)" 30
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

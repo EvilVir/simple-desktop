@@ -108,6 +108,25 @@ tray_hit_areas() {
     wait_tray 'state.second.child.rotation_angle_z === 0'
     check 'ext._trayOverflowController.destroySecondaryButton(global.testTrayHit.second); return true;'
     test "Check panel and overflow tray hit areas"
+    # A pin goes by the title and the id without its number: another start of
+    # the app keeps it, an app with the same id and another title has its own.
+    check 'const tray = ext._trayOverflowController;
+        const {indicator} = global.testTrayHit;
+        const item = indicator._indicator;
+        const {id, title} = item;
+        const kept = (newId, newTitle) => {
+            Object.assign(item, {id: newId, title: newTitle});
+            return tray._isKept(indicator);
+        };
+        Object.assign(item, {id: "chat_status_icon_1", title: "Chat"});
+        tray._setKept(indicator, true);
+        const drawn = [kept("chat_status_icon_1", "Chat"), kept("chat_status_icon_27", "Chat"),
+            kept("chat_status_icon_1", "Mail"), kept("chat", "Chat"), kept("", "Chat"), kept("12", "")];
+        kept("chat_status_icon_2", "Chat");
+        tray._setKept(indicator, false);
+        const left = ext._settings.get_strv("tray-overflow-visible-icons").length;
+        Object.assign(item, {id, title});
+        return (drawn.join() === "true,true,false,false,false,false" && left === 0) || JSON.stringify({drawn, left});'
     check 'const tray = ext._trayOverflowController;
         tray._toggleMenuFrom(tray._button);
         return tray._menu.isOpen;'

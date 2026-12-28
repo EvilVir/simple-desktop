@@ -52,6 +52,7 @@ UNITS=(
     "8 start_menu_border_sizes"
     "3 start_menu_button_align"
     "30 start_menu_app_rows"
+    "3 start_menu_windows_xp"
     "2 style_shadows_disable"
     "2 other_buttons"
     "1 other_button_icon_sizes"

@@ -149,7 +149,6 @@ export class StartMenuController {
         this._getPanelHeight = params.getPanelHeight;
         this._settings = settings;
         this._spotlight = Boolean(params.spotlight);
-        this._windowsXp = settings.get_boolean('windows-xp-theme-enabled');
         this._spotlightAnchor = null;
         this._onOpenStateChanged = params.onOpenStateChanged;
         this._onSourceContextMenu = params.onSourceContextMenu;
@@ -279,10 +278,9 @@ export class StartMenuController {
             panelArrowSide(settings)
         );
         this._menu.actor.add_style_class_name('simple-taskbar-windows-start-menu');
-        this._menu.actor.add_style_class_name(this._windowsXp
-            ? 'simple-taskbar-start-xp' : 'simple-taskbar-start-modern');
         this._menu.actor.hide();
         Main.uiGroup.add_child(this._menu.actor);
+        this._syncLookClasses();
         // PopupMenu.destroy() detaches from its current sourceActor, which
         // _setPositionSource() may have pointed at the dummy cursor or the
         // spotlight anchor. Point it back at the actor its key controller and
@@ -603,10 +601,6 @@ export class StartMenuController {
         this._spotlightAnchor = new St.Widget({width: 0, height: 0, opacity: 0});
         Main.uiGroup.add_child(this._spotlightAnchor);
         this._menu.actor.add_style_class_name(SPOTLIGHT_CLASS);
-        if (!this._windowsXp) {
-            for (const styleClass of BLUR_MY_SHELL_SURFACE_CLASSES)
-                this._menu.box.add_style_class_name(styleClass);
-        }
         this._header.hide();
         this._footerController.actor.hide();
         this._body.hide();
@@ -618,6 +612,24 @@ export class StartMenuController {
             setMenuArrowSide(this._menu, St.Side.TOP);
         else
             syncMenuArrowSide(this._menu, this._settings);
+    }
+
+    // The Windows XP look and the modern one have their own stylesheet rules.
+    _syncLookClasses() {
+        this._windowsXp = this._settings.get_boolean('windows-xp-theme-enabled');
+        setStyleClass(this._menu.actor, 'simple-taskbar-start-xp', this._windowsXp);
+        setStyleClass(this._menu.actor, 'simple-taskbar-start-modern', !this._windowsXp);
+        if (this._spotlight) {
+            for (const styleClass of BLUR_MY_SHELL_SURFACE_CLASSES)
+                setStyleClass(this._menu.box, styleClass, !this._windowsXp);
+        }
+    }
+
+    syncWindowsXpLook() {
+        this._syncLookClasses();
+        // It holds the scroll padding of the look before.
+        this._shadowRoom = null;
+        this.syncTheme(true);
     }
 
     syncTheme(force = false) {
