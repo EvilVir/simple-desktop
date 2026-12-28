@@ -151,7 +151,7 @@ export class OverviewIntegration {
             );
             this._syncStartupOverview();
             if (Main.overview.visible && !this._shouldStartInOverview())
-                Main.overview.hide();
+                this._hideStartupOverview();
         }
         this._syncDashVisibility();
         this._watchDashVisibility();
@@ -287,6 +287,17 @@ export class OverviewIntegration {
                 return GLib.SOURCE_REMOVE;
             }
         );
+    }
+
+    // Closes the overview GNOME starts in. GNOME waits for its first
+    // allocation and, with animations off, a hidden overview never gets one:
+    // the startup then never ended, and its invisible cover kept the pointer
+    // from everything on the screen.
+    async _hideStartupOverview() {
+        await Main.overview._overview.controls.layout_manager.ensureAllocation();
+        if (this._settings && Main.layoutManager._startingUp &&
+            Main.overview.visible && !this._shouldStartInOverview())
+            Main.overview.hide();
     }
 
     _cancelStartupOverview() {

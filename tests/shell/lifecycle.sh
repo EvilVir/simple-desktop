@@ -201,3 +201,15 @@ shutdown_enabled() {
     wait_for_drawn_window
     check_async "$(js shutdown_enabled_1)"
 }
+
+startup_overview() {
+    # GNOME 50 can enable extensions while its startup animation runs. With
+    # animations off, closing the overview then kept the startup from ending
+    # and its invisible cover, which takes every pointer event, on the screen.
+    test "Check that launch to desktop during the startup animation leaves no cover on the screen"
+    toggle EnableExtension 1  # loads it
+    toggle DisableExtension 2
+    check_async "$(js startup_overview_1)" 15
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

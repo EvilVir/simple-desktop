@@ -609,6 +609,7 @@ export const BUILTIN_SETS = Object.freeze({
                 ],
             },
             'appButtons-buttons-attention': {
+                border: {source: 'custom', color: 'rgb(186,50,12)'},
                 options: {
                     'app-attention-animation': 'hop',
                     'window-attention-spark-enabled': true,
@@ -618,8 +619,8 @@ export const BUILTIN_SETS = Object.freeze({
                     'window-attention-border-width': 2,
                 },
                 inherit: [
-                    'background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin',
-                    'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect',
+                    'background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
+                    'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect',
                 ],
             },
             'appButtons-folderIcons-normal': {
@@ -758,7 +759,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appPopups-items-attention': {
                 background: {source: 'dominant', color: 'rgb(56,70,98)', transparency: 75},
-                border: {source: 'custom', transparency: 80},
+                border: {source: 'custom', color: 'rgb(186,50,12)'},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {
                     'folder-item-attention-spark-color': 'rgb(56,70,98)',
@@ -892,7 +893,7 @@ export const BUILTIN_SETS = Object.freeze({
                 ],
             },
             'windowPopups-cards-attention': {
-                border: {source: 'custom', transparency: 80},
+                border: {source: 'custom', color: 'rgb(186,50,12)'},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'background', 'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
