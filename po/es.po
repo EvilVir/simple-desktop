@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 23:59+0000\n"
+"POT-Creation-Date: 2026-12-28 00:56+0000\n"
 "PO-Revision-Date: 2026-10-17 00:00+0200\n"
 "Last-Translator: granmajestuoso86 "
 "<granmajestuoso86@users.noreply.github.com>\n"
@@ -41,7 +41,8 @@ msgstr "Centro"
 msgid "Right"
 msgstr "Derecha"
 
-#: prefs.js:84 src/prefs/dockItemsPage.js:60
+#: prefs.js:84 src/prefs/panelItemOptionRows.js:185
+#: src/prefs/dockItemsPage.js:60 src/prefs/startMenuPreview.js:360
 msgid "Start Menu"
 msgstr "Menú Inicio"
 
@@ -384,7 +385,7 @@ msgstr "Contorno"
 msgid "Preview of how windows from the same app are grouped"
 msgstr "Vista previa de cómo se agrupan las ventanas de la misma aplicación"
 
-#: src/prefs/applicationGroupingRows.js:18 src/prefs/startMenuPage.js:234
+#: src/prefs/applicationGroupingRows.js:18 src/prefs/startMenuPage.js:236
 msgid "Pinned Apps"
 msgstr "Aplicaciones ancladas"
 
@@ -502,15 +503,19 @@ msgstr "Opciones de etiquetas"
 msgid "Customize the titles shown beside individual windows"
 msgstr "Personalizar los títulos que se muestran junto a cada ventana"
 
-#: src/prefs/availabilityNotices.js:34
+#: src/prefs/availabilityNotices.js:25
+msgid "Not used by the Windows XP Start Menu"
+msgstr "El menú Inicio de Windows XP no lo usa"
+
+#: src/prefs/availabilityNotices.js:44
 msgid "Some settings are set by the Windows 10 style"
 msgstr "Algunos ajustes los establece el estilo Windows 10"
 
-#: src/prefs/availabilityNotices.js:34
+#: src/prefs/availabilityNotices.js:44
 msgid "Some settings are set by the Windows XP style"
 msgstr "Algunos ajustes los establece el estilo Windows XP"
 
-#: src/prefs/availabilityNotices.js:35
+#: src/prefs/availabilityNotices.js:45
 msgid "Change Style"
 msgstr "Cambiar estilo"
 
@@ -519,7 +524,7 @@ msgid "Preview of the application icon hover animation"
 msgstr ""
 "Vista previa de la animación al pasar el puntero sobre iconos de aplicaciones"
 
-#: src/prefs/hoverAnimationRows.js:135 src/prefs/panelPreferenceRows.js:125
+#: src/prefs/hoverAnimationRows.js:135 src/prefs/panelPreferenceRows.js:165
 msgid "Animation Duration"
 msgstr "Duración de la animación"
 
@@ -673,7 +678,7 @@ msgstr "Metro"
 msgid "Style and Position"
 msgstr "Estilo y posición"
 
-#: src/prefs/applicationIconsGroup.js:203 src/prefs/panelPreferenceRows.js:201
+#: src/prefs/applicationIconsGroup.js:203 src/prefs/panelPreferenceRows.js:241
 msgid "Colors"
 msgstr "Colores"
 
@@ -687,7 +692,7 @@ msgstr ""
 "Elige la forma de los indicadores alrededor de las aplicaciones en ejecución"
 
 #: src/prefs/applicationIconsGroup.js:215 src/prefs/panelShapeRows.js:300
-#: src/prefs/startMenuPage.js:102
+#: src/prefs/startMenuPage.js:104
 msgid "Position"
 msgstr "Posición"
 
@@ -747,13 +752,13 @@ msgid "Reserve in pixels"
 msgstr "Reserva en píxeles"
 
 #: src/prefs/applicationIconsGroup.js:263 src/prefs/iconStatusRows.js:41
-#: src/prefs/panelPreferenceRows.js:178 src/prefs/panelPreferenceRows.js:194
-#: src/prefs/panelPreferenceRows.js:195
+#: src/prefs/panelPreferenceRows.js:218 src/prefs/panelPreferenceRows.js:234
+#: src/prefs/panelPreferenceRows.js:235
 msgid "Color"
 msgstr "Color"
 
-#: src/prefs/applicationIconsGroup.js:265 src/prefs/panelPreferenceRows.js:29
-#: src/prefs/panelPreferenceRows.js:177
+#: src/prefs/applicationIconsGroup.js:265 src/prefs/panelPreferenceRows.js:69
+#: src/prefs/panelPreferenceRows.js:217
 msgid "Theme"
 msgstr "Tema"
 
@@ -956,7 +961,7 @@ msgstr ""
 "panel"
 
 #: src/prefs/highlightSettingsGroup.js:118 src/prefs/iconStatusRows.js:50
-#: src/prefs/dockAppearanceGroup.js:103 src/prefs/panelAppearancePage.js:71
+#: src/prefs/dockAppearanceGroup.js:103 src/prefs/panelAppearancePage.js:72
 msgid "Thickness"
 msgstr "Grosor"
 
@@ -1414,8 +1419,8 @@ msgstr "Mantener el Dock solo tan grueso como necesiten sus iconos"
 msgid "Apply Blur My Shell panel blur to the Dock"
 msgstr "Aplicar el desenfoque de panel de Blur My Shell al dock"
 
-#: src/prefs/dockAppearanceGroup.js:121 src/prefs/panelAppearancePage.js:152
-#: src/prefs/startMenuAppearanceGroup.js:71
+#: src/prefs/dockAppearanceGroup.js:121 src/prefs/panelAppearancePage.js:154
+#: src/prefs/startMenuAppearanceGroup.js:76
 msgid "Disable Blur My Shell panel blur to use this option"
 msgstr ""
 "Desactiva el desenfoque del panel de Blur My Shell para usar esta opción"
@@ -1437,7 +1442,7 @@ msgstr "Esta versión de Blur My Shell no puede difuminar el Dock"
 msgid "System matches the active GNOME Shell theme"
 msgstr "Sistema coincide con el tema activo de GNOME Shell"
 
-#: src/prefs/dockAppearanceGroup.js:138 src/prefs/panelAppearancePage.js:157
+#: src/prefs/dockAppearanceGroup.js:138 src/prefs/panelAppearancePage.js:159
 msgid "Background"
 msgstr "Fondo"
 
@@ -1466,7 +1471,7 @@ msgstr ""
 "Mostrar un borde fino a lo largo del lado del Dock orientado al espacio de "
 "trabajo"
 
-#: src/prefs/dockAppearanceGroup.js:184 src/prefs/panelAppearancePage.js:123
+#: src/prefs/dockAppearanceGroup.js:184 src/prefs/panelAppearancePage.js:124
 msgid "Set by Match Thickness to Icon Size"
 msgstr "Lo establece Igualar el grosor al tamaño de los iconos"
 
@@ -1800,7 +1805,7 @@ msgstr "Inicio"
 msgid "Add the Home folder"
 msgstr "Añadir la carpeta personal"
 
-#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:392
+#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:453
 #: src/startMenu/startButtonContextMenuController.js:138
 msgid "Desktop"
 msgstr "Escritorio"
@@ -1976,26 +1981,26 @@ msgstr "Ejemplo de volumen de red"
 msgid "Shows example applications, minimized windows, and drives"
 msgstr "Muestra aplicaciones, ventanas minimizadas y unidades de ejemplo"
 
-#: src/prefs/panelAppearancePage.js:81
+#: src/prefs/panelAppearancePage.js:82
 msgid "Oversized icons shrink automatically when the taskbar is reduced"
 msgstr ""
 "Los iconos demasiado grandes se reducen automáticamente al reducir la barra "
 "de tareas"
 
-#: src/prefs/panelAppearancePage.js:82
+#: src/prefs/panelAppearancePage.js:83
 msgid "Oversized icons shrink automatically when the panel is reduced"
 msgstr ""
 "Los iconos demasiado grandes se reducen automáticamente al reducir el panel"
 
-#: src/prefs/panelAppearancePage.js:85
+#: src/prefs/panelAppearancePage.js:86
 msgid "Keep the taskbar only as thick as its icons need"
 msgstr "Mantener la barra de tareas solo tan gruesa como necesiten sus iconos"
 
-#: src/prefs/panelAppearancePage.js:86
+#: src/prefs/panelAppearancePage.js:87
 msgid "Keep the panel only as thick as its icons need"
 msgstr "Mantener el panel solo tan grueso como necesitan sus iconos"
 
-#: src/prefs/panelAppearancePage.js:155
+#: src/prefs/panelAppearancePage.js:157
 msgid ""
 "System matches the active GNOME Shell theme, independently of application "
 "colours"
@@ -2003,7 +2008,7 @@ msgstr ""
 "Sistema coincide con el tema activo de GNOME Shell, independientemente de "
 "los colores de las aplicaciones"
 
-#: src/prefs/panelAppearancePage.js:161
+#: src/prefs/panelAppearancePage.js:163
 msgid ""
 "White text uses the dark taskbar theme; black text uses the light taskbar "
 "theme"
@@ -2011,169 +2016,178 @@ msgstr ""
 "El texto blanco usa el tema oscuro de la barra de tareas; el texto negro usa "
 "el tema claro de la barra de tareas"
 
-#: src/prefs/panelAppearancePage.js:162
+#: src/prefs/panelAppearancePage.js:164
 msgid ""
 "White text uses the dark panel theme; black text uses the light panel theme"
 msgstr ""
 "El texto blanco usa el tema oscuro del panel; el texto negro usa el tema "
 "claro del panel"
 
-#: src/prefs/panelAppearancePage.js:168
+#: src/prefs/panelAppearancePage.js:170
 msgid "Transparency"
 msgstr "Transparencia"
 
-#: src/prefs/panelAppearancePage.js:171
+#: src/prefs/panelAppearancePage.js:173
 msgid "Make the taskbar background transparent"
 msgstr "Hacer transparente el fondo de la barra de tareas"
 
-#: src/prefs/panelAppearancePage.js:171
+#: src/prefs/panelAppearancePage.js:173
 msgid "Make the panel background transparent"
 msgstr "Hacer transparente el fondo del panel"
 
-#: src/prefs/panelAppearancePage.js:181
+#: src/prefs/panelAppearancePage.js:183
 msgid "Display a thin border along the taskbar’s workspace-facing edge"
 msgstr ""
 "Mostrar un borde fino a lo largo del lado de la barra de tareas orientado al "
 "espacio de trabajo"
 
-#: src/prefs/panelAppearancePage.js:181
+#: src/prefs/panelAppearancePage.js:183
 msgid "Display a thin border along the panel’s workspace-facing edge"
 msgstr ""
 "Mostrar un borde fino en el lado del panel orientado al área de trabajo"
 
-#: src/prefs/panelPreferenceRows.js:34 src/prefs/startMenuPage.js:343
-#: src/startMenu/startMenuAppModel.js:51
+#: src/prefs/panelPreferenceRows.js:33 src/prefs/panelPreferenceRows.js:48
+msgid "Color Scheme"
+msgstr "Combinación de colores"
+
+#: src/prefs/panelPreferenceRows.js:36 src/prefs/panelPreferenceRows.js:49
+msgid "Choose the colors of the Windows XP taskbar and Start Menu"
+msgstr ""
+"Elige los colores de la barra de tareas y del menú Inicio de Windows XP"
+
+#: src/prefs/panelPreferenceRows.js:74 src/prefs/startMenuPage.js:404
+#: src/startMenu/startMenuAppModel.js:53
 #: src/startMenu/startButtonContextMenuController.js:90
 msgid "System"
 msgstr "Sistema"
 
-#: src/prefs/panelPreferenceRows.js:35 src/prefs/startMenuAppearanceGroup.js:26
+#: src/prefs/panelPreferenceRows.js:75 src/prefs/startMenuAppearanceGroup.js:26
 msgid "Light"
 msgstr "Claro"
 
-#: src/prefs/panelPreferenceRows.js:36 src/prefs/startMenuAppearanceGroup.js:25
+#: src/prefs/panelPreferenceRows.js:76 src/prefs/startMenuAppearanceGroup.js:25
 msgid "Dark"
 msgstr "Oscuro"
 
-#: src/prefs/panelPreferenceRows.js:73 src/prefs/panelModeGroup.js:148
+#: src/prefs/panelPreferenceRows.js:113 src/prefs/panelModeGroup.js:148
 msgid "Mode"
 msgstr "Modo"
 
-#: src/prefs/panelPreferenceRows.js:75
+#: src/prefs/panelPreferenceRows.js:115
 msgid "Off"
 msgstr "Desactivado"
 
-#: src/prefs/panelPreferenceRows.js:76
+#: src/prefs/panelPreferenceRows.js:116
 msgid "Fixed"
 msgstr "Fijo"
 
-#: src/prefs/panelPreferenceRows.js:77
+#: src/prefs/panelPreferenceRows.js:117
 msgid "Dynamic"
 msgstr "Dinámico"
 
-#: src/prefs/panelPreferenceRows.js:92 src/prefs/panelPreferenceRows.js:142
+#: src/prefs/panelPreferenceRows.js:132 src/prefs/panelPreferenceRows.js:182
 msgid "Level"
 msgstr "Nivel"
 
-#: src/prefs/panelPreferenceRows.js:99
+#: src/prefs/panelPreferenceRows.js:139
 msgid "Windows That Restore It"
 msgstr "Ventanas que lo restauran"
 
-#: src/prefs/panelPreferenceRows.js:102
+#: src/prefs/panelPreferenceRows.js:142
 msgid "Windows that bring back the level above when they are near"
 msgstr "Ventanas que recuperan el nivel superior cuando están cerca"
 
-#: src/prefs/panelPreferenceRows.js:107
+#: src/prefs/panelPreferenceRows.js:147
 msgid "Window Distance"
 msgstr "Distancia de las ventanas"
 
-#: src/prefs/panelPreferenceRows.js:111
+#: src/prefs/panelPreferenceRows.js:151
 msgid "How close a window must be to bring back the level above"
 msgstr "Lo cerca que debe estar una ventana para recuperar el nivel superior"
 
-#: src/prefs/panelPreferenceRows.js:116
+#: src/prefs/panelPreferenceRows.js:156
 msgid "Level Without Windows"
 msgstr "Nivel sin ventanas"
 
-#: src/prefs/panelPreferenceRows.js:120
+#: src/prefs/panelPreferenceRows.js:160
 msgid "Transparency while no matching window is near; 0% is opaque"
 msgstr ""
 "Transparencia mientras no hay ninguna ventana coincidente cerca; 0 % es opaco"
 
-#: src/prefs/panelPreferenceRows.js:131
+#: src/prefs/panelPreferenceRows.js:171
 msgid "Time taken to change between the two levels"
 msgstr "Tiempo que tarda en cambiar entre los dos niveles"
 
-#: src/prefs/panelPreferenceRows.js:142
+#: src/prefs/panelPreferenceRows.js:182
 msgid "Level Near Windows"
 msgstr "Nivel cerca de ventanas"
 
-#: src/prefs/panelPreferenceRows.js:174
+#: src/prefs/panelPreferenceRows.js:214
 msgid "Fill"
 msgstr "Relleno"
 
-#: src/prefs/panelPreferenceRows.js:175
+#: src/prefs/panelPreferenceRows.js:215
 msgid "Use the theme color, one chosen color, or a blend of two colors"
 msgstr "Usar el color del tema, un color elegido o una mezcla de dos colores"
 
-#: src/prefs/panelPreferenceRows.js:179
+#: src/prefs/panelPreferenceRows.js:219
 msgid "Gradient"
 msgstr "Degradado"
 
-#: src/prefs/panelPreferenceRows.js:199
+#: src/prefs/panelPreferenceRows.js:239
 msgid "First Color"
 msgstr "Primer color"
 
-#: src/prefs/panelPreferenceRows.js:200
+#: src/prefs/panelPreferenceRows.js:240
 msgid "Second Color"
 msgstr "Segundo color"
 
-#: src/prefs/panelPreferenceRows.js:202
+#: src/prefs/panelPreferenceRows.js:242
 msgid "The gradient blends from the first color to the second"
 msgstr "El degradado pasa del primer color al segundo"
 
-#: src/prefs/panelPreferenceRows.js:210
+#: src/prefs/panelPreferenceRows.js:250
 msgid "Direction"
 msgstr "Dirección"
 
-#: src/prefs/panelPreferenceRows.js:212
+#: src/prefs/panelPreferenceRows.js:252
 msgid "Vertical"
 msgstr "Vertical"
 
-#: src/prefs/panelPreferenceRows.js:213
+#: src/prefs/panelPreferenceRows.js:253
 msgid "Horizontal"
 msgstr "Horizontal"
 
-#: src/prefs/panelPreferenceRows.js:216
+#: src/prefs/panelPreferenceRows.js:256
 msgid "Choose how the gradient flows"
 msgstr "Elige cómo fluye el degradado"
 
-#: src/prefs/panelPreferenceRows.js:220
+#: src/prefs/panelPreferenceRows.js:260
 msgid "Text Color"
 msgstr "Color del texto"
 
-#: src/prefs/panelPreferenceRows.js:222
+#: src/prefs/panelPreferenceRows.js:262
 msgid "White"
 msgstr "Blanco"
 
-#: src/prefs/panelPreferenceRows.js:223
+#: src/prefs/panelPreferenceRows.js:263
 msgid "Black"
 msgstr "Negro"
 
-#: src/prefs/panelPreferenceRows.js:254
+#: src/prefs/panelPreferenceRows.js:294
 msgid "Border"
 msgstr "Borde"
 
-#: src/prefs/panelPreferenceRows.js:263 src/prefs/panelPreferenceRows.js:274
-#: src/prefs/panelPreferenceRows.js:275
+#: src/prefs/panelPreferenceRows.js:303 src/prefs/panelPreferenceRows.js:314
+#: src/prefs/panelPreferenceRows.js:315
 msgid "Show Border"
 msgstr "Mostrar borde"
 
-#: src/prefs/panelPreferenceRows.js:274
+#: src/prefs/panelPreferenceRows.js:314
 msgid "Show Border in Dark Mode"
 msgstr "Mostrar borde en el modo oscuro"
 
-#: src/prefs/panelPreferenceRows.js:275
+#: src/prefs/panelPreferenceRows.js:315
 msgid "Show Border in Light Mode"
 msgstr "Mostrar borde en el modo claro"
 
@@ -2288,7 +2302,7 @@ msgstr "Añadir controles de volumen por aplicación a Ajustes rápidos"
 msgid "Folder Menu Location"
 msgstr "Ubicación del menú de carpeta"
 
-#: src/prefs/panelItemsPage.js:198 src/prefs/startMenuPage.js:136
+#: src/prefs/panelItemsPage.js:198 src/prefs/startMenuPage.js:138
 msgid "Choose…"
 msgstr "Elegir…"
 
@@ -2313,7 +2327,7 @@ msgstr "Caja central"
 msgid "Right Box"
 msgstr "Cuadro derecho"
 
-#: src/prefs/panelItemsPage.js:294 src/prefs/startMenuPage.js:436
+#: src/prefs/panelItemsPage.js:294 src/prefs/startMenuPage.js:509
 msgid "Start Button"
 msgstr "Botón Inicio"
 
@@ -2330,7 +2344,7 @@ msgid "GNOME workspace overview button"
 msgstr "Botón de vista general de espacios de trabajo de GNOME"
 
 #: src/prefs/panelItemsPage.js:315 src/prefs/dockItemsPage.js:67
-#: src/startMenu/startButtonController.js:814
+#: src/startMenu/startButtonController.js:815
 msgid "Applications"
 msgstr "Aplicaciones"
 
@@ -2597,7 +2611,7 @@ msgstr "Requiere la ubicación Panel"
 msgid "Needs Show Running Windows"
 msgstr "Requiere Mostrar ventanas en ejecución"
 
-#: src/prefs/panelItemOptionRows.js:179 src/prefs/startMenuPage.js:93
+#: src/prefs/panelItemOptionRows.js:179 src/prefs/startMenuPage.js:95
 msgid "Follow Application Alignment"
 msgstr "Seguir la alineación de la aplicación"
 
@@ -2609,14 +2623,9 @@ msgstr ""
 "Mover el botón Inicio con los iconos de las aplicaciones; desactívalo para "
 "elegir su posición"
 
-#: src/prefs/panelItemOptionRows.js:185 src/prefs/startMenuPreview.js:294
-msgid "Eleven Start Menu"
-msgstr "Menú Inicio Eleven"
-
 #: src/prefs/panelItemOptionRows.js:186
-msgid "Replace the GNOME app grid with an Eleven-style menu"
-msgstr ""
-"Sustituir la cuadrícula de aplicaciones de GNOME por un menú al estilo Eleven"
+msgid "Replace the GNOME app grid with a Start Menu"
+msgstr "Sustituir la cuadrícula de aplicaciones de GNOME por un menú Inicio"
 
 #: src/prefs/panelItemsPreview.js:22
 msgid "Preview of the item layout"
@@ -2642,7 +2651,7 @@ msgstr "Barra de tareas"
 msgid "Show applications in the taskbar"
 msgstr "Mostrar las aplicaciones en la barra de tareas"
 
-#: src/prefs/panelModeGroup.js:105 src/prefs/startMenuPage.js:84
+#: src/prefs/panelModeGroup.js:105 src/prefs/startMenuPage.js:86
 #: src/prefs/panelSubpages.js:18
 msgid "Dock"
 msgstr "Dock"
@@ -2662,7 +2671,7 @@ msgstr ""
 "Usar el panel original de GNOME con botones opcionales de ventanas en "
 "ejecución"
 
-#: src/prefs/panelModeGroup.js:117
+#: src/prefs/panelModeGroup.js:117 src/prefs/startMenuPage.js:503
 msgid "Windows XP"
 msgstr "Windows XP"
 
@@ -2799,128 +2808,129 @@ msgstr ""
 "carpetas y su orden."
 
 #: src/prefs/preferencesDialogs.js:28 src/prefs/startIconChooser.js:122
+#: src/startMenu/windowsXpExitDialog.js:97
 msgid "Cancel"
 msgstr "Cancelar"
 
-#: src/prefs/preferencesDialogs.js:29 src/prefs/preferencesDialogs.js:79
+#: src/prefs/preferencesDialogs.js:29 src/prefs/preferencesDialogs.js:80
 msgid "Reset"
 msgstr "Restablecer"
 
-#: src/prefs/preferencesDialogs.js:80
+#: src/prefs/preferencesDialogs.js:81
 msgid "Restore the default settings"
 msgstr "Restaurar los ajustes predeterminados"
 
-#: src/prefs/preferencesDialogs.js:85
+#: src/prefs/preferencesDialogs.js:86
 msgid "Reset All Settings"
 msgstr "Restablecer todos los ajustes"
 
-#: src/prefs/preferencesDialogs.js:89
+#: src/prefs/preferencesDialogs.js:90
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr ""
 "Restaurar los valores predeterminados sin cambiar las aplicaciones ancladas "
 "a la barra de tareas ni los elementos del menú Inicio"
 
-#: src/prefs/preferencesDialogs.js:90
+#: src/prefs/preferencesDialogs.js:91
 msgid "Restore defaults without changing pinned apps or Start Menu items"
 msgstr ""
 "Restaurar los valores predeterminados sin cambiar las aplicaciones ancladas "
 "ni los elementos del menú Inicio"
 
-#: src/prefs/preferencesDialogs.js:93
+#: src/prefs/preferencesDialogs.js:94
 msgid "Reset…"
 msgstr "Restablecer…"
 
-#: src/prefs/preferencesDialogs.js:107
+#: src/prefs/preferencesDialogs.js:108
 msgid "Set Custom Shortcut"
 msgstr "Establecer atajo personalizado"
 
-#: src/prefs/preferencesDialogs.js:120
+#: src/prefs/preferencesDialogs.js:121
 msgid "Press a keyboard shortcut"
 msgstr "Pulsa un atajo de teclado"
 
-#: src/prefs/preferencesDialogs.js:121
+#: src/prefs/preferencesDialogs.js:122
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "Pulsa Retroceso para borrarlo o Escape para cancelar."
 
-#: src/prefs/preferencesDialogs.js:161
+#: src/prefs/preferencesDialogs.js:162
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr "Ese atajo necesita una tecla modificadora. Prueba con otro atajo."
 
-#: src/prefs/preferencesDialogs.js:175
+#: src/prefs/preferencesDialogs.js:176
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "Ese atajo ya está en uso. Pulsa otro atajo."
 
-#: src/prefs/preferencesDialogs.js:190
+#: src/prefs/preferencesDialogs.js:191
 msgid "Choose a Folder"
 msgstr "Elegir una carpeta"
 
-#: src/prefs/profileTransfer.js:70
+#: src/prefs/profileTransfer.js:71
 msgid "The selected file is not a valid Simple Desktop profile."
 msgstr "El archivo seleccionado no es un perfil válido de Simple Desktop."
 
-#: src/prefs/profileTransfer.js:82 src/prefs/profileTransfer.js:101
+#: src/prefs/profileTransfer.js:83 src/prefs/profileTransfer.js:102
 msgid "The selected profile is invalid."
 msgstr "El perfil seleccionado no es válido."
 
-#: src/prefs/profileTransfer.js:87
+#: src/prefs/profileTransfer.js:88
 msgid "The selected profile is incompatible with this version."
 msgstr "El perfil seleccionado no es compatible con esta versión."
 
-#: src/prefs/profileTransfer.js:150
+#: src/prefs/profileTransfer.js:151
 msgid "The profile could not be exported."
 msgstr "No se ha podido exportar el perfil."
 
-#: src/prefs/profileTransfer.js:167
+#: src/prefs/profileTransfer.js:168
 msgid "Profiles"
 msgstr "Perfiles"
 
-#: src/prefs/profileTransfer.js:168
+#: src/prefs/profileTransfer.js:169
 msgid "Save all settings to a file or load them from one"
 msgstr "Guardar todos los ajustes en un fichero o cargarlos desde uno"
 
-#: src/prefs/profileTransfer.js:173
+#: src/prefs/profileTransfer.js:174
 msgid "Export and Import Profiles"
 msgstr "Exportar e importar perfiles"
 
-#: src/prefs/profileTransfer.js:177
+#: src/prefs/profileTransfer.js:178
 msgid "Save Taskbar settings, Dock settings, and Start Menu pins to a file"
 msgstr ""
 "Guardar los ajustes de la barra de tareas, los ajustes del Dock y los "
 "anclajes del menú Inicio en un archivo"
 
-#: src/prefs/profileTransfer.js:178
+#: src/prefs/profileTransfer.js:179
 msgid "Save Panel settings, Dock settings, and Start Menu pins to a file"
 msgstr ""
 "Guardar en un archivo la configuración del panel, la del Dock y los "
 "elementos anclados del menú Inicio"
 
-#: src/prefs/profileTransfer.js:181
+#: src/prefs/profileTransfer.js:182
 msgid "Export…"
 msgstr "Exportar…"
 
-#: src/prefs/profileTransfer.js:185
+#: src/prefs/profileTransfer.js:186
 msgid "Import…"
 msgstr "Importar…"
 
-#: src/prefs/profileTransfer.js:200
+#: src/prefs/profileTransfer.js:201
 #, javascript-format
 msgid "The profile operation failed: %s"
 msgstr "La operación del perfil ha fallado: %s"
 
-#: src/prefs/profileTransfer.js:208
+#: src/prefs/profileTransfer.js:209
 msgid "Export Profiles"
 msgstr "Exportar perfiles"
 
-#: src/prefs/profileTransfer.js:223
+#: src/prefs/profileTransfer.js:224
 msgid "Profile exported."
 msgstr "Perfil exportado."
 
-#: src/prefs/profileTransfer.js:235
+#: src/prefs/profileTransfer.js:236
 msgid "Import Profiles"
 msgstr "Importar perfiles"
 
-#: src/prefs/profileTransfer.js:250
+#: src/prefs/profileTransfer.js:251
 msgid "Profile imported."
 msgstr "Perfil importado."
 
@@ -2944,402 +2954,476 @@ msgstr "Bajar"
 msgid "Preview of running application indicators"
 msgstr "Vista previa de los indicadores de ejecución"
 
-#: src/prefs/startMenuPage.js:70
+#: src/prefs/startMenuPage.js:72
 msgid "Start Button Alignment"
 msgstr "Alineación del botón Inicio"
 
-#: src/prefs/startMenuPage.js:71
+#: src/prefs/startMenuPage.js:73
 msgid "Start Button Appearance"
 msgstr "Apariencia del botón Inicio"
 
-#: src/prefs/startMenuPage.js:75
+#: src/prefs/startMenuPage.js:77
 msgid "Show App Grid Button"
 msgstr "Mostrar el botón de la cuadrícula de aplicaciones"
 
-#: src/prefs/startMenuPage.js:76
+#: src/prefs/startMenuPage.js:78
 msgid ""
-"Show a Start button that opens the GNOME app grid when the Eleven Start Menu "
-"is off"
+"Show a Start button that opens the GNOME app grid when the Start Menu is off"
 msgstr ""
 "Mostrar un botón Inicio que abra la cuadrícula de aplicaciones de GNOME "
-"cuando el menú Inicio Eleven esté desactivado"
+"cuando el menú Inicio esté desactivado"
 
-#: src/prefs/startMenuPage.js:81
+#: src/prefs/startMenuPage.js:83
 msgid "Location"
 msgstr "Ubicación"
 
-#: src/prefs/startMenuPage.js:84
+#: src/prefs/startMenuPage.js:86
 msgid "Hidden"
 msgstr "Oculto"
 
-#: src/prefs/startMenuPage.js:85 src/prefs/panelSubpages.js:17
+#: src/prefs/startMenuPage.js:87 src/prefs/panelSubpages.js:17
 msgid "Panel"
 msgstr "Panel"
 
-#: src/prefs/startMenuPage.js:94
+#: src/prefs/startMenuPage.js:96
 msgid "Move the Start button with the application icons"
 msgstr "Mover el botón Inicio con los iconos de aplicaciones"
 
-#: src/prefs/startMenuPage.js:122
+#: src/prefs/startMenuPage.js:124
 msgid "Edge Padding"
 msgstr "Margen del borde"
 
-#: src/prefs/startMenuPage.js:126
+#: src/prefs/startMenuPage.js:128
 msgid ""
 "Space between the Start button and the panel edge when it sits at either end"
 msgstr ""
 "Espacio entre el botón Inicio y el borde del panel cuando está en uno de los "
 "extremos"
 
-#: src/prefs/startMenuPage.js:129
+#: src/prefs/startMenuPage.js:131
 msgid "Icon"
 msgstr "Icono"
 
-#: src/prefs/startMenuPage.js:131
+#: src/prefs/startMenuPage.js:133
 msgid "Use the built-in icon"
 msgstr "Usar el icono integrado"
 
-#: src/prefs/startMenuPage.js:145
+#: src/prefs/startMenuPage.js:147
 msgid "Built-in icon"
 msgstr "Icono integrado"
 
-#: src/prefs/startMenuPage.js:157
+#: src/prefs/startMenuPage.js:159
 msgid "Show Separator"
 msgstr "Mostrar separador"
 
-#: src/prefs/startMenuPage.js:158
+#: src/prefs/startMenuPage.js:160
 msgid "Show a line between the Start button and applications"
 msgstr "Mostrar una línea entre el botón Inicio y las aplicaciones"
 
-#: src/prefs/startMenuPage.js:172
-msgid "Not used while the Eleven Start Menu is on"
-msgstr "No se usa mientras el Menú Inicio Eleven está activado"
+#: src/prefs/startMenuPage.js:174
+msgid "Not used while the Start Menu is on"
+msgstr "No se usa mientras el Menú Inicio está activado"
 
-#: src/prefs/startMenuPage.js:176
+#: src/prefs/startMenuPage.js:178
 msgid "Place the Start button in the Dock or in the panel"
 msgstr "Colocar el botón Inicio en el Dock o en el panel"
 
-#: src/prefs/startMenuPage.js:177
+#: src/prefs/startMenuPage.js:179
 msgid ""
 "The Dock is off, so the Start button is hidden unless it is in the panel"
 msgstr ""
 "El Dock está desactivado, así que el botón Inicio está oculto salvo que esté "
 "en el panel"
 
-#: src/prefs/startMenuPage.js:196
+#: src/prefs/startMenuPage.js:198
 msgid "The Start button is hidden. Set Location to Panel to show it."
 msgstr ""
 "El botón Inicio está oculto. Establece la ubicación en Panel para mostrarlo."
 
-#: src/prefs/startMenuPage.js:198
+#: src/prefs/startMenuPage.js:200
 msgid ""
-"The Start button is hidden. Turn on the Eleven Start Menu or the App Grid "
-"Button to show it."
+"The Start button is hidden. Turn on the Start Menu or the App Grid Button to "
+"show it."
 msgstr ""
-"El botón Inicio está oculto. Activa el menú Inicio Eleven o el botón de la "
+"El botón Inicio está oculto. Activa el menú Inicio o el botón de la "
 "cuadrícula de aplicaciones para mostrarlo."
 
-#: src/prefs/startMenuPage.js:220
+#: src/prefs/startMenuPage.js:222
 msgid "Opens To"
 msgstr "Se abre en"
 
-#: src/prefs/startMenuPage.js:221
+#: src/prefs/startMenuPage.js:223
 msgid "Choose what the Start Menu shows when it opens"
 msgstr "Elige qué muestra el menú Inicio al abrirse"
 
-#: src/prefs/startMenuPage.js:222 src/prefs/startMenuPreview.js:38
-#: src/startMenu/startMenuController.js:863
-#: src/startMenu/startMenuController.js:972
+#: src/prefs/startMenuPage.js:224 src/prefs/startMenuPreview.js:40
+#: src/startMenu/startMenuController.js:792
+#: src/startMenu/startMenuController.js:901
 msgid "Pinned"
 msgstr "Anclado"
 
-#: src/prefs/startMenuPage.js:222
+#: src/prefs/startMenuPage.js:224
 msgid "All Apps"
 msgstr "Todas las aplicaciones"
 
-#: src/prefs/startMenuPage.js:227
+#: src/prefs/startMenuPage.js:229
 msgid "All Apps View"
 msgstr "Vista de todas las aplicaciones"
 
-#: src/prefs/startMenuPage.js:228
+#: src/prefs/startMenuPage.js:230
 msgid "List all applications alphabetically or browse them by category"
 msgstr ""
 "Mostrar todas las aplicaciones por orden alfabético o explorarlas por "
 "categoría"
 
-#: src/prefs/startMenuPage.js:229
+#: src/prefs/startMenuPage.js:231
 msgid "A–Z"
 msgstr "A–Z"
 
-#: src/prefs/startMenuPage.js:229
+#: src/prefs/startMenuPage.js:231
 msgid "Categories"
 msgstr "Categorías"
 
-#: src/prefs/startMenuPage.js:235
+#: src/prefs/startMenuPage.js:237
 msgid "Choose what appears on the Pinned page"
 msgstr "Elige qué aparece en la página Ancladas"
 
-#: src/prefs/startMenuPage.js:239
+#: src/prefs/startMenuPage.js:241
 msgid "Recommended Apps"
 msgstr "Aplicaciones recomendadas"
 
-#: src/prefs/startMenuPage.js:240
+#: src/prefs/startMenuPage.js:242
 msgid "Display frequently used applications below pinned apps"
 msgstr "Mostrar las aplicaciones usadas con frecuencia debajo de las ancladas"
 
-#: src/prefs/startMenuPage.js:245
+#: src/prefs/startMenuPage.js:247
 msgid "App Names"
 msgstr "Nombres de aplicaciones"
 
-#: src/prefs/startMenuPage.js:246
+#: src/prefs/startMenuPage.js:248
 msgid "Show names below pinned icons; when off, names appear in a tooltip"
 msgstr ""
 "Mostrar los nombres bajo los iconos anclados; si se desactiva, los nombres "
 "aparecen en una información emergente"
 
-#: src/prefs/startMenuPage.js:253
+#: src/prefs/startMenuPage.js:255
+msgid "Internet and E-mail"
+msgstr "Internet y correo electrónico"
+
+#: src/prefs/startMenuPage.js:256
+msgid "Show your default browser and mail app at the top of the menu"
+msgstr ""
+"Mostrar el navegador y la aplicación de correo predeterminados en la parte "
+"superior del menú"
+
+#: src/prefs/startMenuPage.js:265
 msgid "Menu Footer"
 msgstr "Pie del menú"
 
-#: src/prefs/startMenuPage.js:254
+#: src/prefs/startMenuPage.js:266
 msgid "Choose what appears in the strip along the bottom of the Start Menu"
 msgstr "Elige qué aparece en la franja de la parte inferior del menú Inicio"
 
-#: src/prefs/startMenuPage.js:258
+#: src/prefs/startMenuPage.js:270
 msgid "Profile Picture"
 msgstr "Imagen de perfil"
 
-#: src/prefs/startMenuPage.js:259
+#: src/prefs/startMenuPage.js:271
 msgid "Use your account picture in the Start Menu"
 msgstr "Usar la foto de tu cuenta en el menú Inicio"
 
-#: src/prefs/startMenuPage.js:264
-#: src/startMenu/startMenuFooterController.js:109
+#: src/prefs/startMenuPage.js:277 src/startMenu/startMenuFooterController.js:90
 msgid "Power Options"
 msgstr "Opciones de energía"
 
-#: src/prefs/startMenuPage.js:265
+#: src/prefs/startMenuPage.js:278
 msgid "Show power actions here instead of in Quick Settings"
 msgstr ""
 "Mostrar las acciones de energía aquí en lugar de en los ajustes rápidos"
 
-#: src/prefs/startMenuPage.js:270
+#: src/prefs/startMenuPage.js:283
 msgid "Folder Shortcuts"
 msgstr "Atajos de carpeta"
 
-#: src/prefs/startMenuPage.js:271
+#: src/prefs/startMenuPage.js:284
 msgid "Show selected folders beside the Settings icon"
 msgstr "Mostrar las carpetas seleccionadas junto al icono de Configuración"
 
-#: src/prefs/startMenuPage.js:283
+#: src/prefs/startMenuPage.js:297
 msgid "Show Running App Indicators"
 msgstr "Mostrar indicadores de aplicaciones en ejecución"
 
-#: src/prefs/startMenuPage.js:288
+#: src/prefs/startMenuPage.js:302
 msgid "Show taskbar-style indicators below running application icons"
 msgstr ""
 "Mostrar indicadores estilo barra de tareas debajo de los iconos de las "
 "aplicaciones en ejecución"
 
-#: src/prefs/startMenuPage.js:289
+#: src/prefs/startMenuPage.js:303
 msgid "Show panel-style indicators below running application icons"
 msgstr ""
 "Mostrar indicadores de estilo panel bajo los iconos de aplicaciones en "
 "ejecución"
 
-#: src/prefs/startMenuPage.js:293
+#: src/prefs/startMenuPage.js:307
 msgid "Center Start Menu on Monitor"
 msgstr "Centrar el menú Inicio en el monitor"
 
-#: src/prefs/startMenuPage.js:294
+#: src/prefs/startMenuPage.js:308
 msgid ""
 "Place the menu at the true horizontal center instead of over the Start button"
 msgstr ""
 "Colocar el menú en el centro horizontal real en lugar de sobre el botón "
 "Inicio"
 
-#: src/prefs/startMenuPage.js:305
+#: src/prefs/startMenuPage.js:322
 msgid "Not used while Opens To is set to All Apps"
 msgstr "No se usa mientras Se abre en está en Todas las aplicaciones"
 
-#: src/prefs/startMenuPage.js:313
+#: src/prefs/startMenuPage.js:333
 msgid "Needs the Start button in the center"
 msgstr "Requiere el botón Inicio en el centro"
 
-#: src/prefs/startMenuPage.js:329
+#: src/prefs/startMenuPage.js:345
+msgid "Windows XP Extras"
+msgstr "Extras de Windows XP"
+
+#: src/prefs/startMenuPage.js:346
+msgid "Choose which extras the Windows XP Start Menu shows"
+msgstr "Elegir qué extras muestra el menú Inicio de Windows XP"
+
+#: src/prefs/startMenuPage.js:351 src/startMenu/windowsXpStartMenu.js:589
+msgid "My Recent Documents"
+msgstr "Mis documentos recientes"
+
+#: src/prefs/startMenuPage.js:352
+msgid "List the files you opened recently"
+msgstr "Mostrar los archivos abiertos recientemente"
+
+#: src/prefs/startMenuPage.js:357 src/startMenu/windowsXpStartMenu.js:560
+msgid "My Network Places"
+msgstr "Mis sitios de red"
+
+#: src/prefs/startMenuPage.js:358
+msgid "Open the network view in the file manager"
+msgstr "Abrir la vista de red en el gestor de archivos"
+
+#: src/prefs/startMenuPage.js:363 src/startMenu/windowsXpStartMenu.js:522
+msgid "Set Program Access and Defaults"
+msgstr "Configurar acceso y programas predeterminados"
+
+#: src/prefs/startMenuPage.js:364
+msgid "Open the Apps page in Settings"
+msgstr "Abrir la página Aplicaciones en Configuración"
+
+#: src/prefs/startMenuPage.js:369 src/startMenu/windowsXpStartMenu.js:528
+msgid "Connect To"
+msgstr "Conectar a"
+
+#: src/prefs/startMenuPage.js:370 src/prefs/startMenuPage.js:412
+msgid "Open network settings"
+msgstr "Abrir los ajustes de red"
+
+#: src/prefs/startMenuPage.js:375
+msgid "Highlight New Apps"
+msgstr "Resaltar aplicaciones nuevas"
+
+#: src/prefs/startMenuPage.js:376
+msgid "Color newly installed apps in All Programs until you use them"
+msgstr ""
+"Colorear las aplicaciones recién instaladas en Todos los programas hasta que "
+"las uses"
+
+#: src/prefs/startMenuPage.js:390
 #: src/startMenu/startButtonContextMenuController.js:76
 msgid "Installed Apps"
 msgstr "Aplicaciones instaladas"
 
-#: src/prefs/startMenuPage.js:330
+#: src/prefs/startMenuPage.js:391
 msgid "Open installed applications in Settings"
 msgstr "Abrir las aplicaciones instaladas en los Ajustes"
 
-#: src/prefs/startMenuPage.js:336
+#: src/prefs/startMenuPage.js:397
 #: src/startMenu/startButtonContextMenuController.js:83
 msgid "Event Viewer"
 msgstr "Visor de eventos"
 
-#: src/prefs/startMenuPage.js:337
+#: src/prefs/startMenuPage.js:398
 msgid "Open system logs"
 msgstr "Abrir los registros del sistema"
 
-#: src/prefs/startMenuPage.js:344
+#: src/prefs/startMenuPage.js:405
 msgid "Open system information in Settings"
 msgstr "Abrir la información del sistema en los Ajustes"
 
-#: src/prefs/startMenuPage.js:350
+#: src/prefs/startMenuPage.js:411
 #: src/startMenu/startButtonContextMenuController.js:95
 msgid "Network Connections"
 msgstr "Conexiones de red"
 
-#: src/prefs/startMenuPage.js:351
-msgid "Open network settings"
-msgstr "Abrir los ajustes de red"
-
-#: src/prefs/startMenuPage.js:357
+#: src/prefs/startMenuPage.js:418
 #: src/startMenu/startButtonContextMenuController.js:102
 msgid "Disk Management"
 msgstr "Administración de discos"
 
-#: src/prefs/startMenuPage.js:358
+#: src/prefs/startMenuPage.js:419
 msgid "Open GNOME Disks"
 msgstr "Abrir Discos de GNOME"
 
-#: src/prefs/startMenuPage.js:364
+#: src/prefs/startMenuPage.js:425
 #: src/startMenu/startButtonContextMenuController.js:107
 msgid "Terminal"
 msgstr "Terminal"
 
-#: src/prefs/startMenuPage.js:365
+#: src/prefs/startMenuPage.js:426
 msgid "Open the available terminal application"
 msgstr "Abrir la aplicación de terminal disponible"
 
-#: src/prefs/startMenuPage.js:371
+#: src/prefs/startMenuPage.js:432
 #: src/startMenu/startButtonContextMenuController.js:117
 #: src/panel/panelInteractionController.js:135
 msgid "Task Manager"
 msgstr "Administrador de tareas"
 
-#: src/prefs/startMenuPage.js:372
+#: src/prefs/startMenuPage.js:433
 msgid "Open the configured task manager"
 msgstr "Abrir el administrador de tareas configurado"
 
-#: src/prefs/startMenuPage.js:378
+#: src/prefs/startMenuPage.js:439
 #: src/startMenu/startButtonContextMenuController.js:126
 msgid "File Explorer"
 msgstr "Explorador de archivos"
 
-#: src/prefs/startMenuPage.js:379
+#: src/prefs/startMenuPage.js:440
 msgid "Open the default file manager"
 msgstr "Abrir el gestor de archivos predeterminado"
 
-#: src/prefs/startMenuPage.js:385
+#: src/prefs/startMenuPage.js:446
 #: src/startMenu/startButtonContextMenuController.js:133
 msgid "Run"
 msgstr "Ejecutar"
 
-#: src/prefs/startMenuPage.js:386
+#: src/prefs/startMenuPage.js:447
 msgid "Open the Run Command dialog"
 msgstr "Abrir el diálogo Ejecutar"
 
-#: src/prefs/startMenuPage.js:393
+#: src/prefs/startMenuPage.js:454
 msgid "Show the desktop"
 msgstr "Mostrar el escritorio"
 
-#: src/prefs/startMenuPage.js:403
+#: src/prefs/startMenuPage.js:464
 msgid "Context Menu Shortcuts"
 msgstr "Accesos directos del menú contextual"
 
-#: src/prefs/startMenuPage.js:404
+#: src/prefs/startMenuPage.js:465
 msgid ""
 "Add system shortcuts to the menu shown when you right-click the Start button"
 msgstr ""
 "Añadir accesos directos del sistema al menú que aparece al hacer clic "
 "derecho en el botón Inicio"
 
-#: src/prefs/startMenuPage.js:454
-msgid "Needs the Eleven Start Menu"
-msgstr "Requiere el Menú Inicio Eleven"
+#: src/prefs/startMenuPage.js:500
+msgid "Start Menu Style"
+msgstr "Estilo del menú Inicio"
 
-#: src/prefs/startMenuPage.js:461
+#: src/prefs/startMenuPage.js:502 src/prefs/startIconChooser.js:82
+#: src/prefs/startIconChooser.js:208
+msgid "Eleven-style"
+msgstr "Estilo Eleven"
+
+#: src/prefs/startMenuPage.js:506
+msgid "Choose which Start Menu the Start button opens"
+msgstr "Elige qué menú Inicio abre el botón Inicio"
+
+#: src/prefs/startMenuPage.js:527
+msgid "Needs the Start Menu"
+msgstr "Requiere el Menú Inicio"
+
+#: src/prefs/startMenuPage.js:534
 msgid "Start Menu Options"
 msgstr "Opciones del menú Inicio"
 
-#: src/prefs/startMenuPage.js:462
-msgid "Eleven Start Menu content, context menu, and appearance"
-msgstr "Contenido, menú contextual y apariencia del menú Inicio Eleven"
+#: src/prefs/startMenuPage.js:535
+msgid "Start Menu content, context menu, and appearance"
+msgstr "Contenido, menú contextual y apariencia del menú Inicio"
 
-#: src/prefs/startMenuPage.js:466
+#: src/prefs/startMenuPage.js:539
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"
 
-#: src/prefs/startMenuPage.js:467
+#: src/prefs/startMenuPage.js:540
 msgid "Start Menu and Spotlight shortcuts"
 msgstr "Atajos del menú Inicio y de Spotlight"
 
-#: src/prefs/startMenuPage.js:472
+#: src/prefs/startMenuPage.js:545
 msgid "Menu Content"
 msgstr "Contenido del menú"
 
-#: src/prefs/startMenuPage.js:482 src/prefs/panelSubpages.js:116
+#: src/prefs/startMenuPage.js:555 src/prefs/panelSubpages.js:116
 msgid "Appearance"
 msgstr "Apariencia"
 
-#: src/prefs/startMenuPage.js:491
+#: src/prefs/startMenuPage.js:564
 msgid "Shortcuts"
 msgstr "Atajos"
 
-#: src/prefs/startMenuPage.js:511
+#: src/prefs/startMenuPage.js:584
 msgid "Not available with the Windows XP theme"
 msgstr "No disponible con el tema Windows XP"
 
-#: src/prefs/startMenuPage.js:513
-msgid "Set the Start button Location to Panel to use the Eleven Start Menu"
+#: src/prefs/startMenuPage.js:586
+msgid "Set the Start button Location to Panel to use the Start Menu"
 msgstr ""
-"Establece la ubicación del botón Inicio en Panel para usar el menú Inicio "
-"Eleven"
+"Establece la ubicación del botón Inicio en Panel para usar el menú Inicio"
 
-#: src/prefs/startMenuPage.js:521
+#: src/prefs/startMenuPage.js:596
 msgid "No Start menu is available"
 msgstr "No hay ningún menú Inicio disponible"
 
-#: src/prefs/startMenuPage.js:521
+#: src/prefs/startMenuPage.js:596
 msgid "Open General"
 msgstr "Abrir General"
 
-#: src/prefs/startMenuPreview.js:40 src/prefs/startMenuPreview.js:72
-#: src/startMenu/startMenuController.js:868
-#: src/startMenu/startMenuController.js:1067
+#: src/prefs/startMenuPreview.js:42 src/prefs/startMenuPreview.js:74
+#: src/startMenu/startMenuController.js:797
+#: src/startMenu/startMenuController.js:996
 msgid "All apps"
 msgstr "Todas las aplicaciones"
 
-#: src/prefs/startMenuPreview.js:61
+#: src/prefs/startMenuPreview.js:63
 #: src/startMenu/startMenuPinnedViewController.js:93
 msgid "Recommended"
 msgstr "Recomendado"
 
-#: src/prefs/startMenuPreview.js:222
+#: src/prefs/startMenuPreview.js:282
 msgid "Preview of the Start Menu"
 msgstr "Vista previa del menú Inicio"
 
-#: src/prefs/startMenuPreview.js:295
+#: src/prefs/startMenuPreview.js:361
 msgid "Replaces the app grid on the Start button"
 msgstr "Sustituye la cuadrícula de aplicaciones en el botón Inicio"
 
-#: src/prefs/startMenuPreview.js:296
-msgid "Picture of the Eleven Start Menu"
-msgstr "Imagen del menú Inicio Eleven"
+#: src/prefs/startMenuPreview.js:362
+msgid "Picture of the Start Menu"
+msgstr "Imagen del menú Inicio"
 
-#: src/prefs/startMenuPreview.js:302
+#: src/prefs/startMenuPreview.js:369
 msgid "Spotlight Search"
 msgstr "Búsqueda Spotlight"
 
-#: src/prefs/startMenuPreview.js:303
+#: src/prefs/startMenuPreview.js:371
+msgid ""
+"The shortcut is off, but the Windows XP Start Menu still searches with "
+"Spotlight"
+msgstr ""
+"El atajo está desactivado, pero el menú Inicio de Windows XP sigue buscando "
+"con Spotlight"
+
+#: src/prefs/startMenuPreview.js:372
 msgid "Search from anywhere with a shortcut"
 msgstr "Buscar desde cualquier lugar con un atajo"
 
-#: src/prefs/startMenuPreview.js:304
+#: src/prefs/startMenuPreview.js:374
 msgid "Picture of Spotlight Search"
 msgstr "Imagen de la búsqueda Spotlight"
 
@@ -3841,129 +3925,130 @@ msgstr "Grosor, longitud y borde de la pantalla"
 msgid "Theme, colours, transparency, and borders"
 msgstr "Tema, colores, transparencia y bordes"
 
-#: src/prefs/panelSubpages.js:125
+#: src/prefs/panelSubpages.js:126
 msgid "Taskbar Contents"
 msgstr "Contenido de la barra de tareas"
 
-#: src/prefs/panelSubpages.js:125
+#: src/prefs/panelSubpages.js:126
 msgid "Panel Contents"
 msgstr "Contenido del panel"
 
-#: src/prefs/panelSubpages.js:125
+#: src/prefs/panelSubpages.js:126
 msgid "Dock & Panel Contents"
 msgstr "Contenido del Dock y del panel"
 
-#: src/prefs/panelSubpages.js:126
+#: src/prefs/panelSubpages.js:127
 msgid "Order, visibility, and spacing of items"
 msgstr "Orden, visibilidad y espaciado de los elementos"
 
-#: src/prefs/panelSubpages.js:136
+#: src/prefs/panelSubpages.js:137
 msgid "Locations"
 msgstr "Ubicaciones"
 
-#: src/prefs/panelSubpages.js:137
+#: src/prefs/panelSubpages.js:138
 msgid "Folders, drives, and Trash"
 msgstr "Carpetas, unidades y papelera"
 
-#: src/prefs/panelSubpages.js:147
+#: src/prefs/panelSubpages.js:148
 msgid "Apps"
 msgstr "Aplicaciones"
 
-#: src/prefs/panelSubpages.js:156
+#: src/prefs/panelSubpages.js:157
 msgid "Icon Appearance"
 msgstr "Apariencia de los iconos"
 
-#: src/prefs/panelSubpages.js:157
+#: src/prefs/panelSubpages.js:158
 msgid "Size, spacing, padding, alignment, and highlight style"
 msgstr "Tamaño, espaciado, relleno, alineación y estilo de resaltado"
 
-#: src/prefs/panelSubpages.js:162
+#: src/prefs/panelSubpages.js:163
 msgid "App Actions"
 msgstr "Acciones de aplicaciones"
 
-#: src/prefs/panelSubpages.js:163
+#: src/prefs/panelSubpages.js:164
 msgid "Clicking, scrolling, hovering, and window previews"
 msgstr "Clics, desplazamiento, paso del puntero y vistas previas de ventanas"
 
-#: src/prefs/panelSubpages.js:168
+#: src/prefs/panelSubpages.js:169
 msgid "Grouping and Overflow"
 msgstr "Agrupación y desbordamiento"
 
-#: src/prefs/panelSubpages.js:169
+#: src/prefs/panelSubpages.js:170
 msgid "Pinned apps, window grouping, overflow, and isolation"
 msgstr ""
 "Aplicaciones ancladas, agrupación de ventanas, desbordamiento y aislamiento"
 
-#: src/prefs/panelSubpages.js:174
+#: src/prefs/panelSubpages.js:175
 msgid "Running Indicators"
 msgstr "Indicadores de ejecución"
 
-#: src/prefs/panelSubpages.js:175
+#: src/prefs/panelSubpages.js:176
 msgid "Position, style, size, and colours"
 msgstr "Posición, estilo, tamaño y colores"
 
-#: src/prefs/panelSubpages.js:181
+#: src/prefs/panelSubpages.js:182
 msgid "Animations"
 msgstr "Animaciones"
 
-#: src/prefs/panelSubpages.js:182
+#: src/prefs/panelSubpages.js:183
 msgid "Click, hover and window minimize animations"
 msgstr "Animaciones al hacer clic, pasar el ratón y minimizar ventanas"
 
-#: src/prefs/panelSubpages.js:203
+#: src/prefs/panelSubpages.js:204
 msgid "Auto-hide and Dodge"
 msgstr "Ocultación automática y esquivar ventanas"
 
-#: src/prefs/panelSubpages.js:204
+#: src/prefs/panelSubpages.js:205
 msgid "When to hide and how to reveal"
 msgstr "Cuándo ocultar y cómo mostrar"
 
-#: src/prefs/panelSubpages.js:213
+#: src/prefs/panelSubpages.js:214
 msgid "Taskbar Behavior"
 msgstr "Comportamiento de la barra de tareas"
 
-#: src/prefs/panelSubpages.js:213
+#: src/prefs/panelSubpages.js:214
 msgid "Panel Behavior"
 msgstr "Comportamiento del panel"
 
-#: src/prefs/panelSubpages.js:213
+#: src/prefs/panelSubpages.js:214
 msgid "Dock & Panel Behavior"
 msgstr "Comportamiento del Dock y del panel"
 
-#: src/prefs/panelSubpages.js:214
+#: src/prefs/panelSubpages.js:215
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Acciones de desplazamiento, menús, notificaciones y varios monitores"
 
-#: src/startMenu/startMenuController.js:160
+#: src/startMenu/startMenuController.js:157
 msgid "Folder"
 msgstr "Carpeta"
 
-#: src/startMenu/startMenuController.js:174
+#: src/startMenu/startMenuController.js:171
 msgid "Remove folder"
 msgstr "Quitar carpeta"
 
-#: src/startMenu/startMenuController.js:175
+#: src/startMenu/startMenuController.js:172
 msgid "Open All"
 msgstr "Abrir todas"
 
-#: src/startMenu/startMenuController.js:511
+#: src/startMenu/startMenuController.js:477
+#: src/startMenu/windowsXpStartMenu.js:538
 msgid "Search"
 msgstr "Buscar"
 
-#: src/startMenu/startMenuController.js:882
+#: src/startMenu/startMenuController.js:811
 msgid "Back"
 msgstr "Atrás"
 
-#: src/startMenu/startMenuController.js:1045
+#: src/startMenu/startMenuController.js:974
 #: src/panel/folderMenuController.js:256
 msgid "This folder is empty"
 msgstr "Esta carpeta está vacía"
 
-#: src/startMenu/startMenuController.js:1110
+#: src/startMenu/startMenuController.js:1039
 msgid "Search results"
 msgstr "Resultados de búsqueda"
 
-#: src/startMenu/startMenuController.js:1136
+#: src/startMenu/startMenuController.js:1065
 msgid "No results found"
 msgstr "No se han encontrado resultados"
 
@@ -3995,43 +4080,44 @@ msgstr "Anclar a Inicio"
 msgid "Delete Desktop Shortcut"
 msgstr "Eliminar atajo del escritorio"
 
-#: src/startMenu/startMenuAppModel.js:11
+#: src/startMenu/startMenuAppModel.js:13
+#: src/startMenu/windowsXpStartMenu.js:742
 msgid "Internet"
 msgstr "Internet"
 
-#: src/startMenu/startMenuAppModel.js:16
+#: src/startMenu/startMenuAppModel.js:18
 msgid "Office"
 msgstr "Oficina"
 
-#: src/startMenu/startMenuAppModel.js:21
+#: src/startMenu/startMenuAppModel.js:23
 msgid "Development"
 msgstr "Desarrollo"
 
-#: src/startMenu/startMenuAppModel.js:26
+#: src/startMenu/startMenuAppModel.js:28
 msgid "Games"
 msgstr "Juegos"
 
-#: src/startMenu/startMenuAppModel.js:31
+#: src/startMenu/startMenuAppModel.js:33
 msgid "Graphics"
 msgstr "Gráficos"
 
-#: src/startMenu/startMenuAppModel.js:36
+#: src/startMenu/startMenuAppModel.js:38
 msgid "Sound & Video"
 msgstr "Sonido y vídeo"
 
-#: src/startMenu/startMenuAppModel.js:41
+#: src/startMenu/startMenuAppModel.js:43
 msgid "Education"
 msgstr "Educación"
 
-#: src/startMenu/startMenuAppModel.js:46
+#: src/startMenu/startMenuAppModel.js:48
 msgid "Science"
 msgstr "Ciencia"
 
-#: src/startMenu/startMenuAppModel.js:56
+#: src/startMenu/startMenuAppModel.js:58
 msgid "Utilities"
 msgstr "Utilidades"
 
-#: src/startMenu/startMenuFooterController.js:101
+#: src/startMenu/startMenuFooterController.js:82
 msgid "Settings"
 msgstr "Ajustes"
 
@@ -4040,6 +4126,7 @@ msgid "Suspend"
 msgstr "Suspender"
 
 #: src/startMenu/startMenuPowerController.js:109
+#: src/startMenu/windowsXpStartMenu.js:483
 msgid "Restart"
 msgstr "Reiniciar"
 
@@ -4056,6 +4143,7 @@ msgid "Log Out"
 msgstr "Cerrar sesión"
 
 #: src/startMenu/startMenuPowerController.js:141
+#: src/startMenu/windowsXpStartMenu.js:452
 msgid "Switch User"
 msgstr "Cambiar de usuario"
 
@@ -4161,7 +4249,7 @@ msgstr "Ventana sin título"
 msgid "running"
 msgstr "en ejecución"
 
-#: src/startMenu/startButtonController.js:814
+#: src/startMenu/startButtonController.js:815
 msgid "Start"
 msgstr "Inicio"
 
@@ -4178,10 +4266,6 @@ msgstr "%s (simbólico)"
 #: src/prefs/startIconChooser.js:78 src/prefs/startIconChooser.js:197
 msgid "Default Icon"
 msgstr "Icono predeterminado"
-
-#: src/prefs/startIconChooser.js:82 src/prefs/startIconChooser.js:208
-msgid "Eleven-style"
-msgstr "Estilo Eleven"
 
 #: src/prefs/startIconChooser.js:84 src/prefs/startIconChooser.js:213
 msgid "Ten-style"
@@ -4239,7 +4323,7 @@ msgstr "Configuración del panel"
 msgid "Taskbar Settings"
 msgstr "Ajustes de la barra de tareas"
 
-#: src/overflow/trayOverflowController.js:309
+#: src/overflow/trayOverflowController.js:343
 msgid "Tray icons"
 msgstr "Iconos de la bandeja"
 
@@ -4333,7 +4417,7 @@ msgstr "Desactivado por otro ajuste"
 msgid "Hidden by another setting on this page"
 msgstr "Oculto por otro ajuste de esta página"
 
-#: src/startMenu/startMenuSearchView.js:81
+#: src/startMenu/startMenuSearchView.js:89
 msgid "Type here to search"
 msgstr "Escribe aquí para buscar"
 
@@ -4405,13 +4489,13 @@ msgstr "Usar el nivel de transparencia configurado del panel"
 msgid "Use the Dock’s configured transparency level"
 msgstr "Usar el nivel de transparencia configurado del Dock"
 
-#: src/prefs/startMenuAppearanceGroup.js:69
+#: src/prefs/startMenuAppearanceGroup.js:74
 msgid "Disable Blur My Shell panel and popup blur to use this option"
 msgstr ""
 "Desactiva el desenfoque del panel y de las ventanas emergentes de Blur My "
 "Shell para usar esta opción"
 
-#: src/prefs/startMenuAppearanceGroup.js:73
+#: src/prefs/startMenuAppearanceGroup.js:78
 msgid "Disable Blur My Shell popup blur to use this option"
 msgstr ""
 "Desactiva el desenfoque de las ventanas emergentes de Blur My Shell para "
@@ -4491,9 +4575,91 @@ msgstr "No se usa mientras Super o Super+Tab abre el menú Inicio"
 msgid "Needs Spotlight"
 msgstr "Requiere Spotlight"
 
-#: src/startMenu/startButtonMenuController.js:262
+#: src/prefs/windowsXpColorSchemes.js:88
+msgid "Blue"
+msgstr "Azul"
+
+#: src/prefs/windowsXpColorSchemes.js:89
+msgid "Olive Green"
+msgstr "Verde oliva"
+
+#: src/prefs/windowsXpColorSchemes.js:90
+msgid "Silver"
+msgstr "Plateado"
+
+#: src/startMenu/startButtonMenuController.js:290
 msgid "Start Menu Settings"
 msgstr "Ajustes del menú Inicio"
+
+#: src/startMenu/windowsXpFlyout.js:83
+msgid "(Empty)"
+msgstr "(Vacío)"
+
+#: src/startMenu/windowsXpStartMenu.js:410
+#: src/startMenu/windowsXpStartMenu.js:458
+msgid "Log Off"
+msgstr "Cerrar sesión"
+
+#: src/startMenu/windowsXpStartMenu.js:415
+#: src/startMenu/windowsXpStartMenu.js:467
+msgid "Turn Off Computer"
+msgstr "Apagar equipo"
+
+#: src/startMenu/windowsXpStartMenu.js:449
+msgid "Log Off Windows"
+msgstr "Cerrar sesión de Windows"
+
+#: src/startMenu/windowsXpStartMenu.js:470
+msgid "Stand By"
+msgstr "Suspender"
+
+#: src/startMenu/windowsXpStartMenu.js:476
+msgid "Turn Off"
+msgstr "Apagar"
+
+#: src/startMenu/windowsXpStartMenu.js:509
+msgid "My Documents"
+msgstr "Mis documentos"
+
+#: src/startMenu/windowsXpStartMenu.js:510
+msgid "My Pictures"
+msgstr "Mis imágenes"
+
+#: src/startMenu/windowsXpStartMenu.js:511
+msgid "My Music"
+msgstr "Mi música"
+
+#: src/startMenu/windowsXpStartMenu.js:516
+msgid "Control Panel"
+msgstr "Panel de control"
+
+#: src/startMenu/windowsXpStartMenu.js:533
+msgid "Printers and Faxes"
+msgstr "Impresoras y faxes"
+
+#: src/startMenu/windowsXpStartMenu.js:539
+msgid "Run…"
+msgstr "Ejecutar…"
+
+#: src/startMenu/windowsXpStartMenu.js:544
+msgid "Help and Support"
+msgstr "Ayuda y soporte técnico"
+
+#: src/startMenu/windowsXpStartMenu.js:553
+msgid "My Computer"
+msgstr "Mi PC"
+
+#: src/startMenu/windowsXpStartMenu.js:686
+#: src/startMenu/windowsXpStartMenu.js:695
+msgid "All Programs"
+msgstr "Todos los programas"
+
+#: src/startMenu/windowsXpStartMenu.js:743
+msgid "E-mail"
+msgstr "Correo electrónico"
+
+#~ msgid "Eleven Start Menu"
+#~ msgstr "Menú Inicio Eleven"
 
 #~ msgid "When a Window Is Maximized"
 #~ msgstr "Cuando una ventana está maximizada"

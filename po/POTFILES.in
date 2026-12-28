@@ -79,4 +79,8 @@ src/startMenu/startMenuPinnedViewController.js
 src/prefs/startMenuAppearanceGroup.js
 src/prefs/startMenuFoldersGroup.js
 src/prefs/startMenuKeybindingsGroup.js
+src/prefs/windowsXpColorSchemes.js
 src/startMenu/startButtonMenuController.js
+src/startMenu/windowsXpExitDialog.js
+src/startMenu/windowsXpFlyout.js
+src/startMenu/windowsXpStartMenu.js
