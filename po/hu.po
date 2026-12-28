@@ -8031,6 +8031,729 @@ msgstr "A panel beállított átlátszósági szintjének használata"
 msgid "Use the Dock’s configured transparency level"
 msgstr "A Dock beállított átlátszósági szintjének használata"
 
+#: src/prefs/aboutPage.js:143
+msgid "Sultech"
+msgstr "Sultech"
+
+#: src/prefs/aboutPage.js:144
+msgid "Author"
+msgstr "Szerző"
+
+#: src/prefs/applicationActionRows.js:66
+msgid "Choose what happens when Shift+Clicking an application"
+msgstr "Válassza ki, mi történjen egy alkalmazásra Shift+kattintáskor"
+
+#: src/prefs/applicationActionRows.js:71
+msgid "Choose what happens when Ctrl+Clicking an application"
+msgstr "Válassza ki, mi történjen egy alkalmazásra Ctrl+kattintáskor"
+
+#: src/prefs/applicationActionRows.js:81
+msgid "Choose what happens when Shift+Middle-Clicking an application"
+msgstr "Válassza ki, mi történjen egy alkalmazásra Shift+középső kattintáskor"
+
+#: src/prefs/applicationLabelRows.js:23
+msgid "Label Font Size"
+msgstr "Felirat betűmérete"
+
+#: src/prefs/applicationLabelRows.js:28
+msgid "Application title font size in pixels"
+msgstr "Az alkalmazáscím betűmérete képpontban"
+
+#: src/prefs/applicationLabelRows.js:32
+msgid "Label Font Weight"
+msgstr "Felirat betűvastagsága"
+
+#: src/prefs/applicationLabelRows.js:34
+msgid "Inherit from Theme"
+msgstr "Öröklés a témától"
+
+#: src/prefs/applicationLabelRows.js:36
+msgid "Lighter"
+msgstr "Vékonyabb"
+
+#: src/prefs/applicationLabelRows.js:38
+msgid "Bolder"
+msgstr "Vastagabb"
+
+#: src/prefs/applicationLabelRows.js:41
+msgid "Choose the application title font weight"
+msgstr "Válassza ki az alkalmazáscím betűvastagságát"
+
+#: src/prefs/applicationGroupingRows.js:42
+msgid "Hide Pinned Applications on Secondary Monitors"
+msgstr "Rögzített alkalmazások elrejtése a másodlagos monitorokon"
+
+#: src/prefs/applicationGroupingRows.js:43
+msgid "Show pinned applications only on the primary monitor"
+msgstr "A rögzített alkalmazások csak az elsődleges monitoron jelenjenek meg"
+
+#: src/prefs/applicationGroupingRows.js:116
+msgid "Label Options"
+msgstr "Címkebeállítások"
+
+#: src/prefs/applicationGroupingRows.js:117
+msgid "Customize the titles shown beside individual windows"
+msgstr "Az egyes ablakok mellett megjelenő címek testreszabása"
+
+#: src/prefs/applicationIconPreview.js:131
+msgid "Preview of application icons"
+msgstr "Az alkalmazásikonok előnézete"
+
+#: src/prefs/applicationIconsGroup.js:52
+msgid "Icon Layout"
+msgstr "Ikonok elrendezése"
+
+#: src/prefs/applicationIconsGroup.js:53
+msgid "Advanced Sizing"
+msgstr "Speciális méretezés"
+
+#: src/prefs/applicationIconsGroup.js:102
+#: src/prefs/defaultPanelIconSizing.js:47
+msgid "Icon Edge Padding"
+msgstr "Ikonmargó"
+
+#: src/prefs/applicationIconsGroup.js:134
+msgid "The panel grows automatically when larger icons need more room"
+msgstr ""
+"A panel automatikusan megnő, ha a nagyobb ikonoknak több helyre van szükségük"
+
+#: src/prefs/applicationIconsGroup.js:138
+msgid "Space between application icons"
+msgstr "Térköz az alkalmazásikonok között"
+
+#: src/prefs/applicationIconsGroup.js:139
+msgid "Choose the application icon alignment"
+msgstr "Válassza ki az alkalmazásikonok igazítását"
+
+#: src/prefs/applicationIconsGroup.js:202
+msgid "Style and Position"
+msgstr "Stílus és helyzet"
+
+#: src/prefs/applicationIconsGroup.js:203 src/prefs/panelPreferenceRows.js:201
+msgid "Colors"
+msgstr "Színek"
+
+#: src/prefs/applicationIconsGroup.js:211
+msgid "Choose the shape of indicators around running applications"
+msgstr "Válassza ki a futó alkalmazások körüli jelzők alakját"
+
+#: src/prefs/applicationIconsGroup.js:223
+msgid "Choose which edge of the application icon to use"
+msgstr "Válassza ki, az alkalmazásikon melyik széle legyen használva"
+
+#: src/prefs/applicationIconsGroup.js:231
+msgid "Choose the indicator thickness in pixels"
+msgstr "Válassza ki a jelző vastagságát képpontban"
+
+#: src/prefs/applicationIconsGroup.js:266
+msgid "Match Icon"
+msgstr "Ikonnak megfelelő"
+
+#: src/prefs/applicationIconsGroup.js:280
+msgid "Use the theme colors, the application icon color, or colors of your own"
+msgstr "A téma színei, az alkalmazásikon színe vagy saját színek"
+
+#: src/prefs/applicationIconsGroup.js:284
+msgid "Focused Color"
+msgstr "Fókuszban lévő szín"
+
+#: src/prefs/applicationIconsGroup.js:289
+msgid "Unfocused Color"
+msgstr "Nem fókuszban lévő szín"
+
+#: src/prefs/applicationIconsGroup.js:408
+msgid "Badges and Progress"
+msgstr "Jelvények és folyamat"
+
+#: src/prefs/applicationIconsGroup.js:448
+msgid ""
+"Space between icons and the Dock edges; lower it to fit larger icons in a "
+"thinner Dock"
+msgstr ""
+"Térköz az ikonok és a Dock szélei között; csökkentse, hogy nagyobb ikonok "
+"férjenek el egy vékonyabb Dockban"
+
+#: src/prefs/applicationIconsGroup.js:512
+msgid ""
+"Space between icons and the taskbar edges; lower it to fit larger icons in a "
+"thinner taskbar"
+msgstr ""
+"Térköz az ikonok és a tálca szélei között; csökkentse, hogy nagyobb ikonok "
+"férjenek el egy vékonyabb tálcán"
+
+#: src/prefs/highlightSettingsGroup.js:45
+msgid "Not used while Custom Highlight Thickness is on"
+msgstr "Nem használt, amíg az Egyéni kiemelésvastagság be van kapcsolva"
+
+#: src/prefs/highlightSettingsGroup.js:51
+msgid "Not used while Match Thickness to Icon Size is on"
+msgstr ""
+"Nem használt, amíg a Vastagság igazítása az ikonmérethez be van kapcsolva"
+
+#: src/prefs/highlightSettingsGroup.js:86
+msgid "Hover and Focus Effect"
+msgstr "Rámutatási és fókuszeffektus"
+
+#: src/prefs/highlightSettingsGroup.js:87
+msgid "Choose the highlight texture shown in the preview"
+msgstr "Az előnézetben megjelenő kiemelési textúra kiválasztása"
+
+#: src/prefs/highlightSettingsGroup.js:90
+msgid "Classic"
+msgstr "Klasszikus"
+
+#: src/prefs/highlightSettingsGroup.js:99 src/prefs/panelShapeRows.js:379
+#: src/prefs/panelItemsPage.js:111
+msgid "Corner Radius"
+msgstr "Sarokkerekítés sugara"
+
+#: src/prefs/highlightSettingsGroup.js:103
+msgid "Border radius in pixels"
+msgstr "Sarokkerekítés képpontban"
+
+#: src/prefs/highlightSettingsGroup.js:108
+msgid ""
+"Keep the highlight around the icon and running indicator instead of "
+"following the panel thickness"
+msgstr ""
+"A kiemelés az ikon és a futásjelző körül maradjon a panel vastagságának "
+"követése helyett"
+
+#: src/prefs/highlightSettingsGroup.js:111
+msgid "Highlight Options"
+msgstr "Kiemelés beállításai"
+
+#: src/prefs/highlightSettingsGroup.js:117
+msgid ""
+"Keep the highlight a fixed size instead of following the panel thickness"
+msgstr "A kiemelés rögzített méretű marad a panel vastagsága helyett"
+
+#: src/prefs/highlightSettingsGroup.js:125
+msgid "Grow the highlight along the panel beyond the application icon"
+msgstr "A kiemelés megnyújtása a panel mentén az alkalmazásikonon túl"
+
+#: src/prefs/highlightSettingsGroup.js:147
+msgid "Hover Color"
+msgstr "Rámutatási szín"
+
+#: src/prefs/highlightSettingsGroup.js:148
+msgid "Pressed Color"
+msgstr "Lenyomott szín"
+
+#: src/prefs/highlightSettingsGroup.js:155
+#: src/prefs/highlightSettingsGroup.js:161
+msgid "Keep a highlight behind the application that owns the active window"
+msgstr "Kiemelés megtartása az aktív ablakot birtokló alkalmazás mögött"
+
+#: src/prefs/highlightSettingsGroup.js:167
+msgid "Use Icon Dominant Color"
+msgstr "Az ikon uralkodó színének használata"
+
+#: src/prefs/highlightSettingsGroup.js:172
+msgid "Focus Color"
+msgstr "Fókusz színe"
+
+#: src/prefs/highlightSettingsGroup.js:178
+msgid "Opacity"
+msgstr "Átlátszatlanság"
+
+#: src/prefs/highlightSettingsGroup.js:205
+msgid "Not used while app labels are shown"
+msgstr "Nem használt, amíg az alkalmazásfeliratok láthatók"
+
+#: src/prefs/iconStatusRows.js:42
+msgid "Use the running indicator colors or a color of your own"
+msgstr "A futásjelzők színeinek vagy saját színnek a használata"
+
+#: src/prefs/iconStatusRows.js:44
+msgid "Indicator"
+msgstr "Jelző"
+
+#: src/prefs/iconStatusRows.js:46
+msgid "Custom Color"
+msgstr "Egyéni szín"
+
+#: src/prefs/iconStatusRows.js:51
+msgid "Scale the thickness with the icon size or choose it yourself"
+msgstr "A vastagság igazítása az ikonmérethez vagy saját választás"
+
+#: src/prefs/iconStatusRows.js:57
+msgid "Custom Thickness"
+msgstr "Egyéni vastagság"
+
+#: src/prefs/iconStatusRows.js:61
+msgid "Fill thickness of the progress bar in pixels"
+msgstr "A folyamatjelző kitöltésének vastagsága pixelben"
+
+#: src/prefs/defaultPanelIconSizing.js:41
+msgid "Icon size is limited by the current panel thickness"
+msgstr "Az ikonméretet a panel aktuális vastagsága korlátozza"
+
+#: src/prefs/defaultPanelIconSizing.js:48
+msgid "Space between window icons and the panel edges"
+msgstr "Az ablakikonok és a panel szélei közötti térköz"
+
+#: src/prefs/dockAppearanceGroup.js:113
+msgid "Oversized icons shrink automatically when the Dock is made thinner"
+msgstr ""
+"A túlméretezett ikonok automatikusan zsugorodnak, amikor a Dock vékonyabb "
+"lesz"
+
+#: src/prefs/dockAppearanceGroup.js:114
+msgid "Keep the Dock only as thick as its icons need"
+msgstr "A Dock csak olyan vastag legyen, amennyit az ikonjai igényelnek"
+
+#: src/prefs/dockAppearanceGroup.js:120
+msgid "Apply Blur My Shell panel blur to the Dock"
+msgstr "A Blur My Shell panelelmosásának alkalmazása a Dockon"
+
+#: src/prefs/dockAppearanceGroup.js:124
+msgid "Apply Blur My Shell dock blur to the Dock"
+msgstr "A Blur My Shell dokkelmosásának alkalmazása a Dockon"
+
+#: src/prefs/dockAppearanceGroup.js:125
+msgid "Disable Blur My Shell dock blur to use this option"
+msgstr "A Blur My Shell dokkelmosásának kikapcsolása a lehetőség használatához"
+
+#: src/prefs/dockAppearanceGroup.js:128
+msgid "This Blur My Shell version cannot blur the Dock"
+msgstr "A Blur My Shell ezen verziója nem tudja elmosni a Dockot"
+
+#: src/prefs/dockAppearanceGroup.js:136
+msgid "System matches the active GNOME Shell theme"
+msgstr "A Rendszer az aktív GNOME Shell témát követi"
+
+#: src/prefs/dockAppearanceGroup.js:141
+msgid ""
+"White text uses the dark Dock theme; black text uses the light Dock theme"
+msgstr ""
+"A fehér szöveg a sötét Dock-témát, a fekete szöveg a világos Dock-témát "
+"használja"
+
+#: src/prefs/dockAppearanceGroup.js:144
+msgid "Transparency and Blur"
+msgstr "Átlátszóság és elmosás"
+
+#: src/prefs/dockAppearanceGroup.js:152
+msgid "Make the Dock background transparent"
+msgstr "A Dock hátterének átlátszóvá tétele"
+
+#: src/prefs/dockAppearanceGroup.js:158
+msgid "Display a thin border along the Dock’s workspace-facing edge"
+msgstr "Vékony szegély megjelenítése a munkaterület felőli Dock-szélen"
+
+#: src/prefs/panelShapeRows.js:373
+msgid "Floating Gap"
+msgstr "Lebegési távolság"
+
+#: src/prefs/panelShapeRows.js:374
+msgid "Distance between the floating Dock and the screen edge"
+msgstr "Távolság a lebegő Dock és a képernyő széle között"
+
+#: src/prefs/panelShapeRows.js:375
+msgid "Distance between the floating taskbar and the screen edge"
+msgstr "Távolság a lebegő tálca és a képernyő széle között"
+
+#: src/prefs/panelShapeRows.js:376
+msgid "Distance between the floating panel and the screen edge"
+msgstr "Távolság a lebegő panel és a képernyő széle között"
+
+#: src/prefs/panelShapeRows.js:380
+msgid "Round the corners of the floating or fit-to-contents Dock"
+msgstr "A lebegő vagy tartalomhoz igazított Dock sarkainak lekerekítése"
+
+#: src/prefs/panelShapeRows.js:381
+msgid "Round the corners of the floating or fit-to-contents taskbar"
+msgstr "A lebegő vagy tartalomhoz igazított tálca sarkainak lekerekítése"
+
+#: src/prefs/panelShapeRows.js:382
+msgid "Round the corners of the floating or fit-to-contents panel"
+msgstr "A lebegő vagy tartalomhoz igazított panel sarkainak lekerekítése"
+
+#: src/prefs/panelShapeRows.js:384 src/prefs/panelShapeRows.js:390
+msgid "Side Padding"
+msgstr "Oldalsó belső margó"
+
+#: src/prefs/panelShapeRows.js:386
+msgid "Space inside both ends of the Dock"
+msgstr "Belső térköz a Dock mindkét végén"
+
+#: src/prefs/panelShapeRows.js:387
+msgid "Space inside both ends of the taskbar"
+msgstr "Belső térköz a tálca mindkét végén"
+
+#: src/prefs/panelShapeRows.js:388
+msgid "Space inside both ends of the panel"
+msgstr "Belső térköz a panel mindkét végén"
+
+#: src/prefs/panelShapeRows.js:392
+msgid "Space inside both ends of the full-width Dock"
+msgstr "Belső térköz a teljes szélességű Dock mindkét végén"
+
+#: src/prefs/panelShapeRows.js:393
+msgid "Space inside both ends of the full-width taskbar"
+msgstr "Belső térköz a teljes szélességű tálca mindkét végén"
+
+#: src/prefs/panelShapeRows.js:394
+msgid "Space inside both ends of the full-width panel"
+msgstr "Belső térköz a teljes szélességű panel mindkét végén"
+
+#: src/prefs/panelShapeRows.js:398
+msgid "Space between the highlight and the edges of the Dock"
+msgstr "Távolság a kiemelés és a Dock szélei között"
+
+#: src/prefs/panelShapeRows.js:399
+msgid "Space between the highlight and the edges of the taskbar"
+msgstr "Térköz a kiemelés és a tálca szélei között"
+
+#: src/prefs/panelShapeRows.js:400
+msgid "Space between the highlight and the edges of the panel"
+msgstr "Térköz a kiemelés és a panel szélei között"
+
+#: src/prefs/panelShapeRows.js:403
+msgid "When Windows Get Close"
+msgstr "Amikor ablakok közelednek"
+
+#: src/prefs/panelShapeRows.js:407
+msgid "Snap to Screen Edge"
+msgstr "Képernyőszélhez igazítás"
+
+#: src/prefs/panelShapeRows.js:409
+msgid ""
+"Close the floating gap and stretch full-length layouts to the screen edge"
+msgstr ""
+"A lebegő hézag bezárása és a teljes hosszúságú elrendezések kinyújtása a "
+"képernyő széléig"
+
+#: src/prefs/panelShapeRows.js:413
+msgid "Windows to Snap For"
+msgstr "Igazítást kiváltó ablakok"
+
+#: src/prefs/panelShapeRows.js:415
+msgid "Maximized or tiled windows"
+msgstr "Maximalizált vagy csempézett ablakok"
+
+#: src/prefs/panelShapeRows.js:416
+msgid "Any nearby window"
+msgstr "Bármely közeli ablak"
+
+#: src/prefs/panelShapeRows.js:421
+msgid "Maximized Window Gap"
+msgstr "Távolság a maximalizált ablakoktól"
+
+#: src/prefs/panelShapeRows.js:427
+msgid "Distance between maximized windows and the floating Dock"
+msgstr "Távolság a maximalizált ablakok és a lebegő Dock között"
+
+#: src/prefs/panelShapeRows.js:428
+msgid "Distance between maximized windows and the floating taskbar"
+msgstr "Távolság a maximalizált ablakok és a lebegő tálca között"
+
+#: src/prefs/panelShapeRows.js:429
+msgid "Distance between maximized windows and the floating panel"
+msgstr "Távolság a teljes méretű ablakok és a lebegő panel között"
+
+#: src/prefs/locationsGroup.js:20
+msgid "Projects"
+msgstr "Projektek"
+
+#: src/prefs/locationsGroup.js:20
+msgid "Add the Projects folder"
+msgstr "A Projektek mappa hozzáadása"
+
+#: src/prefs/panelAppearancePage.js:81
+msgid "Oversized icons shrink automatically when the taskbar is reduced"
+msgstr ""
+"A túl nagy ikonok automatikusan kisebbé válnak, amikor a tálca mérete csökken"
+
+#: src/prefs/panelAppearancePage.js:82
+msgid "Oversized icons shrink automatically when the panel is reduced"
+msgstr ""
+"A túl nagy ikonok automatikusan kisebbek lesznek, amikor a panel kisebb"
+
+#: src/prefs/panelAppearancePage.js:85
+msgid "Keep the taskbar only as thick as its icons need"
+msgstr "A tálca csak annyira legyen vastag, amennyit az ikonjai igényelnek"
+
+#: src/prefs/panelAppearancePage.js:86
+msgid "Keep the panel only as thick as its icons need"
+msgstr "A panel csak olyan vastag legyen, amilyet az ikonjai igényelnek"
+
+#: src/prefs/panelAppearancePage.js:155
+msgid ""
+"System matches the active GNOME Shell theme, independently of application "
+"colours"
+msgstr ""
+"A Rendszer az aktív GNOME Shell témát követi, az alkalmazások színeitől "
+"függetlenül"
+
+#: src/prefs/panelAppearancePage.js:161
+msgid ""
+"White text uses the dark taskbar theme; black text uses the light taskbar "
+"theme"
+msgstr ""
+"A fehér szöveg a sötét tálcatémát, a fekete szöveg a világos tálcatémát "
+"használja"
+
+#: src/prefs/panelAppearancePage.js:162
+msgid ""
+"White text uses the dark panel theme; black text uses the light panel theme"
+msgstr ""
+"A fehér szöveg a sötét paneltémát, a fekete szöveg a világos paneltémát "
+"használja"
+
+#: src/prefs/panelAppearancePage.js:171
+msgid "Make the taskbar background transparent"
+msgstr "Tálca hátterének átlátszóvá tétele"
+
+#: src/prefs/panelAppearancePage.js:171
+msgid "Make the panel background transparent"
+msgstr "A panel hátterének átlátszóvá tétele"
+
+#: src/prefs/panelAppearancePage.js:181
+msgid "Display a thin border along the taskbar’s workspace-facing edge"
+msgstr "Vékony szegély megjelenítése a munkaterület felőli tálcaszélen"
+
+#: src/prefs/panelAppearancePage.js:181
+msgid "Display a thin border along the panel’s workspace-facing edge"
+msgstr "Vékony szegély megjelenítése a panel munkaterület felé néző oldalán"
+
+#: src/prefs/panelPreferenceRows.js:76
+msgid "Fixed"
+msgstr "Rögzített"
+
+#: src/prefs/panelPreferenceRows.js:92 src/prefs/panelPreferenceRows.js:142
+msgid "Level"
+msgstr "Szint"
+
+#: src/prefs/panelPreferenceRows.js:99
+msgid "Windows That Restore It"
+msgstr "Visszaállító ablakok"
+
+#: src/prefs/panelPreferenceRows.js:102
+msgid "Windows that bring back the level above when they are near"
+msgstr "Ablakok, amelyek a közelben visszahozzák a felső szintet"
+
+#: src/prefs/panelPreferenceRows.js:111
+msgid "How close a window must be to bring back the level above"
+msgstr "Milyen közel kell lennie egy ablaknak a felső szint visszahozásához"
+
+#: src/prefs/panelPreferenceRows.js:116
+msgid "Level Without Windows"
+msgstr "Szint ablakok nélkül"
+
+#: src/prefs/panelPreferenceRows.js:120
+msgid "Transparency while no matching window is near; 0% is opaque"
+msgstr "Átlátszóság, amíg nincs megfelelő ablak a közelben; 0% átlátszatlan"
+
+#: src/prefs/panelPreferenceRows.js:131
+msgid "Time taken to change between the two levels"
+msgstr "A két szint közötti váltás ideje"
+
+#: src/prefs/panelPreferenceRows.js:142
+msgid "Level Near Windows"
+msgstr "Szint ablakok közelében"
+
+#: src/prefs/panelPreferenceRows.js:174
+msgid "Fill"
+msgstr "Kitöltés"
+
+#: src/prefs/panelPreferenceRows.js:175
+msgid "Use the theme color, one chosen color, or a blend of two colors"
+msgstr "A téma színe, egy választott szín vagy két szín keveréke"
+
+#: src/prefs/panelPreferenceRows.js:199
+msgid "First Color"
+msgstr "Első szín"
+
+#: src/prefs/panelPreferenceRows.js:202
+msgid "The gradient blends from the first color to the second"
+msgstr "A színátmenet az első színből a másodikba megy át"
+
+#: src/prefs/panelPreferenceRows.js:210
+msgid "Direction"
+msgstr "Irány"
+
+#: src/prefs/panelPreferenceRows.js:216
+msgid "Choose how the gradient flows"
+msgstr "Válassza ki a színátmenet irányát"
+
+#: src/prefs/panelPreferenceRows.js:222
+msgid "White"
+msgstr "Fehér"
+
+#: src/prefs/panelPreferenceRows.js:263 src/prefs/panelPreferenceRows.js:274
+#: src/prefs/panelPreferenceRows.js:275
+msgid "Show Border"
+msgstr "Szegély megjelenítése"
+
+#: src/prefs/panelPreferenceRows.js:274
+msgid "Show Border in Dark Mode"
+msgstr "Keret megjelenítése sötét módban"
+
+#: src/prefs/panelPreferenceRows.js:275
+msgid "Show Border in Light Mode"
+msgstr "Keret megjelenítése világos módban"
+
+#: src/prefs/panelItemsPage.js:78
+msgid "Button Padding"
+msgstr "Gombok térköze"
+
+#: src/prefs/panelItemsPage.js:79
+msgid "Auto"
+msgstr "Automatikus"
+
+#: src/prefs/panelItemsPage.js:92
+msgid "Quick Settings Icon Spacing"
+msgstr "A gyors beállítások ikontérköze"
+
+#: src/prefs/panelItemsPage.js:100
+msgid "Space between the Quick Settings status icons"
+msgstr "Térköz a gyors beállítások állapotikonjai között"
+
+#: src/prefs/panelItemsPage.js:122
+msgid "Match Application Highlight"
+msgstr "Alkalmazáskiemelés használata"
+
+#: src/prefs/panelItemsPage.js:125
+msgid ""
+"Give the clock, Quick Settings and extension indicators the hover highlight "
+"style, size and corner radius of application icons"
+msgstr ""
+"Az alkalmazásikonok rámutatási kiemelési stílusának, méretének és "
+"sarokkerekítésének alkalmazása az órára, a gyorsbeállításokra és a "
+"bővítmények jelzőire"
+
+#: src/prefs/panelItemsPage.js:374
+msgid ""
+"Space between taskbar buttons. Auto uses Just Perfection’s value when it is "
+"configured, otherwise 3 px"
+msgstr ""
+"Térköz a tálcagombok között. Az Automatikus a Just Perfection értékét "
+"használja, ha be van állítva, egyébként 3 px"
+
+#: src/prefs/panelItemsPage.js:375
+msgid ""
+"Space between panel buttons. Auto uses Just Perfection’s value when it is "
+"configured, otherwise 3 px"
+msgstr ""
+"Térköz a panelgombok között. Az Automatikus a Just Perfection értékét "
+"használja, ha be van állítva, egyébként 3 px"
+
+#: src/prefs/panelItemsPage.js:378
+msgid "Rounding of the clock, Quick Settings and other taskbar item highlights"
+msgstr ""
+"Az óra, a gyors beállítások és más tálcaelemek kiemeléseinek lekerekítése"
+
+#: src/prefs/panelItemsPage.js:379
+msgid "Rounding of the clock, Quick Settings and other panel item highlights"
+msgstr ""
+"Az óra, a gyors beállítások és más panelelemek kiemeléseinek lekerekítése"
+
+#: src/prefs/panelItemOptionRows.js:66
+msgid "Date Separator"
+msgstr "Dátumelválasztó"
+
+#: src/prefs/panelItemOptionRows.js:73
+msgid "Character between the day, month and year in the Windows-style clock"
+msgstr "A nap, a hónap és az év közötti karakter a Windows-stílusú órában"
+
+#: src/prefs/panelItemOptionRows.js:101
+msgid "Maximum Width"
+msgstr "Legnagyobb szélesség"
+
+#: src/prefs/panelItemOptionRows.js:126
+msgid "Width in pixels; height is used when the panel or Dock is vertical"
+msgstr "Szélesség pixelben; függőleges panelnél vagy Docknál a magasság számít"
+
+#: src/prefs/panelItemOptionRows.js:131
+msgid "Invisible Button"
+msgstr "Láthatatlan gomb"
+
+#: src/prefs/panelItemOptionRows.js:132
+msgid ""
+"Leave the button undrawn while it stays clickable and still highlights on "
+"hover"
+msgstr ""
+"A gomb kirajzolásának mellőzése, miközben kattintható marad, és rámutatáskor "
+"továbbra is kiemelődik"
+
+#: src/prefs/panelItemOptionRows.js:137
+msgid "Custom Separator Color"
+msgstr "Elválasztó egyéni színe"
+
+#: src/prefs/panelItemOptionRows.js:138
+msgid "Use a chosen color for the Show Desktop separator"
+msgstr "Egyéni szín használata az Asztal megjelenítése elválasztójához"
+
+#: src/prefs/panelItemOptionRows.js:143
+msgid "Separator Color"
+msgstr "Elválasztó színe"
+
+#: src/prefs/preferencesDialogs.js:24
+msgid ""
+"This will restore taskbar and Start Menu settings. Pinned taskbar apps and "
+"Start Menu items, including folders and their order, will be kept."
+msgstr ""
+"Ez visszaállítja a tálca és a Start menü beállításait. A rögzített "
+"tálcaalkalmazások és Start menü-elemek, beleértve a mappákat és azok "
+"sorrendjét is, megmaradnak."
+
+#: src/prefs/preferencesDialogs.js:25
+msgid ""
+"This will restore panel and Start Menu settings. Pinned apps and Start Menu "
+"items, including folders and their order, will be kept."
+msgstr ""
+"Ez visszaállítja a panel és a Start menü beállításait. A rögzített "
+"alkalmazások és a Start menü elemei, beleértve a mappákat és sorrendjüket, "
+"megmaradnak."
+
+#: src/prefs/runningIndicatorPreview.js:77
+msgid "Preview of running application indicators"
+msgstr "A futásjelzők előnézete"
+
+#: src/prefs/windowSwitchingGroup.js:136
+msgid "Maximum Preview Size"
+msgstr "Előnézet legnagyobb mérete"
+
+#: src/prefs/windowSwitchingGroup.js:141
+msgid "Largest preview height in pixels; widths follow each window’s shape"
+msgstr ""
+"A legnagyobb előnézet magassága képpontban; a szélesség az ablak alakját "
+"követi"
+
+#: src/prefs/panelSubpages.js:107
+msgid "Size and Position"
+msgstr "Méret és pozíció"
+
+#: src/prefs/panelSubpages.js:108
+msgid "Thickness, length, and screen edge"
+msgstr "Vastagság, hossz és képernyőszél"
+
+#: src/prefs/panelSubpages.js:117
+msgid "Theme, colours, transparency, and borders"
+msgstr "Téma, színek, átlátszóság és szegélyek"
+
+#: src/prefs/panelSubpages.js:156
+msgid "Icon Appearance"
+msgstr "Ikonok megjelenése"
+
+#: src/prefs/panelSubpages.js:157
+msgid "Size, spacing, padding, alignment, and highlight style"
+msgstr "Méret, térköz, belső margó, igazítás és kiemelési stílus"
+
+#: src/prefs/panelSubpages.js:174
+msgid "Running Indicators"
+msgstr "Futásjelzők"
+
+#: src/prefs/panelSubpages.js:175
+msgid "Position, style, size, and colours"
+msgstr "Pozíció, stílus, méret és színek"
+
+#: src/prefs/startIconChooser.js:182
+msgid "Browse Files…"
+msgstr "Fájlok tallózása…"
+
 #~ msgid "Ungroup the applications. They stay pinned."
 #~ msgstr "Az alkalmazások csoportjának feloldása. Rögzítve maradnak."
 
@@ -8091,23 +8814,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 #~ msgid "Window popups"
 #~ msgstr "Ablak-felugrók"
 
-#~ msgid "Hover and Focus Effect"
-#~ msgstr "Rámutatási és fókuszeffektus"
-
-#~ msgid "Classic"
-#~ msgstr "Klasszikus"
-
-#~ msgid "Match Application Highlight"
-#~ msgstr "Alkalmazáskiemelés használata"
-
-#~ msgid ""
-#~ "Give the clock, Quick Settings and extension indicators the hover "
-#~ "highlight style, size and corner radius of application icons"
-#~ msgstr ""
-#~ "Az alkalmazásikonok rámutatási kiemelési stílusának, méretének és "
-#~ "sarokkerekítésének alkalmazása az órára, a gyorsbeállításokra és a "
-#~ "bővítmények jelzőire"
-
 #~ msgid "100% is the normal highlight"
 #~ msgstr "A 100% a normál kiemelés"
 
@@ -8141,9 +8847,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 #~ msgid "Drawn on top of the mark"
 #~ msgstr "A jelölés fölé rajzolva"
 
-#~ msgid "Custom Thickness"
-#~ msgstr "Egyéni vastagság"
-
 #~ msgid "Automatic thickness in the folder popup"
 #~ msgstr "Automatikus vastagság a mappa felugró ablakában"
 
@@ -8164,9 +8867,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 #~ msgstr ""
 #~ "A rámutatási és fókuszkiemelés megjelenítése a felugró ablak alkalmazásain"
 
-#~ msgid "Quick Settings Icon Spacing"
-#~ msgstr "A gyors beállítások ikontérköze"
-
 #~ msgid "How the lines of the custom clock line up"
 #~ msgstr "Az egyéni óra sorainak igazítása"
 
@@ -8175,16 +8875,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 
 #~ msgid "Size of the icons in the menu"
 #~ msgstr "A menü ikonjainak mérete"
-
-#~ msgid "Invisible Button"
-#~ msgstr "Láthatatlan gomb"
-
-#~ msgid ""
-#~ "Leave the button undrawn while it stays clickable and still highlights on "
-#~ "hover"
-#~ msgstr ""
-#~ "A gomb kirajzolásának mellőzése, miközben kattintható marad, és "
-#~ "rámutatáskor továbbra is kiemelődik"
 
 #~ msgid "Dynamic Transparency"
 #~ msgstr "Dinamikus átlátszóság"
@@ -8234,41 +8924,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 #~ msgid "Menu popups"
 #~ msgstr "Felugró menük"
 
-#~ msgid "Label Font Size"
-#~ msgstr "Felirat betűmérete"
-
-#~ msgid "Application title font size in pixels"
-#~ msgstr "Az alkalmazáscím betűmérete képpontban"
-
-#~ msgid "Label Font Weight"
-#~ msgstr "Felirat betűvastagsága"
-
-#~ msgid "Bolder"
-#~ msgstr "Vastagabb"
-
-#~ msgid "Choose the application title font weight"
-#~ msgstr "Válassza ki az alkalmazáscím betűvastagságát"
-
-#~ msgid "Label Options"
-#~ msgstr "Címkebeállítások"
-
-#~ msgid "Customize the titles shown beside individual windows"
-#~ msgstr "Az egyes ablakok mellett megjelenő címek testreszabása"
-
-#~ msgid "Preview of application icons"
-#~ msgstr "Az alkalmazásikonok előnézete"
-
-#~ msgid "The panel grows automatically when larger icons need more room"
-#~ msgstr ""
-#~ "A panel automatikusan megnő, ha a nagyobb ikonoknak több helyre van "
-#~ "szükségük"
-
-#~ msgid "Space between application icons"
-#~ msgstr "Térköz az alkalmazásikonok között"
-
-#~ msgid "Choose the application icon alignment"
-#~ msgstr "Válassza ki az alkalmazásikonok igazítását"
-
 #~ msgid ""
 #~ "Shape, position, size and offset are in the Indicators part of the style "
 #~ "set"
@@ -8276,110 +8931,16 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 #~ "Az alak, a helyzet, a méret és az eltolás a stíluskészlet Jelzők részében "
 #~ "található"
 
-#~ msgid "Badges and Progress"
-#~ msgstr "Jelvények és folyamat"
-
-#~ msgid "Choose the highlight texture shown in the preview"
-#~ msgstr "Az előnézetben megjelenő kiemelési textúra kiválasztása"
-
-#~ msgid "Highlight Options"
-#~ msgstr "Kiemelés beállításai"
-
-#~ msgid "Hover Color"
-#~ msgstr "Rámutatási szín"
-
-#~ msgid "Pressed Color"
-#~ msgstr "Lenyomott szín"
-
-#~ msgid "Use Icon Dominant Color"
-#~ msgstr "Az ikon uralkodó színének használata"
-
-#~ msgid "Focus Color"
-#~ msgstr "Fókusz színe"
-
-#~ msgid "Fill thickness of the progress bar in pixels"
-#~ msgstr "A folyamatjelző kitöltésének vastagsága pixelben"
-
 #~ msgid "Not used while automatic thickness in the folder popup is on"
 #~ msgstr ""
 #~ "Nem használatos, amíg a mappa felugró ablakában az automatikus vastagság "
 #~ "be van kapcsolva"
-
-#~ msgid "Icon size is limited by the current panel thickness"
-#~ msgstr "Az ikonméretet a panel aktuális vastagsága korlátozza"
-
-#~ msgid "Oversized icons shrink automatically when the Dock is made thinner"
-#~ msgstr ""
-#~ "A túlméretezett ikonok automatikusan zsugorodnak, amikor a Dock vékonyabb "
-#~ "lesz"
-
-#~ msgid "Keep the Dock only as thick as its icons need"
-#~ msgstr "A Dock csak olyan vastag legyen, amennyit az ikonjai igényelnek"
-
-#~ msgid "Apply Blur My Shell panel blur to the Dock"
-#~ msgstr "A Blur My Shell panelelmosásának alkalmazása a Dockon"
-
-#~ msgid "Apply Blur My Shell dock blur to the Dock"
-#~ msgstr "A Blur My Shell dokkelmosásának alkalmazása a Dockon"
-
-#~ msgid "Disable Blur My Shell dock blur to use this option"
-#~ msgstr ""
-#~ "A Blur My Shell dokkelmosásának kikapcsolása a lehetőség használatához"
-
-#~ msgid "This Blur My Shell version cannot blur the Dock"
-#~ msgstr "A Blur My Shell ezen verziója nem tudja elmosni a Dockot"
-
-#~ msgid "System matches the active GNOME Shell theme"
-#~ msgstr "A Rendszer az aktív GNOME Shell témát követi"
-
-#~ msgid "Transparency and Blur"
-#~ msgstr "Átlátszóság és elmosás"
 
 #~ msgid ""
 #~ "Use the Window touching look of the style while a window touches the Dock"
 #~ msgstr ""
 #~ "A stílus „Ablak érintkezik” megjelenésének használata, amíg egy ablak "
 #~ "érinti a Dockot"
-
-#~ msgid "Corner Radius"
-#~ msgstr "Sarokkerekítés sugara"
-
-#~ msgid "Round the corners of the floating or fit-to-contents Dock"
-#~ msgstr "A lebegő vagy tartalomhoz igazított Dock sarkainak lekerekítése"
-
-#~ msgid "Round the corners of the floating or fit-to-contents taskbar"
-#~ msgstr "A lebegő vagy tartalomhoz igazított tálca sarkainak lekerekítése"
-
-#~ msgid "Round the corners of the floating or fit-to-contents panel"
-#~ msgstr "A lebegő vagy tartalomhoz igazított panel sarkainak lekerekítése"
-
-#~ msgid "Space between the highlight and the edges of the Dock"
-#~ msgstr "Távolság a kiemelés és a Dock szélei között"
-
-#~ msgid "Space between the highlight and the edges of the panel"
-#~ msgstr "Térköz a kiemelés és a panel szélei között"
-
-#~ msgid "Oversized icons shrink automatically when the taskbar is reduced"
-#~ msgstr ""
-#~ "A túl nagy ikonok automatikusan kisebbé válnak, amikor a tálca mérete "
-#~ "csökken"
-
-#~ msgid "Oversized icons shrink automatically when the panel is reduced"
-#~ msgstr ""
-#~ "A túl nagy ikonok automatikusan kisebbek lesznek, amikor a panel kisebb"
-
-#~ msgid "Keep the taskbar only as thick as its icons need"
-#~ msgstr "A tálca csak annyira legyen vastag, amennyit az ikonjai igényelnek"
-
-#~ msgid "Keep the panel only as thick as its icons need"
-#~ msgstr "A panel csak olyan vastag legyen, amilyet az ikonjai igényelnek"
-
-#~ msgid ""
-#~ "System matches the active GNOME Shell theme, independently of application "
-#~ "colours"
-#~ msgstr ""
-#~ "A Rendszer az aktív GNOME Shell témát követi, az alkalmazások színeitől "
-#~ "függetlenül"
 
 #~ msgid ""
 #~ "Use the Window touching look of the style while a window touches the "
@@ -8408,39 +8969,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 #~ msgid "Swap the background and gradient colors"
 #~ msgstr "Háttér- és színátmenet-szín felcserélése"
 
-#~ msgid "Choose how the gradient flows"
-#~ msgstr "Válassza ki a színátmenet irányát"
-
-#~ msgid "Button Padding"
-#~ msgstr "Gombok térköze"
-
-#~ msgid "Auto"
-#~ msgstr "Automatikus"
-
-#~ msgid ""
-#~ "Space between taskbar buttons. Auto uses Just Perfection’s value when it "
-#~ "is configured, otherwise 3 px"
-#~ msgstr ""
-#~ "Térköz a tálcagombok között. Az Automatikus a Just Perfection értékét "
-#~ "használja, ha be van állítva, egyébként 3 px"
-
-#~ msgid ""
-#~ "Space between panel buttons. Auto uses Just Perfection’s value when it is "
-#~ "configured, otherwise 3 px"
-#~ msgstr ""
-#~ "Térköz a panelgombok között. Az Automatikus a Just Perfection értékét "
-#~ "használja, ha be van állítva, egyébként 3 px"
-
-#~ msgid ""
-#~ "Rounding of the clock, Quick Settings and other taskbar item highlights"
-#~ msgstr ""
-#~ "Az óra, a gyors beállítások és más tálcaelemek kiemeléseinek lekerekítése"
-
-#~ msgid ""
-#~ "Rounding of the clock, Quick Settings and other panel item highlights"
-#~ msgstr ""
-#~ "Az óra, a gyors beállítások és más panelelemek kiemeléseinek lekerekítése"
-
 #~ msgid "Custom Font"
 #~ msgstr "Egyéni betűtípus"
 
@@ -8451,19 +8979,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 
 #~ msgid "Space between the edge of the menu and the icons"
 #~ msgstr "Távolság a menü széle és az ikonok között"
-
-#~ msgid "Width in pixels; height is used when the panel or Dock is vertical"
-#~ msgstr ""
-#~ "Szélesség pixelben; függőleges panelnél vagy Docknál a magasság számít"
-
-#~ msgid "Custom Separator Color"
-#~ msgstr "Elválasztó egyéni színe"
-
-#~ msgid "Use a chosen color for the Show Desktop separator"
-#~ msgstr "Egyéni szín használata az Asztal megjelenítése elválasztójához"
-
-#~ msgid "Separator Color"
-#~ msgstr "Elválasztó színe"
 
 #~ msgid ""
 #~ "The colors and styles of the light theme return to their defaults on the "
@@ -8600,126 +9115,14 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 #~ msgid "Reset the themes of the taskbar and the Dock?"
 #~ msgstr "Visszaállítja a tálca és a Dock témáit?"
 
-#~ msgid "Preview of running application indicators"
-#~ msgstr "A futásjelzők előnézete"
-
 #~ msgid "Theme, size, spacing, icons, popups and style sets"
 #~ msgstr "Téma, méret, térköz, ikonok, felugró ablakok és stíluskészletek"
-
-#~ msgid "Running Indicators"
-#~ msgstr "Futásjelzők"
-
-#~ msgid "Position, style, size, and colours"
-#~ msgstr "Pozíció, stílus, méret és színek"
 
 #~ msgid "Drawn like the highlight of your taskbar style"
 #~ msgstr "A választott tálcastílus kiemeléséhez hasonlóan rajzolva"
 
-#~ msgid "Size and Position"
-#~ msgstr "Méret és pozíció"
-
-#~ msgid "Thickness, length, and screen edge"
-#~ msgstr "Vastagság, hossz és képernyőszél"
-
 #~ msgid "Space between the edge of the box and the previews"
 #~ msgstr "Távolság a doboz széle és az előnézetek között"
-
-#~ msgid "Icon Layout"
-#~ msgstr "Ikonok elrendezése"
-
-#~ msgid "Advanced Sizing"
-#~ msgstr "Speciális méretezés"
-
-#~ msgid "Icon Edge Padding"
-#~ msgstr "Ikonmargó"
-
-#~ msgid ""
-#~ "Space between icons and the Dock edges; lower it to fit larger icons in a "
-#~ "thinner Dock"
-#~ msgstr ""
-#~ "Térköz az ikonok és a Dock szélei között; csökkentse, hogy nagyobb ikonok "
-#~ "férjenek el egy vékonyabb Dockban"
-
-#~ msgid ""
-#~ "Space between icons and the taskbar edges; lower it to fit larger icons "
-#~ "in a thinner taskbar"
-#~ msgstr ""
-#~ "Térköz az ikonok és a tálca szélei között; csökkentse, hogy nagyobb "
-#~ "ikonok férjenek el egy vékonyabb tálcán"
-
-#~ msgid "Not used while Custom Highlight Thickness is on"
-#~ msgstr "Nem használt, amíg az Egyéni kiemelésvastagság be van kapcsolva"
-
-#~ msgid "Border radius in pixels"
-#~ msgstr "Sarokkerekítés képpontban"
-
-#~ msgid ""
-#~ "Keep the highlight around the icon and running indicator instead of "
-#~ "following the panel thickness"
-#~ msgstr ""
-#~ "A kiemelés az ikon és a futásjelző körül maradjon a panel vastagságának "
-#~ "követése helyett"
-
-#~ msgid ""
-#~ "Keep the highlight a fixed size instead of following the panel thickness"
-#~ msgstr "A kiemelés rögzített méretű marad a panel vastagsága helyett"
-
-#~ msgid "Grow the highlight along the panel beyond the application icon"
-#~ msgstr "A kiemelés megnyújtása a panel mentén az alkalmazásikonon túl"
-
-#~ msgid "Not used while app labels are shown"
-#~ msgstr "Nem használt, amíg az alkalmazásfeliratok láthatók"
-
-#~ msgid "Space between window icons and the panel edges"
-#~ msgstr "Az ablakikonok és a panel szélei közötti térköz"
-
-#~ msgid "Floating Gap"
-#~ msgstr "Lebegési távolság"
-
-#~ msgid "Distance between the floating Dock and the screen edge"
-#~ msgstr "Távolság a lebegő Dock és a képernyő széle között"
-
-#~ msgid "Distance between the floating panel and the screen edge"
-#~ msgstr "Távolság a lebegő panel és a képernyő széle között"
-
-#~ msgid "Side Padding"
-#~ msgstr "Oldalsó belső margó"
-
-#~ msgid "Space inside both ends of the Dock"
-#~ msgstr "Belső térköz a Dock mindkét végén"
-
-#~ msgid "Space inside both ends of the panel"
-#~ msgstr "Belső térköz a panel mindkét végén"
-
-#~ msgid "Space inside both ends of the full-width Dock"
-#~ msgstr "Belső térköz a teljes szélességű Dock mindkét végén"
-
-#~ msgid "Space inside both ends of the full-width taskbar"
-#~ msgstr "Belső térköz a teljes szélességű tálca mindkét végén"
-
-#~ msgid "Space inside both ends of the full-width panel"
-#~ msgstr "Belső térköz a teljes szélességű panel mindkét végén"
-
-#~ msgid "Maximized Window Gap"
-#~ msgstr "Távolság a maximalizált ablakoktól"
-
-#~ msgid "Distance between maximized windows and the floating Dock"
-#~ msgstr "Távolság a maximalizált ablakok és a lebegő Dock között"
-
-#~ msgid "Distance between maximized windows and the floating taskbar"
-#~ msgstr "Távolság a maximalizált ablakok és a lebegő tálca között"
-
-#~ msgid "Distance between maximized windows and the floating panel"
-#~ msgstr "Távolság a teljes méretű ablakok és a lebegő panel között"
-
-#~ msgid "Maximum Preview Size"
-#~ msgstr "Előnézet legnagyobb mérete"
-
-#~ msgid "Icon Appearance"
-#~ msgstr "Ikonok megjelenése"
-
-#~ msgid "Size, spacing, padding, alignment, and highlight style"
-#~ msgstr "Méret, térköz, belső margó, igazítás és kiemelési stílus"
 
 #~ msgid "Popup Layout"
 #~ msgstr "Felugró ablak elrendezése"
@@ -8732,18 +9135,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 
 #~ msgid "Popup Animation"
 #~ msgstr "Felugró ablak animációja"
-
-#~ msgid "Style and Position"
-#~ msgstr "Stílus és helyzet"
-
-#~ msgid "Choose the shape of indicators around running applications"
-#~ msgstr "Válassza ki a futó alkalmazások körüli jelzők alakját"
-
-#~ msgid "Choose which edge of the application icon to use"
-#~ msgstr "Válassza ki, az alkalmazásikon melyik széle legyen használva"
-
-#~ msgid "Choose the indicator thickness in pixels"
-#~ msgstr "Válassza ki a jelző vastagságát képpontban"
 
 #~ msgid ""
 #~ "Move indicators across the icon and its highlight: negative values move "
@@ -8804,25 +9195,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 #~ msgid "Current look saved"
 #~ msgstr "Jelenlegi kinézet mentve"
 
-#~ msgid "Match Icon"
-#~ msgstr "Ikonnak megfelelő"
-
-#~ msgid ""
-#~ "Use the theme colors, the application icon color, or colors of your own"
-#~ msgstr "A téma színei, az alkalmazásikon színe vagy saját színek"
-
-#~ msgid "Focused Color"
-#~ msgstr "Fókuszban lévő szín"
-
-#~ msgid "Unfocused Color"
-#~ msgstr "Nem fókuszban lévő szín"
-
-#~ msgid "Use the running indicator colors or a color of your own"
-#~ msgstr "A futásjelzők színeinek vagy saját színnek a használata"
-
-#~ msgid "Custom Color"
-#~ msgstr "Egyéni szín"
-
 #~ msgid "Use Gradient"
 #~ msgstr "Színátmenet használata"
 
@@ -8846,9 +9218,6 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 
 #~ msgid "Higher values blur more"
 #~ msgstr "A magasabb értékek erősebb elmosást adnak"
-
-#~ msgid "Show Border"
-#~ msgstr "Szegély megjelenítése"
 
 #~ msgid "Custom Font Size"
 #~ msgstr "Egyéni betűméret"
@@ -9189,3 +9558,804 @@ msgstr "A Dock beállított átlátszósági szintjének használata"
 
 #~ msgid "Web"
 #~ msgstr "Web"
+
+#~ msgid "Layouts"
+#~ msgstr "Elrendezések"
+
+#~ msgid "Unavailable while auto-hide or dodge windows is enabled"
+#~ msgstr ""
+#~ "Nem érhető el, ha az automatikus elrejtés vagy az ablakok elkerülése be "
+#~ "van kapcsolva"
+
+#~ msgid ""
+#~ "Turn on the Eleven Start Menu or Spotlight in General to use these "
+#~ "options."
+#~ msgstr ""
+#~ "Kapcsolja be az Eleven Start menüt vagy a Spotlightot az Általános "
+#~ "oldalon ezen beállítások használatához."
+
+#~ msgid "Extra Items"
+#~ msgstr "További elemek"
+
+#~ msgid "Dodge"
+#~ msgstr "Kitérés"
+
+#~ msgid "Delayed"
+#~ msgstr "Késleltetve"
+
+#~ msgid "Drag to reorder, or press Alt+Up or Alt+Down"
+#~ msgstr ""
+#~ "Húzza az átrendezéshez, vagy nyomja meg az Alt+Fel vagy Alt+Le billentyűt"
+
+#~ msgid "Show This Item"
+#~ msgstr "Elem megjelenítése"
+
+#~ msgid "Other Items"
+#~ msgstr "Egyéb elemek"
+
+#~ msgid "Dock Thickness"
+#~ msgstr "Dock vastagsága"
+
+#~ msgid "Dock Corner Radius"
+#~ msgstr "Dock sarokkerekítése"
+
+#~ msgid "Fast"
+#~ msgstr "Gyors"
+
+#~ msgid "Slow"
+#~ msgstr "Lassú"
+
+#~ msgid "Maximum Taskbar Length"
+#~ msgstr "Tálca maximális hossza"
+
+#~ msgid "Maximum Panel Length"
+#~ msgstr "Panel legnagyobb hossza"
+
+#~ msgid "Taskbar Thickness"
+#~ msgstr "Tálca vastagsága"
+
+#~ msgid "Panel Thickness"
+#~ msgstr "Panel vastagsága"
+
+#~ msgid "Taskbar Items"
+#~ msgstr "Tálcaelemek"
+
+#~ msgid "Taskbar Button Padding"
+#~ msgstr "Tálcagombok belső margója"
+
+#~ msgid "Taskbar Buttons Corner Radius"
+#~ msgstr "Tálcagombok sarokkerekítésének sugara"
+
+#~ msgid "Panel Items"
+#~ msgstr "Panelelemek"
+
+#~ msgid "Panel Buttons Corner Radius"
+#~ msgstr "Panelgombok sarokkerekítése"
+
+#~ msgid "Taskbar Menus Require Click"
+#~ msgstr "A tálcamenükhöz kattintás szükséges"
+
+#~ msgid "Taskbar-aligned Notification Banners"
+#~ msgstr "Tálcához igazított értesítési sávok"
+
+#~ msgid "Nautilus Folder Shortcuts"
+#~ msgstr "Nautilus mappa gyorslinkek"
+
+#~ msgid "Choose when the bar hides and how it is revealed"
+#~ msgstr "Annak megadása, mikor rejtőzik el a sáv és hogyan jelenik meg"
+
+#~ msgid "Follow Taskbar/Dock Theme"
+#~ msgstr "A tálca/Dock témájának követése"
+
+#~ msgid "Follow Panel/Dock Theme"
+#~ msgstr "A panel/Dock témájának követése"
+
+#~ msgid "V-Shell manages the app grid while it is enabled"
+#~ msgstr "A V-Shell kezeli az alkalmazásrácsot, amíg engedélyezve van"
+
+#~ msgid "Click Action Options"
+#~ msgstr "Kattintási műveletek beállításai"
+
+#~ msgid "Application Click Actions"
+#~ msgstr "Alkalmazások kattintási műveletei"
+
+#~ msgid "Customize actions for modifier and middle clicks"
+#~ msgstr ""
+#~ "A módosítóbillentyűs és középső kattintási műveletek személyre szabása"
+
+#~ msgid "Intellihide Options"
+#~ msgstr "Intelligens elrejtés beállításai"
+
+#~ msgid "After Pushing Against the Edge"
+#~ msgstr "A szélnek nyomás után"
+
+#~ msgid "Application Label Options"
+#~ msgstr "Alkalmazásfeliratok"
+
+#~ msgid "Customize labels on uncombined applications"
+#~ msgstr "A nem csoportosított alkalmazások feliratainak személyre szabása"
+
+#~ msgid "Application Label Width"
+#~ msgstr "Alkalmazásfelirat szélessége"
+
+#~ msgid "Control the width of application title labels"
+#~ msgstr "Az alkalmazáscím-feliratok szélességének szabályozása"
+
+#~ msgid "Animation time in milliseconds"
+#~ msgstr "Animáció időtartama ezredmásodpercben"
+
+#~ msgid "Animation Profile"
+#~ msgstr "Animációs profil"
+
+#~ msgid "Adjust the profile selected in the application icon settings"
+#~ msgstr "Az alkalmazásikon beállításaiban kiválasztott profil módosítása"
+
+#~ msgid "Application Icon Appearance"
+#~ msgstr "Alkalmazásikonok megjelenése"
+
+#~ msgid "Adjust icon size, spacing, and hover/focus effects"
+#~ msgstr ""
+#~ "Az ikonok méretének, térközének és rámutatási/fókuszeffektusainak "
+#~ "beállítása"
+
+#~ msgid "Choose the effect used by application icons"
+#~ msgstr "Válassza ki az alkalmazásikonokhoz használt effektust"
+
+#~ msgid "Application Layout and Behavior"
+#~ msgstr "Alkalmazások elrendezése és viselkedése"
+
+#~ msgid "Configure window grouping, badges, and progress bars"
+#~ msgstr "Ablakcsoportosítás, jelvények és folyamatjelző sávok beállítása"
+
+#~ msgid ""
+#~ "Choose which applications appear and how they are grouped and indicated"
+#~ msgstr ""
+#~ "Válassza ki, mely alkalmazások jelenjenek meg, és hogyan legyenek "
+#~ "csoportosítva és jelölve"
+
+#~ msgid "Pinned Application Behavior"
+#~ msgstr "A rögzített alkalmazások viselkedése"
+
+#~ msgid "Combine Application Windows"
+#~ msgstr "Alkalmazásablakok összevonása"
+
+#~ msgid "Notification Badge Options"
+#~ msgstr "Értesítési jelvény beállításai"
+
+#~ msgid "Make notification badges larger or smaller than their automatic size"
+#~ msgstr ""
+#~ "Az értesítési jelvények nagyobbak vagy kisebbek legyenek az automatikus "
+#~ "méretüknél"
+
+#~ msgid "Choose which corner of the application icon shows the badge"
+#~ msgstr ""
+#~ "Válassza ki, hogy az alkalmazásikon melyik sarkában jelenjen meg a jelvény"
+
+#~ msgid ""
+#~ "Configure the position, style, size, and colours of running indicators"
+#~ msgstr ""
+#~ "A futásjelzők helyzetének, stílusának, méretének és színeinek beállítása"
+
+#~ msgid "Running Indicator Position"
+#~ msgstr "Futásjelzők pozíciója"
+
+#~ msgid "Running Indicator Style"
+#~ msgstr "Futó alkalmazás jelzőfény stílusa"
+
+#~ msgid "Running Indicator Size"
+#~ msgstr "Futásjelzők mérete"
+
+#~ msgid "Custom Indicator Colors"
+#~ msgstr "Egyéni jelzőszínek"
+
+#~ msgid "Color the focused indicator from the application icon"
+#~ msgstr "A fókuszált jelző színezése az alkalmazás ikonjának színével"
+
+#~ msgid "Application Overflow"
+#~ msgstr "Alkalmazások túlfolyása"
+
+#~ msgid "Choose how overflowing applications are handled"
+#~ msgstr "Válassza ki a túlcsorduló alkalmazások kezelését"
+
+#~ msgid "Running Application Isolation"
+#~ msgstr "Futó alkalmazások elkülönítése"
+
+#~ msgid ""
+#~ "Limit this panel’s running windows to the current workspace or monitor"
+#~ msgstr ""
+#~ "A panelen megjelenő futó ablakok korlátozása az aktuális munkaterületre "
+#~ "vagy monitorra"
+
+#~ msgid "Limit running applications to the current workspace or monitor"
+#~ msgstr ""
+#~ "A futó alkalmazások korlátozása az aktuális munkaterületre vagy monitorra"
+
+#~ msgid "Clicking"
+#~ msgstr "Kattintás"
+
+#~ msgid "Choose what happens when an application icon is clicked"
+#~ msgstr "Annak megadása, mi történjen egy alkalmazásikonra kattintáskor"
+
+#~ msgid "Choose what happens when the pointer rests on an application icon"
+#~ msgstr ""
+#~ "Annak megadása, mi történjen, ha a mutató egy alkalmazásikonon időzik"
+
+#~ msgid "Choose how application icons animate when clicked or hovered"
+#~ msgstr ""
+#~ "Alkalmazásikonok animációinak kiválasztása kattintáskor vagy rámutatáskor"
+
+#~ msgid "Window Click Actions"
+#~ msgstr "Ablakok kattintási műveletei"
+
+#~ msgid "Scroll App/Icon Action"
+#~ msgstr "Alkalmazás-/ikongörgetési művelet"
+
+#~ msgid "Follow Taskbar Scroll Delay"
+#~ msgstr "A tálca görgetési késleltetésének követése"
+
+#~ msgid "Configure Scroll Delay"
+#~ msgstr "Görgetési késleltetés beállítása"
+
+#~ msgid "Follow Dock Scroll Delay"
+#~ msgstr "A dokk görgetési késleltetésének követése"
+
+#~ msgid "Application Hover Action"
+#~ msgstr "Alkalmazás rámutatási művelete"
+
+#~ msgid "Choose the animation used when windows are minimized or restored"
+#~ msgstr ""
+#~ "Az ablakok kis méretre állításakor vagy visszaállításakor használt "
+#~ "animáció kiválasztása"
+
+#~ msgid "Set how far the highlight reaches across the panel"
+#~ msgstr "Annak megadása, meddig ér a kiemelés a panelen"
+
+#~ msgid "Highlight Border Radius"
+#~ msgstr "Kiemelés sarokkerekítése"
+
+#~ msgid "Has no effect while the panel thickness follows the icon size"
+#~ msgstr "Nincs hatása, amíg a panel vastagsága az ikonmérethez igazodik"
+
+#~ msgid "Highlight Thickness"
+#~ msgstr "Kiemelés vastagsága"
+
+#~ msgid "Size across the panel in pixels"
+#~ msgstr "Méret a panelen keresztben, képpontban"
+
+#~ msgid "Highlight Length"
+#~ msgstr "Kiemelés hossza"
+
+#~ msgid "Size along the panel in pixels"
+#~ msgstr "Méret a panel mentén, képpontban"
+
+#~ msgid "Hover Highlight"
+#~ msgstr "Rámutatási kiemelés"
+
+#~ msgid "Customize the hover and pressed highlight"
+#~ msgstr "A rámutatáskori és lenyomott kiemelés testreszabása"
+
+#~ msgid "Focused Application Highlight"
+#~ msgstr "Fókuszban lévő alkalmazás kiemelése"
+
+#~ msgid "Customize the highlight for the focused application"
+#~ msgstr "A fókuszált alkalmazás kiemelésének testreszabása"
+
+#~ msgid "Custom Focus Highlight Color"
+#~ msgstr "Fókuszkiemelés egyéni színe"
+
+#~ msgid "Focus Highlight Opacity"
+#~ msgstr "Fókuszkiemelés átlátszatlansága"
+
+#~ msgid "Opacity percentage"
+#~ msgstr "Átlátszatlanság százalékban"
+
+#~ msgid "Switch to the Classic highlight style to use this setting"
+#~ msgstr "A beállítás használatához váltson a Klasszikus kiemelési stílusra"
+
+#~ msgid "GNOME Clock"
+#~ msgstr "GNOME óra"
+
+#~ msgid "Choose how the taskbar shows the time and date"
+#~ msgstr "Az idő és a dátum tálcán való megjelenítésének kiválasztása"
+
+#~ msgid "Pinned and Running Applications"
+#~ msgstr "Rögzített és futó alkalmazások"
+
+#~ msgid "Control which applications appear on the taskbar"
+#~ msgstr "A tálcán megjelenő alkalmazások kiválasztása"
+
+#~ msgid ""
+#~ "Show every window of a pinned application beside it instead of with the "
+#~ "running applications, when Combine Application Windows is Only When Full "
+#~ "or Never"
+#~ msgstr ""
+#~ "A rögzített alkalmazások minden ablakának megjelenítése az alkalmazás "
+#~ "mellett a futó alkalmazások helyett, ha az „Alkalmazásablakok "
+#~ "összevonása“ beállítás „Csak ha megtelt“ vagy „Soha“"
+
+#~ msgid "Size the Dock to its contents; turn off for a full-width Dock"
+#~ msgstr ""
+#~ "A Dock méretének igazítása a tartalmához; teljes szélességű Dockhoz "
+#~ "kapcsolja ki"
+
+#~ msgid "Dock Position"
+#~ msgstr "Dock pozíciója"
+
+#~ msgid "Place the Dock at a different screen edge from the taskbar"
+#~ msgstr "A Dockot a tálcától eltérő képernyőszélen helyezze el"
+
+#~ msgid "Choose how thick the Dock is when Dynamic Dock is off"
+#~ msgstr ""
+#~ "A Dock vastagságának kiválasztása, ha a Dinamikus Dock ki van kapcsolva"
+
+#~ msgid "Choose the Dock length, floating and corners"
+#~ msgstr "A Dock hosszának, lebegésének és sarkainak beállítása"
+
+#~ msgid "Theme and Styling"
+#~ msgstr "Téma és stílus"
+
+#~ msgid "Choose the Dock theme, colours, gradient, and text appearance"
+#~ msgstr ""
+#~ "A Dock témájának, színeinek, színátmenetének és szövegmegjelenésének "
+#~ "kiválasztása"
+
+#~ msgid "Follow System Theme"
+#~ msgstr "Rendszertéma követése"
+
+#~ msgid "Choose the colour scheme when system matching is off"
+#~ msgstr "Színskála kiválasztása, ha a rendszerhez igazodás ki van kapcsolva"
+
+#~ msgid "Applies to the floating Dock, including Dynamic and Static Blur"
+#~ msgstr ""
+#~ "A lebegő Dockra érvényes, a dinamikus és a statikus elmosással együtt"
+
+#~ msgid "Adjust transparency according to the selected window state"
+#~ msgstr "Az átlátszóság beállítása a kiválasztott ablakállapot alapján"
+
+#~ msgid "Configure Dock transparency and Blur My Shell integration"
+#~ msgstr ""
+#~ "A Dock átlátszóságának és a Blur My Shell-integrációnak a beállítása"
+
+#~ msgid "Enable Transparency"
+#~ msgstr "Átlátszóság engedélyezése"
+
+#~ msgid "Dock Dynamic Transparency Options"
+#~ msgstr "A dokk dinamikus átlátszóságának beállításai"
+
+#~ msgid "Use a chosen color instead of the light or dark theme color"
+#~ msgstr "Egyéni szín használata a világos vagy sötét témaszín helyett"
+
+#~ msgid "Blend the Dock color with a second color"
+#~ msgstr "A Dock színének keverése egy második színnel"
+
+#~ msgid "Dock Gradient Color"
+#~ msgstr "Dock színátmenetének színe"
+
+#~ msgid "Dock Gradient Direction"
+#~ msgstr "A Dock színátmenetének iránya"
+
+#~ msgid "Choose whether to show a border in light and dark themes"
+#~ msgstr "Válassza ki, hogy jelenjen-e meg szegély világos és sötét témákban"
+
+#~ msgid "Choose which windows restore the configured panel transparency"
+#~ msgstr ""
+#~ "Válassza ki, mely ablakok állítják vissza a panel beállított átlátszóságát"
+
+#~ msgid ""
+#~ "Select the window state that returns the configured panel transparency"
+#~ msgstr ""
+#~ "Válassza ki azt az ablakállapotot, amely visszaállítja a panel beállított "
+#~ "átlátszóságát"
+
+#~ msgid "Distance from the panel that restores its configured transparency"
+#~ msgstr ""
+#~ "A paneltől mért távolság, amelynél visszaáll a beállított átlátszóság"
+
+#~ msgid "Transparency Without a Matching Window"
+#~ msgstr "Átlátszóság megfelelő ablak nélkül"
+
+#~ msgid "Transparency Animation Duration"
+#~ msgstr "Az átlátszósági animáció időtartama"
+
+#~ msgid "Transition time in milliseconds"
+#~ msgstr "Átmenet időtartama ezredmásodpercben"
+
+#~ msgid "Floating Dock"
+#~ msgstr "Lebegő Dock"
+
+#~ msgid "Floating Panel Mode"
+#~ msgstr "Lebegő panelmód"
+
+#~ msgid "Reveal the Dock when the pointer reaches its screen edge"
+#~ msgstr "A Dock megjelenítése, amikor a mutató eléri a képernyő szélét"
+
+#~ msgid "Dock Auto-hide and Window Dodge"
+#~ msgstr "A Dock automatikus elrejtése és ablakkerülése"
+
+#~ msgid "Hide the Dock when a qualifying window overlaps it"
+#~ msgstr "A Dock elrejtése, ha egy megfelelő ablak átfedi"
+
+#~ msgid "Dock Scroll"
+#~ msgstr "Görgetés a Dockban"
+
+#~ msgid "Configure scrolling over empty Dock space"
+#~ msgstr "A Dock üres területén történő görgetés beállítása"
+
+#~ msgid "Action used when scrolling over empty Dock space"
+#~ msgstr "A Dock üres területén történő görgetéskor használt művelet"
+
+#~ msgid "Minimum delay between Dock scroll actions in milliseconds"
+#~ msgstr ""
+#~ "A Dock görgetési műveletei közötti minimális késleltetés ezredmásodpercben"
+
+#~ msgid "Choose which monitors show the Dock"
+#~ msgstr "A Dockot megjelenítő monitorok kiválasztása"
+
+#~ msgid "Enable Bottom Hot Edge"
+#~ msgstr "Alsó forró szél engedélyezése"
+
+#~ msgid "Hot Edge Animation"
+#~ msgstr "Forró él animáció"
+
+#~ msgid "Drive and Volume Options"
+#~ msgstr "Meghajtó- és kötetbeállítások"
+
+#~ msgid "Choose which drives and network volumes appear"
+#~ msgstr "Válassza ki, mely meghajtók és hálózati kötetek jelenjenek meg"
+
+#~ msgid "Common Folders"
+#~ msgstr "Gyakori mappák"
+
+#~ msgid "Choose which common folders appear"
+#~ msgstr "Válassza ki, mely gyakori mappák jelenjenek meg"
+
+#~ msgid "Show Trash"
+#~ msgstr "Kuka megjelenítése"
+
+#~ msgid "Taskbar Position"
+#~ msgstr "Tálca pozíciója"
+
+#~ msgid "Place the taskbar at a screen edge"
+#~ msgstr "A tálca elhelyezése a képernyő szélén"
+
+#~ msgid "Choose how thick the taskbar is"
+#~ msgstr "A tálca vastagságának megadása"
+
+#~ msgid "Choose dynamic sizing and floating independently"
+#~ msgstr "A dinamikus méretezés és a lebegés egymástól független beállítása"
+
+#~ msgid "Dynamic Panel Mode"
+#~ msgstr "Dinamikus panelmód"
+
+#~ msgid "Size the taskbar to its contents and expand as items are added"
+#~ msgstr ""
+#~ "A tálca méretezése a tartalmához és bővítése új elemek hozzáadásakor"
+
+#~ msgid ""
+#~ "Not used in Default GNOME Panel mode, where Panel Height sets the "
+#~ "thickness"
+#~ msgstr ""
+#~ "Alapértelmezett GNOME panel módban nincs használatban; ott a "
+#~ "Panelmagasság határozza meg a vastagságot"
+
+#~ msgid "Space inside both ends of the dynamic or floating taskbar"
+#~ msgstr "Belső térköz a dinamikus vagy lebegő tálca mindkét végén"
+
+#~ msgid ""
+#~ "Not available with the Default GNOME Panel: set the Taskbar Thickness "
+#~ "below and the window icons resize to fit"
+#~ msgstr ""
+#~ "Az alapértelmezett GNOME panellel nem érhető el: állítsa be alább a tálca "
+#~ "vastagságát, és az ablakikonok ahhoz igazodnak"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Panel Mode, which always matches the thickness to "
+#~ "the icon size"
+#~ msgstr ""
+#~ "Dinamikus panelmódban nem érhető el, mert az mindig az ikonmérethez "
+#~ "igazítja a vastagságot"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Panel Mode: change the Icon Size to make the "
+#~ "taskbar bigger"
+#~ msgstr ""
+#~ "Dinamikus panelmódban nem érhető el: a tálca nagyításához módosítsa az "
+#~ "ikonméretet"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Dock mode, which always matches the thickness to "
+#~ "the icon size"
+#~ msgstr ""
+#~ "Dinamikus Dock módban nem érhető el, mert az mindig az ikonmérethez "
+#~ "igazítja a vastagságot"
+
+#~ msgid ""
+#~ "Unavailable in Dynamic Dock mode: change the Icon Size to make the Dock "
+#~ "bigger"
+#~ msgstr ""
+#~ "Dinamikus Dock módban nem érhető el: a Dock nagyításához módosítsa az "
+#~ "ikonméretet"
+
+#~ msgid "Choose the taskbar theme, colours, gradient, and text appearance"
+#~ msgstr ""
+#~ "Válassza ki a tálca témáját, színeit, színátmenetét és a szöveg "
+#~ "megjelenését"
+
+#~ msgid "Control the taskbar background transparency"
+#~ msgstr "A tálca hátterének átlátszóságának beállítása"
+
+#~ msgid "Dynamic Transparency Options"
+#~ msgstr "A dinamikus átlátszóság beállításai"
+
+#~ msgid "Custom Taskbar Color"
+#~ msgstr "Egyéni tálcaszín"
+
+#~ msgid "Taskbar Color"
+#~ msgstr "Tálca színe"
+
+#~ msgid "Use Taskbar Gradient"
+#~ msgstr "Színátmenet használata a tálcán"
+
+#~ msgid "Blend the taskbar color with a second color"
+#~ msgstr "A tálca színének keverése egy második színnel"
+
+#~ msgid "Taskbar Gradient Color"
+#~ msgstr "A tálca színátmenetének színe"
+
+#~ msgid "Taskbar Gradient Direction"
+#~ msgstr "A tálca színátmenetének iránya"
+
+#~ msgid "Taskbar Text Color"
+#~ msgstr "Tálca szövegszíne"
+
+#~ msgid "Remember different settings for horizontal and vertical layouts"
+#~ msgstr ""
+#~ "Különböző beállítások megjegyzése a vízszintes és függőleges "
+#~ "elrendezésekhez"
+
+#~ msgid "Configure optional taskbar items and the folder menu."
+#~ msgstr "Az opcionális tálcaelemek és a mappamenü beállítása."
+
+#~ msgid "Move items only within their current taskbar position."
+#~ msgstr "Az elemek csak a jelenlegi tálcapozíciójukon belül mozgathatók."
+
+#~ msgid "Optional features you can turn on or off"
+#~ msgstr "Be- vagy kikapcsolható opcionális funkciók"
+
+#~ msgid "Focused Application Options"
+#~ msgstr "Fókuszban lévő alkalmazás beállításai"
+
+#~ msgid "Label"
+#~ msgstr "Felirat"
+
+#~ msgid "Move items only within their current Dock position."
+#~ msgstr "Az elemek csak a jelenlegi Dock-pozíciójukon belül mozgathatók."
+
+#~ msgid "Taskbar Mode Options"
+#~ msgstr "A tálcamód beállításai"
+
+#~ msgid "Dock Mode Options"
+#~ msgstr "A Dock mód beállításai"
+
+#~ msgid "Default GNOME Panel Options"
+#~ msgstr "Az alapértelmezett GNOME panel beállításai"
+
+#~ msgid "Windows XP Theme Overview Behavior"
+#~ msgstr "Áttekintés viselkedése a Windows XP témában"
+
+#~ msgid "Windows 10 Theme Overview Behavior"
+#~ msgstr "Áttekintés viselkedése a Windows 10 témában"
+
+#~ msgid ""
+#~ "Overview and running window options for the GNOME panel used with the Dock"
+#~ msgstr ""
+#~ "Az áttekintés és a futó ablakok beállításai a Dockkal használt GNOME "
+#~ "panelhez"
+
+#~ msgid "Progress Bar Options"
+#~ msgstr "Folyamatjelzők beállításai"
+
+#~ msgid "Choose the color of the progress bar fill"
+#~ msgstr "Válassza ki a folyamatjelző kitöltésének színét"
+
+#~ msgid "Follow Running Indicator Colors"
+#~ msgstr "A futó alkalmazás jelzőfény színeinek követése"
+
+#~ msgid "Custom Progress Bar Color"
+#~ msgstr "Egyéni folyamatjelző szín"
+
+#~ msgid "Choose how thick the progress bar fill is"
+#~ msgstr "Válassza ki a folyamatjelző kitöltésének vastagságát"
+
+#~ msgid "Automatic Thickness"
+#~ msgstr "Automatikus vastagság"
+
+#~ msgid "Close"
+#~ msgstr "Bezárás"
+
+#~ msgid "Running Indicator Reserve"
+#~ msgstr "Futásjelző térköze"
+
+#~ msgid "Enable Reserve"
+#~ msgstr "Térköz engedélyezése"
+
+#~ msgid "Show Desktop Button Options"
+#~ msgstr "Asztal megjelenítése gomb beállításai"
+
+#~ msgid "Choose what the button does after you restore a window"
+#~ msgstr "A gomb működésének kiválasztása egy ablak visszaállítása után"
+
+#~ msgid "Customize the Show Desktop button"
+#~ msgstr "Az Asztal megjelenítése gomb személyre szabása"
+
+#~ msgid "Start Button Options"
+#~ msgstr "Start gomb beállításai"
+
+#~ msgid "Alignment and Menu"
+#~ msgstr "Igazítás és menü"
+
+#~ msgid "Alignment, padding, icon, and separator"
+#~ msgstr "Igazítás, térköz, ikon és elválasztó"
+
+#~ msgid "Choose the Start button position or follow application alignment"
+#~ msgstr ""
+#~ "Válassza ki a Start gomb helyzetét, vagy kövesse az alkalmazások "
+#~ "igazítását"
+
+#~ msgid "Manual Alignment"
+#~ msgstr "Kézi igazítás"
+
+#~ msgid "Used when the Start button does not follow applications"
+#~ msgstr "Akkor használatos, ha a Start gomb nem követi az alkalmazásokat"
+
+#~ msgid "Configure padding, separators, icons, and button visibility"
+#~ msgstr "Térköz, elválasztók, ikonok és a gomb láthatóságának beállítása"
+
+#~ msgid "Show Start Button Separator"
+#~ msgstr "Start gomb elválasztójának megjelenítése"
+
+#~ msgid "Custom Start Button Icon"
+#~ msgstr "Egyéni Start gomb ikon"
+
+#~ msgid "Using the built-in icon"
+#~ msgstr "Beépített ikon használatban"
+
+#~ msgid "Configure Start Menu content and behavior"
+#~ msgstr "A Start menü tartalmának és viselkedésének beállítása"
+
+#~ msgid "Start Menu Appearance"
+#~ msgstr "Start menü megjelenése"
+
+#~ msgid "Configure the Start Menu theme and transparency"
+#~ msgstr "A Start menü témájának és átlátszóságának beállítása"
+
+#~ msgid "Choose which folders appear beside the Settings icon"
+#~ msgstr ""
+#~ "Válassza ki, mely mappák jelenjenek meg a Beállítások ikonja mellett"
+
+#~ msgid "Start Button Context Menu"
+#~ msgstr "Start gomb helyi menüje"
+
+#~ msgid "Configure Start menu shortcuts"
+#~ msgstr "A Start menü gyorsbillentyűinek beállítása"
+
+#~ msgid "Configure Start menu shortcuts."
+#~ msgstr "Start menü gyorsbillentyűk beállítása."
+
+#~ msgid "Open All Apps by Default"
+#~ msgstr "Összes alkalmazás megnyitása alapértelmezés szerint"
+
+#~ msgid "Skip Pinned and open directly to applications and categories"
+#~ msgstr ""
+#~ "Rögzítettek kihagyása és megnyitás közvetlenül az alkalmazásokhoz és "
+#~ "kategóriákhoz"
+
+#~ msgid "Hide Pinned App Titles"
+#~ msgstr "Rögzített alkalmazások címeinek elrejtése"
+
+#~ msgid "Organize All Apps into Categories"
+#~ msgstr "Összes alkalmazás kategóriákba rendezése"
+
+#~ msgid "Browse applications by category in the Start menu"
+#~ msgstr "Alkalmazások böngészése kategóriák szerint a Start menüben"
+
+#~ msgid "Show Folder Shortcuts"
+#~ msgstr "Mappaparancsikonok megjelenítése"
+
+#~ msgid "Add selected system shortcuts to the Start button context menu"
+#~ msgstr ""
+#~ "A kiválasztott rendszerparancsikonok hozzáadása a Start gomb környezeti "
+#~ "menüjéhez"
+
+#~ msgid "Turn on the Super shortcut to change the Overview shortcut"
+#~ msgstr ""
+#~ "Kapcsolja be a Super gyorsbillentyűt az Áttekintés gyorsbillentyűjének "
+#~ "módosításához"
+
+#~ msgid "Turn off the Super shortcut to use a custom shortcut"
+#~ msgstr ""
+#~ "Kapcsolja ki a Super gyorsbillentyűt egyéni billentyűkombináció "
+#~ "használatához"
+
+#~ msgid "Turn off Super+Tab to use a custom shortcut"
+#~ msgstr ""
+#~ "Kapcsolja ki a Super+Tab gyorsbillentyűt egyéni billentyűkombináció "
+#~ "használatához"
+
+#~ msgid "Auto-hide Taskbar"
+#~ msgstr "A tálca automatikus elrejtése"
+
+#~ msgid "Reveal the taskbar when the pointer reaches its screen edge"
+#~ msgstr "Tálca megjelenítése, ha az egérmutató eléri a képernyő szélét"
+
+#~ msgid "Taskbar Auto-hide and Window Dodge"
+#~ msgstr "A tálca automatikus elrejtése és ablakkerülése"
+
+#~ msgid "Hide the taskbar when a qualifying window overlaps it"
+#~ msgstr "A tálca elrejtése, ha egy megfelelő ablak átfedi"
+
+#~ msgid "Taskbar Scroll"
+#~ msgstr "Görgetés a tálcán"
+
+#~ msgid "Configure scrolling over empty taskbar space"
+#~ msgstr "A tálca üres területén történő görgetés beállítása"
+
+#~ msgid "Configure taskbar menu activation and notification banner placement"
+#~ msgstr ""
+#~ "A tálcamenük aktiválásának és az értesítési sávok elhelyezésének "
+#~ "beállítása"
+
+#~ msgid "Choose the task manager and which monitors show the taskbar"
+#~ msgstr "A feladatkezelő és a tálcát megjelenítő monitorok kiválasztása"
+
+#~ msgid "Preview Timing"
+#~ msgstr "Előnézet időzítése"
+
+#~ msgid "Control when previews open and close"
+#~ msgstr "Az előnézetek megnyitási és bezárási idejének szabályozása"
+
+#~ msgid "Show a window above other windows while hovering its preview"
+#~ msgstr "Ablak megjelenítése a többi felett az előnézetére mutatáskor"
+
+#~ msgid "Enable Window Peeking"
+#~ msgstr "Ablak ideiglenes előtérbe hozásának engedélyezése"
+
+#~ msgid "Enable Dodge Windows"
+#~ msgstr "Ablakok kikerülésének engedélyezése"
+
+#~ msgid ""
+#~ "Pointer reveal, timing and Overview behaviour for auto-hide and dodge "
+#~ "windows"
+#~ msgstr ""
+#~ "Mutatós megjelenítés, időzítés és áttekintésbeli viselkedés az "
+#~ "automatikus elrejtéshez és az ablakok kikerüléséhez"
+
+#~ msgid "Switch directly between open windows using live previews."
+#~ msgstr "Váltás közvetlenül a nyitott ablakok között élő előnézettel."
+
+#~ msgid "Enable Grid Alt-Tab"
+#~ msgstr "Rácsos Alt-Tab engedélyezése"
+
+#~ msgid "Applies to the GNOME app grid in every mode"
+#~ msgstr "Minden módban a GNOME alkalmazásrácsára vonatkozik"
+
+#~ msgid "App Grid Layout"
+#~ msgstr "Alkalmazásrács elrendezése"
+
+#~ msgid "App Grid Rows"
+#~ msgstr "Alkalmazásrács sorai"
+
+#~ msgid "Application Icons"
+#~ msgstr "Alkalmazásikonok"
+
+#~ msgid "Clicking, Scrolling and Hovering"
+#~ msgstr "Kattintás, görgetés és rámutatás"
+
+#~ msgid "Scrolling, Menus, and Monitors"
+#~ msgstr "Görgetés, menük és monitorok"
+
+#~ msgid "Dock Items"
+#~ msgstr "Dock-elemek"
+
+#~ msgid "macOS Dock Mode Options"
+#~ msgstr "A macOS Dock mód beállításai"

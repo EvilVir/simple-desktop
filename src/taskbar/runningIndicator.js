@@ -140,7 +140,8 @@ class RunningIndicator extends St.Widget {
         this._length = 0;
         this._thickness = 0;
         this._cross = 0;
-        this._inset = 0;
+        this._glassStart = 0;
+        this._glassLength = 0;
         this._count = 0;
         this._focused = false;
         this._color = null;
@@ -191,7 +192,7 @@ class RunningIndicator extends St.Widget {
         this._fadeArea.queue_repaint();
     }
 
-    update({x, y, length, thickness, cross, inset, position, style, count,
+    update({x, y, length, thickness, cross, glassStart, glassLength, position, style, count,
         focused, color, colors = null, radius = null}, animate = false) {
         const horizontal = runningIndicatorPositionIsHorizontal(position);
         const width = horizontal ? length : thickness;
@@ -201,14 +202,16 @@ class RunningIndicator extends St.Widget {
             this._length !== length ||
             this._thickness !== thickness ||
             this._cross !== cross ||
-            this._inset !== inset;
+            this._glassStart !== glassStart ||
+            this._glassLength !== glassLength;
 
         this._position = position;
         this._style = style;
         this._length = length;
         this._thickness = thickness;
         this._cross = cross;
-        this._inset = inset;
+        this._glassStart = glassStart;
+        this._glassLength = glassLength;
         this._count = Math.min(count, MAX_RUNNING_INDICATORS);
         this._focused = focused;
         this._radiusOverride = radius;
@@ -503,8 +506,8 @@ class RunningIndicator extends St.Widget {
             radius: this._cornerRadius() * scale,
             cross: this._cross * scale,
             highlight: {
-                start: -this._inset * scale,
-                length: (this._length + this._inset * 2) * scale,
+                start: this._glassStart * scale,
+                length: this._glassLength * scale,
             },
         }, colors);
     }

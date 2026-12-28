@@ -124,7 +124,8 @@ export function paddingCss(padding, important = false) {
 const KIND_DIFFERENCES = Object.freeze({
     overflowPopup: [-6, 0],
     recommendedApp: [1, -2],
-    spotlightSearch: [0, 2],
+    spotlightSearch: [0, -2],
+    spotlightSearchXp: [0, 2],
     startMenuTooltip: [1, -2],
 });
 

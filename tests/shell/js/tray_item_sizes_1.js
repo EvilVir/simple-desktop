@@ -69,7 +69,7 @@ async ext => {
     ];
     const roles = kinds.map(([kind]) => `appindicator-tray-sizes-${kind}`);
     const indicators = kinds.map(([, make, withMenu], index) => {
-        const indicator = new tray._button.constructor(0.5, roles[index], !withMenu);
+        const indicator = global.testStatusIcon(tray._button.constructor, roles[index], !withMenu);
         indicator.add_child(make());
         if (withMenu)
             indicator.menu.addMenuItem(new PopupMenu.PopupMenuItem("Item"));

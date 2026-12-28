@@ -25,7 +25,7 @@ const START_MENU_PADDING = Object.freeze({
     // The application lists; the pinned tiles take no padding.
     apps: sides(7, 12),
     buttons: sides(7, 10),
-    search: sides(0, 12),
+    search: sides(0, 16),
     headings: sides(0),
     footer: sides(11, 30),
 });
@@ -102,6 +102,8 @@ export function drawnPadding(settings, groupId, partId) {
     // stylesheet.css, the .simple-taskbar-windows-start-* rules. Buttons start
     // from the footer and icon buttons; the navigation button pads 6 px
     // above and below.
+    if (groupId === 'startMenu' && partId === 'search' && settings.get_boolean('windows-xp-theme-enabled'))
+        return sides(0, 12);
     if (groupId === 'startMenu' && partId in START_MENU_PADDING)
         return START_MENU_PADDING[partId];
     // A tooltip is GNOME's dash label: 6 px above and below, 12 px at the

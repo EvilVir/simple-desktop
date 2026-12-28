@@ -7,7 +7,7 @@ ext => {
     const state = global.testEffects;
     state.editor.set_hover(false);
     const tray = ext._trayOverflowController;
-    state.indicator = new tray._button.constructor(0.5, "Effect tray indicator", true);
+    state.indicator = global.testStatusIcon(tray._button.constructor, "Effect tray indicator", true);
     state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
     Main.panel.addToStatusArea("appindicator-effect-test", state.indicator);
     settings.set_boolean("tray-overflow-enabled", true);

@@ -1,11 +1,21 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {formatClockPattern, WINDOWS_DATE_FORMATS} from './clockFormat.js';
+import {formatClockPattern} from './clockFormat.js';
 import {defaultPanelWindowsEnabled} from './panelApplicationVisibility.js';
 import {panelIsVertical} from './panelPositionUtils.js';
 
 const GNOME_DATE_FORMAT = '%b %-e';
+const WINDOWS_DATE_FIELDS = {
+    'day-month-year': ['%d', '%m', '%Y'],
+    'month-day-year': ['%m', '%d', '%Y'],
+    'year-month-day': ['%Y', '%m', '%d'],
+};
+const WINDOWS_DATE_SEPARATORS = {
+    slash: '/',
+    dot: '.',
+    dash: '-',
+};
 const GNOME_CLOCK_SEPARATOR = '\u2002';
 
 export const START_BUTTON_LOCATION_KEY = 'default-panel-start-button-location';
@@ -16,6 +26,11 @@ export const TASKBAR_GEOMETRY_KEYS = Object.freeze([
     'taskbar-dynamic-floating',
     'windows-xp-theme-enabled',
 ]);
+
+export const FLOATING_SNAP_MODE = Object.freeze({
+    FULL_HEIGHT_WINDOWS: 'full-height-windows',
+    NEARBY_WINDOWS: 'nearby-windows',
+});
 
 export const DOCK_FLOATING_KEYS = Object.freeze([
     'dock-panel-mode',
@@ -149,10 +164,15 @@ export function gnomeClockText(desktopSettings, now) {
     return details.length > 0 ? `${details.join(' ')}${GNOME_CLOCK_SEPARATOR}${time}` : time;
 }
 
+function windowsDateFormat(settings) {
+    return WINDOWS_DATE_FIELDS[settings.get_string('clock-date-order')]
+        .join(WINDOWS_DATE_SEPARATORS[settings.get_string('clock-date-separator')]);
+}
+
 export function clockLayoutCandidates(settings, desktopSettings, now, {windows, vertical}) {
     const time = clockTime(desktopSettings, now);
     const weekday = desktopSettings.get_boolean('clock-show-weekday') ? now.format('%a') : null;
-    const dateFormat = windows ? WINDOWS_DATE_FORMATS[settings.get_string('clock-date-order')] : GNOME_DATE_FORMAT;
+    const dateFormat = windows ? windowsDateFormat(settings) : GNOME_DATE_FORMAT;
     const date = desktopSettings.get_boolean('clock-show-date') ? now.format(dateFormat) : null;
     const details = [];
     if (weekday && date)

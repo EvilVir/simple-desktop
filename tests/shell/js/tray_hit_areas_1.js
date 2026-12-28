@@ -7,7 +7,7 @@ ext => {
     const settings = ext._settings;
     settings.set_boolean("tray-overflow-enabled", false);
     settings.set_int("panel-button-padding", 18);
-    const indicator = new tray._button.constructor(0.5, "Test tray indicator", true);
+    const indicator = global.testStatusIcon(tray._button.constructor, "Test tray indicator", true);
     const icon = new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"});
     indicator.add_child(icon);
     Main.panel.addToStatusArea("appindicator-hit-test", indicator);

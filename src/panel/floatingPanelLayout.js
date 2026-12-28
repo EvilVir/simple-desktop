@@ -11,6 +11,7 @@ import {floatingPanelMargins, panelGeometry} from './panelGeometry.js';
 import {barSides} from '../shared/barShape.js';
 import {BAR_MARGIN_KEY} from '../shared/stylePadding.js';
 import {panelIsMinimumEdge, panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
+import {FLOATING_SNAP_MODE} from '../shared/panelModeSettings.js';
 import {FloatingPanelWindowTracker} from './floatingPanelWindowTracker.js';
 import {panelContentLength} from './panelLayout.js';
 import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
@@ -30,7 +31,7 @@ export class FloatingPanelLayout {
         this._onPosition = onPosition;
         this._strutName = strutName;
         this._panelLayoutUpdater = new PanelLayoutUpdater(onContentChanged);
-        this._windowTracker = new FloatingPanelWindowTracker(onPosition);
+        this._windowTracker = new FloatingPanelWindowTracker(onPosition, () => this._onWindowMoved());
         this._lastEdgeGap = null;
         this._baseLength = null;
         this._panelLength = null;
@@ -46,6 +47,7 @@ export class FloatingPanelLayout {
             'changed::panel-dodge-windows-enabled', () => this._onPosition(),
             'changed::taskbar-floating-gap', () => this._onPosition(),
             'changed::taskbar-floating-snap-to-edge', () => this._onPosition(),
+            'changed::taskbar-floating-snap-mode', () => this._onPosition(),
             'changed::taskbar-floating-window-gap', () => this._onPosition(),
             `changed::${BAR_MARGIN_KEY}`, () => this._onPosition(),
             this
@@ -158,6 +160,13 @@ export class FloatingPanelLayout {
         this._panelLength = length;
         this._onPosition(false, false);
         this._panelLayoutUpdater.queue();
+    }
+
+    _onWindowMoved() {
+        if (this._getMonitor() &&
+            this._settings.get_string('taskbar-floating-snap-mode') === FLOATING_SNAP_MODE.NEARBY_WINDOWS &&
+            this._getEdgeGap() !== this._lastEdgeGap)
+            this._onPosition(true, true);
     }
 
     _createStrut() {

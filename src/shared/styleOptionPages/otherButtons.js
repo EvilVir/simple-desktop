@@ -18,8 +18,9 @@ export const PAGES = {
                 {key: 'tray-icon-spacing', title: N_('Between tray icons'), kind: 'popup-spacing',
                     subtitle: N_('Space between neighbouring tray icons on the panel. Default keeps the space of the theme.'),
                     upper: 96, initial: 0, valid: value => Number.isInteger(value) && value >= -1 && value <= 96,
-                    // Tray overflow collects every tray icon behind its arrow.
-                    visible: value => !value('tray-overflow-enabled')},
+                    visibleKeys: ['tray-overflow-enabled', 'tray-overflow-visible-icons'],
+                    visible: value => !value('tray-overflow-enabled') ||
+                        value('tray-overflow-visible-icons').length > 0},
                 {key: 'quick-settings-icon-spacing', title: N_('Between Quick Settings icons'), kind: 'popup-auto-size',
                     subtitle: N_('Space between the Quick Settings status icons. Default keeps the space of the theme.'),
                     upper: 40, initial: 4,

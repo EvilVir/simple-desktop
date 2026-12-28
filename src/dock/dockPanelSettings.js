@@ -24,7 +24,8 @@ const DOCK_TWIN_KEYS = [
 // Dock keys that replace the `panel-` or `taskbar-` of the key with `dock-`.
 const DOCK_RENAMED_KEYS = [
     'panel-position', 'panel-autohide-enabled', 'panel-show-in-overview', 'panel-show-in-app-grid',
-    'taskbar-floating-gap', 'taskbar-floating-snap-to-edge', 'taskbar-floating-window-gap', 'taskbar-side-padding',
+    'taskbar-floating-gap', 'taskbar-floating-snap-to-edge', 'taskbar-floating-snap-mode',
+    'taskbar-floating-window-gap', 'taskbar-side-padding',
     'taskbar-full-width-side-padding', 'taskbar-highlight-edge-gap', 'taskbar-surface-effect',
     'taskbar-touched-surface-effect', 'panel-item-order', 'panel-dodge-windows-enabled', 'panel-stop-windows-enabled',
     'panel-dodge-windows-mode', 'panel-dodge-pointer-reveal-enabled',

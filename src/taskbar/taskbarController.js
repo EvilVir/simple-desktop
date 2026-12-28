@@ -90,7 +90,8 @@ import {TaskbarDragHoverActivator} from './taskbarDragHoverActivator.js';
 import {TaskbarIconNormalization} from './taskbarIconNormalization.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
-import {ICON_STYLE_PLACES} from './taskbarIconStyles.js';
+import {ICON_STYLE_PLACES, iconStylePlace} from './taskbarIconStyles.js';
+import {REFLOW_ANIMATION_TIME} from './reflowAnimation.js';
 
 const STARTUP_SETTLE_DELAY = 750;
 const MINIMIZED_PREVIEW_RESTORE_EXIT_TIME = 360;
@@ -456,9 +457,16 @@ export class TaskbarController {
                 this._attentionController?.syncGeometry(item);
             },
             updateItemGeometry: item => {
+                const previousWidth = item._taskbarButton.natural_width;
                 this._updateHighlightGeometry(item);
-                if (this._showAppLabels())
-                    this._queueRedisplay();
+                if (!this._showAppLabels())
+                    return;
+
+                if (this._shownInitially && !this._startupSettling && !this._suppressMembershipAnimation &&
+                    !this._settings.get_boolean('windows-xp-theme-enabled') &&
+                    item._taskbarButton.natural_width !== previousWidth)
+                    this._prepareItemPositionAnimations();
+                this._queueRedisplay();
             },
         });
     }
@@ -1186,11 +1194,16 @@ export class TaskbarController {
         }
     }
 
+    _prepareItemPositionAnimations() {
+        if (!St.Settings.get().enable_animations || this.isDragging)
+            return;
+
+        for (const item of this.getOrderedItems())
+            item.preparePositionAnimation();
+    }
+
     setIconSize(iconSize) {
-        if (St.Settings.get().enable_animations && !this.isDragging) {
-            for (const item of this.getOrderedItems())
-                item.preparePositionAnimation();
-        }
+        this._prepareItemPositionAnimations();
         this._iconSize = iconSize;
         for (const item of this._appItems()) {
             this._updateHighlightGeometry(item);
@@ -1586,7 +1599,7 @@ export class TaskbarController {
         const wantedAppIds = new Set(
             entries.map(entry => entry.app.get_id())
         );
-        this._handOverPinnedItems(entries, wantedKeys);
+        this._handOverPinnedItems(entries, wantedKeys, animateMembershipChanges);
 
         this._removeUnwantedItems(wantedKeys, animateMembershipChanges, newlyUnpinnedAppIds);
 
@@ -2061,10 +2074,13 @@ export class TaskbarController {
         );
     }
 
-    _handOverPinnedItems(entries, wantedKeys) {
-        if (this._showAppLabels())
+    _handOverPinnedItems(entries, wantedKeys, animateMembershipChanges) {
+        const showLabels = this._showAppLabels();
+        if (showLabels && this._settings.get_boolean('windows-xp-theme-enabled'))
             return;
 
+        const animateLabels = showLabels && animateMembershipChanges;
+        let positionsPrepared = false;
         for (const entry of entries) {
             if (!entry.isPinnedPrimary || entry.isLauncher ||
                 entry.isCombined || this._appButtons.has(entry.key))
@@ -2079,16 +2095,36 @@ export class TaskbarController {
                     Boolean(item._taskbarWindow) === Boolean(entry.window))
                     continue;
 
+                if (animateLabels && !positionsPrepared) {
+                    this._prepareItemPositionAnimations();
+                    positionsPrepared = true;
+                }
                 this._getPreviews().removeItem(item);
                 this._destroyAppMenu(item._taskbarButton);
                 this._appButtons.delete(key);
                 this._appButtons.set(entry.key, item);
                 this._appItemFactory.bindWindow(item, entry.window);
                 this._syncItemLabel(item);
+                if (animateLabels && entry.window)
+                    this._fadeInLabel(item);
                 this._updateHighlightGeometry(item);
                 break;
             }
         }
+    }
+
+    _fadeInLabel(item) {
+        if (!St.Settings.get().enable_animations)
+            return;
+
+        const label = item._taskbarLabel;
+        label.remove_transition('opacity');
+        label.opacity = 0;
+        label.ease({
+            opacity: 255,
+            duration: REFLOW_ANIMATION_TIME,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
     }
 
     _isPinnedPlaceholder(window, isLauncher, isPinnedPrimary) {
@@ -2174,6 +2210,10 @@ export class TaskbarController {
     }
 
     _entriesWidth(entries, showLabels) {
+        const runningPlace = this._settings.isDefaultPanelWindows ? 'topPanelIconRestRunning' : 'iconRestRunning';
+        const referenceLabel = showLabels && [...this._appButtons.values()].find(item =>
+            item._taskbarLabel.mapped && !item._taskbarAttentionShown &&
+            iconStylePlace(item, this._settings).place === runningPlace)?._taskbarLabel;
         return taskbarEntriesLength(entries, {
             showLabels,
             pinnedSeparatorExtent: groupSeparatorExtent(this._settings,
@@ -2188,11 +2228,13 @@ export class TaskbarController {
                 const running = !entry.app._simpleTaskbarLocation &&
                     (Boolean(entry.window) || (!entry.isLauncher && entry.app.state === Shell.AppState.RUNNING));
                 const placeOverride = item ? undefined
-                    : running ? 'iconRestRunning' : 'iconRestIdle';
+                    : running ? runningPlace : 'iconRestIdle';
                 const mainExtent = this._appearanceController.itemMainExtent(
                     entry.window,
                     entryShowLabels,
-                    this._appLabelWidth,
+                    item || !entryShowLabels || !(entry.window || entry.isCombined)
+                        ? this._appLabelWidth
+                        : this._appearanceController.estimatedLabelWidth(entry.window, entry.app, referenceLabel),
                     entry.isCombined,
                     this._iconSize,
                     item ? item._taskbarLabel : null,

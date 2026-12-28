@@ -29,7 +29,7 @@ ext => {
         "simple-taskbar-test-04.desktop",
     ]);
     const tray = ext._trayOverflowController;
-    state.indicator = new tray._button.constructor(0.5, "EdgeMag tray", false);
+    state.indicator = global.testStatusIcon(tray._button.constructor, "EdgeMag tray", false);
     state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
     state.indicator.menu.addAction("EdgeMag Item", () => {});
     Main.panel.addToStatusArea("appindicator-edgemag-test", state.indicator);

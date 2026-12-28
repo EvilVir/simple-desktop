@@ -59,7 +59,7 @@ import {
     panelUsesLightTheme,
 } from '../themeUtils.js';
 import {getScrollDelta, PanelScrollDirection, pointerButtonIsPressed} from '../inputUtils.js';
-import {sortWindowsByRecentUse, windowsForTaskbarItem} from './taskbarItemWindows.js';
+import {sortWindowsByCreation, windowsForTaskbarItem} from './taskbarItemWindows.js';
 import {IconDominantColorCache} from './iconDominantColor.js';
 import {
     acquireMprisPlayerWatcher,
@@ -816,7 +816,7 @@ export class WindowPreviewController {
             this.hide();
             return;
         }
-        const windows = sortWindowsByRecentUse(this._previewWindows(item));
+        const windows = sortWindowsByCreation(this._previewWindows(item));
         if (windows.length === 0)
             return;
 
@@ -1766,7 +1766,7 @@ export class WindowPreviewController {
         const button = item._taskbarButton;
         const menu = this._previewMenus.get(button);
         const previewBox = menu?.previewBox;
-        const windows = sortWindowsByRecentUse(this._previewWindows(item));
+        const windows = sortWindowsByCreation(this._previewWindows(item));
         if (!previewBox || windows.length === 0) {
             this.hide(true);
             return;

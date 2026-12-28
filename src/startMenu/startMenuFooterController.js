@@ -4,6 +4,7 @@
 import AccountsService from 'gi://AccountsService';
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
 import St from 'gi://St';
 
 import * as UserWidget from 'resource:///org/gnome/shell/ui/userWidget.js';
@@ -89,6 +90,7 @@ export class StartMenuFooterController {
             x_align: Clutter.ActorAlign.START,
             child: userBox,
         });
+        this._userNameLabel.bind_property('text', userButton, 'accessible-name', GObject.BindingFlags.SYNC_CREATE);
         this._enableNavigation(userButton);
         this._itemStyles.add(userButton, 'startMenuFooter', {footerName: true});
         userButton.connect('clicked', () => {

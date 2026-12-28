@@ -1738,3 +1738,24 @@ if (sample())
     throw new Error('Closing preferences did not clear the desktop sample');
 if (!shows(lightInUse) || settings.get_string('style-preview'))
     throw new Error('Closing the window did not end the preview');
+
+// Tray pins are personal even when the new mode has no saved profile.
+{
+    const {applyMode} = await import('../src/prefs/panelModeGroup.js');
+    const {writeChanges} = await import('../src/shared/settingsUtils.js');
+    const {createRoutedSettings} = await import('../src/shared/routedSettings.js');
+    const profile = createRoutedSettings(settings.mainSettings, {settings_schema: {list_keys: () => []}});
+    const key = 'tray-overflow-visible-icons';
+    const pins = ['status:app1', 'status:app2', 'legacy:Mail'];
+    profile.set_strv(key, pins);
+    const sets = parseLibrary(profile.get_string('style-library'));
+    applySet(profile, 'builtin:darkAcrylic', librarySet(sets, 'builtin:darkAcrylic'));
+    if (profile.get_strv(key).join() !== pins.join())
+        throw new Error('Applying a style set replaced personal tray pins');
+    for (const mode of ['dock', 'taskbar']) {
+        writeChanges(profile, target => applyMode(target, mode));
+        if (profile.get_strv(key).join() !== pins.join())
+            throw new Error(`The ${mode} mode replaced personal tray pins`);
+    }
+    profile.destroy();
+}

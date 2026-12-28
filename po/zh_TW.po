@@ -7817,6 +7817,696 @@ msgstr "使用面板已配置的透明度級別"
 msgid "Use the Dock’s configured transparency level"
 msgstr "使用 Dock 已配置的透明度級別"
 
+#: src/prefs/aboutPage.js:143
+msgid "Sultech"
+msgstr "Sultech"
+
+#: src/prefs/aboutPage.js:144
+msgid "Author"
+msgstr "作者"
+
+#: src/prefs/applicationActionRows.js:66
+msgid "Choose what happens when Shift+Clicking an application"
+msgstr "選擇按住 Shift 點選應用時執行的操作"
+
+#: src/prefs/applicationActionRows.js:71
+msgid "Choose what happens when Ctrl+Clicking an application"
+msgstr "選擇按住 Ctrl 點選應用時執行的操作"
+
+#: src/prefs/applicationActionRows.js:81
+msgid "Choose what happens when Shift+Middle-Clicking an application"
+msgstr "選擇按住 Shift 中鍵點選應用時執行的操作"
+
+#: src/prefs/applicationLabelRows.js:23
+msgid "Label Font Size"
+msgstr "標籤字型大小"
+
+#: src/prefs/applicationLabelRows.js:28
+msgid "Application title font size in pixels"
+msgstr "應用標題字型大小（像素）"
+
+#: src/prefs/applicationLabelRows.js:32
+msgid "Label Font Weight"
+msgstr "標籤字型粗細"
+
+#: src/prefs/applicationLabelRows.js:34
+msgid "Inherit from Theme"
+msgstr "繼承主題"
+
+#: src/prefs/applicationLabelRows.js:36
+msgid "Lighter"
+msgstr "較細"
+
+#: src/prefs/applicationLabelRows.js:38
+msgid "Bolder"
+msgstr "更粗"
+
+#: src/prefs/applicationLabelRows.js:41
+msgid "Choose the application title font weight"
+msgstr "選擇應用標題的字型粗細"
+
+#: src/prefs/applicationGroupingRows.js:42
+msgid "Hide Pinned Applications on Secondary Monitors"
+msgstr "在次要顯示器上隱藏已釘選的應用"
+
+#: src/prefs/applicationGroupingRows.js:43
+msgid "Show pinned applications only on the primary monitor"
+msgstr "僅在主顯示器上顯示已釘選的應用"
+
+#: src/prefs/applicationGroupingRows.js:116
+msgid "Label Options"
+msgstr "標籤選項"
+
+#: src/prefs/applicationGroupingRows.js:117
+msgid "Customize the titles shown beside individual windows"
+msgstr "自訂單個視窗旁顯示的標題"
+
+#: src/prefs/applicationIconPreview.js:131
+msgid "Preview of application icons"
+msgstr "應用程式圖示預覽"
+
+#: src/prefs/applicationIconsGroup.js:52
+msgid "Icon Layout"
+msgstr "圖示佈局"
+
+#: src/prefs/applicationIconsGroup.js:53
+msgid "Advanced Sizing"
+msgstr "高階尺寸"
+
+#: src/prefs/applicationIconsGroup.js:102
+#: src/prefs/defaultPanelIconSizing.js:47
+msgid "Icon Edge Padding"
+msgstr "圖示邊距"
+
+#: src/prefs/applicationIconsGroup.js:134
+msgid "The panel grows automatically when larger icons need more room"
+msgstr "當較大圖示需要更多空間時，面板會自動增大"
+
+#: src/prefs/applicationIconsGroup.js:138
+msgid "Space between application icons"
+msgstr "應用圖示之間的間距"
+
+#: src/prefs/applicationIconsGroup.js:139
+msgid "Choose the application icon alignment"
+msgstr "選擇應用圖示對齊方式"
+
+#: src/prefs/applicationIconsGroup.js:202
+msgid "Style and Position"
+msgstr "樣式和位置"
+
+#: src/prefs/applicationIconsGroup.js:203 src/prefs/panelPreferenceRows.js:201
+msgid "Colors"
+msgstr "顏色"
+
+#: src/prefs/applicationIconsGroup.js:211
+msgid "Choose the shape of indicators around running applications"
+msgstr "選擇正在執行的應用周圍指示器的形狀"
+
+#: src/prefs/applicationIconsGroup.js:223
+msgid "Choose which edge of the application icon to use"
+msgstr "選擇使用應用圖示的哪一邊"
+
+#: src/prefs/applicationIconsGroup.js:231
+msgid "Choose the indicator thickness in pixels"
+msgstr "選擇指示器的像素厚度"
+
+#: src/prefs/applicationIconsGroup.js:266
+msgid "Match Icon"
+msgstr "匹配圖示"
+
+#: src/prefs/applicationIconsGroup.js:280
+msgid "Use the theme colors, the application icon color, or colors of your own"
+msgstr "使用主題顏色、應用程式圖示顏色或自訂顏色"
+
+#: src/prefs/applicationIconsGroup.js:284
+msgid "Focused Color"
+msgstr "聚焦顏色"
+
+#: src/prefs/applicationIconsGroup.js:289
+msgid "Unfocused Color"
+msgstr "未聚焦顏色"
+
+#: src/prefs/applicationIconsGroup.js:408
+msgid "Badges and Progress"
+msgstr "徽章和進度"
+
+#: src/prefs/applicationIconsGroup.js:448
+msgid ""
+"Space between icons and the Dock edges; lower it to fit larger icons in a "
+"thinner Dock"
+msgstr "圖示與 Dock 邊緣之間的間距；調小可在更薄的 Dock 中容納更大的圖示"
+
+#: src/prefs/applicationIconsGroup.js:512
+msgid ""
+"Space between icons and the taskbar edges; lower it to fit larger icons in a "
+"thinner taskbar"
+msgstr "圖示與工作列邊緣之間的間距；調小可在更薄的工作列中容納更大的圖示"
+
+#: src/prefs/highlightSettingsGroup.js:45
+msgid "Not used while Custom Highlight Thickness is on"
+msgstr "“自訂醒目提示厚度”開啟時不使用"
+
+#: src/prefs/highlightSettingsGroup.js:51
+msgid "Not used while Match Thickness to Icon Size is on"
+msgstr "“厚度匹配圖示尺寸”開啟時不使用"
+
+#: src/prefs/highlightSettingsGroup.js:86
+msgid "Hover and Focus Effect"
+msgstr "懸停和聚焦效果"
+
+#: src/prefs/highlightSettingsGroup.js:87
+msgid "Choose the highlight texture shown in the preview"
+msgstr "選擇預覽中顯示的醒目提示紋理"
+
+#: src/prefs/highlightSettingsGroup.js:90
+msgid "Classic"
+msgstr "經典"
+
+#: src/prefs/highlightSettingsGroup.js:99 src/prefs/panelShapeRows.js:379
+#: src/prefs/panelItemsPage.js:111
+msgid "Corner Radius"
+msgstr "圓角半徑"
+
+#: src/prefs/highlightSettingsGroup.js:103
+msgid "Border radius in pixels"
+msgstr "圓角半徑（像素）"
+
+#: src/prefs/highlightSettingsGroup.js:108
+msgid ""
+"Keep the highlight around the icon and running indicator instead of "
+"following the panel thickness"
+msgstr "將醒目提示範圍限制在圖示和執行指示器周圍，而不是跟隨面板厚度"
+
+#: src/prefs/highlightSettingsGroup.js:111
+msgid "Highlight Options"
+msgstr "醒目提示選項"
+
+#: src/prefs/highlightSettingsGroup.js:117
+msgid ""
+"Keep the highlight a fixed size instead of following the panel thickness"
+msgstr "保持醒目提示為固定大小，而不跟隨面板厚度"
+
+#: src/prefs/highlightSettingsGroup.js:125
+msgid "Grow the highlight along the panel beyond the application icon"
+msgstr "沿面板將醒目提示延伸到應用圖示之外"
+
+#: src/prefs/highlightSettingsGroup.js:147
+msgid "Hover Color"
+msgstr "懸停顏色"
+
+#: src/prefs/highlightSettingsGroup.js:148
+msgid "Pressed Color"
+msgstr "按下顏色"
+
+#: src/prefs/highlightSettingsGroup.js:155
+#: src/prefs/highlightSettingsGroup.js:161
+msgid "Keep a highlight behind the application that owns the active window"
+msgstr "在擁有活動視窗的應用程式後面保持醒目提示"
+
+#: src/prefs/highlightSettingsGroup.js:167
+msgid "Use Icon Dominant Color"
+msgstr "使用圖示主色"
+
+#: src/prefs/highlightSettingsGroup.js:172
+msgid "Focus Color"
+msgstr "焦點顏色"
+
+#: src/prefs/highlightSettingsGroup.js:178
+msgid "Opacity"
+msgstr "不透明度"
+
+#: src/prefs/highlightSettingsGroup.js:205
+msgid "Not used while app labels are shown"
+msgstr "顯示應用標籤時不使用"
+
+#: src/prefs/iconStatusRows.js:42
+msgid "Use the running indicator colors or a color of your own"
+msgstr "使用執行指示器顏色或自訂顏色"
+
+#: src/prefs/iconStatusRows.js:44
+msgid "Indicator"
+msgstr "指示器"
+
+#: src/prefs/iconStatusRows.js:46
+msgid "Custom Color"
+msgstr "自訂顏色"
+
+#: src/prefs/iconStatusRows.js:51
+msgid "Scale the thickness with the icon size or choose it yourself"
+msgstr "按圖示大小縮放厚度或自行選擇"
+
+#: src/prefs/iconStatusRows.js:57
+msgid "Custom Thickness"
+msgstr "自訂粗細"
+
+#: src/prefs/iconStatusRows.js:61
+msgid "Fill thickness of the progress bar in pixels"
+msgstr "進度條填充的粗細（像素）"
+
+#: src/prefs/defaultPanelIconSizing.js:41
+msgid "Icon size is limited by the current panel thickness"
+msgstr "圖示大小受當前面板厚度限制"
+
+#: src/prefs/defaultPanelIconSizing.js:48
+msgid "Space between window icons and the panel edges"
+msgstr "視窗圖示與面板邊緣之間的間距"
+
+#: src/prefs/dockAppearanceGroup.js:113
+msgid "Oversized icons shrink automatically when the Dock is made thinner"
+msgstr "減小 Dock 厚度時，過大的圖示會自動縮小"
+
+#: src/prefs/dockAppearanceGroup.js:114
+msgid "Keep the Dock only as thick as its icons need"
+msgstr "Dock 厚度僅保留圖示所需的空間"
+
+#: src/prefs/dockAppearanceGroup.js:120
+msgid "Apply Blur My Shell panel blur to the Dock"
+msgstr "將 Blur My Shell 的面板模糊應用到 Dock"
+
+#: src/prefs/dockAppearanceGroup.js:124
+msgid "Apply Blur My Shell dock blur to the Dock"
+msgstr "將 Blur My Shell 的 Dock 模糊應用到 Dock"
+
+#: src/prefs/dockAppearanceGroup.js:125
+msgid "Disable Blur My Shell dock blur to use this option"
+msgstr "要使用此選項，請停用 Blur My Shell 的 Dock 模糊"
+
+#: src/prefs/dockAppearanceGroup.js:128
+msgid "This Blur My Shell version cannot blur the Dock"
+msgstr "此版本的 Blur My Shell 無法模糊 Dock"
+
+#: src/prefs/dockAppearanceGroup.js:136
+msgid "System matches the active GNOME Shell theme"
+msgstr "“系統”與當前 GNOME Shell 主題一致"
+
+#: src/prefs/dockAppearanceGroup.js:141
+msgid ""
+"White text uses the dark Dock theme; black text uses the light Dock theme"
+msgstr "白色文字使用深色 Dock 主題；黑色文字使用淺色 Dock 主題"
+
+#: src/prefs/dockAppearanceGroup.js:144
+msgid "Transparency and Blur"
+msgstr "透明度和模糊"
+
+#: src/prefs/dockAppearanceGroup.js:152
+msgid "Make the Dock background transparent"
+msgstr "使 Dock 背景透明"
+
+#: src/prefs/dockAppearanceGroup.js:158
+msgid "Display a thin border along the Dock’s workspace-facing edge"
+msgstr "在 Dock 朝向工作區的一側顯示細邊框"
+
+#: src/prefs/panelShapeRows.js:373
+msgid "Floating Gap"
+msgstr "懸浮間距"
+
+#: src/prefs/panelShapeRows.js:374
+msgid "Distance between the floating Dock and the screen edge"
+msgstr "懸浮 Dock 與螢幕邊緣之間的距離"
+
+#: src/prefs/panelShapeRows.js:375
+msgid "Distance between the floating taskbar and the screen edge"
+msgstr "懸浮工作列與螢幕邊緣之間的距離"
+
+#: src/prefs/panelShapeRows.js:376
+msgid "Distance between the floating panel and the screen edge"
+msgstr "懸浮面板與螢幕邊緣之間的距離"
+
+#: src/prefs/panelShapeRows.js:380
+msgid "Round the corners of the floating or fit-to-contents Dock"
+msgstr "將懸浮或適應內容的 Dock 的角變圓"
+
+#: src/prefs/panelShapeRows.js:381
+msgid "Round the corners of the floating or fit-to-contents taskbar"
+msgstr "將懸浮或適應內容的工作列的角變圓"
+
+#: src/prefs/panelShapeRows.js:382
+msgid "Round the corners of the floating or fit-to-contents panel"
+msgstr "將懸浮或適應內容的面板的角變圓"
+
+#: src/prefs/panelShapeRows.js:384 src/prefs/panelShapeRows.js:390
+msgid "Side Padding"
+msgstr "兩端內邊距"
+
+#: src/prefs/panelShapeRows.js:386
+msgid "Space inside both ends of the Dock"
+msgstr "Dock 兩端的內部間距"
+
+#: src/prefs/panelShapeRows.js:387
+msgid "Space inside both ends of the taskbar"
+msgstr "工作列兩端的內部間距"
+
+#: src/prefs/panelShapeRows.js:388
+msgid "Space inside both ends of the panel"
+msgstr "面板兩端的內部間距"
+
+#: src/prefs/panelShapeRows.js:392
+msgid "Space inside both ends of the full-width Dock"
+msgstr "全寬 Dock 兩端的內部間距"
+
+#: src/prefs/panelShapeRows.js:393
+msgid "Space inside both ends of the full-width taskbar"
+msgstr "全寬工作列兩端的內部間距"
+
+#: src/prefs/panelShapeRows.js:394
+msgid "Space inside both ends of the full-width panel"
+msgstr "全寬面板兩端的內部間距"
+
+#: src/prefs/panelShapeRows.js:398
+msgid "Space between the highlight and the edges of the Dock"
+msgstr "醒目提示與 Dock 邊緣之間的距離"
+
+#: src/prefs/panelShapeRows.js:399
+msgid "Space between the highlight and the edges of the taskbar"
+msgstr "醒目提示與工作列邊緣之間的間距"
+
+#: src/prefs/panelShapeRows.js:400
+msgid "Space between the highlight and the edges of the panel"
+msgstr "醒目提示與面板邊緣之間的間距"
+
+#: src/prefs/panelShapeRows.js:403
+msgid "When Windows Get Close"
+msgstr "視窗靠近時"
+
+#: src/prefs/panelShapeRows.js:407
+msgid "Snap to Screen Edge"
+msgstr "貼靠螢幕邊緣"
+
+#: src/prefs/panelShapeRows.js:409
+msgid ""
+"Close the floating gap and stretch full-length layouts to the screen edge"
+msgstr "消除懸浮間距，並將全長版面延伸至螢幕邊緣"
+
+#: src/prefs/panelShapeRows.js:413
+msgid "Windows to Snap For"
+msgstr "觸發貼靠的視窗"
+
+#: src/prefs/panelShapeRows.js:415
+msgid "Maximized or tiled windows"
+msgstr "最大化或並排的視窗"
+
+#: src/prefs/panelShapeRows.js:416
+msgid "Any nearby window"
+msgstr "任何靠近的視窗"
+
+#: src/prefs/panelShapeRows.js:421
+msgid "Maximized Window Gap"
+msgstr "最大化視窗間距"
+
+#: src/prefs/panelShapeRows.js:427
+msgid "Distance between maximized windows and the floating Dock"
+msgstr "最大化視窗與懸浮 Dock 之間的距離"
+
+#: src/prefs/panelShapeRows.js:428
+msgid "Distance between maximized windows and the floating taskbar"
+msgstr "最大化視窗與懸浮工作列之間的距離"
+
+#: src/prefs/panelShapeRows.js:429
+msgid "Distance between maximized windows and the floating panel"
+msgstr "最大化視窗與懸浮面板之間的距離"
+
+#: src/prefs/locationsGroup.js:20
+msgid "Projects"
+msgstr "專案"
+
+#: src/prefs/locationsGroup.js:20
+msgid "Add the Projects folder"
+msgstr "新增專案資料夾"
+
+#: src/prefs/panelAppearancePage.js:81
+msgid "Oversized icons shrink automatically when the taskbar is reduced"
+msgstr "工作列縮小時，過大的圖示會自動縮小"
+
+#: src/prefs/panelAppearancePage.js:82
+msgid "Oversized icons shrink automatically when the panel is reduced"
+msgstr "面板縮小時過大的圖示會自動縮小"
+
+#: src/prefs/panelAppearancePage.js:85
+msgid "Keep the taskbar only as thick as its icons need"
+msgstr "讓工作列的厚度僅夠容納其圖示"
+
+#: src/prefs/panelAppearancePage.js:86
+msgid "Keep the panel only as thick as its icons need"
+msgstr "讓面板只保持圖示所需的厚度"
+
+#: src/prefs/panelAppearancePage.js:155
+msgid ""
+"System matches the active GNOME Shell theme, independently of application "
+"colours"
+msgstr "“系統”與當前 GNOME Shell 主題一致，不受應用程式顏色影響"
+
+#: src/prefs/panelAppearancePage.js:161
+msgid ""
+"White text uses the dark taskbar theme; black text uses the light taskbar "
+"theme"
+msgstr "白色文字使用深色工作列主題；黑色文字使用淺色工作列主題"
+
+#: src/prefs/panelAppearancePage.js:162
+msgid ""
+"White text uses the dark panel theme; black text uses the light panel theme"
+msgstr "白色文字使用深色面板主題；黑色文字使用淺色面板主題"
+
+#: src/prefs/panelAppearancePage.js:171
+msgid "Make the taskbar background transparent"
+msgstr "使工作列背景透明"
+
+#: src/prefs/panelAppearancePage.js:171
+msgid "Make the panel background transparent"
+msgstr "使面板背景透明"
+
+#: src/prefs/panelAppearancePage.js:181
+msgid "Display a thin border along the taskbar’s workspace-facing edge"
+msgstr "在工作列朝向工作區的一側顯示細邊框"
+
+#: src/prefs/panelAppearancePage.js:181
+msgid "Display a thin border along the panel’s workspace-facing edge"
+msgstr "在面板朝向工作區的邊緣顯示細邊框"
+
+#: src/prefs/panelPreferenceRows.js:76
+msgid "Fixed"
+msgstr "固定"
+
+#: src/prefs/panelPreferenceRows.js:92 src/prefs/panelPreferenceRows.js:142
+msgid "Level"
+msgstr "級別"
+
+#: src/prefs/panelPreferenceRows.js:99
+msgid "Windows That Restore It"
+msgstr "使其恢復的視窗"
+
+#: src/prefs/panelPreferenceRows.js:102
+msgid "Windows that bring back the level above when they are near"
+msgstr "靠近時恢復較高級別的視窗"
+
+#: src/prefs/panelPreferenceRows.js:111
+msgid "How close a window must be to bring back the level above"
+msgstr "視窗需要多近才能恢復較高的級別"
+
+#: src/prefs/panelPreferenceRows.js:116
+msgid "Level Without Windows"
+msgstr "無視窗時的級別"
+
+#: src/prefs/panelPreferenceRows.js:120
+msgid "Transparency while no matching window is near; 0% is opaque"
+msgstr "附近沒有匹配視窗時的透明度；0% 為不透明"
+
+#: src/prefs/panelPreferenceRows.js:131
+msgid "Time taken to change between the two levels"
+msgstr "在兩個級別之間切換所需的時間"
+
+#: src/prefs/panelPreferenceRows.js:142
+msgid "Level Near Windows"
+msgstr "靠近視窗時的級別"
+
+#: src/prefs/panelPreferenceRows.js:174
+msgid "Fill"
+msgstr "填充"
+
+#: src/prefs/panelPreferenceRows.js:175
+msgid "Use the theme color, one chosen color, or a blend of two colors"
+msgstr "使用主題顏色、選定的顏色或兩種顏色的混合"
+
+#: src/prefs/panelPreferenceRows.js:199
+msgid "First Color"
+msgstr "第一種顏色"
+
+#: src/prefs/panelPreferenceRows.js:202
+msgid "The gradient blends from the first color to the second"
+msgstr "漸變從第一種顏色過渡到第二種顏色"
+
+#: src/prefs/panelPreferenceRows.js:210
+msgid "Direction"
+msgstr "方向"
+
+#: src/prefs/panelPreferenceRows.js:216
+msgid "Choose how the gradient flows"
+msgstr "選擇漸變方向"
+
+#: src/prefs/panelPreferenceRows.js:222
+msgid "White"
+msgstr "白色"
+
+#: src/prefs/panelPreferenceRows.js:263 src/prefs/panelPreferenceRows.js:274
+#: src/prefs/panelPreferenceRows.js:275
+msgid "Show Border"
+msgstr "顯示邊框"
+
+#: src/prefs/panelPreferenceRows.js:274
+msgid "Show Border in Dark Mode"
+msgstr "在深色模式下展示邊框"
+
+#: src/prefs/panelPreferenceRows.js:275
+msgid "Show Border in Light Mode"
+msgstr "在淺色模式下展示邊框"
+
+#: src/prefs/panelItemsPage.js:78
+msgid "Button Padding"
+msgstr "按鈕內邊距"
+
+#: src/prefs/panelItemsPage.js:79
+msgid "Auto"
+msgstr "自動"
+
+#: src/prefs/panelItemsPage.js:92
+msgid "Quick Settings Icon Spacing"
+msgstr "快速設定圖示間距"
+
+#: src/prefs/panelItemsPage.js:100
+msgid "Space between the Quick Settings status icons"
+msgstr "快速設定狀態圖示之間的間距"
+
+#: src/prefs/panelItemsPage.js:122
+msgid "Match Application Highlight"
+msgstr "使用應用程式醒目提示樣式"
+
+#: src/prefs/panelItemsPage.js:125
+msgid ""
+"Give the clock, Quick Settings and extension indicators the hover highlight "
+"style, size and corner radius of application icons"
+msgstr ""
+"為時鐘、快速設定和擴充套件指示器應用與應用程式圖示相同的懸停醒目提示樣式、大"
+"小和圓角半徑"
+
+#: src/prefs/panelItemsPage.js:374
+msgid ""
+"Space between taskbar buttons. Auto uses Just Perfection’s value when it is "
+"configured, otherwise 3 px"
+msgstr ""
+"工作列按鈕之間的間距。自動在配置了 Just Perfection 時使用其值，否則為 3 px"
+
+#: src/prefs/panelItemsPage.js:375
+msgid ""
+"Space between panel buttons. Auto uses Just Perfection’s value when it is "
+"configured, otherwise 3 px"
+msgstr ""
+"面板按鈕之間的間距。自動在配置了 Just Perfection 時使用其值，否則為 3 px"
+
+#: src/prefs/panelItemsPage.js:378
+msgid "Rounding of the clock, Quick Settings and other taskbar item highlights"
+msgstr "時鐘、快速設定和其他工作列項目醒目提示的圓角"
+
+#: src/prefs/panelItemsPage.js:379
+msgid "Rounding of the clock, Quick Settings and other panel item highlights"
+msgstr "時鐘、快速設定和其他面板項目醒目提示的圓角"
+
+#: src/prefs/panelItemOptionRows.js:66
+msgid "Date Separator"
+msgstr "日期分隔符號"
+
+#: src/prefs/panelItemOptionRows.js:73
+msgid "Character between the day, month and year in the Windows-style clock"
+msgstr "Windows 風格時鐘中日、月、年之間的字元"
+
+#: src/prefs/panelItemOptionRows.js:101
+msgid "Maximum Width"
+msgstr "最大寬度"
+
+#: src/prefs/panelItemOptionRows.js:126
+msgid "Width in pixels; height is used when the panel or Dock is vertical"
+msgstr "寬度（像素）；當面板或 Dock 垂直時使用高度"
+
+#: src/prefs/panelItemOptionRows.js:131
+msgid "Invisible Button"
+msgstr "隱形按鈕"
+
+#: src/prefs/panelItemOptionRows.js:132
+msgid ""
+"Leave the button undrawn while it stays clickable and still highlights on "
+"hover"
+msgstr "不繪製按鈕，但仍可點選，並且在懸停時依然醒目提示"
+
+#: src/prefs/panelItemOptionRows.js:137
+msgid "Custom Separator Color"
+msgstr "自訂分隔線顏色"
+
+#: src/prefs/panelItemOptionRows.js:138
+msgid "Use a chosen color for the Show Desktop separator"
+msgstr "為顯示桌面分隔線使用所選顏色"
+
+#: src/prefs/panelItemOptionRows.js:143
+msgid "Separator Color"
+msgstr "分隔線顏色"
+
+#: src/prefs/preferencesDialogs.js:24
+msgid ""
+"This will restore taskbar and Start Menu settings. Pinned taskbar apps and "
+"Start Menu items, including folders and their order, will be kept."
+msgstr ""
+"這將恢復工作列和開始選單的設定。已釘選的工作列應用和開始選單項目（包括資料夾"
+"及其順序）將被保留。"
+
+#: src/prefs/preferencesDialogs.js:25
+msgid ""
+"This will restore panel and Start Menu settings. Pinned apps and Start Menu "
+"items, including folders and their order, will be kept."
+msgstr ""
+"這將恢復面板和開始選單設定。已釘選應用和開始選單項目（包括資料夾及其順序）將"
+"保留。"
+
+#: src/prefs/runningIndicatorPreview.js:77
+msgid "Preview of running application indicators"
+msgstr "執行指示器預覽"
+
+#: src/prefs/windowSwitchingGroup.js:136
+msgid "Maximum Preview Size"
+msgstr "最大預覽尺寸"
+
+#: src/prefs/windowSwitchingGroup.js:141
+msgid "Largest preview height in pixels; widths follow each window’s shape"
+msgstr "最大預覽高度（像素），寬度跟隨每個視窗的形狀"
+
+#: src/prefs/panelSubpages.js:107
+msgid "Size and Position"
+msgstr "大小和位置"
+
+#: src/prefs/panelSubpages.js:108
+msgid "Thickness, length, and screen edge"
+msgstr "厚度、長度和螢幕邊緣"
+
+#: src/prefs/panelSubpages.js:117
+msgid "Theme, colours, transparency, and borders"
+msgstr "主題、顏色、透明度和邊框"
+
+#: src/prefs/panelSubpages.js:156
+msgid "Icon Appearance"
+msgstr "圖示外觀"
+
+#: src/prefs/panelSubpages.js:157
+msgid "Size, spacing, padding, alignment, and highlight style"
+msgstr "大小、間距、內邊距、對齊和醒目提示樣式"
+
+#: src/prefs/panelSubpages.js:174
+msgid "Running Indicators"
+msgstr "執行指示器"
+
+#: src/prefs/panelSubpages.js:175
+msgid "Position, style, size, and colours"
+msgstr "位置、樣式、大小和顏色"
+
+#: src/prefs/startIconChooser.js:182
+msgid "Browse Files…"
+msgstr "瀏覽檔案…"
+
 #~ msgid "Ungroup the applications. They stay pinned."
 #~ msgstr "取消應用分組。它們仍會保持釘選。"
 
@@ -7877,22 +8567,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 #~ msgid "Window popups"
 #~ msgstr "視窗彈出視窗"
 
-#~ msgid "Hover and Focus Effect"
-#~ msgstr "懸停和聚焦效果"
-
-#~ msgid "Classic"
-#~ msgstr "經典"
-
-#~ msgid "Match Application Highlight"
-#~ msgstr "使用應用程式醒目提示樣式"
-
-#~ msgid ""
-#~ "Give the clock, Quick Settings and extension indicators the hover "
-#~ "highlight style, size and corner radius of application icons"
-#~ msgstr ""
-#~ "為時鐘、快速設定和擴充套件指示器應用與應用程式圖示相同的懸停醒目提示樣式、"
-#~ "大小和圓角半徑"
-
 #~ msgid "100% is the normal highlight"
 #~ msgstr "100% 為正常醒目提示"
 
@@ -7926,9 +8600,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 #~ msgid "Drawn on top of the mark"
 #~ msgstr "繪製於標記上方"
 
-#~ msgid "Custom Thickness"
-#~ msgstr "自訂粗細"
-
 #~ msgid "Automatic thickness in the folder popup"
 #~ msgstr "資料夾彈出視窗中的自動粗細"
 
@@ -7946,9 +8617,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 #~ msgid "Show the hover and focus highlight on apps in the popup"
 #~ msgstr "在彈出視窗中的應用上顯示懸停與焦點醒目提示"
 
-#~ msgid "Quick Settings Icon Spacing"
-#~ msgstr "快速設定圖示間距"
-
 #~ msgid "How the lines of the custom clock line up"
 #~ msgstr "自訂時鐘各行的對齊方式"
 
@@ -7957,14 +8625,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 
 #~ msgid "Size of the icons in the menu"
 #~ msgstr "選單中圖示的大小"
-
-#~ msgid "Invisible Button"
-#~ msgstr "隱形按鈕"
-
-#~ msgid ""
-#~ "Leave the button undrawn while it stays clickable and still highlights on "
-#~ "hover"
-#~ msgstr "不繪製按鈕，但仍可點選，並且在懸停時依然醒目提示"
 
 #~ msgid "Dynamic Transparency"
 #~ msgstr "動態透明度"
@@ -8014,136 +8674,17 @@ msgstr "使用 Dock 已配置的透明度級別"
 #~ msgid "Menu popups"
 #~ msgstr "彈出選單"
 
-#~ msgid "Label Font Size"
-#~ msgstr "標籤字型大小"
-
-#~ msgid "Application title font size in pixels"
-#~ msgstr "應用標題字型大小（像素）"
-
-#~ msgid "Label Font Weight"
-#~ msgstr "標籤字型粗細"
-
-#~ msgid "Bolder"
-#~ msgstr "更粗"
-
-#~ msgid "Choose the application title font weight"
-#~ msgstr "選擇應用標題的字型粗細"
-
-#~ msgid "Label Options"
-#~ msgstr "標籤選項"
-
-#~ msgid "Customize the titles shown beside individual windows"
-#~ msgstr "自訂單個視窗旁顯示的標題"
-
-#~ msgid "Preview of application icons"
-#~ msgstr "應用程式圖示預覽"
-
-#~ msgid "The panel grows automatically when larger icons need more room"
-#~ msgstr "當較大圖示需要更多空間時，面板會自動增大"
-
-#~ msgid "Space between application icons"
-#~ msgstr "應用圖示之間的間距"
-
-#~ msgid "Choose the application icon alignment"
-#~ msgstr "選擇應用圖示對齊方式"
-
 #~ msgid ""
 #~ "Shape, position, size and offset are in the Indicators part of the style "
 #~ "set"
 #~ msgstr "形狀、位置、大小和偏移位於樣式集的「指示器」部分"
 
-#~ msgid "Badges and Progress"
-#~ msgstr "徽章和進度"
-
-#~ msgid "Choose the highlight texture shown in the preview"
-#~ msgstr "選擇預覽中顯示的醒目提示紋理"
-
-#~ msgid "Highlight Options"
-#~ msgstr "醒目提示選項"
-
-#~ msgid "Hover Color"
-#~ msgstr "懸停顏色"
-
-#~ msgid "Pressed Color"
-#~ msgstr "按下顏色"
-
-#~ msgid "Use Icon Dominant Color"
-#~ msgstr "使用圖示主色"
-
-#~ msgid "Focus Color"
-#~ msgstr "焦點顏色"
-
-#~ msgid "Fill thickness of the progress bar in pixels"
-#~ msgstr "進度條填充的粗細（像素）"
-
 #~ msgid "Not used while automatic thickness in the folder popup is on"
 #~ msgstr "資料夾彈出視窗中的自動粗細開啟時不使用"
-
-#~ msgid "Icon size is limited by the current panel thickness"
-#~ msgstr "圖示大小受當前面板厚度限制"
-
-#~ msgid "Oversized icons shrink automatically when the Dock is made thinner"
-#~ msgstr "減小 Dock 厚度時，過大的圖示會自動縮小"
-
-#~ msgid "Keep the Dock only as thick as its icons need"
-#~ msgstr "Dock 厚度僅保留圖示所需的空間"
-
-#~ msgid "Apply Blur My Shell panel blur to the Dock"
-#~ msgstr "將 Blur My Shell 的面板模糊應用到 Dock"
-
-#~ msgid "Apply Blur My Shell dock blur to the Dock"
-#~ msgstr "將 Blur My Shell 的 Dock 模糊應用到 Dock"
-
-#~ msgid "Disable Blur My Shell dock blur to use this option"
-#~ msgstr "要使用此選項，請停用 Blur My Shell 的 Dock 模糊"
-
-#~ msgid "This Blur My Shell version cannot blur the Dock"
-#~ msgstr "此版本的 Blur My Shell 無法模糊 Dock"
-
-#~ msgid "System matches the active GNOME Shell theme"
-#~ msgstr "“系統”與當前 GNOME Shell 主題一致"
-
-#~ msgid "Transparency and Blur"
-#~ msgstr "透明度和模糊"
 
 #~ msgid ""
 #~ "Use the Window touching look of the style while a window touches the Dock"
 #~ msgstr "視窗接觸 Dock 時使用樣式的「視窗接觸」外觀"
-
-#~ msgid "Corner Radius"
-#~ msgstr "圓角半徑"
-
-#~ msgid "Round the corners of the floating or fit-to-contents Dock"
-#~ msgstr "將懸浮或適應內容的 Dock 的角變圓"
-
-#~ msgid "Round the corners of the floating or fit-to-contents taskbar"
-#~ msgstr "將懸浮或適應內容的工作列的角變圓"
-
-#~ msgid "Round the corners of the floating or fit-to-contents panel"
-#~ msgstr "將懸浮或適應內容的面板的角變圓"
-
-#~ msgid "Space between the highlight and the edges of the Dock"
-#~ msgstr "醒目提示與 Dock 邊緣之間的距離"
-
-#~ msgid "Space between the highlight and the edges of the panel"
-#~ msgstr "醒目提示與面板邊緣之間的間距"
-
-#~ msgid "Oversized icons shrink automatically when the taskbar is reduced"
-#~ msgstr "工作列縮小時，過大的圖示會自動縮小"
-
-#~ msgid "Oversized icons shrink automatically when the panel is reduced"
-#~ msgstr "面板縮小時過大的圖示會自動縮小"
-
-#~ msgid "Keep the taskbar only as thick as its icons need"
-#~ msgstr "讓工作列的厚度僅夠容納其圖示"
-
-#~ msgid "Keep the panel only as thick as its icons need"
-#~ msgstr "讓面板只保持圖示所需的厚度"
-
-#~ msgid ""
-#~ "System matches the active GNOME Shell theme, independently of application "
-#~ "colours"
-#~ msgstr "“系統”與當前 GNOME Shell 主題一致，不受應用程式顏色影響"
 
 #~ msgid ""
 #~ "Use the Window touching look of the style while a window touches the "
@@ -8166,35 +8707,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 #~ msgid "Swap the background and gradient colors"
 #~ msgstr "交換背景顏色與漸變顏色"
 
-#~ msgid "Choose how the gradient flows"
-#~ msgstr "選擇漸變方向"
-
-#~ msgid "Button Padding"
-#~ msgstr "按鈕內邊距"
-
-#~ msgid "Auto"
-#~ msgstr "自動"
-
-#~ msgid ""
-#~ "Space between taskbar buttons. Auto uses Just Perfection’s value when it "
-#~ "is configured, otherwise 3 px"
-#~ msgstr ""
-#~ "工作列按鈕之間的間距。自動在配置了 Just Perfection 時使用其值，否則為 3 px"
-
-#~ msgid ""
-#~ "Space between panel buttons. Auto uses Just Perfection’s value when it is "
-#~ "configured, otherwise 3 px"
-#~ msgstr ""
-#~ "面板按鈕之間的間距。自動在配置了 Just Perfection 時使用其值，否則為 3 px"
-
-#~ msgid ""
-#~ "Rounding of the clock, Quick Settings and other taskbar item highlights"
-#~ msgstr "時鐘、快速設定和其他工作列項目醒目提示的圓角"
-
-#~ msgid ""
-#~ "Rounding of the clock, Quick Settings and other panel item highlights"
-#~ msgstr "時鐘、快速設定和其他面板項目醒目提示的圓角"
-
 #~ msgid "Custom Font"
 #~ msgstr "自訂字型"
 
@@ -8203,18 +8715,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 
 #~ msgid "Space between the edge of the menu and the icons"
 #~ msgstr "選單邊緣與圖示之間的間距"
-
-#~ msgid "Width in pixels; height is used when the panel or Dock is vertical"
-#~ msgstr "寬度（像素）；當面板或 Dock 垂直時使用高度"
-
-#~ msgid "Custom Separator Color"
-#~ msgstr "自訂分隔線顏色"
-
-#~ msgid "Use a chosen color for the Show Desktop separator"
-#~ msgstr "為顯示桌面分隔線使用所選顏色"
-
-#~ msgid "Separator Color"
-#~ msgstr "分隔線顏色"
 
 #~ msgid ""
 #~ "The colors and styles of the light theme return to their defaults on the "
@@ -8333,120 +8833,14 @@ msgstr "使用 Dock 已配置的透明度級別"
 #~ msgid "Reset the themes of the taskbar and the Dock?"
 #~ msgstr "重設工作列與 Dock 的主題？"
 
-#~ msgid "Preview of running application indicators"
-#~ msgstr "執行指示器預覽"
-
 #~ msgid "Theme, size, spacing, icons, popups and style sets"
 #~ msgstr "主題、大小、間距、圖示、彈出視窗和樣式集"
-
-#~ msgid "Running Indicators"
-#~ msgstr "執行指示器"
-
-#~ msgid "Position, style, size, and colours"
-#~ msgstr "位置、樣式、大小和顏色"
 
 #~ msgid "Drawn like the highlight of your taskbar style"
 #~ msgstr "繪製方式與工作列樣式的醒目提示相同"
 
-#~ msgid "Size and Position"
-#~ msgstr "大小和位置"
-
-#~ msgid "Thickness, length, and screen edge"
-#~ msgstr "厚度、長度和螢幕邊緣"
-
 #~ msgid "Space between the edge of the box and the previews"
 #~ msgstr "預覽框邊緣與預覽之間的間距"
-
-#~ msgid "Icon Layout"
-#~ msgstr "圖示佈局"
-
-#~ msgid "Advanced Sizing"
-#~ msgstr "高階尺寸"
-
-#~ msgid "Icon Edge Padding"
-#~ msgstr "圖示邊距"
-
-#~ msgid ""
-#~ "Space between icons and the Dock edges; lower it to fit larger icons in a "
-#~ "thinner Dock"
-#~ msgstr "圖示與 Dock 邊緣之間的間距；調小可在更薄的 Dock 中容納更大的圖示"
-
-#~ msgid ""
-#~ "Space between icons and the taskbar edges; lower it to fit larger icons "
-#~ "in a thinner taskbar"
-#~ msgstr "圖示與工作列邊緣之間的間距；調小可在更薄的工作列中容納更大的圖示"
-
-#~ msgid "Not used while Custom Highlight Thickness is on"
-#~ msgstr "“自訂醒目提示厚度”開啟時不使用"
-
-#~ msgid "Border radius in pixels"
-#~ msgstr "圓角半徑（像素）"
-
-#~ msgid ""
-#~ "Keep the highlight around the icon and running indicator instead of "
-#~ "following the panel thickness"
-#~ msgstr "將醒目提示範圍限制在圖示和執行指示器周圍，而不是跟隨面板厚度"
-
-#~ msgid ""
-#~ "Keep the highlight a fixed size instead of following the panel thickness"
-#~ msgstr "保持醒目提示為固定大小，而不跟隨面板厚度"
-
-#~ msgid "Grow the highlight along the panel beyond the application icon"
-#~ msgstr "沿面板將醒目提示延伸到應用圖示之外"
-
-#~ msgid "Not used while app labels are shown"
-#~ msgstr "顯示應用標籤時不使用"
-
-#~ msgid "Space between window icons and the panel edges"
-#~ msgstr "視窗圖示與面板邊緣之間的間距"
-
-#~ msgid "Floating Gap"
-#~ msgstr "懸浮間距"
-
-#~ msgid "Distance between the floating Dock and the screen edge"
-#~ msgstr "懸浮 Dock 與螢幕邊緣之間的距離"
-
-#~ msgid "Distance between the floating panel and the screen edge"
-#~ msgstr "懸浮面板與螢幕邊緣之間的距離"
-
-#~ msgid "Side Padding"
-#~ msgstr "兩端內邊距"
-
-#~ msgid "Space inside both ends of the Dock"
-#~ msgstr "Dock 兩端的內部間距"
-
-#~ msgid "Space inside both ends of the panel"
-#~ msgstr "面板兩端的內部間距"
-
-#~ msgid "Space inside both ends of the full-width Dock"
-#~ msgstr "全寬 Dock 兩端的內部間距"
-
-#~ msgid "Space inside both ends of the full-width taskbar"
-#~ msgstr "全寬工作列兩端的內部間距"
-
-#~ msgid "Space inside both ends of the full-width panel"
-#~ msgstr "全寬面板兩端的內部間距"
-
-#~ msgid "Maximized Window Gap"
-#~ msgstr "最大化視窗間距"
-
-#~ msgid "Distance between maximized windows and the floating Dock"
-#~ msgstr "最大化視窗與懸浮 Dock 之間的距離"
-
-#~ msgid "Distance between maximized windows and the floating taskbar"
-#~ msgstr "最大化視窗與懸浮工作列之間的距離"
-
-#~ msgid "Distance between maximized windows and the floating panel"
-#~ msgstr "最大化視窗與懸浮面板之間的距離"
-
-#~ msgid "Maximum Preview Size"
-#~ msgstr "最大預覽尺寸"
-
-#~ msgid "Icon Appearance"
-#~ msgstr "圖示外觀"
-
-#~ msgid "Size, spacing, padding, alignment, and highlight style"
-#~ msgstr "大小、間距、內邊距、對齊和醒目提示樣式"
 
 #~ msgid "Popup Layout"
 #~ msgstr "彈出視窗佈局"
@@ -8459,18 +8853,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 
 #~ msgid "Popup Animation"
 #~ msgstr "彈出視窗動畫"
-
-#~ msgid "Style and Position"
-#~ msgstr "樣式和位置"
-
-#~ msgid "Choose the shape of indicators around running applications"
-#~ msgstr "選擇正在執行的應用周圍指示器的形狀"
-
-#~ msgid "Choose which edge of the application icon to use"
-#~ msgstr "選擇使用應用圖示的哪一邊"
-
-#~ msgid "Choose the indicator thickness in pixels"
-#~ msgstr "選擇指示器的像素厚度"
 
 #~ msgid ""
 #~ "Move indicators across the icon and its highlight: negative values move "
@@ -8522,25 +8904,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 #~ msgid "Current look saved"
 #~ msgstr "已儲存目前外觀"
 
-#~ msgid "Match Icon"
-#~ msgstr "匹配圖示"
-
-#~ msgid ""
-#~ "Use the theme colors, the application icon color, or colors of your own"
-#~ msgstr "使用主題顏色、應用程式圖示顏色或自訂顏色"
-
-#~ msgid "Focused Color"
-#~ msgstr "聚焦顏色"
-
-#~ msgid "Unfocused Color"
-#~ msgstr "未聚焦顏色"
-
-#~ msgid "Use the running indicator colors or a color of your own"
-#~ msgstr "使用執行指示器顏色或自訂顏色"
-
-#~ msgid "Custom Color"
-#~ msgstr "自訂顏色"
-
 #~ msgid "Use Gradient"
 #~ msgstr "使用漸變"
 
@@ -8564,9 +8927,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 
 #~ msgid "Higher values blur more"
 #~ msgstr "數值越大越模糊"
-
-#~ msgid "Show Border"
-#~ msgstr "顯示邊框"
 
 #~ msgid "Custom Font Size"
 #~ msgstr "自訂字型大小"
@@ -8885,3 +9245,6 @@ msgstr "使用 Dock 已配置的透明度級別"
 
 #~ msgid "Web"
 #~ msgstr "網路"
+
+#~ msgid "Layouts"
+#~ msgstr "佈局"

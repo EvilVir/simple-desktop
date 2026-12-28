@@ -36,7 +36,7 @@ async ext => {
     Main.layoutManager.uiGroup.insert_child_above(state.backdrop, global.window_group);
 
     const tray = ext._trayOverflowController;
-    state.indicator = new tray._button.constructor(0.5, "Background off tray indicator", true);
+    state.indicator = global.testStatusIcon(tray._button.constructor, "Background off tray indicator", true);
     state.indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
     Main.panel.addToStatusArea("appindicator-background-off-test", state.indicator);
     settings.set_boolean("tray-overflow-enabled", true);
