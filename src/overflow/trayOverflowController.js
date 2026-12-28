@@ -953,14 +953,19 @@ export class TrayOverflowController {
         this._syncTheme();
     }
 
+    // The title and the id without the number some apps add at each start.
+    // Null for an icon that names itself with neither.
     _iconKey(indicator) {
-        // Titles change and trailing digits can distinguish separate apps.
         const legacy = indicator.constructor.name === 'IndicatorTrayIcon';
         const id = legacy ? indicator._icon?.wm_class : statusItem(indicator)?.id;
         if (typeof id !== 'string' || !id.trim() || id.includes('\0'))
             return null;
+        if (legacy)
+            return `legacy:${id}`;
 
-        return (legacy ? 'legacy:' : 'status:') + id;
+        const title = statusItem(indicator).title ?? '';
+        const name = id.replace(/[-_]?\d+$/, '');
+        return title || name ? `${title}:${name}` : null;
     }
 
     _isKept(indicator) {
@@ -974,13 +979,27 @@ export class TrayOverflowController {
     _watchIdentity(indicator) {
         const legacy = indicator.constructor.name === 'IndicatorTrayIcon';
         const provider = legacy ? indicator._icon : statusItem(indicator);
-        if (!(provider instanceof GObject.Object))
+        if (typeof provider?.connect !== 'function')
             return;
 
-        const signals = [legacy ? 'notify::wm-class' : 'notify::id'];
-        if (GObject.signal_lookup('ready', provider.constructor.$gtype))
-            signals.push('ready');
-        const ids = signals.map(signal => provider.connect(signal, () => this._queueRescan()));
+        const ids = [];
+        if (provider instanceof GObject.Object) {
+            const signals = legacy ? ['notify::wm-class'] : ['notify::id', 'notify::title'];
+            if (GObject.signal_lookup('ready', provider.constructor.$gtype))
+                signals.push('ready');
+            ids.push(...signals.map(signal => provider.connect(signal, () => this._queueRescan())));
+        } else {
+            // The items of AppIndicator are no GObjects. They report a new
+            // title as a new accessible name, as they do a label or status.
+            let key = this._iconKey(indicator);
+            ids.push(provider.connect('accessible-name', () => {
+                const newKey = this._iconKey(indicator);
+                if (newKey === key)
+                    return;
+                key = newKey;
+                this._queueRescan();
+            }));
+        }
         this._identityWatches.set(indicator, () => ids.forEach(id => provider.disconnect(id)));
     }
 
