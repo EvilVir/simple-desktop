@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import {
@@ -31,6 +32,7 @@ import {addAboutPage} from './src/prefs/aboutPage.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
 export default class SimpleTaskbarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
+        Gio.resources_register(Gio.Resource.load(`${this.path}/simple-taskbar.gresource`));
         Gtk.IconTheme.get_for_display(window.get_display()).add_search_path(
             `${this.path}/icons/scalable/actions`
         );

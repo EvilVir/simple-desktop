@@ -207,7 +207,6 @@ export class StartButtonController {
             onMenuOpenStateChanged,
             powerGIcon: this._powerGIcon,
             settingsGIcon: this._settingsGIcon,
-            windowsXpArtworkDir: extensionDir.resolve_relative_path('icons/start/xp/menu'),
         });
         this._keybindings = manageKeybindings
             ? new StartMenuKeybindings(

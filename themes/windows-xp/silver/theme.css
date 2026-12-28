@@ -2,7 +2,7 @@
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme {
     background-color: #83829d !important;
-    background-image: url('taskbar.svg') !important;
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/taskbar.svg') !important;
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .panel-button {
@@ -15,18 +15,18 @@ StWidget#panel.simple-taskbar-windows-xp-theme .panel-button.screen-sharing-indi
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start .simple-taskbar-xp-start-content {
-    background-image: url('start-button-normal.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/start-button-normal.png');
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:hover .simple-taskbar-xp-start-content {
-    background-image: url('start-button-hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/start-button-hover.png');
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:active .simple-taskbar-xp-start-content,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:checked .simple-taskbar-xp-start-content,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:active:hover .simple-taskbar-xp-start-content,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:checked:hover .simple-taskbar-xp-start-content {
-    background-image: url('start-button-pressed.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/start-button-pressed.png');
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running .simple-taskbar-app-glass,
@@ -60,24 +60,24 @@ StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-task
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running .simple-taskbar-app-glass-border,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.simple-taskbar-app-launcher:hover .simple-taskbar-app-glass-border,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:hover .simple-taskbar-show-desktop-border {
-    border-image: url('button-normal.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/button-normal.png') 2 2 2 2;
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running:hover .simple-taskbar-app-glass-border {
-    border-image: url('button-hover.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/button-hover.png') 2 2 2 2;
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running.focused .simple-taskbar-app-glass-border,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.simple-taskbar-app-launcher .simple-taskbar-app-button:active .simple-taskbar-app-glass-border,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:active .simple-taskbar-show-desktop-border,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:checked .simple-taskbar-show-desktop-border {
-    border-image: url('button-pressed.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/button-pressed.png') 2 2 2 2;
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running.focused:hover .simple-taskbar-app-glass-border,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:active:hover .simple-taskbar-show-desktop-border,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:checked:hover .simple-taskbar-show-desktop-border {
-    border-image: url('button-pressed-hover.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/button-pressed-hover.png') 2 2 2 2;
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-label,
@@ -92,7 +92,7 @@ StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-ove
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-xp-notification-area {
-    border-image: url('tray.png') 5 0 3 16;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/tray.png') 5 0 3 16;
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-xp-notification-area .panel-button,
@@ -101,29 +101,29 @@ StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-task
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-xp-tray-arrow {
-    background-image: url('tray-show.svg');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/tray-show.svg');
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-tray-overflow:hover .simple-taskbar-xp-tray-arrow {
-    background-image: url('tray-show-hover.svg');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/tray-show-hover.svg');
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-xp-tray-arrow:checked {
-    background-image: url('tray-hide.svg');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/tray-hide.svg');
 }
 
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-tray-overflow:hover .simple-taskbar-xp-tray-arrow:checked {
-    background-image: url('tray-hide-hover.svg');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/tray-hide-hover.svg');
 }
 
 StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content {
     background-color: #83829d !important;
-    background-image: url('taskbar.svg') !important;
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/taskbar.svg') !important;
 }
 
 StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp
     .popup-menu-content.simple-taskbar-application-overflow-taskbar-content.simple-taskbar-application-overflow-taskbar-scrollbar {
-    background-image: url('overflow.svg') !important;
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/overflow.svg') !important;
 }
 
 StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content.simple-taskbar-application-overflow-taskbar-content
@@ -161,7 +161,7 @@ StWidget.simple-taskbar-xp-start-frame {
 
 StWidget.simple-taskbar-xp-start-user-pane {
     padding: 5px 6px 1px 6px;
-    border-image: url('user-pane.png') 8 7 1 7;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/user-pane.png') 8 7 1 7;
 }
 
 StWidget.simple-taskbar-xp-start-header-edge,
@@ -243,7 +243,7 @@ StWidget.simple-taskbar-xp-start-places-separator .simple-taskbar-xp-start-fade-
 
 StWidget.simple-taskbar-xp-start-log-off-pane {
     padding: 1px 1px 0 1px;
-    border-image: url('log-off-pane.png') 1 2 0 3;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/silver/log-off-pane.png') 1 2 0 3;
 }
 
 StWidget.simple-taskbar-xp-start-log-off-edge {
