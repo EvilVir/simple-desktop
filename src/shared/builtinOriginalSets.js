@@ -22,7 +22,8 @@
 // cards (the style draws the accent border inside the card's own border),
 // the Start menu buttons and footer, progress bars (off by default), and the
 // search box (one style for the Start menu and Spotlight, which differ: a
-// pill there, no box here; Original Light only colours its text).
+// pill there, no box here; it takes the black text of Original Light from
+// the popup).
 // Original Light leaves the running indicators unstyled too: the light theme
 // draws them darker on the panel than in the folder popup.
 // The folder icon differs from a fresh install on purpose: it draws no tile
@@ -955,13 +956,6 @@ const ORIGINAL_LIGHT_STYLES = {
         },
         radius: 7,
         inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
-    },
-    'startMenu-search-normal': {
-        text: {
-            source: 'custom',
-            color: 'rgb(0,0,0)',
-            transparency: 0,
-        },
     },
     'startMenu-headings-normal': {
         text: {

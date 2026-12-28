@@ -231,9 +231,11 @@ for (const key of THEME_KEYS)
 // (styleKeyBackend.js). The parts a style cannot draw like the stock look
 // stay unstyled and keep the theme's text: the bars, the other buttons, the
 // Start menu buttons and footer, the tooltips and the Alt-Tab cards. The
-// close buttons colour an icon, not text.
+// close buttons colour an icon, not text. The search box has no style, since a
+// style without a background would take its pill away: it draws the text of
+// the popup (startMenuItemStyles.js:_text).
 const THEME_TEXT_PARTS = new Set(['taskbar-bar', 'dock-bar', 'otherButtons-buttons', 'startMenu-buttons',
-    'startMenu-footer', 'tooltips-tooltips', 'altTab-cards', 'windowPopups-closeButtons', 'altTab-closeButtons']);
+    'startMenu-footer', 'startMenu-search', 'tooltips-tooltips', 'altTab-cards', 'windowPopups-closeButtons', 'altTab-closeButtons']);
 apply('originalLight');
 const notBlack = [];
 for (const entry of GROUP_STYLES) {
