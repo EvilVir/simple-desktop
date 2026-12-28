@@ -2131,6 +2131,10 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     transition-duration: 100ms;
 }
 
+.simple-taskbar-tray-overflow-extension-cell .system-status-icon {
+    icon-size: 1.09em;
+}
+
 .simple-taskbar-tray-overflow-cell:hover,
 .simple-taskbar-tray-overflow-cell:checked {
     background-color: rgba(255, 255, 255, 0.12);

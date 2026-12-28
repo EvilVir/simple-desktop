@@ -289,7 +289,9 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Scroll over empty space** to switch workspace, cycle windows or change volume, with an adjustable delay
 - **Ignore natural scrolling** on the taskbar, the Dock, window previews, the volume icon and Quick Settings sliders
 - **Application volume mixer** in Quick Settings for individual streams, going above 100% when GNOME's over-amplification is on
-- **Tray icons** gathered behind a panel arrow, positioned where you want it
+- **Tray icons** gathered behind a panel arrow, positioned where you want it — drag tray icons and
+  other extensions' panel icons in or out of it, or drag them inside it to reorder them.
+  In Windows XP mode other extensions' icons start inside it
 - **Task Manager** entry in the panel menu — any installed application, defaulting to
   Resources and falling back to GNOME System Monitor or Mission Center when it is missing
 - **Multi-monitor** — show the taskbar on every connected monitor

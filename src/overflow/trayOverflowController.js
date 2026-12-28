@@ -22,7 +22,7 @@ import {
 } from '../popupMenuUtils.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {shellMenusUseLightTheme} from '../themeUtils.js';
-import {setStylePseudoClass} from '../shared/styleUtils.js';
+import {appendStyle, setStylePseudoClass} from '../shared/styleUtils.js';
 import {WindowsXpTrayDrawer} from './windowsXpTrayDrawer.js';
 
 export const TRAY_OVERFLOW_ROLE = 'simple-taskbar-tray-overflow';
@@ -33,6 +33,9 @@ const TRAY_INDICATOR_STYLE =
     '-natural-hpadding: 0px; -minimum-hpadding: 0px;';
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 const VISIBLE_ICONS_KEY = 'tray-overflow-visible-icons';
+const EXTENSION_ICONS_KEY = 'tray-overflow-extension-icons';
+const ICON_ORDER_KEY = 'tray-overflow-icon-order';
+const APPINDICATOR_CLASSES = ['IndicatorStatusIcon', 'IndicatorTrayIcon'];
 const SNAP_BACK_ANIMATION_TIME = 200;
 const ARROW_SPIN_ANIMATION_TIME = 200;
 
@@ -54,6 +57,7 @@ export class TrayOverflowController {
         this._menuRaiseIndicator = null;
         this._stashed = new Map();
         this._kept = new Map();
+        this._releaseClickIndicators = new Set();
         this._cursorTracker = global.backend.get_cursor_tracker();
         this._press = null;
         this._drag = null;
@@ -116,6 +120,8 @@ export class TrayOverflowController {
         this._settings.connectObject(
             'changed::tray-overflow-enabled', () => this._sync(),
             `changed::${VISIBLE_ICONS_KEY}`, () => this._sync(),
+            `changed::${EXTENSION_ICONS_KEY}`, () => this._sync(),
+            `changed::${ICON_ORDER_KEY}`, () => this._relayoutGrid(),
             'changed::windows-xp-theme-enabled',
             () => this._onXpThemeChanged(),
             this
@@ -425,10 +431,10 @@ export class TrayOverflowController {
         if (!this._settings.get_boolean('tray-overflow-enabled'))
             return;
 
-        for (const indicator of Object.values(Main.panel.statusArea)) {
-            if (this._isTrayIndicator(indicator) &&
+        for (const [role, indicator] of Object.entries(Main.panel.statusArea)) {
+            if (this._isCollectable(role, indicator) &&
                 indicator.container === container) {
-                if (this._isKept(indicator))
+                if (this._isKept(role, indicator))
                     break;
                 // The container belongs to another extension, whose own
                 // handlers run from hide(). Ubuntu AppIndicator dereferences
@@ -484,13 +490,15 @@ export class TrayOverflowController {
     }
 
     _indicatorSupportsActivation(indicator) {
+        if (!this._isAppIndicator(indicator))
+            return false;
         if (indicator.constructor.name !== 'IndicatorStatusIcon')
             return true;
         return indicator._indicator.supportsActivation !== false;
     }
 
     _handleIndicatorCapturedEvent(role, entry, event) {
-        this._trackPress(role, entry.indicator, event);
+        const handled = this._trackPress(role, entry.indicator, event);
         if (event.type() !== Clutter.EventType.BUTTON_PRESS ||
             event.get_button() !== Clutter.BUTTON_PRIMARY)
             return Clutter.EVENT_PROPAGATE;
@@ -513,7 +521,7 @@ export class TrayOverflowController {
             this._indicatorSupportsActivation(entry.indicator))
             this._queueActivationMenuClose();
 
-        return Clutter.EVENT_PROPAGATE;
+        return handled;
     }
 
     _syncIndicatorMenuStacking(indicator, open) {
@@ -528,10 +536,8 @@ export class TrayOverflowController {
             }
             return;
         }
-        if (this._usesXpDrawer()) {
-            indicator.menu.setSourceAlignment(0.5);
+        if (this._usesXpDrawer())
             return;
-        }
 
         const [overflowX, overflowY] =
             this._menu.actor.get_transformed_position();
@@ -591,6 +597,22 @@ export class TrayOverflowController {
         }
     }
 
+    _isAppIndicator(indicator) {
+        return APPINDICATOR_CLASSES.includes(indicator.constructor.name);
+    }
+
+    _isCollectable(role, indicator) {
+        return this._isTrayIndicator(indicator) || this._isExtensionIndicator(role, indicator);
+    }
+
+    _isExtensionIndicator(role, indicator) {
+        if (role === TRAY_OVERFLOW_ROLE || !indicator.menu || this._isAppIndicator(indicator))
+            return false;
+
+        const {left, center, right} = Main.sessionMode.panel;
+        return ![...left, ...center, ...right].includes(role);
+    }
+
     _sync() {
         if (!this._settings.get_boolean('tray-overflow-enabled')) {
             this._releaseAll();
@@ -600,7 +622,7 @@ export class TrayOverflowController {
         }
 
         for (const [role, {indicator}] of [...this._stashed]) {
-            if (this._isKept(indicator))
+            if (this._isKept(role, indicator))
                 this._release(role);
         }
 
@@ -618,7 +640,7 @@ export class TrayOverflowController {
         const indicatorsByContainer = new Map();
         for (const [role, indicator] of Object.entries(Main.panel.statusArea)) {
             if (!this._stashed.has(role) &&
-                this._isTrayIndicator(indicator))
+                this._isCollectable(role, indicator))
                 indicatorsByContainer.set(indicator.container, [role, indicator]);
         }
 
@@ -627,7 +649,7 @@ export class TrayOverflowController {
                 const entry = indicatorsByContainer.get(container);
                 if (!entry)
                     continue;
-                if (this._isKept(entry[1])) {
+                if (this._isKept(...entry)) {
                     this._watchKept(...entry);
                 } else {
                     this._unwatchKept(entry[0]);
@@ -657,18 +679,31 @@ export class TrayOverflowController {
         return `${title ?? ''}:${(id ?? '').replace(/[-_]?\d+$/, '')}`;
     }
 
-    _isKept(indicator) {
-        return this._settings.get_strv(VISIBLE_ICONS_KEY)
-            .includes(this._iconKey(indicator));
+    _isKept(role, indicator) {
+        const key = this._indicatorKey(role, indicator);
+        return this._isCollectedByDefault(indicator)
+            ? this._settings.get_strv(VISIBLE_ICONS_KEY).includes(key)
+            : !this._settings.get_strv(EXTENSION_ICONS_KEY).includes(key);
     }
 
-    _setKept(indicator, kept) {
-        const key = this._iconKey(indicator);
-        const keys = this._settings.get_strv(VISIBLE_ICONS_KEY)
-            .filter(candidate => candidate !== key);
-        if (kept)
-            keys.push(key);
-        this._settings.set_strv(VISIBLE_ICONS_KEY, keys);
+    _isCollectedByDefault(indicator) {
+        return this._isAppIndicator(indicator) || this._usesXpDrawer();
+    }
+
+    _setKept(role, indicator, kept) {
+        const key = this._indicatorKey(role, indicator);
+        if (this._isCollectedByDefault(indicator))
+            this._setListed(VISIBLE_ICONS_KEY, key, kept);
+        else
+            this._setListed(EXTENSION_ICONS_KEY, key, !kept);
+    }
+
+    _setListed(settingKey, value, listed) {
+        const values = this._settings.get_strv(settingKey)
+            .filter(candidate => candidate !== value);
+        if (listed)
+            values.push(value);
+        this._settings.set_strv(settingKey, values);
     }
 
     _watchKept(role, indicator) {
@@ -677,16 +712,18 @@ export class TrayOverflowController {
 
         this._unwatchKept(role);
         this._kept.set(role, indicator);
-        indicator.container.show();
+        if (this._isAppIndicator(indicator))
+            indicator.container.show();
         indicator.connectObject(
             'captured-event',
-            (_indicator, event) => {
-                this._trackPress(role, indicator, event);
-                return Clutter.EVENT_PROPAGATE;
+            (_indicator, event) => this._trackPress(role, indicator, event),
+            'destroy', () => {
+                this._kept.delete(role);
+                this._releaseClickIndicators.delete(indicator);
             },
-            'destroy', () => this._kept.delete(role),
             this
         );
+        this._clickOnRelease(indicator);
     }
 
     _unwatchKept(role) {
@@ -696,6 +733,7 @@ export class TrayOverflowController {
 
         this._kept.delete(role);
         indicator.disconnectObject(this);
+        this._restoreClickOnPress(indicator);
     }
 
     _unwatchAllKept() {
@@ -703,23 +741,47 @@ export class TrayOverflowController {
             this._unwatchKept(role);
     }
 
+    _clickOnRelease(indicator) {
+        if (SHELL_VERSION < 50 || this._isAppIndicator(indicator) ||
+            !indicator._clickGesture.get_recognize_on_press())
+            return;
+
+        indicator._clickGesture.set_recognize_on_press(false);
+        this._releaseClickIndicators.add(indicator);
+    }
+
+    _restoreClickOnPress(indicator) {
+        if (this._releaseClickIndicators.delete(indicator))
+            indicator._clickGesture.set_recognize_on_press(true);
+    }
+
+    _shouldHoldPress(indicator, event) {
+        return SHELL_VERSION < 50 && !this._isAppIndicator(indicator) &&
+            global.stage.get_event_actor(event) === indicator;
+    }
+
     _trackPress(role, indicator, event) {
         const type = event.type();
         if (type === Clutter.EventType.BUTTON_RELEASE) {
+            const heldEvent = this._press?.heldEvent;
             this._stopPressTracking();
-            return;
+            if (heldEvent)
+                indicator.event(heldEvent, false);
+            return Clutter.EVENT_PROPAGATE;
         }
         if (type !== Clutter.EventType.BUTTON_PRESS ||
             event.get_button() !== Clutter.BUTTON_PRIMARY || this._drag)
-            return;
+            return Clutter.EVENT_PROPAGATE;
 
         this._stopPressTracking();
         const [x, y] = event.get_coords();
-        this._press = {role, indicator, x, y};
+        const heldEvent = this._shouldHoldPress(indicator, event) ? event.copy() : null;
+        this._press = {role, indicator, x, y, heldEvent};
         this._cursorTracker.connectObject(
             'position-invalidated', () => this._onPressMotion(),
             this
         );
+        return heldEvent ? Clutter.EVENT_STOP : Clutter.EVENT_PROPAGATE;
     }
 
     _stopPressTracking() {
@@ -730,7 +792,8 @@ export class TrayOverflowController {
     _onPressMotion() {
         const [x, y, mods] = global.get_pointer();
         if (!(mods & Clutter.ModifierType.BUTTON1_MASK)) {
-            this._stopPressTracking();
+            if (!this._press.heldEvent)
+                this._stopPressTracking();
             return;
         }
 
@@ -777,6 +840,7 @@ export class TrayOverflowController {
             offsetX: sourceX - x,
             offsetY: sourceY - y,
             grab: Main.pushModal(eventActor),
+            order: null,
         };
         indicator.opacity = 128;
         if (!this._drag.fromOverflow)
@@ -789,7 +853,9 @@ export class TrayOverflowController {
             const [x, y] = event.get_coords();
             const {clone, offsetX, offsetY, fromOverflow} = this._drag;
             clone.set_position(x + offsetX, y + offsetY);
-            if (!fromOverflow) {
+            if (fromOverflow) {
+                this._reorderDragged(x, y);
+            } else {
                 setStylePseudoClass(this._button, 'active',
                     this._dropTarget(x, y) === 'overflow');
             }
@@ -805,17 +871,62 @@ export class TrayOverflowController {
 
     _dropTarget(x, y) {
         const target = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
-        if (this._button.container.contains(target) || this._xpDrawer.actor.contains(target))
+        if ([this._button.container, this._xpDrawer.actor, this._menu.actor].some(actor => actor.contains(target)))
             return 'overflow';
         if (Main.panel.contains(target))
             return 'panel';
         return null;
     }
 
+    _reorderDragged(x, y) {
+        const {role, indicator} = this._drag;
+        const order = this._orderAt(this._indicatorKey(role, indicator), x, y);
+        if (!order)
+            return;
+
+        this._drag.order = order;
+        this._relayoutGrid();
+    }
+
+    _orderAt(key, x, y) {
+        const actor = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
+        const target = this._orderedEntries().find(({cell}) => cell.contains(actor));
+        if (!target || target.orderKey === key)
+            return null;
+
+        const {cell, orderKey} = target;
+        const [cellX] = cell.get_transformed_position();
+        const [cellWidth] = cell.get_transformed_size();
+        const rtl = cell.get_text_direction() === Clutter.TextDirection.RTL;
+        const after = x > cellX + cellWidth / 2 !== rtl;
+        const stashedKeys = [...this._stashed.values()].map(entry => entry.orderKey);
+        const current = [...new Set([...this._iconOrder(), ...stashedKeys])];
+        const order = current.filter(candidate => candidate !== key);
+        order.splice(order.indexOf(orderKey) + (after ? 1 : 0), 0, key);
+        return order.join() === current.join() ? null : order;
+    }
+
+    _iconOrder() {
+        return this._drag?.order ?? this._settings.get_strv(ICON_ORDER_KEY);
+    }
+
+    _indicatorKey(role, indicator) {
+        return this._isAppIndicator(indicator) ? this._iconKey(indicator) : role;
+    }
+
+    _orderedEntries() {
+        const order = this._iconOrder();
+        const position = ({orderKey}) => {
+            const index = order.indexOf(orderKey);
+            return index < 0 ? order.length : index;
+        };
+        return [...this._stashed.values()].sort((a, b) => position(a) - position(b));
+    }
+
     _endDrag(coords) {
-        const {role, indicator, fromOverflow, clone, eventActor, grab} = this._drag;
-        this._drag = null;
+        const {role, indicator, fromOverflow, clone, eventActor, grab, order} = this._drag;
         const target = coords ? this._dropTarget(...coords) : null;
+        this._drag = null;
         Main.popModal(grab);
         this._xpDrawer.restartCollapseTimeout();
         eventActor.disconnectObject(this);
@@ -832,13 +943,25 @@ export class TrayOverflowController {
         indicator.opacity = 255;
         if (target === (fromOverflow ? 'panel' : 'overflow')) {
             clone.destroy();
-            if (fromOverflow)
+            if (fromOverflow) {
                 closePopupMenu(this._menu);
-            this._setKept(indicator, fromOverflow);
+            } else {
+                const newOrder = this._orderAt(this._indicatorKey(role, indicator), ...coords);
+                if (newOrder)
+                    this._settings.set_strv(ICON_ORDER_KEY, newOrder);
+            }
+            this._setKept(role, indicator, fromOverflow);
+            return;
+        }
+        if (order && target !== 'overflow') {
+            clone.destroy();
+            this._relayoutGrid();
             return;
         }
 
         const [x, y] = indicator.get_transformed_position();
+        if (order)
+            this._settings.set_strv(ICON_ORDER_KEY, order);
         this._snapBackClones.add(clone);
         clone.ease({
             x,
@@ -872,11 +995,12 @@ export class TrayOverflowController {
 
     _applyTrayIndicatorStyle(entry) {
         const currentStyle = entry.indicator.get_style() ?? '';
-        if (currentStyle === TRAY_INDICATOR_STYLE)
+        if (currentStyle === entry.appliedStyle)
             return;
 
         entry.originalStyle = currentStyle;
-        entry.indicator.set_style(TRAY_INDICATOR_STYLE);
+        entry.appliedStyle = appendStyle(currentStyle, TRAY_INDICATOR_STYLE);
+        entry.indicator.set_style(entry.appliedStyle);
         entry.indicator.queue_relayout();
     }
 
@@ -890,7 +1014,7 @@ export class TrayOverflowController {
     }
 
     _stash(role, indicator) {
-        if (!this._isTrayIndicator(indicator))
+        if (!this._isCollectable(role, indicator))
             return;
 
         const container = indicator.container;
@@ -906,12 +1030,16 @@ export class TrayOverflowController {
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,
         });
+        if (!this._isAppIndicator(indicator))
+            cell.add_style_class_name('simple-taskbar-tray-overflow-extension-cell');
         container.show();
         const entry = {
             indicator,
             origin,
             cell,
+            orderKey: this._indicatorKey(role, indicator),
             originalStyle: indicator.get_style() ?? '',
+            appliedStyle: null,
             clickCount: 0,
             lastClickTime: -1,
             lastClickX: -1,
@@ -967,6 +1095,7 @@ export class TrayOverflowController {
             this
         );
         this._applyTrayIndicatorStyle(entry);
+        this._clickOnRelease(indicator);
     }
 
     _forget(role) {
@@ -975,6 +1104,7 @@ export class TrayOverflowController {
             return;
 
         this._stashed.delete(role);
+        this._releaseClickIndicators.delete(entry.indicator);
         this._syncIndicatorMenuStacking(entry.indicator, false);
         this._queueRelayout();
     }
@@ -987,10 +1117,13 @@ export class TrayOverflowController {
         this._stashed.delete(role);
         const {indicator, origin, cell} = entry;
         indicator.disconnectObject(this);
+        this._restoreClickOnPress(indicator);
         this._syncIndicatorMenuStacking(indicator, false);
         indicator.menu.actor.disconnectObject(this);
         indicator.menu.disconnectObject(this);
         closePopupMenu(indicator.menu, false);
+        if (indicator.menu instanceof PopupMenu.PopupMenu)
+            indicator.menu.setSourceAlignment(0.5);
         indicator.set_style(entry.originalStyle || null);
         indicator.queue_relayout();
 
@@ -1026,12 +1159,14 @@ export class TrayOverflowController {
         for (const row of gridRows)
             row.destroy();
 
-        const cells = [...this._stashed.values()]
+        const cells = this._orderedEntries()
             .filter(({indicator}) => indicator.visible)
             .map(({cell}) => cell);
         if (this._usesXpDrawer()) {
             for (const cell of cells)
                 this._xpDrawer.row.add_child(cell);
+            if (cells.length === 0)
+                this._xpDrawer.collapse();
         } else {
             this._addGridRows(cells);
         }
