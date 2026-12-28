@@ -58,6 +58,19 @@ async () => {
     move(300, 200);
     await sleep(400);
     const returned = positions().every((pos, index) => near(pos, rest[index]));
+    // Magnify draws the icon as a clone, which takes the pointer from the button.
+    settings.set_string(keys[2], "magnify");
+    await sleep(300);
+    for (let step = 0; step < 4; step++) {
+        move(x + width / 2 + step, y + height / 2);
+        await sleep(50);
+    }
+    await sleep(400);
+    const magnified = positions().every((pos, index) => near(pos, rotated[index]));
+    move(300, 200);
+    await sleep(400);
+    settings.set_string(keys[2], "none");
+    await sleep(300);
     move(x + width / 2, y + height / 2);
     await sleep(100);
     for (const state of [Clutter.ButtonState.PRESSED, Clutter.ButtonState.RELEASED]) {
@@ -88,6 +101,6 @@ async () => {
     model.removeFolder(id);
     keys.forEach((key, index) => previous[index] ? settings.set_value(key, previous[index]) : settings.reset(key));
     St.Settings.get().inhibit_animations();
-    return (spun && returned && complete && lastVisible) ||
-        JSON.stringify({spun, returned, complete, scrollable, lastVisible, listed, rest, rotated, motion, appSlots});
+    return (spun && returned && magnified && complete && lastVisible) ||
+        JSON.stringify({spun, returned, magnified, complete, scrollable, lastVisible, listed, rest, rotated, motion, appSlots});
 };
