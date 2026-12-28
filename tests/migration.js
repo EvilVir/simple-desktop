@@ -29,7 +29,7 @@ import {PADDING_KEYS} from '../src/shared/stylePadding.js';
 import {appFolderMemberMetrics} from '../src/shared/panelSizing.js';
 import {styleFieldValue, stylePlace} from '../src/shared/stylePlaces.js';
 import {elementEffects, elementStyleAssigned} from '../src/shared/elementStyle.js';
-import {POPUP_EFFECT_KEYS, iconShadowCss, normalizeEffect, readEffect, textShadowCss} from '../src/shared/styleEffects.js';
+import {POPUP_EFFECT_KEYS, iconShadowCss, normalizeEffect, readEffect, shadowOffset, textShadowCss} from '../src/shared/styleEffects.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
 import {RETIRED_HIGHLIGHT_KEYS, optionStyleId} from '../src/shared/styleOptions.js';
 import {ATTENTION_PLACE_KEYS, RETIRED_ATTENTION_SETTINGS} from '../src/shared/windowAttentionSettings.js';
@@ -913,6 +913,14 @@ const overLook = [over.border.width, over.radius, over.padding.top, over.margin.
     over.shadow.offset, over.blur.radius, over.font.size];
 if (JSON.stringify(overLook) !== JSON.stringify([20, null, 80, 128, 80, 80, 40, 200, null]))
     throw new Error(`A style above the new ends of the sliders was not cut back: ${overLook}`);
+// The offset of a shadow goes as far below zero, to the other side of its angle.
+const opposite = normalizeSet({name: 'Opposite', styles: {'taskbar-bar-normal': {
+    shadow: {size: 1, offset: -30}, iconShadow: {size: 1, offset: -40}, textShadow: {size: 1, offset: -99},
+}}}).styles['taskbar-bar-normal'];
+const oppositeOffsets = [opposite.shadow.offset, opposite.iconShadow.offset, opposite.textShadow.offset];
+const oppositeShift = shadowOffset({offset: -30, angle: 90}).map(Math.round);
+if (JSON.stringify([oppositeOffsets, oppositeShift]) !== JSON.stringify([[-30, -40, -40], [-30, 0]]))
+    throw new Error(`Negative shadow offsets became ${oppositeOffsets}, drawn at ${oppositeShift}`);
 main.set_string('style-library', JSON.stringify({version: 2, sets: {wide: {name: 'Wide', styles: {'tooltips-tooltips-normal': wide}}}}));
 main.set_value('style-assignments', new GLib.Variant('a{ss}', {tooltipPopup: 'user:wide/tooltips-tooltips-normal'}));
 const wideKeys = createRoutedSettings(main, legacy);

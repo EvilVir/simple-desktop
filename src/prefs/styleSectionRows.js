@@ -1003,8 +1003,9 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
     slider(pgettext('shadow', 'Weight'), 'size', {lower: 0, upper: MAX_SHADOW_SIZE, unit: 'px'});
     slider(pgettext('shadow', 'Spread'), 'spread', {lower: 0, upper: MAX_SHADOW_SPREAD, unit: 'px'});
     if (offset) {
-        slider(_('Offset'), 'offset', {lower: 0, upper: MAX_SHADOW_OFFSET, unit: 'px'});
-        // The direction the shadow falls: 0° up, 180° down.
+        // The direction the shadow falls: 0° up, 180° down. A negative
+        // offset casts it the opposite way.
+        slider(_('Offset'), 'offset', {lower: -MAX_SHADOW_OFFSET, upper: MAX_SHADOW_OFFSET, unit: 'px'});
         slider(_('Angle'), 'angle', {lower: 0, upper: 359, unit: '°'});
     }
     return row;
