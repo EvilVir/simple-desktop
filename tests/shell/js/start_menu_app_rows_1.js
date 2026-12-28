@@ -59,6 +59,10 @@ async ext => {
         await use({});
         const menu = getMenu();
         menu.open();
+        // The first Spotlight opened before its anchor had a place, and was
+        // laid out at NaN.
+        if (!menu._menu.sourceActor.get_transformed_position().every(Number.isFinite))
+            wrong.push(`${kind}: opened at an anchor without a place`);
         await sleep(300);
         show(menu);
         await sleep(300);

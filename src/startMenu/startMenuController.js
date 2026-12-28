@@ -890,6 +890,10 @@ export class StartMenuController {
             Math.round(monitor.y + monitor.height * SPOTLIGHT_TOP_RATIO)
         );
         this._spotlightAnchor.set_size(1, 1);
+        // The stage lays out the last changed child of uiGroup first, so the
+        // popup came before a new anchor and took a place of NaN from it.
+        // Reading the allocation gives the anchor its own now.
+        this._spotlightAnchor.get_allocation_box();
         this._setPositionSource(this._spotlightAnchor);
     }
 

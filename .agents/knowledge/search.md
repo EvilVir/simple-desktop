@@ -1,7 +1,7 @@
 # Start, Spotlight and locations
 
 - `src/startMenu/startButtonMenuController.js:StartButtonMenuController` owns Start and Spotlight and coordinates them with the overview.
-- `src/startMenu/startMenuController.js:StartMenuController._createMenu` supplies the original popup actor. `src/startMenu/startMenuController.js:StartMenuController._setPositionSource` changes the anchor for fixed positioning or Spotlight.
+- `src/startMenu/startMenuController.js:StartMenuController._createMenu` supplies the original popup actor. `src/startMenu/startMenuController.js:StartMenuController._setPositionSource` changes the anchor for fixed positioning or Spotlight. The Spotlight anchor needs its allocation before the popup opens (`_syncSpotlightPosition`): the stage lays out the last changed child of uiGroup first, and a source without a place puts a BoxPointer at NaN for that frame (`tests/shell/js/start_menu_app_rows_1.js`).
 - `src/startMenu/startMenuSearchController.js:StartMenuSearchController.search` debounces queries for 150 ms. `src/startMenu/startMenuSearchController.js:StartMenuSearchController._queryProvider` checks generation and cancellation before publishing Shell provider results.
 - `src/startMenu/startMenuSearchView.js:StartMenuSearchView.displayResults` rebuilds the visible groups. Check both direct popup dismissal and `src/startMenu/startMenuController.js:StartMenuController.close` for cancellation.
 - `src/locations/locationsController.js:LocationsController.getEntries` combines minimized windows, folders, volumes and Trash. `src/locations/locationsController.js:LocationsController._processVolumeEvents` handles queued mount notifications via their associated volume.
