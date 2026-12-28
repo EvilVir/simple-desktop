@@ -20,7 +20,9 @@
 // open menu draws the theme there, so their Open style went, N8), tooltips (one style
 // for the taskbar and the Start menu tooltips, which differ), the Alt-Tab
 // cards (the style draws the accent border inside the card's own border),
-// the Start menu buttons and footer, and progress bars (off by default).
+// the Start menu buttons and footer, progress bars (off by default), and the
+// search box (one style for the Start menu and Spotlight, which differ: a
+// pill there, no box here; Original Light only colours its text).
 // Original Light leaves the running indicators unstyled too: the light theme
 // draws them darker on the panel than in the folder popup.
 // The folder icon differs from a fresh install on purpose: it draws no tile
@@ -334,17 +336,12 @@ const ORIGINAL_DARK_STYLES = {
     'startMenu-popups-normal': {
         background: {
             source: 'custom',
-            color: 'rgba(42,42,47,0.9804)',
+            color: 'rgba(32,32,32,0.9804)',
             transparency: 0,
-            gradient: {
-                enabled: true,
-                source: 'custom',
-                color: 'rgba(30,30,34,0.9804)',
-            },
         },
         border: {
             source: 'custom',
-            color: 'rgba(255,255,255,0.1569)',
+            color: 'rgba(255,255,255,0.1177)',
             width: 1,
             transparency: 0,
         },
@@ -389,45 +386,6 @@ const ORIGINAL_DARK_STYLES = {
         },
         radius: 7,
         inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
-    },
-    'startMenu-search-normal': {
-        background: {
-            source: 'custom',
-            color: 'rgba(18,18,21,0.7608)',
-            transparency: 0,
-        },
-        border: {
-            source: 'custom',
-            color: 'rgba(255,255,255,0.1373)',
-            width: 1,
-            transparency: 0,
-        },
-        radius: null,
-        text: {
-            source: 'custom',
-            color: 'rgb(246,246,246)',
-            transparency: 0,
-        },
-    },
-    'startMenu-search-active': {
-        background: {
-            source: 'custom',
-            color: 'rgba(18,18,21,0.7608)',
-            transparency: 0,
-        },
-        border: {
-            source: 'custom',
-            color: 'rgba(96,174,247,0.7804)',
-            width: 1,
-            transparency: 0,
-        },
-        radius: null,
-        text: {
-            source: 'custom',
-            color: 'rgb(246,246,246)',
-            transparency: 0,
-        },
-        inherit: ['blur', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-headings-normal': {
         text: {
@@ -937,17 +895,12 @@ const ORIGINAL_LIGHT_STYLES = {
     'startMenu-popups-normal': {
         background: {
             source: 'custom',
-            color: 'rgba(249,250,253,0.9804)',
+            color: 'rgba(243,243,243,0.9804)',
             transparency: 0,
-            gradient: {
-                enabled: true,
-                source: 'custom',
-                color: 'rgba(230,234,242,0.9804)',
-            },
         },
         border: {
             source: 'custom',
-            color: 'rgba(20,28,42,0.1804)',
+            color: 'rgba(0,0,0,0.0981)',
             width: 1,
             transparency: 0,
         },
@@ -1004,38 +957,11 @@ const ORIGINAL_LIGHT_STYLES = {
         inherit: ['blur', 'border', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-search-normal': {
-        background: {
-            source: 'custom',
-            color: 'rgba(255,255,255,0.8197)',
-            transparency: 0,
-        },
-        border: {
-            source: 'custom',
-            color: 'rgba(30,40,56,0.1804)',
-            width: 1,
-            transparency: 0,
-        },
-        radius: null,
         text: {
             source: 'custom',
             color: 'rgb(0,0,0)',
             transparency: 0,
         },
-    },
-    'startMenu-search-active': {
-        background: {
-            source: 'custom',
-            color: 'rgba(255,255,255,0.8197)',
-            transparency: 0,
-        },
-        border: {
-            source: 'custom',
-            color: 'rgba(24,119,201,0.7216)',
-            width: 1,
-            transparency: 0,
-        },
-        radius: null,
-        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'startMenu-headings-normal': {
         text: {
