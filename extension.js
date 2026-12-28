@@ -85,7 +85,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._notificationBannerController.enable();
         this._windowEdgeController = new WindowEdgeController(this._settings);
         this._windowEdgeController.enable();
-        this._windowsXpThemeController = new WindowsXpThemeController(this._settings);
+        this._windowsXpThemeController = new WindowsXpThemeController(this._settings, this.dir);
         this._panelModeController = new PanelModeController(this._settings, this._windowsXpThemeController, {
             onDefaultPanelChanged: () => this._queueRebuild(),
             onWindowsXpModeChanged: () => {

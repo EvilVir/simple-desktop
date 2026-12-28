@@ -9,25 +9,14 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {COMMON_FOLDERS, commonFolderKey} from '../shared/commonFolders.js';
 import {START_BUTTON_LOCATION_KEY} from '../shared/panelModeSettings.js';
 import {startButtonInDock, startMenuAvailable, usesWindowsXpStartMenu} from '../shared/startButtonLocation.js';
+import {WINDOWS_XP_COLOR_SCHEME_KEY} from '../shared/windowsXpTheme.js';
 import {BAR_PREVIEW_BACKDROP, usesLightAppearance} from './barAppearancePreview.js';
 import {fillRoundedRectangle, roundedRectangle, setColor} from './choiceCards.js';
 import {PREVIEW_SELECTED, addFeaturePreview, createAppIconPainter, createPreviewArea, drawPreviewFolder, drawPreviewText} from './featurePreview.js';
+import {windowsXpPreviewColors} from './windowsXpColorSchemes.js';
 
 const DARK = {menu: [0.16, 0.16, 0.18], surface: [0.24, 0.24, 0.27], line: [0.36, 0.36, 0.39], text: [1, 1, 1]};
 const LIGHT = {menu: [0.95, 0.95, 0.97], surface: [0.86, 0.86, 0.89], line: [0.7, 0.7, 0.73], text: [0, 0, 0]};
-const XP = {
-    frame: [0.09, 0.33, 0.76],
-    programs: [1, 1, 1],
-    places: [0.83, 0.9, 0.98],
-    accent: [1, 0.63, 0.28],
-    text: [1, 1, 1],
-    line: [0.6, 0.62, 0.66],
-    placeLine: [0.35, 0.45, 0.68],
-    folder: [0.95, 0.77, 0.3],
-    logOff: [0.95, 0.7, 0.2],
-    shutDown: [0.86, 0.27, 0.2],
-    arrow: [0.24, 0.6, 0.22],
-};
 const PINNED_COLUMNS = 6;
 const PINNED_ROWS = 3;
 const FOOTER_HEIGHT = 28;
@@ -159,52 +148,53 @@ function drawFooter(cr, menu, colors, settings) {
     }
 }
 
-function drawWindowsXpPrograms(cr, area, settings, icons) {
+function drawWindowsXpPrograms(cr, area, colors, settings, icons) {
     const defaultApps = settings.get_boolean('start-menu-xp-default-apps');
     const rows = (settings.get_boolean('start-menu-recommended-apps') ? 4 : 2) + (defaultApps ? 2 : 0);
     for (let index = 0; index < rows; index++) {
         const y = area.y + 6 + index * 21 + (defaultApps && index > 1 ? 6 : 0);
         icons(cr, index, area.x + 6, y, 15);
-        drawLine(cr, area.x + 26, y + 7, area.width * (index % 2 ? 0.4 : 0.52), XP);
+        drawLine(cr, area.x + 26, y + 7, area.width * (index % 2 ? 0.4 : 0.52), colors);
     }
     if (defaultApps)
-        drawLine(cr, area.x + 6, area.y + 48, area.width - 12, XP, 1);
+        drawLine(cr, area.x + 6, area.y + 48, area.width - 12, colors, 1);
     const bottom = area.y + area.height - 10;
-    drawLine(cr, area.x + 6, bottom - 11, area.width - 12, XP, 1);
-    drawLine(cr, area.x + area.width * 0.2, bottom, area.width * 0.45, XP);
-    fillRoundedRectangle(cr, area.x + area.width * 0.72, bottom - 4, 8, 8, 2, XP.arrow);
+    drawLine(cr, area.x + 6, bottom - 11, area.width - 12, colors, 1);
+    drawLine(cr, area.x + area.width * 0.2, bottom, area.width * 0.45, colors);
+    fillRoundedRectangle(cr, area.x + area.width * 0.72, bottom - 4, 8, 8, 2, colors.arrow);
 }
 
-function drawWindowsXpPlaces(cr, area) {
+function drawWindowsXpPlaces(cr, area, colors) {
     for (let index = 0; index < 8; index++) {
         const y = area.y + 6 + index * 18 + (index > 3 ? 6 : 0);
-        drawPreviewFolder(cr, area.x + 6, y + 1, 11, XP.folder);
-        drawLine(cr, area.x + 22, y + 6, area.width * (index % 2 ? 0.42 : 0.56), {line: XP.placeLine});
+        drawPreviewFolder(cr, area.x + 6, y + 1, 11, colors.folder);
+        drawLine(cr, area.x + 22, y + 6, area.width * (index % 2 ? 0.42 : 0.56), {line: colors.placeLine});
     }
-    drawLine(cr, area.x + 6, area.y + 80, area.width - 12, {line: XP.placeLine}, 1);
+    drawLine(cr, area.x + 6, area.y + 80, area.width - 12, {line: colors.placeLine}, 1);
 }
 
 function drawWindowsXpStartMenu(cr, box, settings, icons) {
+    const colors = windowsXpPreviewColors(settings.get_string(WINDOWS_XP_COLOR_SCHEME_KEY));
     const width = Math.min(box.width, box.height * 0.8);
     const menu = {...box, x: box.x + (box.width - width) / 2, width};
-    fillRoundedRectangle(cr, menu.x, menu.y, menu.width, menu.height, 5, XP.frame);
+    fillRoundedRectangle(cr, menu.x, menu.y, menu.width, menu.height, 5, colors.frame);
     fillRoundedRectangle(cr, menu.x + 7, menu.y + 6, 18, 18, 2, [0.85, 0.55, 0.25]);
-    drawLine(cr, menu.x + 32, menu.y + 15, menu.width * 0.36, {line: XP.text}, 5);
+    drawLine(cr, menu.x + 32, menu.y + 15, menu.width * 0.36, {line: colors.text}, 5);
     const column = {y: menu.y + 32, width: (menu.width - 2) / 2, height: menu.height - 32 - 22};
     const programs = {...column, x: menu.x + 1};
     const places = {...column, x: programs.x + column.width};
-    fillRoundedRectangle(cr, programs.x, programs.y, programs.width, programs.height, 0, XP.programs);
-    fillRoundedRectangle(cr, places.x, places.y, places.width, places.height, 0, XP.places);
-    fillRoundedRectangle(cr, programs.x, column.y - 2, menu.width - 2, 2, 0, XP.accent);
-    drawWindowsXpPrograms(cr, programs, settings, icons);
-    drawWindowsXpPlaces(cr, places);
+    fillRoundedRectangle(cr, programs.x, programs.y, programs.width, programs.height, 0, colors.programs);
+    fillRoundedRectangle(cr, places.x, places.y, places.width, places.height, 0, colors.places);
+    fillRoundedRectangle(cr, programs.x, column.y - 2, menu.width - 2, 2, 0, colors.accent);
+    drawWindowsXpPrograms(cr, programs, colors, settings, icons);
+    drawWindowsXpPlaces(cr, places, colors);
     if (!settings.get_boolean('start-menu-power-options-enabled'))
         return;
     const footerY = menu.y + menu.height - 17;
-    for (const [offset, color] of [[116, XP.logOff], [66, XP.shutDown]]) {
+    for (const [offset, color] of [[116, colors.logOff], [66, colors.shutDown]]) {
         const x = menu.x + menu.width - offset;
         fillRoundedRectangle(cr, x, footerY, 12, 12, 2, color);
-        drawLine(cr, x + 16, footerY + 6, offset === 66 ? 42 : 24, {line: XP.text}, 3);
+        drawLine(cr, x + 16, footerY + 6, offset === 66 ? 42 : 24, {line: colors.text}, 3);
     }
 }
 
@@ -253,6 +243,7 @@ function drawSpotlight(cr, box, colors, settings, icons) {
 const PREVIEW_KEYS = [
     'windows-start-menu-enabled',
     'start-menu-style',
+    WINDOWS_XP_COLOR_SCHEME_KEY,
     'start-menu-xp-default-apps',
     'spotlight-enabled',
     'start-menu-open-all-apps',

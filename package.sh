@@ -26,6 +26,7 @@ gnome-extensions pack \
     --extra-source=ASSET-CREDITS.md \
     --extra-source=src \
     --extra-source=icons \
+    --extra-source=themes \
     --podir=po \
     --out-dir "$OUT_DIR" \
     "$SOURCE_DIR"

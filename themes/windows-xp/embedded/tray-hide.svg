@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+  <defs>
+    <radialGradient id="face" cx="0.25" cy="0.2" r="0.9">
+      <stop offset="0" stop-color="#9cc8ea"/>
+      <stop offset="0.45" stop-color="#3f86bf"/>
+      <stop offset="1" stop-color="#06497f"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0.15" y1="0.15" x2="0.85" y2="0.85">
+      <stop offset="0" stop-color="#012440"/>
+      <stop offset="0.5" stop-color="#1c639b"/>
+      <stop offset="1" stop-color="#7db6e2"/>
+    </linearGradient>
+  </defs>
+  <circle cx="10" cy="10" r="9.25" fill="url(#face)" stroke="url(#rim)" stroke-width="1.5"/>
+  <polyline points="8,5.5 12.5,10 8,14.5" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="miter"/>
+</svg>

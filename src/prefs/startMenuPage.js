@@ -41,6 +41,7 @@ import {
     findInstalledApp,
     taskManagerCandidates,
 } from '../shared/systemApps.js';
+import {addWindowsXpColorRow} from './panelPreferenceRows.js';
 import {addSliderRow} from './sliderRow.js';
 import {addStartMenuKeybindingRows} from './startMenuKeybindingsGroup.js';
 import {addStartMenuAppearanceRows} from './startMenuAppearanceGroup.js';
@@ -504,6 +505,7 @@ export function addStartMenuPage({
     }, connectSettings);
     styleRow.tooltip_text = _('Choose which Start Menu the Start button opens');
     addIcon(styleRow, 'view-grid-symbolic');
+    const xpColorRow = addWindowsXpColorRow(styleGroup, settings, connectSettings);
     const topCard = addCardGroup(mainPage, {title: _('Start Button')});
     const followAppAlignmentSwitch = addStartButtonRows({
         window,
@@ -585,6 +587,7 @@ export function addStartMenuPage({
         else
             tiles.startMenuTile.tooltip_text = '';
         styleGroup.visible = startMenuEnabled();
+        xpColorRow.visible = !xpTheme && usesWindowsXpStartMenu(settings);
         preview.visible = anyMenuEnabled();
         appearanceCard.group.sensitive = anyMenuEnabled();
         keyboardCard.group.sensitive = anyMenuEnabled();
@@ -598,7 +601,8 @@ export function addStartMenuPage({
         }
     };
     onMenuChanged(syncStartMenuAvailability);
-    connectSettings(settings, 'changed::windows-xp-theme-enabled', syncStartMenuAvailability);
+    for (const key of ['windows-xp-theme-enabled', 'start-menu-style'])
+        connectSettings(settings, `changed::${key}`, syncStartMenuAvailability);
     syncStartMenuAvailability();
 
     return {

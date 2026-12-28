@@ -7,7 +7,10 @@ import Gtk from 'gi://Gtk';
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {DODGE_WINDOW_MODE} from '../shared/autoHideSettings.js';
-import {addChoiceCards, drawThemeChoice} from './choiceCards.js';
+import {WINDOWS_XP_COLOR_SCHEME_KEY} from '../shared/windowsXpTheme.js';
+import {addChoiceCards, drawThemeChoice, drawWindowsXpScheme} from './choiceCards.js';
+import {createAppIconPainter} from './featurePreview.js';
+import {createStartImagePainter} from './previewIcons.js';
 import {
     addComboRow,
     addToggleChoiceRow,
@@ -20,8 +23,45 @@ import {addCardGroup, addIcon} from './panelShapeRows.js';
 import {addSliderRow} from './sliderRow.js';
 import {windowDodgeModeChoices} from './windowDodgeGroup.js';
 import {setUnavailableReason} from './availabilityNotices.js';
+import {windowsXpColorSchemeChoices} from './windowsXpColorSchemes.js';
 
 const THEME_SYSTEM = 'system';
+
+export function addWindowsXpColorRow(group, settings, connectSettings) {
+    const row = addComboRow(group, settings, {
+        key: WINDOWS_XP_COLOR_SCHEME_KEY,
+        title: _('Color Scheme'),
+        choices: windowsXpColorSchemeChoices(),
+    }, connectSettings);
+    row.tooltip_text = _('Choose the colors of the Windows XP taskbar and Start Menu');
+    return addIcon(row, 'applications-graphics-symbolic');
+}
+
+export function createScenePainters(connectSettings) {
+    return area => ({
+        icons: createAppIconPainter(area, connectSettings).paint,
+        images: createStartImagePainter(area),
+    });
+}
+
+export function addWindowsXpColorCards(page, settings, connectSettings) {
+    const group = page.addGroup({title: _('Color Scheme')});
+    group.tooltip_text = _('Choose the colors of the Windows XP taskbar and Start Menu');
+    const cards = addChoiceCards(group, {
+        choices: windowsXpColorSchemeChoices().map(choice => ({
+            ...choice,
+            draw: drawWindowsXpScheme(choice.value, {startMenu: true}),
+        })),
+        columns: 3,
+        onSelected: colorScheme => settings.set_string(WINDOWS_XP_COLOR_SCHEME_KEY, colorScheme),
+        connectSettings,
+        createPainters: createScenePainters(connectSettings),
+    });
+    const sync = () => cards.setActive(settings.get_string(WINDOWS_XP_COLOR_SCHEME_KEY));
+    connectSettings(settings, `changed::${WINDOWS_XP_COLOR_SCHEME_KEY}`, sync);
+    sync();
+    return group;
+}
 
 export function addThemeCards(page, settings, connectSettings, {keyPrefix, tooltip}) {
     const followKey = `${keyPrefix}panel-theme-follow-system`;

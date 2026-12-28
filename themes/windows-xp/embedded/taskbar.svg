@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1" height="30" viewBox="0 0 1 30" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#012f54"/>
+      <stop offset="4%" stop-color="#012f54"/>
+      <stop offset="4%" stop-color="#4d94cc"/>
+      <stop offset="8%" stop-color="#4d94cc"/>
+      <stop offset="8%" stop-color="#377eb6"/>
+      <stop offset="53%" stop-color="#1c639b"/>
+      <stop offset="54%" stop-color="#054c84"/>
+      <stop offset="100%" stop-color="#01345d"/>
+    </linearGradient>
+  </defs>
+  <rect width="1" height="30" fill="url(#panel)"/>
+</svg>

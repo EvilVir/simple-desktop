@@ -19,6 +19,7 @@ import {
     addBordersGroup,
     addThemeCards,
     addTransparencyRows,
+    addWindowsXpColorCards,
 } from './panelPreferenceRows.js';
 import {createPanelThicknessSizing} from './panelThicknessSizing.js';
 import {setUnavailableReason} from './availabilityNotices.js';
@@ -148,9 +149,10 @@ export function addPanelAppearancePage({
         connectSettings(settings, `changed::${key}`, syncWindowsXpTheme);
     syncWindowsXpTheme();
 
-    addBarPreview(appearancePage, settings, connectSettings, {dock: false, previewTheme});
+    const colorSchemes = addWindowsXpColorCards(appearancePage, settings, connectSettings);
+    const preview = addBarPreview(appearancePage, settings, connectSettings, {dock: false, previewTheme});
     const blockedText = _('Disable Blur My Shell panel blur to use this option');
-    addThemeCards(appearancePage, settings, connectSettings, {
+    const theme = addThemeCards(appearancePage, settings, connectSettings, {
         keyPrefix: '',
         tooltip: _('System matches the active GNOME Shell theme, independently of application colours'),
     });
@@ -176,10 +178,19 @@ export function addPanelAppearancePage({
     updateCustomPanelColorControls();
     updatePanelTransparencyControls();
 
-    addBordersGroup(appearancePage, settings, connectSettings, {
+    const borders = addBordersGroup(appearancePage, settings, connectSettings, {
         keyPrefix: '',
         tooltip: [_('Display a thin border along the taskbar’s workspace-facing edge'), _('Display a thin border along the panel’s workspace-facing edge')],
     });
+
+    const syncWindowsXpGroups = () => {
+        const windowsXp = settings.get_boolean('windows-xp-theme-enabled');
+        colorSchemes.visible = windowsXp;
+        for (const group of [preview, theme, colors.group, transparencyCard.group, borders])
+            group.visible = !windowsXp;
+    };
+    connectSettings(settings, 'changed::windows-xp-theme-enabled', syncWindowsXpGroups);
+    syncWindowsXpGroups();
 
     return {
         syncCustomColor: updateCustomPanelColorControls,

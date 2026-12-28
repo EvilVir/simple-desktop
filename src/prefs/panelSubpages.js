@@ -116,6 +116,7 @@ export function addAppearancePage(options) {
         title: _('Appearance'),
         tooltip: _('Theme, colours, transparency, and borders'),
         iconName: 'preferences-color-symbolic',
+        availableInWindowsXp: true,
     });
 }
 

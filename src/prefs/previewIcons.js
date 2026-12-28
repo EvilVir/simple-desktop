@@ -9,7 +9,15 @@ import Cairo from 'cairo';
 
 import {iconDominantColor} from '../shared/iconColor.js';
 import {bundledStartIconFile, startButtonGIcon} from '../shared/startIcons.js';
+import {WINDOWS_XP_DEFAULT_COLOR_SCHEME} from '../shared/windowsXpTheme.js';
 
+const WINDOWS_XP_BLUE_IMAGES = {
+    'start-button-normal': 'icons/start/xp/start-button-normal.png',
+    'button-normal': 'icons/taskbar/xp/taskband_button_body.png',
+    tray: 'icons/taskbar/xp/notification-area/taskband_tray_horz.png',
+    'user-pane': 'icons/start/xp/menu/start_userpane_body.png',
+    'log-off-pane': 'icons/start/xp/menu/start_logoffpane_body.png',
+};
 const EXTENSION_DIR = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_parent();
 
 export const PREVIEW_APP_ICONS = {
@@ -112,7 +120,7 @@ export function createStartIconLookup(area, connectSettings, settings) {
 export function createStartImagePainter(area) {
     const theme = Gtk.IconTheme.get_for_display(area.get_display());
     const symbolicImages = new Map();
-    let xpButton = null;
+    const windowsXpImages = new Map();
     return {
         symbolic: (cr, location, {x, y, size}) => {
             const pixels = Math.round(Math.abs(cr.userToDeviceDistance(size, 0)[0]));
@@ -124,13 +132,17 @@ export function createStartImagePainter(area) {
             }
             paintPreviewIcon(cr, image, {x, y, size});
         },
-        xpButton: (cr, {x, y, width, height}) => {
-            xpButton ??= Cairo.ImageSurface.createFromPNG(
-                EXTENSION_DIR.get_child('icons').get_child('start').get_child('xp').get_child('start-button-normal.png').get_path());
+        windowsXp: (cr, colorScheme, name, {x, y, width, height}) => {
+            const path = colorScheme === WINDOWS_XP_DEFAULT_COLOR_SCHEME
+                ? WINDOWS_XP_BLUE_IMAGES[name]
+                : `themes/windows-xp/${colorScheme}/${name}.png`;
+            if (!windowsXpImages.has(path))
+                windowsXpImages.set(path, Cairo.ImageSurface.createFromPNG(EXTENSION_DIR.resolve_relative_path(path).get_path()));
+            const image = windowsXpImages.get(path);
             cr.save();
             cr.translate(x, y);
-            cr.scale(width / xpButton.getWidth(), height / xpButton.getHeight());
-            cr.setSourceSurface(xpButton, 0, 0);
+            cr.scale(width / image.getWidth(), height / image.getHeight());
+            cr.setSourceSurface(image, 0, 0);
             cr.paint();
             cr.restore();
         },

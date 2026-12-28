@@ -105,6 +105,15 @@ resources in the [xfce-winxp-tc](https://github.com/rozniak/xfce-winxp-tc)
 project. The `tray_show` and `tray_hide` SVG files in the same folder were drawn
 for Simple Taskbar.
 
+## Windows XP color scheme assets
+
+The PNG files in `themes/windows-xp/` were assembled from the Luna Olive Green,
+Luna Silver, Royale, Royale Noir, Zune and Embedded resources in the
+[xfce-winxp-tc](https://github.com/rozniak/xfce-winxp-tc) project. The colors in
+each `theme.css` and in the `taskbar.svg` and `overflow.svg` files come from the
+same styles. The `tray-show` and `tray-hide` SVG files were drawn for Simple
+Taskbar.
+
 ## Ten-style Start icon
 
 `icons/start/ten-start-symbolic.svg` was drawn for Simple Taskbar from

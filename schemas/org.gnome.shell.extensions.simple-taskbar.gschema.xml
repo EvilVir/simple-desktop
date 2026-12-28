@@ -717,6 +717,19 @@
       <default>false</default>
       <summary>Use Windows XP taskbar dimensions</summary>
     </key>
+    <key name="windows-xp-color-scheme" type="s">
+      <choices>
+        <choice value="blue"/>
+        <choice value="olive"/>
+        <choice value="silver"/>
+        <choice value="royale"/>
+        <choice value="royale-noir"/>
+        <choice value="zune"/>
+        <choice value="embedded"/>
+      </choices>
+      <default>'blue'</default>
+      <summary>Colors of the Windows XP taskbar and Start Menu</summary>
+    </key>
     <key name="windows-10-theme-enabled" type="b">
       <default>false</default>
       <summary>Use the Windows 10 taskbar style</summary>

@@ -100,7 +100,7 @@ Lamp animation when minimising and restoring windows.
 | --- | --- |
 | **Taskbar** | Pinned apps and open windows together on the panel, full width or sized to its contents and floating. |
 | **Dock** | A separate app Dock alongside the GNOME panel. |
-| **Windows XP** | A classic taskbar with Windows XP-inspired artwork and styling. |
+| **Windows XP** | A classic taskbar with Windows XP-inspired artwork and styling, in Blue, Olive Green, Silver, Royale, Royale Noir, Zune or Embedded colors. |
 | **Windows 10** | A Windows 10-inspired taskbar with rectangular highlights. |
 | **macOS Dock** | A light Dock with magnification, Magic Lamp and minimized window previews. |
 | **Default GNOME Panel** | GNOME's familiar panel, with optional window buttons. |
