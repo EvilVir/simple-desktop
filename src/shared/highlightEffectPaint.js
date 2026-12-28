@@ -432,7 +432,11 @@ class HighlightEffect extends Clutter.Effect {
         rect.width = Math.ceil(x + width + margin) - rect.x;
         rect.height = Math.ceil(y + height + margin) - rect.y;
         const display = global.display;
-        const monitor = display.get_monitor_geometry(display.get_monitor_index_for_rect(rect));
+        // There is none while the last monitor goes.
+        const index = display.get_monitor_index_for_rect(rect);
+        const monitor = index < 0 ? null : display.get_monitor_geometry(index);
+        if (!monitor)
+            return null;
         const right = Math.min(rect.x + rect.width, monitor.x + monitor.width);
         const bottom = Math.min(rect.y + rect.height, monitor.y + monitor.height);
         rect.x = Math.max(rect.x, monitor.x);
