@@ -10,7 +10,7 @@
 // surface effect of a folder item in Attention and the Start menu of the
 // user report; finish() puts everything back.
 async () => {
-    const {Clutter, GLib, Gio, Meta, St} = imports.gi;
+    const {Clutter, GdkPixbuf, GLib, Gio, Meta, Shell, St} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
         resolve();
         return GLib.SOURCE_REMOVE;
@@ -132,6 +132,28 @@ async () => {
         };
         roots.forEach((root, index) => walk(root, `${index}`, 0));
         return out;
+    };
+    // What the screen shows of an actor along its middle, for an element that
+    // draws itself with other actors in one of the two looks.
+    const pixels = async actor => {
+        const {x, y, width, height} = box(actor);
+        const stream = Gio.MemoryOutputStream.new_resizable();
+        await new Promise((resolve, reject) => new Shell.Screenshot().screenshot(false, stream, (source, result) => {
+            try {
+                resolve(source.screenshot_finish(result));
+            } catch (error) {
+                reject(error);
+            }
+        }));
+        stream.close(null);
+        const image = GdkPixbuf.Pixbuf.new_from_stream(
+            Gio.MemoryInputStream.new_from_bytes(stream.steal_as_bytes()), null);
+        const data = image.get_pixels();
+        const row = (y + Math.round(height / 2)) * image.get_rowstride();
+        return Array.from({length: width}, (_, index) => {
+            const at = row + (x + index) * image.get_n_channels();
+            return {path: `pixel ${index}`, colour: [...data.slice(at, at + 3)].join()};
+        });
     };
     const differences = (expected, got) => {
         const lines = [];
@@ -340,10 +362,13 @@ async () => {
             hover(Main.panel.statusArea.dateMenu);
             return [layerRoots(Main.panel.statusArea.dateMenu), 3];
         }, leave: away},
-        "Show desktop hovered": {state: "otherButtons-showDesktop-hover", enter: () => {
-            hover(ext()._showDesktopButtonController.actor);
-            return [[ext()._showDesktopButtonController.actor], 2];
-        }, leave: away},
+        // Corners of its own move the fill and the line to actors in the button.
+        "Show desktop hovered": {state: "otherButtons-showDesktop-hover", enter: async () => {
+            const {actor} = ext()._showDesktopButtonController;
+            hover(actor);
+            await until(() => actor.hover, "Show desktop was not hovered", () => box(actor));
+            return [[actor], 2];
+        }, look: ([actor]) => pixels(actor), leave: away},
         "folder item hovered": {state: "appPopups-items-hover", enter: async () => {
             const target = await member();
             hover(target);
@@ -423,12 +448,12 @@ async () => {
         }, leave: closeAltTab},
     };
     const read = async (name, raw) => {
-        const {enter, leave} = CASES[name];
+        const {enter, leave, look = snapshot} = CASES[name];
         await use(raw);
         const [roots, depth] = await enter();
         await sleep(300);
         await painted();
-        const drawn = snapshot(roots, depth);
+        const drawn = await look(roots, depth);
         await leave?.();
         // Closing the Start menu can leave the overview it shows over.
         if (Main.overview.visible)

@@ -16,6 +16,7 @@ import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {placePadding, readMargin, SHOW_DESKTOP_MARGIN_KEY} from '../shared/stylePadding.js';
+import {cssRgba, INSET_BORDER_FILL} from '../shared/surfaceStyle.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 import {
@@ -34,6 +35,21 @@ const SHOW_DESKTOP_PLACES = ['showDesktopRest', 'showDesktopHover', 'showDesktop
 // Whether the button sits in a panel with the light theme.
 function lightThemed(button) {
     return highlightTheme(button) !== HIGHLIGHT_THEME.DARK;
+}
+
+// The hover and focus look of the shell theme, an inset shadow over the button
+// (.panel-button), as CSS for the fill that stands for it.
+function themeShadowCss(button) {
+    const shadow = button.get_stage() ? button.get_theme_node().get_box_shadow() : null;
+    if (!shadow?.inset)
+        return '';
+
+    const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
+    const lengths = [shadow.xoffset, shadow.yoffset, shadow.blur, shadow.spread]
+        .map(length => `${length / scale}px`).join(' ');
+    const {red, green, blue, alpha} = shadow.color;
+    // A quarter more reads back as the same 8-bit alpha.
+    return ` box-shadow: inset ${lengths} ${cssRgba([red, green, blue, Math.min(1, (alpha + 0.25) / 255)])};`;
 }
 
 export function showDesktopPanelCorner({
@@ -408,11 +424,14 @@ export class ShowDesktopButtonController {
             const buttonStyle = `${lineRoom ? this._dimension(width + lineRoom, vertical) : dimension} border-width: 0;` +
                 `${marginStyle}${fill || ' background-color: transparent;'}`;
             this._button.set_style(buttonStyle);
-            const radiusStyle = this._syncCornerVisual(corner.free ? {...corner, edge: left ? 'start' : 'end'} : corner,
-                width, vertical, lineColor, surface, false, lineWidth, effects, ownRadius, lineRoom);
-            // The hover look of the shell theme draws on the button itself.
+            // St draws the shadow of the shell theme on a button without a
+            // border or a fill only past some radius, so a radius of its own
+            // must neither lose it nor, in the corner of the bar, add it.
+            const shadow = corner.free && !surface?.custom ? themeShadowCss(this._button) : '';
+            this._syncCornerVisual(corner.free ? {...corner, edge: left ? 'start' : 'end'} : corner,
+                width, vertical, lineColor, surface, false, lineWidth, effects, ownRadius, lineRoom, shadow);
             if (ownRadius > 0)
-                this._button.set_style(`${buttonStyle} ${radiusStyle}`);
+                this._button.set_style(`${buttonStyle} box-shadow: none;`);
             return;
         }
 
@@ -497,8 +516,8 @@ export class ShowDesktopButtonController {
 
     // Draws the button in the corner of the bar. A radius of its own rounds
     // its other corners too, and the corners of the bar no less than the bar
-    // does. Returns the corners as CSS.
-    _syncCornerVisual(corner, width, vertical, lineColor, surface, fade, lineWidth, effects, ownRadius, lineRoom) {
+    // does.
+    _syncCornerVisual(corner, width, vertical, lineColor, surface, fade, lineWidth, effects, ownRadius, lineRoom, shadow) {
         const {edge, radius, border, thickness} = corner;
         const extent = thickness - border * 2;
         const barCorner = Math.max(0, Math.min(radius, thickness / 2) - border);
@@ -531,7 +550,12 @@ export class ShowDesktopButtonController {
             this._cornerLine.set_size(lineWidth, extent - lineInset * 2);
         }
         const radiusStyle = `border-radius: ${radii};`;
-        this._cornerFill.set_style(radiusStyle + (surface?.custom ? CLEAR_BUTTON_FILL : '') + panelButtonFadeStyle(fade));
+        const fillStyle = radiusStyle + (surface?.custom ? CLEAR_BUTTON_FILL : '') + panelButtonFadeStyle(fade);
+        this._cornerFill.set_style(fillStyle);
+        if (shadow) {
+            const unseenFill = this._cornerFill.get_theme_node().get_background_color().alpha === 0;
+            this._cornerFill.set_style(`${fillStyle} ${unseenFill ? INSET_BORDER_FILL : ''}${shadow}`);
+        }
         // The layer is as long as the curve of the bar, which the button can
         // be too narrow for: the effects follow the part the button shows,
         // as the fill does.
@@ -543,7 +567,6 @@ export class ShowDesktopButtonController {
             bar: this._panelCorner.panel,
         } : null);
         this._cornerLine.set_style(lineColor ? `background-color: ${lineColor};` : null);
-        return radiusStyle;
     }
 
     _destroyButton() {
