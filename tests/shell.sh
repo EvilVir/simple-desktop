@@ -127,6 +127,7 @@ UNITS=(
     "30 style_set_round_trip"
     "480 preferences"
     "114 text_crop"
+    "3 startup_overview"
     "2 shutdown_enabled"
 )
 # The longest units, and those that compare screenshots of whole sets, in
