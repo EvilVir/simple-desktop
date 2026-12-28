@@ -151,7 +151,11 @@ export class OverviewIntegration {
             );
             this._syncStartupOverview();
             if (Main.overview.visible && !this._shouldStartInOverview())
-                this._hideStartupOverview();
+                this._hideStartupOverview().catch(error => {
+                    // The end of the startup still closes the overview.
+                    if (this._settings)
+                        logError(error, 'Simple Taskbar: could not close the startup overview');
+                });
         }
         this._syncDashVisibility();
         this._watchDashVisibility();
