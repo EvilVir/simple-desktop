@@ -11,7 +11,7 @@ import {
     gettext as _,
 } from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {bundledStartIconFile, isDistroIconFilename} from '../shared/startIcons.js';
+import {RESOURCE_PATH, bundledStartIcon} from '../shared/startIcons.js';
 
 const DISTRO_NAMES = Object.freeze({
     arch: 'Arch Linux',
@@ -96,7 +96,7 @@ export function getStartIconDisplayName(location) {
 
 export const StartIconChooserDialog = GObject.registerClass(
 class StartIconChooserDialog extends Adw.Window {
-    constructor({extensionPath, settings, parent}) {
+    constructor({settings, parent}) {
         super({
             title: _('Choose a Start Button Icon'),
             transient_for: parent,
@@ -105,7 +105,6 @@ class StartIconChooserDialog extends Adw.Window {
             default_height: 650,
         });
 
-        this._extensionPath = extensionPath;
         this._settings = settings;
         this._query = '';
 
@@ -215,30 +214,17 @@ class StartIconChooserDialog extends Adw.Window {
             },
         ];
 
-        const distroDirectory = Gio.File.new_for_path(this._extensionPath)
-            .get_child('icons')
-            .get_child('distros');
-        const enumerator = distroDirectory.enumerate_children(
-            'standard::name',
-            Gio.FileQueryInfoFlags.NONE,
-            null
+        const distroFilenames = Gio.resources_enumerate_children(
+            `${RESOURCE_PATH}/icons/distros`,
+            Gio.ResourceLookupFlags.NONE
         );
-        for (
-            let info = enumerator.next_file(null);
-            info;
-            info = enumerator.next_file(null)
-        ) {
-            const filename = info.get_name();
-            if (!isDistroIconFilename(filename))
-                continue;
-
+        for (const filename of distroFilenames) {
             const details = distroIconDetails(filename);
             entries.push({
                 location: `distro:${filename}`,
                 ...details,
             });
         }
-        enumerator.close(null);
 
         entries.sort((a, b) => {
             const aBuiltIn = a.location.startsWith('builtin:') ||
@@ -268,12 +254,7 @@ class StartIconChooserDialog extends Adw.Window {
                 pixel_size: 40,
             })
             : new Gtk.Image({
-                gicon: new Gio.FileIcon({
-                    file: bundledStartIconFile(
-                        Gio.File.new_for_path(this._extensionPath),
-                        entry.location
-                    ),
-                }),
+                gicon: bundledStartIcon(entry.location),
                 pixel_size: 40,
             });
         const label = new Gtk.Label({

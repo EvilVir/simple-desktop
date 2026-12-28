@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
-import {windowsXpIcon} from '../shared/windowsXpTheme.js';
+import {bundledIcon} from '../shared/startIcons.js';
 
 const ASSETS = Object.freeze({
     acPower: 'ac_power.png',
@@ -330,7 +330,7 @@ export class QuickSettingsXpIconController {
         if (icon)
             return icon;
 
-        icon = windowsXpIcon(`icons/taskbar/xp/quick-settings/${assetName}`);
+        icon = bundledIcon(`icons/taskbar/xp/quick-settings/${assetName}`);
         this._assetIcons.set(assetName, icon);
         return icon;
     }

@@ -68,7 +68,7 @@ function effectiveStartButtonPosition(settings) {
     return panelStartButtonPosition(startButtonInPanel(settings) ? panelApplicationSettings(settings) : settings);
 }
 
-function addStartButtonRows({window, settings, connectSettings, page, topCard, extensionPath, panelPositions, windowsStartMenuSwitch}) {
+function addStartButtonRows({window, settings, connectSettings, page, topCard, panelPositions, windowsStartMenuSwitch}) {
     const alignmentCard = addCardGroup(page, {title: _('Start Button Alignment')});
     const appearanceCard = addCardGroup(page, {title: _('Start Button Appearance')});
 
@@ -148,7 +148,7 @@ function addStartButtonRows({window, settings, connectSettings, page, topCard, e
         clearCustomIconButton.visible = Boolean(location);
     };
     chooseCustomIconButton.connect('clicked', () => {
-        new StartIconChooserDialog({extensionPath, settings, parent: window}).present();
+        new StartIconChooserDialog({settings, parent: window}).present();
     });
     clearCustomIconButton.connect('clicked', () => settings.set_string('start-button-custom-icon', ''));
     connectSettings(settings, 'changed::start-button-custom-icon', updateCustomIconRow);
@@ -478,7 +478,6 @@ export function addStartMenuPage({
     section,
     settings,
     connectSettings,
-    extensionPath,
     panelPositions,
     blurMyShellPanelBlurEnabled,
     blurMyShellPopupBlurEnabled,
@@ -513,7 +512,6 @@ export function addStartMenuPage({
         connectSettings,
         page: mainPage,
         topCard,
-        extensionPath,
         panelPositions,
         windowsStartMenuSwitch,
     });

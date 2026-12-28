@@ -82,7 +82,6 @@ import {PanelLayoutUpdater} from './panelLayoutUpdater.js';
 
 export class ExtensionPanelController {
     constructor({
-        extensionDir,
         settings,
         appSystem,
         tracker,
@@ -129,7 +128,6 @@ export class ExtensionPanelController {
         this._centerBox = this.actor.centerBox;
         this._rightBox = this.actor.rightBox;
         this._core = new PanelTaskbarCore({
-            extensionDir,
             settings,
             appSystem,
             tracker,

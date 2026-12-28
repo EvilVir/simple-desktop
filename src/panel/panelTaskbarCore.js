@@ -12,7 +12,6 @@ import {WindowPreviewController} from '../taskbar/windowPreviewController.js';
 
 export class PanelTaskbarCore {
     constructor({
-        extensionDir,
         settings,
         appSystem,
         tracker,
@@ -92,7 +91,6 @@ export class PanelTaskbarCore {
                 this.taskbarController.getHoverAnimationTooltipRect(item, includeHighlight)
         );
         this.startButtonController = new StartButtonController({
-            extensionDir,
             settings,
             iconSize,
             previewController: this.windowPreviews,

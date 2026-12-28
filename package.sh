@@ -36,7 +36,6 @@ gnome-extensions pack \
     --extra-source=COPYING \
     --extra-source=ASSET-CREDITS.md \
     --extra-source=src \
-    --extra-source=icons \
     --extra-source=themes \
     --extra-source=simple-taskbar.gresource \
     --podir=po \

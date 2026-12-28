@@ -3,14 +3,13 @@
 
 import Gdk from 'gi://Gdk';
 import GdkPixbuf from 'gi://GdkPixbuf';
-import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import Cairo from 'cairo';
 
 import {iconDominantColor} from '../shared/iconColor.js';
-import {bundledStartIconFile, startButtonGIcon} from '../shared/startIcons.js';
-import {RESOURCE_PATH, WINDOWS_XP_DEFAULT_COLOR_SCHEME} from '../shared/windowsXpTheme.js';
+import {RESOURCE_PATH, bundledStartIcon, startButtonGIcon} from '../shared/startIcons.js';
+import {WINDOWS_XP_DEFAULT_COLOR_SCHEME} from '../shared/windowsXpTheme.js';
 
 const WINDOWS_XP_BLUE_IMAGES = {
     'start-button-normal': 'icons/start/xp/start-button-normal.png',
@@ -19,7 +18,6 @@ const WINDOWS_XP_BLUE_IMAGES = {
     'user-pane': 'icons/start/xp/menu/start_userpane_body.png',
     'log-off-pane': 'icons/start/xp/menu/start_logoffpane_body.png',
 };
-const EXTENSION_DIR = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_parent();
 
 export const PREVIEW_APP_ICONS = {
     editor: ['org.gnome.TextEditor', ['accessories-text-editor']],
@@ -112,7 +110,7 @@ export function createStartIconLookup(area, connectSettings, settings) {
         if (image && image.size === size && image.scale === scale && image.color === color)
             return image;
 
-        const node = symbolicIconNode(theme, startButtonGIcon(settings, EXTENSION_DIR), size, scale, area.get_direction(), rgb);
+        const node = symbolicIconNode(theme, startButtonGIcon(settings), size, scale, area.get_direction(), rgb);
         image = {node, size, scale, color};
         return image;
     };
@@ -127,8 +125,7 @@ export function createStartImagePainter(area) {
             const pixels = Math.round(Math.abs(cr.userToDeviceDistance(size, 0)[0]));
             let image = symbolicImages.get(location);
             if (image?.size !== pixels) {
-                const gicon = new Gio.FileIcon({file: bundledStartIconFile(EXTENSION_DIR, location)});
-                image = {node: symbolicIconNode(theme, gicon, pixels, 1, area.get_direction(), [1, 1, 1]), size: pixels};
+                image = {node: symbolicIconNode(theme, bundledStartIcon(location), pixels, 1, area.get_direction(), [1, 1, 1]), size: pixels};
                 symbolicImages.set(location, image);
             }
             paintPreviewIcon(cr, image, {x, y, size});
