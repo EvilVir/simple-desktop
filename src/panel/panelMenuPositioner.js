@@ -7,8 +7,9 @@ import Clutter from 'gi://Clutter';
 import St from 'gi://St';
 
 import {panelIsTop, panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
-import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
+import {dynamicTaskbarEnabled, panelStartButtonPosition} from '../shared/panelModeSettings.js';
 import {pinnedPopupSource} from '../popupMenuUtils.js';
+import {panelGeometry} from './panelGeometry.js';
 
 const XP_POPUP_OFFSET_CLASS = 'simple-taskbar-xp-popup-offset';
 const BOTTOM_PANEL_MENU_CLASS = 'simple-taskbar-bottom-panel-menu';
@@ -71,6 +72,31 @@ export function syncXpPopupOffset(menu, settings) {
 export function removeXpPopupOffset(menu) {
     menu.actor.remove_style_class_name(XP_POPUP_OFFSET_CLASS);
     menu._boxPointer.remove_style_class_name(XP_POPUP_OFFSET_CLASS);
+}
+
+export function centersStartMenuOnMonitor(settings) {
+    return settings.get_boolean('start-menu-monitor-centered') &&
+        panelStartButtonPosition(settings) === 'center';
+}
+
+export function placeStartMenuDummySource({settings, sourceActor, monitor, panelHeight, edgeGap, centered}) {
+    const {vertical, x, y} = panelGeometry(settings, monitor, panelHeight, 0, null, null, edgeGap);
+    let sourceX = monitor.x + monitor.width / 2;
+    let sourceY = monitor.y + monitor.height / 2;
+    let sourceWidth = 1;
+    let sourceHeight = 1;
+    if (!centered) {
+        [sourceX, sourceY] = sourceActor.get_transformed_position();
+        const [actorWidth, actorHeight] = sourceActor.get_transformed_size();
+        sourceWidth = Math.max(1, Math.round(actorWidth));
+        sourceHeight = Math.max(1, Math.round(actorHeight));
+    }
+    Main.layoutManager.setDummyCursorGeometry(
+        Math.round(vertical ? x : sourceX),
+        Math.round(vertical ? sourceY : y),
+        vertical ? panelHeight : sourceWidth,
+        vertical ? sourceHeight : panelHeight
+    );
 }
 
 export class PanelMenuPositioner {

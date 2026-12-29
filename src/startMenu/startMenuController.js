@@ -13,16 +13,17 @@ import * as SystemActions from 'resource:///org/gnome/shell/misc/systemActions.j
 import {showScreenshotUI} from 'resource:///org/gnome/shell/ui/screenshot.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {SourcePressGuard} from './sourcePressGuard.js';
 import {hasOuterShadow, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {popupLength, START_MENU_GRID_SPACING} from '../shared/popupSpacing.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {
+    centersStartMenuOnMonitor,
     panelArrowSide,
+    placeStartMenuDummySource,
     setMenuArrowSide,
     syncMenuArrowSide,
 } from '../panel/panelMenuPositioner.js';
-import {panelGeometry} from '../panel/panelGeometry.js';
-import {panelStartButtonPosition} from '../shared/panelModeSettings.js';
 import {
     closePopupMenu,
     openPopupMenu,
@@ -102,45 +103,6 @@ const BLUR_MY_SHELL_SURFACE_CLASSES = ['bms-popup-blur-target', 'bms-redraw-blur
 const BLURRED_CLASS =
     'simple-taskbar-windows-start-blurred';
 
-class SourcePressGuard {
-    constructor() {
-        this._pressedWhileOpen = false;
-        this._resetId = 0;
-    }
-
-    mark() {
-        this._pressedWhileOpen = true;
-        if (this._resetId)
-            GLib.Source.remove(this._resetId);
-        this._resetId = GLib.idle_add(
-            GLib.PRIORITY_DEFAULT_IDLE,
-            () => {
-                this._resetId = 0;
-                this._pressedWhileOpen = false;
-                return GLib.SOURCE_REMOVE;
-            }
-        );
-    }
-
-    consume() {
-        const pressedWhileOpen = this._pressedWhileOpen;
-        this._pressedWhileOpen = false;
-        return pressedWhileOpen;
-    }
-
-    clear() {
-        this._pressedWhileOpen = false;
-    }
-
-    destroy() {
-        if (this._resetId) {
-            GLib.Source.remove(this._resetId);
-            this._resetId = 0;
-        }
-        this._pressedWhileOpen = false;
-    }
-}
-
 export class StartMenuController {
     constructor(sourceActor, settings, params = {}) {
         this._sourceActor = sourceActor;
@@ -159,7 +121,6 @@ export class StartMenuController {
         this._createServices(settings, params);
         this._view = 'pinned';
         this._firstVisibleApp = null;
-        this._sourcePress = new SourcePressGuard();
         this._blurMyShellPopupSettings = getBlurMyShellChildSettings(
             getBlurMyShellSettings(),
             'popup'
@@ -252,6 +213,7 @@ export class StartMenuController {
             this._pinnedModel,
             {
                 tileWidth: APP_TILE_WIDTH,
+                foldersEnabled: true,
                 closeContextMenu: () => this._contextMenuController.close(),
                 defaultFolderName,
                 onChanged: change => {
@@ -260,6 +222,7 @@ export class StartMenuController {
                     else
                         this._queueRefresh();
                 },
+                onDragEnd: () => {},
                 onMoveOut: change => {
                     if (!change.folderCollapsed) {
                         this._view = 'pinned';
@@ -302,23 +265,9 @@ export class StartMenuController {
         });
         this._popupBlur.enable();
         this._popupBlurParams = null;
-        // PopupMenuManager closes this menu before a source-button press is
-        // dispatched to the button. Run the context-menu handoff after the
-        // manager's captured-event handler so the same right click can open
-        // the Start settings menu.
-        this._menu.actor.connect('captured-event', (_actor, event) => {
-            if (event.type() !== Clutter.EventType.BUTTON_PRESS ||
-                event.get_button() !== Clutter.BUTTON_SECONDARY)
-                return Clutter.EVENT_PROPAGATE;
-
-            const target = global.stage.get_event_actor(event);
-            if (!target || (target !== this._sourceActor &&
-                !this._sourceActor.contains(target)))
-                return Clutter.EVENT_PROPAGATE;
-
+        this._sourcePress = new SourcePressGuard(this._menu, sourceActor, () => {
             this.close();
             this._onSourceContextMenu();
-            return Clutter.EVENT_STOP;
         });
 
         const section = new PopupMenu.PopupMenuSection();
@@ -480,30 +429,6 @@ export class StartMenuController {
                 this._onOpenStateChanged(open);
             }
         );
-
-        this._stageCapturedEventId = global.stage.connect(
-            'captured-event',
-            (_actor, event) => {
-                if (!this._menu.isOpen)
-                    return Clutter.EVENT_PROPAGATE;
-
-                const eventType = event.type();
-                const isButtonPress =
-                    eventType === Clutter.EventType.BUTTON_PRESS;
-                const isTouchBegin =
-                    eventType === Clutter.EventType.TOUCH_BEGIN;
-                if (!isButtonPress && !isTouchBegin)
-                    return Clutter.EVENT_PROPAGATE;
-
-                const target = global.stage.get_event_actor(event);
-                const insideSource = target &&
-                    (target === this._sourceActor ||
-                        this._sourceActor.contains(target));
-                if (insideSource)
-                    this._sourcePress.mark();
-                return Clutter.EVENT_PROPAGATE;
-            }
-        );
     }
 
     get isOpen() {
@@ -543,6 +468,11 @@ export class StartMenuController {
             this._searchView.entry.grab_key_focus();
             this._searchView.setFocusVisible(this._spotlight);
         }
+    }
+
+    search(text) {
+        this.open();
+        this._searchView.setQuery(text);
     }
 
     close(animate = true) {
@@ -824,15 +754,13 @@ export class StartMenuController {
             return;
         }
 
-        const centerOnMonitor =
-            this._settings.get_boolean('start-menu-monitor-centered') &&
-            this._startButtonIsCentered();
+        const centered = centersStartMenuOnMonitor(this._settings);
         const monitor = this._getMonitor();
         const fixedPanelPosition = monitor &&
             (this._settings.get_boolean('panel-autohide-enabled') ||
                 this._settings.get_boolean('panel-dodge-windows-enabled'));
         const useDummySource = Boolean(
-            monitor && (centerOnMonitor ||
+            monitor && (centered ||
                 (fixedPanelPosition && this._sourceActor.has_allocation()))
         );
         const sourceActor = useDummySource
@@ -840,41 +768,14 @@ export class StartMenuController {
             : this._sourceActor;
 
         if (useDummySource) {
-            const panelHeight = this._getPanelHeight();
-            const vertical = panelIsVertical(this._settings);
-            const geometry = panelGeometry(
-                this._settings,
+            placeStartMenuDummySource({
+                settings: this._settings,
+                sourceActor: this._sourceActor,
                 monitor,
-                panelHeight,
-                0,
-                null,
-                null,
-                this._getPanelEdgeGap()
-            );
-            let sourceX = monitor.x + monitor.width / 2;
-            let sourceY = monitor.y + monitor.height / 2;
-            let sourceWidth = 1;
-            let sourceHeight = 1;
-            if (!centerOnMonitor) {
-                const [actorX, actorY] =
-                    this._sourceActor.get_transformed_position();
-                const [actorWidth, actorHeight] =
-                    this._sourceActor.get_transformed_size();
-                sourceX = actorX;
-                sourceY = actorY;
-                sourceWidth = Math.max(1, Math.round(actorWidth));
-                sourceHeight = Math.max(1, Math.round(actorHeight));
-            }
-            if (vertical)
-                sourceX = geometry.x;
-            else
-                sourceY = geometry.y;
-            Main.layoutManager.setDummyCursorGeometry(
-                Math.round(sourceX),
-                Math.round(sourceY),
-                vertical ? panelHeight : sourceWidth,
-                vertical ? sourceHeight : panelHeight
-            );
+                panelHeight: this._getPanelHeight(),
+                edgeGap: this._getPanelEdgeGap(),
+                centered,
+            });
         }
 
         this._setPositionSource(sourceActor);
@@ -903,10 +804,6 @@ export class StartMenuController {
         this._menu._arrowAlignment = 0.5;
         this._menu._boxPointer.setSourceAlignment(0.5);
         this._menu._boxPointer.setPosition(sourceActor, 0.5);
-    }
-
-    _startButtonIsCentered() {
-        return panelStartButtonPosition(this._settings) === 'center';
     }
 
     _syncShellButtonClasses(actor) {
@@ -945,10 +842,6 @@ export class StartMenuController {
         this._removeIdleSources();
         this._appSystem.disconnect(this._installedChangedId);
         this._installedChangedId = 0;
-        if (this._stageCapturedEventId) {
-            global.stage.disconnect(this._stageCapturedEventId);
-            this._stageCapturedEventId = 0;
-        }
         this._menu.disconnect(this._menuOpenStateId);
         this._menuOpenStateId = 0;
         this._popupBlur.destroy();

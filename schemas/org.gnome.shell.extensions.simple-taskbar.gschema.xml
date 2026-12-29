@@ -1315,6 +1315,19 @@
       <default>false</default>
       <summary>Use Windows XP taskbar dimensions</summary>
     </key>
+    <key name="windows-xp-color-scheme" type="s">
+      <choices>
+        <choice value="blue"/>
+        <choice value="olive"/>
+        <choice value="silver"/>
+        <choice value="royale"/>
+        <choice value="royale-noir"/>
+        <choice value="zune"/>
+        <choice value="embedded"/>
+      </choices>
+      <default>'blue'</default>
+      <summary>Colors of the Windows XP taskbar and Start Menu</summary>
+    </key>
     <key name="windows-10-theme-enabled" type="b">
       <default>false</default>
       <summary>Use the Windows 10 taskbar style</summary>
@@ -2067,7 +2080,43 @@
     </key>
     <key name="windows-start-menu-enabled" type="b">
       <default>true</default>
-      <summary>Replace the GNOME applications view with an Eleven-style Start Menu</summary>
+      <summary>Replace the GNOME applications view with a Start Menu</summary>
+    </key>
+    <key name="start-menu-style" type="s">
+      <choices>
+        <choice value="eleven"/>
+        <choice value="xp"/>
+      </choices>
+      <default>'eleven'</default>
+      <summary>Start Menu style</summary>
+    </key>
+    <key name="start-menu-xp-default-apps" type="b">
+      <default>true</default>
+      <summary>Show the default browser and mail app in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-recent-documents" type="b">
+      <default>true</default>
+      <summary>Show My Recent Documents in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-network-places" type="b">
+      <default>false</default>
+      <summary>Show My Network Places in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-connect-to" type="b">
+      <default>false</default>
+      <summary>Show Connect To in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-program-defaults" type="b">
+      <default>true</default>
+      <summary>Show Set Program Access and Defaults in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-highlight-new-apps" type="b">
+      <default>true</default>
+      <summary>Highlight newly installed applications in the Windows XP Start Menu</summary>
+    </key>
+    <key name="start-menu-xp-seen-apps" type="as">
+      <default>[]</default>
+      <summary>Applications no longer highlighted as new in the Windows XP Start Menu</summary>
     </key>
     <key name="app-grid-layout" type="s">
       <choices>
@@ -2734,6 +2783,14 @@
     <key name="tray-overflow-visible-icons" type="as">
       <default>[]</default>
       <summary>Tray icons kept on the panel instead of behind the arrow</summary>
+    </key>
+    <key name="tray-overflow-extension-icons" type="as">
+      <default>[]</default>
+      <summary>Extension icons moved from the panel to behind the tray arrow</summary>
+    </key>
+    <key name="tray-overflow-icon-order" type="as">
+      <default>[]</default>
+      <summary>Order of the icons behind the tray arrow</summary>
     </key>
     <child name="dock" schema="org.gnome.shell.extensions.simple-taskbar.dock"/>
     <child name="default-panel" schema="org.gnome.shell.extensions.simple-taskbar.default-panel"/>

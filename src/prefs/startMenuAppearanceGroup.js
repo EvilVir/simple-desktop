@@ -3,7 +3,11 @@
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {startMenuLookReason} from './availabilityNotices.js';
+
 export const START_MENU_TRANSPARENCY_KEYS = [
+    'start-menu-style',
+    'spotlight-enabled',
     'start-menu-style-override',
     'popup-dark-style-enabled',
     'popup-light-style-enabled',
@@ -19,7 +23,9 @@ export function startMenuTransparencyAvailability(settings, blurMyShell) {
     const light = settings.get_boolean('popup-light-style-enabled');
     const theme = settings.get_string('start-menu-theme');
     const known = !settings.get_boolean('start-menu-follow-panel-theme') && theme !== 'shell';
-    let reason = '';
+    let reason = startMenuLookReason(settings);
+    if (reason)
+        return {reason, note: ''};
     if (panelBlur && popupBlur)
         reason = _('Disable Blur My Shell panel and popup blur to use this option');
     else if (panelBlur)

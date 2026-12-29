@@ -207,6 +207,7 @@ export class StartButtonController {
             },
             powerGIcon: this._powerGIcon,
             settingsGIcon: this._settingsGIcon,
+            windowsXpArtworkDir: extensionDir.resolve_relative_path('icons/start/xp/menu'),
         });
         this._keybindings = manageKeybindings
             ? new StartMenuKeybindings(
@@ -729,10 +730,7 @@ export class StartButtonController {
 
     _connectMenuModeSignals() {
         this._settings.connectObject('changed::windows-start-menu-enabled', () => {
-            this._menuController.startMenu?.close();
-            if (this._menuController.windowsModeEnabled)
-                this._menuController.ensureStartMenuController();
-            this._menuController.contextMenu.close();
+            this._menuController.resetStartMenu();
             this._menuController.resetOverviewOrigin();
             this._icon.gicon = this._currentGIcon();
             this.actor.accessible_name = this._accessibleName();
@@ -740,6 +738,9 @@ export class StartButtonController {
             this._menuController.syncState();
             this._menuController.notifyMenuOpenStateChanged();
             this._keybindings?.sync();
+        }, this);
+        this._settings.connectObject('changed::start-menu-style', () => {
+            this._menuController.resetStartMenu();
         }, this);
         this._settings.connectObject('changed::windows-xp-theme-enabled', () => {
             this._menuController.closeMenus();

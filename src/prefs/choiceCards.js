@@ -7,6 +7,8 @@ import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
 import {wrappingGrid} from './wrappingGrid.js';
 
+import {windowsXpPreviewColors} from './windowsXpColorSchemes.js';
+
 export const WHITE = [1, 1, 1];
 export const BLACK = [0, 0, 0];
 
@@ -30,13 +32,14 @@ const SCENE_WINDOW = [0.97, 0.97, 0.98];
 const SCENE_TEXT = [0.78, 0.79, 0.82];
 const DARK_BAR = [0.12, 0.12, 0.14];
 const LIGHT_BAR = [0.96, 0.96, 0.97];
-const WINDOWS_XP_BLUE = [[0.2, 0.45, 0.92], [0.1, 0.3, 0.78]];
 const WINDOWS_XP_START_RATIO = 100 / 32;
 const WINDOWS_XP_TRAY_RATIO = 0.78;
 const WINDOWS_XP_QUICK_LAUNCH_SIZE = 6;
 const WINDOWS_XP_BUTTON_WIDTH = 30;
-const WINDOWS_XP_BUTTON = [0.24, 0.52, 0.96];
-const WINDOWS_XP_TRAY = [0.1, 0.55, 0.92];
+const WINDOWS_XP_MENU_WIDTH = 60;
+const WINDOWS_XP_MENU_HEIGHT = 70;
+const WINDOWS_XP_USER_PANE_HEIGHT = 11;
+const WINDOWS_XP_LOG_OFF_PANE_HEIGHT = 8;
 const MODE_WALLPAPERS = {
     taskbar: [[0.16, 0.42, 0.78], [0.1, 0.62, 0.7]],
     dock: [[0.42, 0.22, 0.55], [0.9, 0.45, 0.3]],
@@ -127,6 +130,15 @@ function fillGradient(cr, {x, y, width, height}, [top, bottom]) {
     cr.fill();
 }
 
+function fillVerticalGradient(cr, {x, y, width, height}, stops) {
+    const gradient = new Cairo.LinearGradient(x, y, x, y + height);
+    for (const [offset, color] of stops)
+        gradient.addColorStopRGB(offset, ...color);
+    cr.rectangle(x, y, width, height);
+    cr.setSource(gradient);
+    cr.fill();
+}
+
 function drawSceneWindow(cr, screen, topInset, bottomInset) {
     const space = screen.height - topInset - bottomInset;
     const width = screen.width * 0.5;
@@ -181,25 +193,25 @@ function drawModeScene(cr, width, height, palette, wallpaper, {top = false, bott
     strokeScreen(cr, screen, palette);
 }
 
-function drawStartBar(cr, screen, palette, {colors, start, thickness = START_BAR_THICKNESS, iconSize = START_BAR_ICON_SIZE,
-    iconLift = START_BAR_ICON_LIFT, iconCount = 5, trayBackground = null, centered = false}) {
+function drawStartBar(cr, screen, palette, {color = null, start, thickness = START_BAR_THICKNESS, iconSize = START_BAR_ICON_SIZE,
+    iconLift = START_BAR_ICON_LIFT, iconCount = 5, paintBar = null, paintTray = null, trayColor = WHITE, centered = false}) {
     const bar = edgeRectangle(screen, 'bottom', thickness);
-    if (Array.isArray(colors[0]))
-        fillGradient(cr, bar, colors);
+    if (paintBar)
+        paintBar(bar);
     else
-        fillRectangle(cr, bar, colors, 0.92);
+        fillRectangle(cr, bar, color, 0.92);
     fillRectangle(cr, {x: bar.x, y: bar.y, width: bar.width, height: 1}, WHITE, 0.15);
     let trayX = bar.x + bar.width;
-    if (trayBackground) {
+    if (paintTray) {
         trayX = bar.x + bar.width * WINDOWS_XP_TRAY_RATIO;
-        fillRectangle(cr, {x: trayX, y: bar.y, width: bar.x + bar.width - trayX, height: bar.height}, trayBackground);
+        paintTray({x: trayX, y: bar.y, width: bar.x + bar.width - trayX, height: bar.height});
     }
     const lifted = {...bar, y: bar.y - iconLift};
     const groupWidth = START_BAR_ICON_SIZE * (1 + ICON_GAP) + iconsWidth(iconSize, iconCount);
     const startX = centered ? Math.round(bar.x + (bar.width - groupWidth) / 2) - BAR_EDGE_PADDING : bar.x;
     const iconsX = startX + start({...lifted, x: startX}) + iconSize * ICON_GAP;
     const iconsEnd = iconsX + drawIcons(cr, palette, iconsX, lifted.y + bar.height / 2, iconSize, iconCount);
-    drawTray(cr, lifted, WHITE);
+    drawTray(cr, lifted, trayColor);
     return {bar, iconsEnd, trayX};
 }
 
@@ -235,7 +247,7 @@ function symbolicStart(cr, palette, location) {
 export function drawTaskbarMode(cr, width, height, palette) {
     drawModeScene(cr, width, height, palette, MODE_WALLPAPERS.taskbar, {bottom: START_BAR_THICKNESS}, screen => {
         drawStartBar(cr, screen, palette, {
-            colors: DARK_BAR,
+            color: DARK_BAR,
             start: symbolicStart(cr, palette, 'builtin:gnome'),
             centered: true,
         });
@@ -255,36 +267,74 @@ export function drawDefaultPanelMode(cr, width, height, palette) {
     });
 }
 
-export function drawWindowsXpMode(cr, width, height, palette) {
-    drawModeScene(cr, width, height, palette, MODE_WALLPAPERS.windowsXp, {bottom: WINDOWS_XP_BAR_THICKNESS}, screen => {
-        const {bar, iconsEnd, trayX} = drawStartBar(cr, screen, palette, {
-            colors: WINDOWS_XP_BLUE,
-            thickness: WINDOWS_XP_BAR_THICKNESS,
-            iconLift: 0,
-            trayBackground: WINDOWS_XP_TRAY,
-            iconSize: WINDOWS_XP_QUICK_LAUNCH_SIZE,
-            iconCount: 3,
-            start: startBar => {
-                const startWidth = startBar.height * WINDOWS_XP_START_RATIO;
-                palette.images.xpButton(cr, {x: startBar.x, y: startBar.y, width: startWidth, height: startBar.height});
-                return startWidth;
-            },
+function drawWindowsXpMenu(cr, x, bottom, colorScheme, colors, images) {
+    const width = WINDOWS_XP_MENU_WIDTH;
+    const top = bottom - WINDOWS_XP_MENU_HEIGHT;
+    const columnsY = top + WINDOWS_XP_USER_PANE_HEIGHT;
+    const columnsHeight = WINDOWS_XP_MENU_HEIGHT - WINDOWS_XP_USER_PANE_HEIGHT - WINDOWS_XP_LOG_OFF_PANE_HEIGHT;
+    const placesX = x + width / 2;
+    fillRectangle(cr, {x: x + 1, y: top + 1, width: width + 1, height: WINDOWS_XP_MENU_HEIGHT}, BLACK, 0.25);
+    images.windowsXp(cr, colorScheme, 'user-pane', {x, y: top, width, height: WINDOWS_XP_USER_PANE_HEIGHT});
+    fillRectangle(cr, {x: x + 2, y: top + 2, width: 7, height: 7}, colors.folder, 1, 1);
+    fillRectangle(cr, {x: x + 12, y: top + 4.5, width: 18, height: 2}, WHITE, 1, 1);
+    fillRectangle(cr, {x, y: columnsY, width: width / 2, height: columnsHeight}, colors.programs);
+    fillRectangle(cr, {x: placesX, y: columnsY, width: width / 2, height: columnsHeight}, colors.places);
+    fillRectangle(cr, {x, y: columnsY, width, height: 1}, colors.accent);
+    for (let index = 0; index < 5; index++) {
+        const y = columnsY + 4 + index * 8;
+        fillRectangle(cr, {x: x + 3, y, width: 5, height: 5}, [colors.shutDown, colors.logOff, colors.arrow][index % 3], 1, 1.5);
+        fillRectangle(cr, {x: x + 10, y: y + 1.75, width: index % 2 ? 12 : 16, height: 1.5}, colors.line, 1, 0.75);
+    }
+    for (let index = 0; index < 7; index++) {
+        const y = columnsY + 4 + index * 6.4;
+        fillRectangle(cr, {x: placesX + 3, y, width: 4, height: 3.5}, colors.folder, 1, 1);
+        fillRectangle(cr, {x: placesX + 9, y: y + 1, width: index % 2 ? 12 : 16, height: 1.5}, colors.placeLine, 1, 0.75);
+    }
+    const footer = {x, y: bottom - WINDOWS_XP_LOG_OFF_PANE_HEIGHT, width, height: WINDOWS_XP_LOG_OFF_PANE_HEIGHT};
+    images.windowsXp(cr, colorScheme, 'log-off-pane', footer);
+    fillRectangle(cr, {x: x + width - 22, y: footer.y + 1.5, width: 5, height: 5}, colors.logOff, 1, 1);
+    fillRectangle(cr, {x: x + width - 10, y: footer.y + 1.5, width: 5, height: 5}, colors.shutDown, 1, 1);
+}
+
+export function drawWindowsXpScheme(colorScheme, {startMenu = false} = {}) {
+    const colors = windowsXpPreviewColors(colorScheme);
+    return (cr, width, height, palette) => {
+        const {images} = palette;
+        drawModeScene(cr, width, height, palette, MODE_WALLPAPERS.windowsXp, {bottom: WINDOWS_XP_BAR_THICKNESS}, screen => {
+            const {bar, iconsEnd, trayX} = drawStartBar(cr, screen, palette, {
+                paintBar: rectangle => fillVerticalGradient(cr, rectangle, colors.bar),
+                paintTray: rectangle => images.windowsXp(cr, colorScheme, 'tray', rectangle),
+                trayColor: colors.trayText,
+                thickness: WINDOWS_XP_BAR_THICKNESS,
+                iconLift: 0,
+                iconSize: WINDOWS_XP_QUICK_LAUNCH_SIZE,
+                iconCount: 3,
+                start: startBar => {
+                    const startWidth = startBar.height * WINDOWS_XP_START_RATIO;
+                    images.windowsXp(cr, colorScheme, 'start-button-normal',
+                        {x: startBar.x, y: startBar.y, width: startWidth, height: startBar.height});
+                    return startWidth;
+                },
+            });
+            const buttonX = iconsEnd + 4;
+            const buttonWidth = Math.min(WINDOWS_XP_BUTTON_WIDTH, (trayX - buttonX - 6) / 2);
+            for (let index = 0; index < 2; index++) {
+                const x = buttonX + index * (buttonWidth + 2);
+                images.windowsXp(cr, colorScheme, 'button-normal', {x, y: bar.y + 1.5, width: buttonWidth, height: bar.height - 3});
+                palette.icons(cr, index, x + 2, bar.y + (bar.height - WINDOWS_XP_QUICK_LAUNCH_SIZE) / 2, WINDOWS_XP_QUICK_LAUNCH_SIZE);
+                fillRectangle(cr, {x: x + 10, y: bar.y + bar.height / 2 - 0.75, width: buttonWidth - 14, height: 1.5},
+                    colors.buttonText, 0.85, 0.75);
+            }
+            if (startMenu)
+                drawWindowsXpMenu(cr, screen.x, bar.y, colorScheme, colors, images);
         });
-        const buttonX = iconsEnd + 4;
-        const buttonWidth = Math.min(WINDOWS_XP_BUTTON_WIDTH, (trayX - buttonX - 6) / 2);
-        for (let index = 0; index < 2; index++) {
-            const x = buttonX + index * (buttonWidth + 2);
-            fillRectangle(cr, {x, y: bar.y + 1.5, width: buttonWidth, height: bar.height - 3}, WINDOWS_XP_BUTTON, 1, 2);
-            palette.icons(cr, index, x + 2, bar.y + (bar.height - WINDOWS_XP_QUICK_LAUNCH_SIZE) / 2, WINDOWS_XP_QUICK_LAUNCH_SIZE);
-            fillRectangle(cr, {x: x + 10, y: bar.y + bar.height / 2 - 0.75, width: buttonWidth - 14, height: 1.5}, WHITE, 0.85, 0.75);
-        }
-    });
+    };
 }
 
 export function drawWindows10Mode(cr, width, height, palette) {
     drawModeScene(cr, width, height, palette, MODE_WALLPAPERS.windows10, {bottom: START_BAR_THICKNESS}, screen => {
         drawStartBar(cr, screen, palette, {
-            colors: DARK_BAR,
+            color: DARK_BAR,
             start: symbolicStart(cr, palette, 'builtin:ten'),
         });
     });

@@ -21,7 +21,9 @@ import {
 } from '../shared/panelModeProfiles.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {writeChanges} from '../shared/settingsUtils.js';
+import {WINDOWS_XP_COLOR_SCHEME_KEY} from '../shared/windowsXpTheme.js';
 import {bindPanelLabels} from './panelLabels.js';
+import {createScenePainters} from './panelPreferenceRows.js';
 import {addCardGroup, addCardSwitch, addIcon} from './panelShapeRows.js';
 import {createSwitchRow} from './preferencesWidgets.js';
 import {SettingsPage} from './settingsSubpage.js';
@@ -32,10 +34,8 @@ import {
     drawMacosDockMode,
     drawTaskbarMode,
     drawWindows10Mode,
-    drawWindowsXpMode,
+    drawWindowsXpScheme,
 } from './choiceCards.js';
-import {createAppIconPainter} from './featurePreview.js';
-import {createStartImagePainter} from './previewIcons.js';
 
 const DOCK_MODES = [PANEL_MODE_DOCK, PANEL_MODE_MACOS_DOCK];
 const DOCK_DEFAULT_ICON_SIZE = 48;
@@ -104,7 +104,7 @@ function addModeCards(modesPage, {settings, createSettings, connectSettings}) {
         {
             value: PANEL_MODE_WINDOWS_XP,
             label: _('Windows XP'),
-            draw: drawWindowsXpMode,
+            draw: (...args) => drawWindowsXpScheme(settings.get_string(WINDOWS_XP_COLOR_SCHEME_KEY))(...args),
             tooltip: _('Apply a Windows XP-inspired taskbar style'),
         },
         {
@@ -126,10 +126,10 @@ function addModeCards(modesPage, {settings, createSettings, connectSettings}) {
 
         writeChanges(createSettings(), modeSettings => applyMode(modeSettings, mode));
     };
-    const createPainters = area => ({
-        icons: createAppIconPainter(area, connectSettings).paint,
-        images: createStartImagePainter(area),
-    });
+    const createPainters = area => {
+        connectSettings(settings, `changed::${WINDOWS_XP_COLOR_SCHEME_KEY}`, () => area.queue_draw());
+        return createScenePainters(connectSettings)(area);
+    };
     return addChoiceCards(modesPage.addGroup({
         title: _('Mode'),
         description: _('Choose your desktop layout'),

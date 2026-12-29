@@ -46,6 +46,7 @@ function confirmReset(window, settings, createSettings) {
             'start-menu-pinned-apps',
             'taskbar-app-folders',
             'notification-badge-hidden-apps',
+            'start-menu-xp-seen-apps',
             'panel-profile-transition',
             THEMED_VALUES_MIGRATED_KEY,
             // Saved styles and sets are kept like folders; the places

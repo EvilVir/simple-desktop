@@ -15,6 +15,7 @@ import {watchPanelLabels} from '../panelLabels.js';
 import {SettingsSignalTracker} from '../settingsSignalTracker.js';
 import {createSliderRow} from '../sliderRow.js';
 import {appendSuffixes, comboRow, defaultSliderRow, selectChoice} from '../styleEditorRows.js';
+import {setUnavailableReason, startMenuLookReason} from '../availabilityNotices.js';
 import {START_MENU_TRANSPARENCY_KEYS, startMenuTransparencyAvailability} from '../startMenuAppearanceGroup.js';
 
 const N_ = text => text;
@@ -134,6 +135,10 @@ function startMenuThemeRow(option, {title, shown, shownOf, write, writeAll}) {
         row.enable_expansion = !match.active;
     });
     watchMappedSettings(row, (settings, connectSettings) => {
+        const sync = () => setUnavailableReason(row, startMenuLookReason(settings));
+        for (const key of ['start-menu-style', 'spotlight-enabled'])
+            connectSettings(settings, `changed::${key}`, sync);
+        sync();
         watchStartMenuBar(settings, connectSettings, index => {
             row.title = [_('Match Taskbar Theme'), _('Match Panel Theme'), _('Match Dock Theme')][index];
             row.tooltip_text = [

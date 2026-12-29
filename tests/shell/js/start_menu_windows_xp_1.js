@@ -35,8 +35,11 @@ async ext => {
     };
     const wrong = [];
     for (const xp of [true, false, true, false]) {
+        // XP mode now defaults to its own menu. Exercise the original Eleven
+        // and Spotlight theme switch on both sides of each rebuild.
+        ext._settings.set_string("start-menu-style", "eleven");
         const menus = ext._core.startButtonController._menuController;
-        const built = {start: menus.ensureStartMenuController(), spotlight: menus.ensureSpotlightController()};
+        const built = {start: menus.ensureStartMenu(), spotlight: menus.ensureSpotlightController()};
         built.start._itemStyles._sync();
         built.spotlight._itemStyles._sync();
         // The rebuild of the switch before disposed the settings used then.
@@ -58,5 +61,14 @@ async ext => {
             return GLib.SOURCE_REMOVE;
         }));
     }
+    ext._settings.set_string("start-menu-style", "xp");
+    ext._settings.set_string("windows-xp-color-scheme", "olive");
+    const xpMenu = ext._core.startButtonController._menuController.ensureStartMenu();
+    xpMenu.open();
+    if (!xpMenu.isOpen || !xpMenu._menu.actor.has_style_class_name("simple-taskbar-xp-start-menu"))
+        wrong.push("XP Start menu did not open");
+    xpMenu.close(false);
+    ext._settings.reset("windows-xp-color-scheme");
+    ext._settings.reset("start-menu-style");
     return wrong.length === 0 || wrong.join("; ");
 };

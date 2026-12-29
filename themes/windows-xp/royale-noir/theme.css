@@ -1,0 +1,283 @@
+/* SPDX-License-Identifier: GPL-2.0-or-later */
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme {
+    background-color: #232a3d !important;
+    background-image: url('taskbar.svg') !important;
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start .simple-taskbar-xp-start-content {
+    background-image: url('start-button-normal.png');
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:hover .simple-taskbar-xp-start-content {
+    background-image: url('start-button-hover.png');
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:active .simple-taskbar-xp-start-content,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:checked .simple-taskbar-xp-start-content,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:active:hover .simple-taskbar-xp-start-content,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start:checked:hover .simple-taskbar-xp-start-content {
+    background-image: url('start-button-pressed.png');
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running .simple-taskbar-app-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running .simple-taskbar-app-glass-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.simple-taskbar-app-launcher:hover .simple-taskbar-app-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.simple-taskbar-app-launcher:hover .simple-taskbar-app-glass-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:hover .simple-taskbar-show-desktop-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:hover .simple-taskbar-show-desktop-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running:hover .simple-taskbar-app-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running:hover .simple-taskbar-app-glass-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running.focused .simple-taskbar-app-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running.focused .simple-taskbar-app-glass-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.simple-taskbar-app-launcher .simple-taskbar-app-button:active .simple-taskbar-app-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.simple-taskbar-app-launcher .simple-taskbar-app-button:active .simple-taskbar-app-glass-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:active .simple-taskbar-show-desktop-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:active .simple-taskbar-show-desktop-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:checked .simple-taskbar-show-desktop-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:checked .simple-taskbar-show-desktop-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running.focused:hover .simple-taskbar-app-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running.focused:hover .simple-taskbar-app-glass-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:active:hover .simple-taskbar-show-desktop-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:active:hover .simple-taskbar-show-desktop-texture,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:checked:hover .simple-taskbar-show-desktop-glass,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:checked:hover .simple-taskbar-show-desktop-texture {
+    background-gradient-direction: none;
+    background-gradient-start: transparent;
+    background-gradient-end: transparent;
+    background-image: none;
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running .simple-taskbar-app-glass-border,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.simple-taskbar-app-launcher:hover .simple-taskbar-app-glass-border,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:hover .simple-taskbar-show-desktop-border {
+    border-image: url('button-normal.png') 2 2 2 2;
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running:hover .simple-taskbar-app-glass-border {
+    border-image: url('button-hover.png') 2 2 2 2;
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running.focused .simple-taskbar-app-glass-border,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.simple-taskbar-app-launcher .simple-taskbar-app-button:active .simple-taskbar-app-glass-border,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:active .simple-taskbar-show-desktop-border,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:checked .simple-taskbar-show-desktop-border {
+    border-image: url('button-pressed.png') 2 2 2 2;
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-app-item.running.focused:hover .simple-taskbar-app-glass-border,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:active:hover .simple-taskbar-show-desktop-border,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-show-desktop:checked:hover .simple-taskbar-show-desktop-border {
+    border-image: url('button-pressed-hover.png') 2 2 2 2;
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-xp-notification-area {
+    border-image: url('tray.png') 5 0 3 16;
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-xp-tray-arrow {
+    background-image: url('tray-show.svg');
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-tray-overflow:hover .simple-taskbar-xp-tray-arrow {
+    background-image: url('tray-show-hover.svg');
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-xp-tray-arrow:checked {
+    background-image: url('tray-hide.svg');
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-tray-overflow:hover .simple-taskbar-xp-tray-arrow:checked {
+    background-image: url('tray-hide-hover.svg');
+}
+
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content {
+    background-color: #232a3d !important;
+    background-image: url('taskbar.svg') !important;
+}
+
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp
+    .popup-menu-content.simple-taskbar-application-overflow-taskbar-content.simple-taskbar-application-overflow-taskbar-scrollbar {
+    background-image: url('overflow.svg') !important;
+}
+
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content.simple-taskbar-application-overflow-taskbar-content
+    .simple-taskbar-application-overflow-scroll StScrollBar,
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content.simple-taskbar-application-overflow-taskbar-content
+    .simple-taskbar-application-overflow-scroll StScrollBar StBin#trough {
+    background-color: #334151;
+}
+
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content.simple-taskbar-application-overflow-taskbar-content
+    .simple-taskbar-application-overflow-scroll StScrollBar > .hhandle,
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content.simple-taskbar-application-overflow-taskbar-content
+    .simple-taskbar-application-overflow-scroll StScrollBar > #hhandle {
+    background-color: #737c84;
+    border-color: #1f2639;
+}
+
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content.simple-taskbar-application-overflow-taskbar-content
+    .simple-taskbar-application-overflow-scroll StScrollBar > .hhandle:hover,
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content.simple-taskbar-application-overflow-taskbar-content
+    .simple-taskbar-application-overflow-scroll StScrollBar > #hhandle:hover {
+    background-color: #98a1a9;
+}
+
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content.simple-taskbar-application-overflow-taskbar-content
+    .simple-taskbar-application-overflow-scroll StScrollBar > .hhandle:active,
+StWidget.simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp .popup-menu-content.simple-taskbar-application-overflow-taskbar-content
+    .simple-taskbar-application-overflow-scroll StScrollBar > #hhandle:active {
+    background-color: #4c5868;
+}
+
+StWidget.simple-taskbar-xp-start-frame {
+    background-color: #40454b;
+}
+
+StWidget.simple-taskbar-xp-start-programs-content {
+    color: #ffffff;
+}
+
+StWidget.simple-taskbar-xp-start-places-content {
+    color: #ffffff;
+}
+
+StWidget.simple-taskbar-xp-start-user-pane {
+    padding: 5px 6px 3px 6px;
+    border-image: url('user-pane.png') 2 35 4 6;
+}
+
+StWidget.simple-taskbar-xp-start-header-edge,
+StWidget.simple-taskbar-xp-start-header-line {
+    height: 0;
+}
+
+StWidget.simple-taskbar-xp-start-user-content,
+StWidget.simple-taskbar-xp-start-log-off-content {
+    border-image: none;
+}
+
+StWidget.simple-taskbar-xp-start-user-tile {
+    box-shadow: none;
+}
+
+StWidget.simple-taskbar-xp-start-main {
+    border-color: #4f5765;
+}
+
+StWidget.simple-taskbar-xp-start-columns {
+    border: 0 solid #353f4d;
+    border-left-width: 1px;
+    padding: 0 1px 0 0;
+}
+
+StWidget.simple-taskbar-xp-start-programs {
+    background-color: #353f4d;
+}
+
+StWidget.simple-taskbar-xp-start-subtitle {
+    color: #a2aaae;
+}
+
+StWidget.simple-taskbar-xp-start-drop-before {
+    background-color: #353f4d;
+    box-shadow: inset 0 2px 0 0 #ffffff;
+}
+
+StWidget.simple-taskbar-xp-start-drop-after {
+    background-color: #353f4d;
+    box-shadow: inset 0 -2px 0 0 #ffffff;
+}
+
+StWidget.simple-taskbar-xp-start-places {
+    border-color: #4f5765;
+    background-color: #5a606f;
+}
+
+StWidget.simple-taskbar-xp-start-places-shade {
+    margin-top: 0;
+    background-gradient-direction: none;
+    background-gradient-start: #5a606f;
+    background-gradient-end: #5a606f;
+}
+
+StWidget.simple-taskbar-xp-start-places-edge {
+    background-color: #68727d;
+}
+
+StWidget.simple-taskbar-xp-start-program:focus,
+StWidget.simple-taskbar-xp-start-program:focus .simple-taskbar-xp-start-subtitle,
+StWidget.simple-taskbar-xp-start-place:focus,
+StWidget.simple-taskbar-xp-start-place:checked,
+StWidget.simple-taskbar-xp-start-all-programs:focus,
+StWidget.simple-taskbar-xp-start-all-programs:checked,
+StWidget.simple-taskbar-xp-start-flyout-row:focus,
+StWidget.simple-taskbar-xp-start-flyout-row:checked,
+StWidget.simple-taskbar-xp-start-session-button:focus {
+    background-color: #587394;
+    color: #ffffff;
+}
+
+StWidget.simple-taskbar-xp-start-programs-separator {
+    height: 2px;
+    border-image: url('programs-separator.png') 0 1 0 1;
+}
+
+StWidget.simple-taskbar-xp-start-places-separator {
+    height: 2px;
+    border-image: url('places-separator.png') 0 1 0 1;
+}
+
+StWidget.simple-taskbar-xp-start-programs-separator .simple-taskbar-xp-start-fade-in,
+StWidget.simple-taskbar-xp-start-programs-separator .simple-taskbar-xp-start-fade-out,
+StWidget.simple-taskbar-xp-start-places-separator .simple-taskbar-xp-start-fade-in,
+StWidget.simple-taskbar-xp-start-places-separator .simple-taskbar-xp-start-fade-out {
+    background-gradient-direction: none;
+    background-gradient-start: transparent;
+    background-gradient-end: transparent;
+}
+
+StWidget.simple-taskbar-xp-start-programs-separator .simple-taskbar-xp-start-solid,
+StWidget.simple-taskbar-xp-start-places-separator .simple-taskbar-xp-start-solid {
+    background-color: transparent;
+}
+
+StWidget.simple-taskbar-xp-start-all-programs-arrow {
+    background-image: url('all-programs-arrow.png');
+}
+
+StWidget.simple-taskbar-xp-start-all-programs:focus .simple-taskbar-xp-start-all-programs-arrow,
+StWidget.simple-taskbar-xp-start-all-programs:checked .simple-taskbar-xp-start-all-programs-arrow {
+    background-image: url('all-programs-arrow-hover.png');
+}
+
+StWidget.simple-taskbar-xp-start-log-off-icon {
+    background-image: url('log-off.png');
+}
+
+StWidget.simple-taskbar-xp-start-session-button:focus .simple-taskbar-xp-start-log-off-icon {
+    background-image: url('log-off-hover.png');
+}
+
+StWidget.simple-taskbar-xp-start-shut-down-icon {
+    background-image: url('shut-down.png');
+}
+
+StWidget.simple-taskbar-xp-start-session-button:focus .simple-taskbar-xp-start-shut-down-icon {
+    background-image: url('shut-down-hover.png');
+}
+
+StWidget.simple-taskbar-xp-start-log-off-pane {
+    padding: 1px 1px 0 1px;
+    border-image: url('log-off-pane.png') 1 4 0 4;
+}
+
+StWidget.simple-taskbar-xp-start-log-off-edge {
+    background-gradient-direction: none;
+    background-gradient-start: transparent;
+    background-gradient-end: transparent;
+}
+
+StWidget.simple-taskbar-xp-start-flyout {
+    border-color: #343e56;
+}

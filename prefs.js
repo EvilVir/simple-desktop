@@ -256,7 +256,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         window._modesPage = modesPage;
 
         const size = addSizePage({window, settings, connectSettings});
-        const appearance = addAppearancePage({window});
+        const appearance = addAppearancePage({window, settings, connectSettings});
         const appPages = addAppsSection({...themeOptions, settings, connectSettings});
         const locations = addLocationsPage({window, settings, connectSettings});
         const autoHide = addAutoHidePage({window, settings, connectSettings});

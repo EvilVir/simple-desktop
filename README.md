@@ -100,7 +100,7 @@ Lamp animation when minimising and restoring windows.
 | --- | --- |
 | **Taskbar** | Pinned apps and open windows together on the panel, full width or sized to its contents and floating. |
 | **Dock** | A separate app Dock alongside the GNOME panel. |
-| **Windows XP** | A classic taskbar with Windows XP-inspired artwork and styling. |
+| **Windows XP** | A classic taskbar with Windows XP-inspired artwork and styling, in Blue, Olive Green, Silver, Royale, Royale Noir, Zune or Embedded colors. |
 | **Windows 10** | A Windows 10-inspired taskbar with rectangular highlights. |
 | **macOS Dock** | A light Dock with magnification, Magic Lamp and minimized window previews. |
 | **Default GNOME Panel** | GNOME's familiar panel, with optional window buttons. |
@@ -293,7 +293,9 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Scroll over empty space** to switch workspace, cycle windows or change volume, with an adjustable delay
 - **Ignore natural scrolling** on the taskbar, the Dock, window previews, the volume icon and Quick Settings sliders
 - **Application volume mixer** in Quick Settings for individual streams, going above 100% when GNOME's over-amplification is on
-- **Tray icons** gathered behind a panel arrow, positioned where you want it
+- **Tray icons** gathered behind a panel arrow, positioned where you want it — drag tray icons and
+  other extensions' panel icons in or out of it, or drag them inside it to reorder them.
+  In Windows XP mode other extensions' icons start inside it
 - **Task Manager** entry in the panel menu — any installed application, defaulting to
   Resources and falling back to GNOME System Monitor or Mission Center when it is missing
 - **Multi-monitor** — show the taskbar on every connected monitor
@@ -352,7 +354,8 @@ animation, Magic Lamp and minimized window previews, and keeps its own settings.
 
 ### Start Menu
 
-The Eleven-style Start Menu is enabled by default.
+The Eleven-style Start Menu is enabled by default. A Windows XP style can be
+chosen instead in any panel mode.
 
 - **Pinned grid** with drag-and-drop ordering and optional titles under icons
 - **Folders** created by dragging one pinned application onto another, with renaming, a

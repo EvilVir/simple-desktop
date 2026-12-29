@@ -36,6 +36,10 @@ export function startButtonPositionChoosable(settings) {
         (!settings.get_boolean('dock-mode') || settings.get_boolean('dock-panel-mode'));
 }
 
+export function usesWindowsXpStartMenu(settings) {
+    return settings.get_string('start-menu-style') === 'xp';
+}
+
 export function startMenuAvailable(settings) {
     return settings.get_boolean('windows-start-menu-enabled') &&
         startButtonPlaced(settings);

@@ -42,7 +42,7 @@ function createShortcutRow(window, settings, connectSettings, {title, key, fallb
 }
 
 export function addStartMenuKeybindingRows({window, settings, connectSettings, card, anyMenuEnabled,
-    needsElevenReason, onElevenChanged, spotlightSwitch}) {
+    needsStartMenuReason, onStartMenuChanged, spotlightSwitch}) {
     const superKeyRow = addCardSwitch(card, settings, {
         key: 'start-menu-super-key',
         title: _('Super Opens Start Menu'),
@@ -82,14 +82,14 @@ export function addStartMenuKeybindingRows({window, settings, connectSettings, c
     const updateShortcutRows = () => {
         const anyMenu = anyMenuEnabled();
         const windowsXp = settings.get_boolean('windows-xp-theme-enabled');
-        const needsEleven = needsElevenReason();
+        const needsStartMenu = needsStartMenuReason();
         superKeyRow.visible = !windowsXp;
-        setUnavailableReason(superKeyRow, needsEleven);
-        setUnavailableReason(superTabRow, needsEleven);
+        setUnavailableReason(superKeyRow, needsStartMenu);
+        setUnavailableReason(superTabRow, needsStartMenu);
         overviewShortcutRow.visible = superKeyRow.active;
-        setUnavailableReason(overviewShortcutRow, needsEleven);
+        setUnavailableReason(overviewShortcutRow, needsStartMenu);
         customShortcutRow.visible = !windowsXp;
-        setUnavailableReason(customShortcutRow, needsEleven ||
+        setUnavailableReason(customShortcutRow, needsStartMenu ||
             (anyMenu && (superKeyRow.active || superTabRow.active) ? _('Not used while Super or Super+Tab opens the Start Menu') : ''));
         setUnavailableReason(spotlightShortcutRow, spotlightSwitch.active || !anyMenu ? '' : _('Needs Spotlight'));
     };
@@ -104,7 +104,7 @@ export function addStartMenuKeybindingRows({window, settings, connectSettings, c
             settings.set_boolean('start-menu-super-key', false);
         updateShortcutRows();
     });
-    onElevenChanged(updateShortcutRows);
+    onStartMenuChanged(updateShortcutRows);
     connectSettings(settings, 'changed::windows-xp-theme-enabled', updateShortcutRows);
     updateShortcutRows();
 }

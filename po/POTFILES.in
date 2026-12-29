@@ -139,3 +139,8 @@ src/shared/styleOptionPages/windowPopups.js
 src/prefs/styleOptionKinds/bars.js
 src/prefs/styleOptionKinds/colors.js
 src/prefs/styleOptionKinds/popups.js
+src/prefs/panelPreferenceRows.js
+src/prefs/windowsXpColorSchemes.js
+src/startMenu/windowsXpExitDialog.js
+src/startMenu/windowsXpFlyout.js
+src/startMenu/windowsXpStartMenu.js

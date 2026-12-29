@@ -200,6 +200,8 @@ const MODE_SETTING_KEYS = new Set([
     'start-menu-pinned-apps',
     'taskbar-app-folders',
     'tray-overflow-visible-icons',
+    'tray-overflow-extension-icons',
+    'tray-overflow-icon-order',
     'notification-badge-hidden-apps',
     // One display-wide hook serves every panel, so these are not per mode.
     ...WINDOW_ATTENTION_SETTING_KEYS,
@@ -208,6 +210,7 @@ const MODE_SETTING_KEYS = new Set([
     // Read only to move them into the styles.
     ...LEGACY_EFFECT_SETTING_KEYS,
     RETIRED_ICON_SIZE_KEY,
+    'start-menu-xp-seen-apps',
     'clock-style',
     'default-panel-clock-style',
     'clock-date-order',
@@ -607,6 +610,7 @@ function applyInitialPanelModeSettings(settings, mode) {
         applyWindows10ThemeDefaults(settings);
     } else if (mode === PANEL_MODE_WINDOWS_XP) {
         settings.set_boolean('activities-button-visible', false);
+        settings.set_string('start-menu-style', 'xp');
         applyWindowsXpThemeAppearance(settings);
         applyWindowsXpThemeSettings(settings);
     }

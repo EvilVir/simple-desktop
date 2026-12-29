@@ -21,9 +21,11 @@ export class StartMenuPinnedDragController {
     constructor(pinnedModel, params) {
         this._pinnedModel = pinnedModel;
         this._tileWidth = params.tileWidth;
+        this._foldersEnabled = params.foldersEnabled;
         this._closeContextMenu = params.closeContextMenu;
         this._defaultFolderName = params.defaultFolderName;
         this._onChanged = params.onChanged;
+        this._onDragEnd = params.onDragEnd;
         this._onMoveOut = params.onMoveOut;
         this._draggables = new Map();
         this._folderDropTarget = null;
@@ -199,6 +201,7 @@ export class StartMenuPinnedDragController {
                 }
                 dragSource._originalOrder = null;
                 dragSource._dropAccepted = false;
+                this._onDragEnd();
             }),
         ];
     }
@@ -243,14 +246,17 @@ export class StartMenuPinnedDragController {
         this._resetFolderDropActors();
         for (const button of [...this._draggables.keys()])
             this._releaseDraggable(button);
-        this._moveOutButton._delegate = null;
-        this._moveOutButton = null;
+        if (this._moveOutButton) {
+            this._moveOutButton._delegate = null;
+            this._moveOutButton = null;
+        }
         this._folderDropActors = null;
         this._draggables = null;
         this._pinnedModel = null;
         this._closeContextMenu = null;
         this._defaultFolderName = null;
         this._onChanged = null;
+        this._onDragEnd = null;
         this._onMoveOut = null;
     }
 
@@ -339,7 +345,7 @@ export class StartMenuPinnedDragController {
     }
 
     _folderTargetAt(grid, source, x, y) {
-        if (grid._startMenuFolderId || source._pinnedItemType !== 'app')
+        if (!this._foldersEnabled || grid._startMenuFolderId || source._pinnedItemType !== 'app')
             return null;
 
         const sourceTile = source._pinnedTile;
@@ -457,7 +463,18 @@ export class StartMenuPinnedDragController {
             rowIndex = rows.length - 1;
         rowIndex = Math.max(0, rowIndex);
 
-        const row = rows[rowIndex];
+        const targetIndex = rows[0].get_n_children() === 1
+            ? rowIndex
+            : this._gridTargetIndex(rows[rowIndex], rowIndex, x, sourceIndex, tiles.length);
+        if (targetIndex === sourceIndex)
+            return;
+
+        tiles.splice(sourceIndex, 1);
+        tiles.splice(targetIndex, 0, tile);
+        this._reflowGrid(grid, tiles, tile);
+    }
+
+    _gridTargetIndex(row, rowIndex, x, sourceIndex, tileCount) {
         const slots = row.get_children();
         let columnIndex = slots.findIndex(slot =>
             x < row.x + slot.x + slot.width / 2
@@ -466,16 +483,8 @@ export class StartMenuPinnedDragController {
             columnIndex = slots.length;
 
         const rawIndex = rowIndex * slots.length + columnIndex;
-        let targetIndex = rawIndex;
-        if (rawIndex > sourceIndex)
-            targetIndex--;
-        targetIndex = Math.clamp(targetIndex, 0, tiles.length - 1);
-        if (targetIndex === sourceIndex)
-            return;
-
-        tiles.splice(sourceIndex, 1);
-        tiles.splice(targetIndex, 0, tile);
-        this._reflowGrid(grid, tiles, tile);
+        const targetIndex = rawIndex > sourceIndex ? rawIndex - 1 : rawIndex;
+        return Math.clamp(targetIndex, 0, tileCount - 1);
     }
 
     _gridTiles(grid) {
