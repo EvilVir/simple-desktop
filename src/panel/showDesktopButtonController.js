@@ -2,13 +2,18 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
+import GLib from 'gi://GLib';
 import St from 'gi://St';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {bundledIcon} from '../shared/startIcons.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
+import {visibleWindows} from './panelWindowQueries.js';
+
+const PEEK_FADE_DURATION = 250;
 
 export class ShowDesktopButtonController {
     constructor(settings, onClicked, onReplaced) {
@@ -18,6 +23,8 @@ export class ShowDesktopButtonController {
         this._button = null;
         this._visual = null;
         this._panelCorner = null;
+        this._peekTimeoutId = 0;
+        this._peekedWindows = [];
         this._createButton();
     }
 
@@ -144,11 +151,63 @@ export class ShowDesktopButtonController {
         });
         this._button.connectObject(
             'clicked',
-            () => this._onClicked(),
+            () => this._activate(),
+            'notify::hover',
+            () => this._syncPeek(),
             this
         );
         this._syncIcon();
         this._syncStyle();
+    }
+
+    _activate() {
+        const windows = this._peekedWindows;
+        this._endPeek(0);
+        this._onClicked();
+        for (const window of windows) {
+            if (window.minimized)
+                Main.wm.skipNextEffect(window.get_compositor_private());
+        }
+    }
+
+    _syncPeek() {
+        this._endPeek(PEEK_FADE_DURATION);
+        if (!this._button.hover || !this._settings.get_boolean('show-desktop-peek'))
+            return;
+
+        this._peekTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, this._settings.get_int('show-desktop-peek-delay'), () => {
+            this._peekTimeoutId = 0;
+            if (!Main.overview.visible)
+                this._startPeek();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _startPeek() {
+        this._peekedWindows = visibleWindows();
+        this._fadePeekedWindows(this._settings.get_int('show-desktop-peek-opacity'), PEEK_FADE_DURATION);
+        global.display.connectObject('notify::focus-window', () => this._endPeek(PEEK_FADE_DURATION), this);
+        Main.overview.connectObject('showing', () => this._endPeek(0), this);
+    }
+
+    _endPeek(duration) {
+        if (this._peekTimeoutId)
+            GLib.Source.remove(this._peekTimeoutId);
+        this._peekTimeoutId = 0;
+        global.display.disconnectObject(this);
+        Main.overview.disconnectObject(this);
+        this._fadePeekedWindows(255, duration);
+        this._peekedWindows = [];
+    }
+
+    _fadePeekedWindows(opacity, duration) {
+        for (const window of this._peekedWindows) {
+            window.get_compositor_private()?.ease({
+                opacity,
+                duration,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            });
+        }
     }
 
     _syncIcon() {
@@ -222,6 +281,7 @@ export class ShowDesktopButtonController {
     }
 
     _destroyButton() {
+        this._endPeek(0);
         this._button.disconnectObject(this);
         this._button.child = null;
         this._visual.destroy();

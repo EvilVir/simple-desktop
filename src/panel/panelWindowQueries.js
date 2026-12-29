@@ -69,12 +69,15 @@ export function hasWindowCoveringMonitor(monitor) {
     });
 }
 
-function visibleWindowsOnMonitor(monitor) {
+export function visibleWindows() {
     const activeWorkspace = global.workspace_manager.get_active_workspace();
     return global.get_window_actors()
         .map(actor => actor.get_meta_window())
-        .filter(window => window.get_monitor() === monitor.index &&
-            windowIsVisibleOnWorkspace(window, activeWorkspace));
+        .filter(window => windowIsVisibleOnWorkspace(window, activeWorkspace));
+}
+
+function visibleWindowsOnMonitor(monitor) {
+    return visibleWindows().filter(window => window.get_monitor() === monitor.index);
 }
 
 export function hasFullHeightWindowOnMonitor(monitor) {

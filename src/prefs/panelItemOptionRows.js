@@ -8,6 +8,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {START_BUTTON_LOCATION_KEY, clockStyleKey, dynamicTaskbarEnabled, startButtonAlignmentKey, startButtonInPanel} from '../shared/panelModeSettings.js';
 import {defaultPanelWindowsEnabled} from '../shared/panelApplicationVisibility.js';
 import {startButtonPlaced, startButtonPositionChoosable} from '../shared/startButtonLocation.js';
+import {addPeekRows} from './applicationActionRows.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 import {addColorRow, addComboRow, addToggleChoiceRow, createStateChoiceRow, createSwitchRow} from './preferencesWidgets.js';
@@ -115,6 +116,18 @@ export function addShowDesktopOptionRows(rows, settings, connectSettings) {
         tooltip: _('The next click hides visible windows instead of restoring the others'),
         iconName: 'view-restore-symbolic',
     });
+    const peekSwitch = addCardSwitchExpander(rows, settings, {
+        key: 'show-desktop-peek',
+        title: _('Peek at the Desktop'),
+        tooltip: _('Fade out the windows while the pointer rests on the button'),
+        iconName: 'view-reveal-symbolic',
+    }, connectSettings);
+    addPeekRows(expanderRows(peekSwitch), settings, {
+        delayKey: 'show-desktop-peek-delay',
+        opacityKey: 'show-desktop-peek-opacity',
+        opacityTitle: _('Window Opacity'),
+        opacityTooltip: _('Opacity of the windows while peeking'),
+    }, connectSettings);
     const widthRow = addSliderRow(rows, settings, {
         key: 'show-desktop-button-width',
         title: _('Button Width'),

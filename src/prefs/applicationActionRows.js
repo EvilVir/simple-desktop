@@ -115,6 +115,31 @@ export function addClickActionsCard(page, settings, connectSettings) {
     return card.group;
 }
 
+export function addPeekRows(rows, settings, {delayKey, opacityKey, opacityTitle, opacityTooltip}, connectSettings) {
+    const delay = addSliderRow(rows, settings, {
+        key: delayKey,
+        title: _('Time Before Peeking'),
+        unit: 'ms',
+        lower: 50,
+        upper: 2000,
+        curve: 2,
+        step: 25,
+    }, connectSettings);
+    delay.tooltip_text = _('Delay in milliseconds before peeking');
+    addIcon(delay, 'preferences-system-time-symbolic');
+    const opacity = addSliderRow(rows, settings, {
+        key: opacityKey,
+        title: opacityTitle,
+        format: value => `${Math.round(value / 255 * 100)}%`,
+        lower: 0,
+        upper: 255,
+        step: 10,
+    }, connectSettings);
+    opacity.tooltip_text = opacityTooltip;
+    addIcon(opacity, 'simple-taskbar-transparency-symbolic');
+    return [delay, opacity];
+}
+
 export function addPreviewOptionsRow(card, settings, connectSettings) {
     const options = new Adw.ExpanderRow({
         title: _('Preview Options'),
@@ -142,27 +167,12 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
         tooltip: _('Bring the hovered window to the front temporarily'),
         iconName: 'view-reveal-symbolic',
     });
-    const peekDelay = addSliderRow(rows, settings, {
-        key: 'enter-peek-mode-timeout',
-        title: _('Time Before Peeking'),
-        unit: 'ms',
-        lower: 50,
-        upper: 2000,
-        curve: 2,
-        step: 25,
+    const [peekDelay, opacity] = addPeekRows(rows, settings, {
+        delayKey: 'enter-peek-mode-timeout',
+        opacityKey: 'peek-mode-opacity',
+        opacityTitle: _('Other Window Opacity'),
+        opacityTooltip: _('Opacity of other windows while peeking'),
     }, connectSettings);
-    peekDelay.tooltip_text = _('Delay in milliseconds before peeking');
-    addIcon(peekDelay, 'preferences-system-time-symbolic');
-    const opacity = addSliderRow(rows, settings, {
-        key: 'peek-mode-opacity',
-        title: _('Other Window Opacity'),
-        format: value => `${Math.round(value / 255 * 100)}%`,
-        lower: 0,
-        upper: 255,
-        step: 10,
-    }, connectSettings);
-    opacity.tooltip_text = _('Opacity of other windows while peeking');
-    addIcon(opacity, 'simple-taskbar-transparency-symbolic');
 
     const sync = () => {
         options.visible = settings.get_string('application-hover-action') === HOVER_ACTION.SHOW_PREVIEWS;
