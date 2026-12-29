@@ -6,6 +6,7 @@ loads its screenshots, prints what it measured and exits non-zero with a
 message when the drawing is wrong.
 """
 import colorsys
+import math
 import statistics
 import sys
 
@@ -29,8 +30,10 @@ def box_diff(a, b, box):
 def glass_close_rim(rim_path, plain_path, *close_box):
     rim, plain = rgb(rim_path), rgb(plain_path)
     x, y, width, height = map(int, close_box)
+    # The button is round: the corners of its box show the edge of the card.
     changed = [(px, py) for px in range(x, x + width) for py in range(y, y + height)
-               if channel_diff(rim.getpixel((px, py)), plain.getpixel((px, py))) > 2]
+               if math.hypot(px + 0.5 - x - width / 2, py + 0.5 - y - height / 2) <= min(width, height) / 2
+               and channel_diff(rim.getpixel((px, py)), plain.getpixel((px, py))) > 2]
     if changed:
         sys.exit(f'The Glass rim changed {len(changed)} close button pixels, first {changed[:5]}')
 
@@ -51,8 +54,9 @@ def glass_chroma(*paths):
 def glass_band(bent_path, plain_path):
     # The layer is at 100,100, 400 by 220; its band is flat from 196 to 404.
     # Along a row of its middle, the stripe edges of both screenshots pair up
-    # in order from the middle outward (the bend keeps their order up to the mirror image, in the outer half of the band), so the
-    # pair nearest 60 px inside an edge gives how far the backdrop moved there.
+    # in order from the middle outward (the bend keeps their order up to the
+    # mirror image, in the outer half of the band), so the pair nearest 60 px
+    # inside an edge gives how far the backdrop moved there.
     bent, plain = rgb(bent_path), rgb(plain_path)
     row = 210
 

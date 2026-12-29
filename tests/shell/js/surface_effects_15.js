@@ -6,9 +6,10 @@ ext => {
     const extension = Main.extensionManager.lookup("simple-taskbar@sultech");
     const state = global.testGlassBand = {};
     // White stripes of uneven widths on black, so a shift of the backdrop
-    // has one answer.
+    // has one answer; narrow ones, so an edge shows close to where it is
+    // measured.
     state.backdrop = new St.Widget({x: 40, y: 60, width: 520, height: 300, style: "background-color: #000000;"});
-    const widths = [3, 7, 4, 9, 5, 11, 6, 4, 8, 13, 5, 7, 10, 3, 6, 12];
+    const widths = [3, 5, 4, 6, 5, 3, 6, 4, 3, 6, 5, 4, 6, 3, 4, 5];
     for (let x = 0, i = 0; x < 520; x += widths[i % widths.length] + widths[(i + 5) % widths.length], i++) {
         state.backdrop.add_child(new St.Widget({x, y: 0, width: widths[i % widths.length], height: 300,
             style: "background-color: #ffffff;"}));

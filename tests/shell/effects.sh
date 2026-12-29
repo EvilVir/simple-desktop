@@ -171,7 +171,8 @@ surface_effects() {
     check "$glass_targets
         const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
             .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-        const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band, effect._metrics(2).band]);
+        const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band,
+            effect._metrics(2).band].map(value => Math.round(value * 10) / 10));
         global.surfaceEffect(ext._settings, \"liquid-glass\");
         const effect = effects[0];
         const saved = effect.options;

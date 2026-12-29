@@ -98,6 +98,9 @@ const MATERIAL = `
         float split = glass_dispersion * pow(lens.z, 8.0);
         float stretch = min(abs(1.0 - glass_bend / glass_band * lens.z / max(flatness, 0.01)), 8.0) / effect_scale;
         float count = glass_blur < 0.5 ? 8.0 : 13.0;
+        // Colours that move less apart than the samples lie stay together,
+        // or each would show another part of a sharp line.
+        float apart = clamp(2.0 * bend * split / max(stretch, 0.01), 0.0, 1.0);
         vec3 total = vec3(0.0);
         color = vec3(0.0);
         for (int i = 0; i < 13; i++) {
@@ -105,7 +108,7 @@ const MATERIAL = `
             if (index >= count)
                 break;
             float hue = (index + 0.5) / count * 2.0 - 1.0;
-            vec3 weight = max(1.0 - abs(hue - vec3(0.6, 0.0, -0.6)) / 0.7, 0.0);
+            vec3 weight = mix(vec3(1.0), max(1.0 - abs(hue - vec3(0.6, 0.0, -0.6)) / 0.7, 0.0), apart);
             float shift = clamp(bend * (1.0 + hue * split) +
                 (fract(index * 0.618034 + 0.5) - 0.5) * stretch, 0.0, glass_reach);
             vec2 target = point - lens.xy * shift;
