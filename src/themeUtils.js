@@ -42,6 +42,18 @@ export function shellMenusUseLightTheme() {
     }
 }
 
+// A dark panel under a light Shell theme. Shell colours the panel buttons for
+// a light panel then, so the stylesheet gives them the colours of the dark
+// Shell theme. Windows XP mode has its own colours.
+export const DARK_ON_LIGHT_CLASS =
+    'simple-taskbar-theme-dark-on-light';
+
+export function panelIsDarkOnLight(settings, light) {
+    return !light &&
+        !settings.get_boolean('windows-xp-theme-enabled') &&
+        shellMenusUseLightTheme();
+}
+
 export function panelUsesLightTheme(settings) {
     if (!settings.isDock)
         return Main.panel.has_style_class_name(

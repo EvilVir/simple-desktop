@@ -30,8 +30,12 @@ import {panelSurfaceStyle} from './panelBackgroundStyle.js';
 import {connectPanelAppearanceSignals} from './panelSettingsSignals.js';
 import {taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {floatingPanelCornerRadius} from './panelGeometry.js';
-import {removeStyleClasses} from '../shared/styleUtils.js';
-import {shellMenusUseLightTheme} from '../themeUtils.js';
+import {removeStyleClasses, setStyleClass} from '../shared/styleUtils.js';
+import {
+    DARK_ON_LIGHT_CLASS,
+    panelIsDarkOnLight,
+    shellMenusUseLightTheme,
+} from '../themeUtils.js';
 
 const BLUR_MY_SHELL_PANEL_KEYS = [
     'blur',
@@ -57,6 +61,7 @@ const PANEL_CLASSES = [
     'simple-taskbar-floating',
     'simple-taskbar-theme-light',
     'simple-taskbar-theme-dark',
+    DARK_ON_LIGHT_CLASS,
     ...PANEL_EDGE_CLASSES,
     ...PANEL_BLUR_CLASSES,
     BORDER_DISABLED_CLASS,
@@ -168,6 +173,7 @@ export class PrimaryPanelThemeController {
         Main.panel.add_style_class_name(
             light ? 'simple-taskbar-theme-light' : 'simple-taskbar-theme-dark'
         );
+        this._syncDarkOnLight(light);
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             Main.panel.add_style_class_name(XP_PANEL_CLASS);
         else
@@ -260,6 +266,16 @@ export class PrimaryPanelThemeController {
         if (this._settings.get_boolean('panel-theme-follow-system') ||
             this._blurMyShellPanelStyle() !== null)
             this.applyTheme();
+        else
+            this._syncDarkOnLight(this._usesLightTheme());
+    }
+
+    _syncDarkOnLight(light) {
+        setStyleClass(
+            Main.panel,
+            DARK_ON_LIGHT_CLASS,
+            panelIsDarkOnLight(this._settings, light)
+        );
     }
 
     _queueTransparencyRepair() {
