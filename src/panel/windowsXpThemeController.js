@@ -1,9 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import St from 'gi://St';
+
+import {usesWindowsXpStartMenu} from '../shared/startButtonLocation.js';
 import {
     applyWindowsXpThemeAppearance,
     applyWindowsXpThemeSettings,
+    WINDOWS_XP_COLOR_SCHEME_KEY,
+    WINDOWS_XP_DEFAULT_COLOR_SCHEME,
     WINDOWS_XP_ICON_SPACING,
     WINDOWS_XP_ICON_SIZE,
     WINDOWS_XP_PANEL_HEIGHT,
@@ -44,6 +49,12 @@ const LOCKED_SETTING_KEYS = [
     'panel-item-order',
 ];
 
+const COLOR_SCHEME_SETTING_KEYS = [
+    WINDOWS_XP_COLOR_SCHEME_KEY,
+    'windows-xp-theme-enabled',
+    'start-menu-style',
+];
+
 const LOCKED_INTEGER_SETTINGS = {
     'icon-size': WINDOWS_XP_ICON_SIZE,
     'icon-spacing': WINDOWS_XP_ICON_SPACING,
@@ -51,8 +62,10 @@ const LOCKED_INTEGER_SETTINGS = {
 };
 
 export class WindowsXpThemeController {
-    constructor(settings) {
+    constructor(settings, extensionDir) {
         this._settings = settings;
+        this._extensionDir = extensionDir;
+        this._colorScheme = WINDOWS_XP_DEFAULT_COLOR_SCHEME;
     }
 
     applySettings() {
@@ -67,11 +80,40 @@ export class WindowsXpThemeController {
                     applyWindowsXpThemeSettings(this._settings);
             }, this);
         }
+        for (const key of COLOR_SCHEME_SETTING_KEYS)
+            this._settings.connectObject(`changed::${key}`, () => this._syncColorScheme(), this);
+        this._syncColorScheme();
     }
 
     destroy() {
         this._settings.disconnectObject(this);
+        this._setColorScheme(WINDOWS_XP_DEFAULT_COLOR_SCHEME);
+        this._extensionDir = null;
         this._settings = null;
+    }
+
+    _syncColorScheme() {
+        const used = this._settings.get_boolean('windows-xp-theme-enabled') ||
+            usesWindowsXpStartMenu(this._settings);
+        this._setColorScheme(used
+            ? this._settings.get_string(WINDOWS_XP_COLOR_SCHEME_KEY)
+            : WINDOWS_XP_DEFAULT_COLOR_SCHEME);
+    }
+
+    _setColorScheme(colorScheme) {
+        if (this._colorScheme === colorScheme)
+            return;
+
+        const theme = St.ThemeContext.get_for_stage(global.stage).get_theme();
+        if (this._colorScheme !== WINDOWS_XP_DEFAULT_COLOR_SCHEME)
+            theme.unload_stylesheet(this._colorSchemeFile(this._colorScheme));
+        this._colorScheme = colorScheme;
+        if (colorScheme !== WINDOWS_XP_DEFAULT_COLOR_SCHEME)
+            theme.load_stylesheet(this._colorSchemeFile(colorScheme));
+    }
+
+    _colorSchemeFile(colorScheme) {
+        return this._extensionDir.resolve_relative_path(`themes/windows-xp/${colorScheme}/theme.css`);
     }
 
     enforceIntegerSetting(key) {

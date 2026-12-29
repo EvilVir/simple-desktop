@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {addWindowsXpColorCards} from './panelPreferenceRows.js';
 import Adw from 'gi://Adw';
 import Gtk from 'gi://Gtk';
 
@@ -114,12 +115,18 @@ export function addSizePage(options) {
 
 // The Appearance page: the list of the style sets. Every appearance setting
 // is an option of a style. Set pages open inside the page.
-export function addAppearancePage({window}) {
+export function addAppearancePage({window, settings, connectSettings}) {
     const title = _('Appearance');
     const navigation = new Adw.NavigationView();
     const page = new Adw.PreferencesPage({title});
     const rootPage = new Adw.NavigationPage({title, child: page});
     navigation.add(rootPage);
+    const schemes = addWindowsXpColorCards(page, settings, connectSettings);
+    const syncSchemes = () => {
+        schemes.visible = settings.get_boolean('windows-xp-theme-enabled');
+    };
+    connectSettings(settings, 'changed::windows-xp-theme-enabled', syncSchemes);
+    syncSchemes();
     const layout = window._preferencesLayout;
     const section = layout.addSection({title, iconName: 'preferences-color-symbolic', page: navigation});
     section.header.tooltip_text = _('Style Sets');

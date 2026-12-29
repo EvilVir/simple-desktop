@@ -5,6 +5,8 @@ import Shell from 'gi://Shell';
 
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+const XP_SEEN_APPS_KEY = 'start-menu-xp-seen-apps';
+
 export const APP_CATEGORIES = [
     {
         id: 'internet',
@@ -74,17 +76,47 @@ export function getAllApps(appSystem) {
     return apps.sort((a, b) => a.get_name().localeCompare(b.get_name()));
 }
 
-export function getRecommendedApps(settings, favorites, pinnedApps) {
+export function findNewAppIds(settings, apps) {
+    if (!settings.get_boolean('start-menu-xp-highlight-new-apps'))
+        return new Set();
+
+    const seenIds = new Set(settings.get_strv(XP_SEEN_APPS_KEY));
+    const usedIds = new Set(Shell.AppUsage.get_default().get_most_used().map(app => app.get_id()));
+    const newIds = new Set();
+    const newlySeenIds = [];
+    for (const app of apps) {
+        const appId = app.get_id();
+        if (seenIds.has(appId))
+            continue;
+        if (seenIds.size === 0 || usedIds.has(appId) || app.state !== Shell.AppState.STOPPED)
+            newlySeenIds.push(appId);
+        else
+            newIds.add(appId);
+    }
+    if (newlySeenIds.length > 0)
+        settings.set_strv(XP_SEEN_APPS_KEY, [...seenIds, ...newlySeenIds]);
+    return newIds;
+}
+
+export function markAppSeen(settings, appId) {
+    const seenIds = settings.get_strv(XP_SEEN_APPS_KEY);
+    if (seenIds.length > 0 && !seenIds.includes(appId))
+        settings.set_strv(XP_SEEN_APPS_KEY, [...seenIds, appId]);
+}
+
+export function getFrequentApps(settings) {
     if (!settings.get_boolean('start-menu-recommended-apps'))
         return [];
 
+    return Shell.AppUsage.get_default().get_most_used().filter(appShouldShow);
+}
+
+export function getRecommendedApps(settings, favorites, pinnedApps) {
     const pinnedIds = new Set(pinnedApps.map(app => app.get_id()));
-    return Shell.AppUsage.get_default().get_most_used()
+    return getFrequentApps(settings)
         .filter(app => {
             const appId = app.get_id();
-            return appShouldShow(app) &&
-                !pinnedIds.has(appId) &&
-                !favorites.isFavorite(appId);
+            return !pinnedIds.has(appId) && !favorites.isFavorite(appId);
         })
         .slice(0, 6);
 }
@@ -112,7 +144,13 @@ function categoryForApp(app) {
     return 'other';
 }
 
-export function appShouldShow(app) {
+function appShouldShow(app) {
     const appInfo = app.get_app_info();
     return appInfo ? appInfo.should_show() : false;
+}
+
+export function findVisibleApps(appSystem, appIds) {
+    return appIds
+        .map(appId => appSystem.lookup_app(appId))
+        .filter(app => app && appShouldShow(app));
 }

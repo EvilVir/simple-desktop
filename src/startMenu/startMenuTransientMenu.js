@@ -16,7 +16,7 @@ export class StartMenuTransientMenu {
         return Boolean(this._menu);
     }
 
-    adopt(menu, menuManager, onClosed = () => {}) {
+    adopt(menu, menuManager, onClosed = () => {}, onClosing = () => {}) {
         menu.actor.add_style_class_name(MENU_STYLE_CLASS);
         this._applyTheme(menu.actor);
         menu.actor.hide();
@@ -24,6 +24,10 @@ export class StartMenuTransientMenu {
         menuManager.addMenu(menu);
         this._menu = menu;
         this._menuManager = menuManager;
+        menu.connect('open-state-changed', (_menu, open) => {
+            if (!open && this._menu === menu)
+                onClosing();
+        });
         menu.connect('menu-closed', () => {
             if (this._menu !== menu)
                 return;

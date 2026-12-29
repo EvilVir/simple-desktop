@@ -5,6 +5,8 @@ import Adw from 'gi://Adw';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {usesWindowsXpStartMenu} from '../shared/startButtonLocation.js';
+
 const STYLE_KEYS = Object.freeze({
     windowsXp: 'windows-xp-theme-enabled',
     windows10: 'windows-10-theme-enabled',
@@ -27,6 +29,14 @@ export function setHiddenBy(widget, condition, hidden) {
     else
         widget._hiddenBy.delete(condition);
     widget.visible = widget._hiddenBy.size === 0;
+}
+
+export function windowsXpStartMenuReason(settings) {
+    return usesWindowsXpStartMenu(settings) ? _('Not used by the Windows XP Start Menu') : '';
+}
+
+export function startMenuLookReason(settings) {
+    return settings.get_boolean('spotlight-enabled') ? '' : windowsXpStartMenuReason(settings);
 }
 
 export function addPageBanner(page) {

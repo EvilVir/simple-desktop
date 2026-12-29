@@ -14,6 +14,8 @@ import {
     setStringArray,
 } from './settingsUtils.js';
 
+export const WINDOWS_XP_COLOR_SCHEME_KEY = 'windows-xp-color-scheme';
+export const WINDOWS_XP_DEFAULT_COLOR_SCHEME = 'blue';
 export const WINDOWS_XP_PANEL_HEIGHT = 30;
 export const WINDOWS_XP_ICON_SIZE = 16;
 export const WINDOWS_XP_ICON_SPACING = -5;

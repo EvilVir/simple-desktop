@@ -15,6 +15,14 @@ const TYPE_TO_SEARCH_BLOCKING_MODIFIERS =
     Clutter.ModifierType.MOD4_MASK |
     Clutter.ModifierType.SUPER_MASK;
 
+export function typedCharacter(event) {
+    if (event.get_state() & TYPE_TO_SEARCH_BLOCKING_MODIFIERS)
+        return null;
+
+    const character = Clutter.keysym_to_unicode(event.get_key_symbol());
+    return character <= 0x20 || character === 0x7f ? null : String.fromCodePoint(character);
+}
+
 function searchResultKey(result) {
     return `${result.provider.id}:${result.id}`;
 }
@@ -244,17 +252,21 @@ export class StartMenuSearchView {
                 return Clutter.EVENT_PROPAGATE;
             newText = [...text].slice(0, -1).join('');
         } else {
-            const character = Clutter.keysym_to_unicode(symbol);
-            if (character <= 0x20 || character === 0x7f)
+            const character = typedCharacter(event);
+            if (!character)
                 return Clutter.EVENT_PROPAGATE;
-            newText = text + String.fromCodePoint(character);
+            newText = text + character;
         }
 
+        this.setQuery(newText);
+        return Clutter.EVENT_STOP;
+    }
+
+    setQuery(text) {
         this._searchEntry.grab_key_focus();
-        this._searchEntry.set_text(newText);
+        this._searchEntry.set_text(text);
         this._searchEntry.clutter_text.set_cursor_position(-1);
         this._searchEntry.clutter_text.set_selection_bound(-1);
-        return Clutter.EVENT_STOP;
     }
 
     setText(text) {

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:44+0100\n"
+"POT-Creation-Date: 2026-12-29 01:32+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -17,7 +17,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: prefs.js:106 src/prefs/dockItemsPage.js:56
+#: prefs.js:106 src/prefs/panelItemOptionRows.js:347
+#: src/prefs/dockItemsPage.js:56 src/prefs/startMenuPreview.js:364
 #: src/shared/systemMenuControls/shortcuts.js:325 src/shared/stylePlaces.js:330
 msgid "Start Menu"
 msgstr "开始菜单"
@@ -426,7 +427,7 @@ msgstr "隐藏应用标签"
 msgid "Hide window titles beside application icons"
 msgstr "隐藏应用图标旁的窗口标题"
 
-#: src/prefs/applicationGroupingRows.js:25 src/prefs/startMenuPage.js:234
+#: src/prefs/applicationGroupingRows.js:25 src/prefs/startMenuPage.js:237
 msgid "Pinned Apps"
 msgstr "已固定应用"
 
@@ -542,15 +543,19 @@ msgstr "选择窗口在何时共用一个应用图标"
 msgid "Window Labels"
 msgstr "窗口标签"
 
-#: src/prefs/availabilityNotices.js:44
+#: src/prefs/availabilityNotices.js:35
+msgid "Not used by the Windows XP Start Menu"
+msgstr "Windows XP 开始菜单不使用此项"
+
+#: src/prefs/availabilityNotices.js:54
 msgid "Some settings are set by the Windows 10 style"
 msgstr "部分设置由 Windows 10 样式决定"
 
-#: src/prefs/availabilityNotices.js:44
+#: src/prefs/availabilityNotices.js:54
 msgid "Some settings are set by the Windows XP style"
 msgstr "部分设置由 Windows XP 样式决定"
 
-#: src/prefs/availabilityNotices.js:45
+#: src/prefs/availabilityNotices.js:55
 msgid "Change Style"
 msgstr "更改样式"
 
@@ -1030,7 +1035,7 @@ msgstr "任务栏预览"
 msgid "Placement"
 msgstr "位置"
 
-#: src/prefs/panelShapeRows.js:309 src/prefs/startMenuPage.js:108
+#: src/prefs/panelShapeRows.js:309 src/prefs/startMenuPage.js:110
 #: src/shared/styleOptionPages/appButtons.js:183
 #: src/shared/styleOptionPages/windowPopups.js:69
 #: src/shared/styleOptionPages/windowPopups.js:85
@@ -1289,7 +1294,7 @@ msgstr "主目录"
 msgid "Add the Home folder"
 msgstr "添加主文件夹"
 
-#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:392
+#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:454
 #: src/startMenu/startButtonContextMenuController.js:138
 msgid "Desktop"
 msgstr "桌面"
@@ -1394,9 +1399,9 @@ msgstr "显示最小化窗口预览"
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "在文件夹、驱动器和回收站之前显示可点击的窗口缩略图"
 
-#: src/prefs/locationsGroup.js:106 src/prefs/styleGroupPage.js:285
-#: src/prefs/styleGroupPage.js:286 src/prefs/styleGroupPage.js:287
-#: src/prefs/styleGroupPage.js:288 src/shared/styleGroupData.js:234
+#: src/prefs/locationsGroup.js:106 src/prefs/styleGroupPage.js:283
+#: src/prefs/styleGroupPage.js:284 src/prefs/styleGroupPage.js:285
+#: src/prefs/styleGroupPage.js:286 src/shared/styleGroupData.js:234
 msgid "Items"
 msgstr "项目"
 
@@ -1537,7 +1542,7 @@ msgstr "在快速设置中添加一个按应用区分的音量控制器"
 msgid "Folder Menu Location"
 msgstr "文件夹菜单位置"
 
-#: src/prefs/panelItemsPage.js:115 src/prefs/startMenuPage.js:144
+#: src/prefs/panelItemsPage.js:115 src/prefs/startMenuPage.js:146
 #: src/prefs/systemMenuControlsGroups.js:184
 #: src/prefs/styleOptionKinds/bars.js:119
 msgid "Choose…"
@@ -1567,7 +1572,7 @@ msgstr "中间框"
 msgid "Right Box"
 msgstr "右侧框"
 
-#: src/prefs/panelItemsPage.js:221 src/prefs/startMenuPage.js:433
+#: src/prefs/panelItemsPage.js:221 src/prefs/startMenuPage.js:507
 #: src/prefs/taskbarBehaviorGroup.js:182
 msgid "Start Button"
 msgstr "开始按钮"
@@ -1766,7 +1771,7 @@ msgstr "预览"
 msgid "Invalid pattern"
 msgstr "格式无效"
 
-#: src/prefs/panelItemOptionRows.js:223 src/prefs/styleGroupPage.js:783
+#: src/prefs/panelItemOptionRows.js:223 src/prefs/styleGroupPage.js:781
 msgid "Reset to Defaults"
 msgstr "恢复默认设置"
 
@@ -1868,7 +1873,7 @@ msgstr "需要“全宽”形状"
 msgid "Needs Show Running Windows"
 msgstr "需要“显示运行窗口”"
 
-#: src/prefs/panelItemOptionRows.js:341 src/prefs/startMenuPage.js:99
+#: src/prefs/panelItemOptionRows.js:341 src/prefs/startMenuPage.js:101
 msgid "Follow Application Alignment"
 msgstr "跟随应用对齐方式"
 
@@ -1878,13 +1883,9 @@ msgid ""
 "position"
 msgstr "随应用程序图标移动开始按钮；关闭后可选择其位置"
 
-#: src/prefs/panelItemOptionRows.js:347 src/prefs/startMenuPreview.js:298
-msgid "Eleven Start Menu"
-msgstr "Eleven 开始菜单"
-
 #: src/prefs/panelItemOptionRows.js:348
-msgid "Replace the GNOME app grid with an Eleven-style menu"
-msgstr "用 11 风格菜单替换 GNOME 应用网格"
+msgid "Replace the GNOME app grid with a Start Menu"
+msgstr "用开始菜单替换 GNOME 应用网格"
 
 #: src/prefs/panelItemsPreview.js:22
 msgid "Preview of the item layout"
@@ -1908,8 +1909,8 @@ msgstr "任务栏"
 msgid "Show applications in the taskbar"
 msgstr "在任务栏中显示应用"
 
-#: src/prefs/panelModeGroup.js:94 src/prefs/startMenuPage.js:90
-#: src/prefs/panelSubpages.js:19
+#: src/prefs/panelModeGroup.js:94 src/prefs/startMenuPage.js:92
+#: src/prefs/panelSubpages.js:20
 #: src/shared/systemMenuControls/simpleTaskbar.js:23
 #: src/shared/stylePlaces.js:417 src/shared/styleGroupData.js:160
 msgid "Dock"
@@ -1927,7 +1928,7 @@ msgstr "默认 GNOME 面板"
 msgid "Use the original GNOME panel with optional running window buttons"
 msgstr "使用原始 GNOME 面板，可选择显示运行窗口按钮"
 
-#: src/prefs/panelModeGroup.js:106
+#: src/prefs/panelModeGroup.js:106 src/prefs/startMenuPage.js:501
 msgid "Windows XP"
 msgstr "Windows XP"
 
@@ -2052,122 +2053,122 @@ msgstr ""
 
 #: src/prefs/preferencesDialogs.js:30 src/prefs/startIconChooser.js:125
 #: src/prefs/stylesSetList.js:130 src/prefs/stylesSetList.js:346
-#: src/prefs/symbolicIconChooser.js:31
+#: src/prefs/symbolicIconChooser.js:31 src/startMenu/windowsXpExitDialog.js:97
 msgid "Cancel"
 msgstr "取消"
 
-#: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:71
+#: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:72
 msgid "Reset"
 msgstr "重置"
 
-#: src/prefs/preferencesDialogs.js:72
+#: src/prefs/preferencesDialogs.js:73
 msgid "Restore the default settings"
 msgstr "恢复默认设置"
 
-#: src/prefs/preferencesDialogs.js:77
+#: src/prefs/preferencesDialogs.js:78
 msgid "Reset All Settings"
 msgstr "重置所有设置"
 
-#: src/prefs/preferencesDialogs.js:81
+#: src/prefs/preferencesDialogs.js:82
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr "恢复默认设置，且不更改已固定的任务栏应用或开始菜单项目"
 
-#: src/prefs/preferencesDialogs.js:82
+#: src/prefs/preferencesDialogs.js:83
 msgid "Restore defaults without changing pinned apps or Start Menu items"
 msgstr "恢复默认值，不更改已固定应用或开始菜单项目"
 
-#: src/prefs/preferencesDialogs.js:85
+#: src/prefs/preferencesDialogs.js:86
 msgid "Reset…"
 msgstr "重置…"
 
-#: src/prefs/preferencesDialogs.js:99
+#: src/prefs/preferencesDialogs.js:100
 msgid "Set Custom Shortcut"
 msgstr "设置自定义快捷键"
 
-#: src/prefs/preferencesDialogs.js:112
+#: src/prefs/preferencesDialogs.js:113
 msgid "Press a keyboard shortcut"
 msgstr "按下键盘快捷键"
 
-#: src/prefs/preferencesDialogs.js:113
+#: src/prefs/preferencesDialogs.js:114
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "按退格键清除，或按 Esc 键取消。"
 
-#: src/prefs/preferencesDialogs.js:153
+#: src/prefs/preferencesDialogs.js:154
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr "该快捷键需要包含修饰键。请尝试其他快捷键。"
 
-#: src/prefs/preferencesDialogs.js:167
+#: src/prefs/preferencesDialogs.js:168
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "该快捷键已被使用。请尝试其他快捷键。"
 
-#: src/prefs/preferencesDialogs.js:182
+#: src/prefs/preferencesDialogs.js:183
 msgid "Choose a Folder"
 msgstr "选择一个文件夹"
 
-#: src/prefs/profileTransfer.js:78
+#: src/prefs/profileTransfer.js:81
 msgid "The selected file is not a valid Simple Desktop profile."
 msgstr "所选文件不是有效的 Simple Desktop 配置文件。"
 
-#: src/prefs/profileTransfer.js:90 src/prefs/profileTransfer.js:109
-#: src/prefs/profileTransfer.js:114
+#: src/prefs/profileTransfer.js:93 src/prefs/profileTransfer.js:112
+#: src/prefs/profileTransfer.js:117
 msgid "The selected profile is invalid."
 msgstr "所选配置文件无效。"
 
-#: src/prefs/profileTransfer.js:95
+#: src/prefs/profileTransfer.js:98
 msgid "The selected profile is incompatible with this version."
 msgstr "所选配置文件与此版本不兼容。"
 
-#: src/prefs/profileTransfer.js:152
+#: src/prefs/profileTransfer.js:159
 msgid "The profile could not be exported."
 msgstr "无法导出配置文件。"
 
-#: src/prefs/profileTransfer.js:169
+#: src/prefs/profileTransfer.js:176
 msgid "Profiles"
 msgstr "配置文件"
 
-#: src/prefs/profileTransfer.js:170
+#: src/prefs/profileTransfer.js:177
 msgid "Save all settings to a file or load them from one"
 msgstr "将所有设置保存到文件或从文件加载"
 
-#: src/prefs/profileTransfer.js:175
+#: src/prefs/profileTransfer.js:182
 msgid "Export and Import Profiles"
 msgstr "导出和导入配置文件"
 
-#: src/prefs/profileTransfer.js:179
+#: src/prefs/profileTransfer.js:186
 msgid "Save Taskbar settings, Dock settings, and Start Menu pins to a file"
 msgstr "将任务栏设置、Dock 设置和开始菜单固定项目保存到文件"
 
-#: src/prefs/profileTransfer.js:180
+#: src/prefs/profileTransfer.js:187
 msgid "Save Panel settings, Dock settings, and Start Menu pins to a file"
 msgstr "将面板设置、Dock 设置和开始菜单固定项保存到文件"
 
-#: src/prefs/profileTransfer.js:183
+#: src/prefs/profileTransfer.js:190
 msgid "Export…"
 msgstr "导出…"
 
-#: src/prefs/profileTransfer.js:187
+#: src/prefs/profileTransfer.js:194
 msgid "Import…"
 msgstr "导入…"
 
-#: src/prefs/profileTransfer.js:202
+#: src/prefs/profileTransfer.js:209
 #, javascript-format
 msgid "The profile operation failed: %s"
 msgstr "配置文件操作失败：%s"
 
-#: src/prefs/profileTransfer.js:210
+#: src/prefs/profileTransfer.js:217
 msgid "Export Profiles"
 msgstr "导出配置文件"
 
-#: src/prefs/profileTransfer.js:225
+#: src/prefs/profileTransfer.js:232
 msgid "Profile exported."
 msgstr "配置文件已导出。"
 
-#: src/prefs/profileTransfer.js:237
+#: src/prefs/profileTransfer.js:244
 msgid "Import Profiles"
 msgstr "导入配置文件"
 
-#: src/prefs/profileTransfer.js:252
+#: src/prefs/profileTransfer.js:259
 msgid "Profile imported."
 msgstr "配置文件已导入。"
 
@@ -2187,50 +2188,49 @@ msgstr "上移"
 msgid "Move Down"
 msgstr "下移"
 
-#: src/prefs/startMenuPage.js:76
+#: src/prefs/startMenuPage.js:78
 msgid "Start Button Alignment"
 msgstr "开始按钮对齐方式"
 
-#: src/prefs/startMenuPage.js:77 src/shared/styleOptionPages/appButtons.js:104
+#: src/prefs/startMenuPage.js:79 src/shared/styleOptionPages/appButtons.js:104
 msgid "Start Button Appearance"
 msgstr "开始按钮外观"
 
-#: src/prefs/startMenuPage.js:81
+#: src/prefs/startMenuPage.js:83
 msgid "Show App Grid Button"
 msgstr "显示应用程序网格按钮"
 
-#: src/prefs/startMenuPage.js:82
+#: src/prefs/startMenuPage.js:84
 msgid ""
-"Show a Start button that opens the GNOME app grid when the Eleven Start Menu "
-"is off"
-msgstr "当 Eleven 开始菜单关闭时，显示一个打开 GNOME 应用程序网格的开始按钮"
+"Show a Start button that opens the GNOME app grid when the Start Menu is off"
+msgstr "当开始菜单关闭时，显示一个打开 GNOME 应用程序网格的开始按钮"
 
-#: src/prefs/startMenuPage.js:87
+#: src/prefs/startMenuPage.js:89
 msgid "Location"
 msgstr "位置"
 
-#: src/prefs/startMenuPage.js:90
+#: src/prefs/startMenuPage.js:92
 msgid "Hidden"
 msgstr "隐藏"
 
-#: src/prefs/startMenuPage.js:91 src/prefs/panelSubpages.js:18
+#: src/prefs/startMenuPage.js:93 src/prefs/panelSubpages.js:19
 msgid "Panel"
 msgstr "面板"
 
-#: src/prefs/startMenuPage.js:100
+#: src/prefs/startMenuPage.js:102
 msgid "Move the Start button with the application icons"
 msgstr "使开始按钮与应用图标一同移动"
 
-#: src/prefs/startMenuPage.js:128
+#: src/prefs/startMenuPage.js:130
 msgid "Edge Padding"
 msgstr "边缘内边距"
 
-#: src/prefs/startMenuPage.js:132
+#: src/prefs/startMenuPage.js:134
 msgid ""
 "Space between the Start button and the panel edge when it sits at either end"
 msgstr "开始按钮位于两端时与面板边缘之间的间距"
 
-#: src/prefs/startMenuPage.js:137 src/prefs/systemMenuControlsGroups.js:192
+#: src/prefs/startMenuPage.js:139 src/prefs/systemMenuControlsGroups.js:192
 #: src/shared/styleGroupData.js:144
 #: src/shared/styleOptionPages/appButtons.js:105
 #: src/shared/styleOptionPages/windowPopups.js:64
@@ -2238,334 +2238,404 @@ msgstr "开始按钮位于两端时与面板边缘之间的间距"
 msgid "Icon"
 msgstr "图标"
 
-#: src/prefs/startMenuPage.js:139 src/prefs/styleOptionKinds/bars.js:117
+#: src/prefs/startMenuPage.js:141 src/prefs/styleOptionKinds/bars.js:117
 msgid "Use the built-in icon"
 msgstr "使用内置图标"
 
-#: src/prefs/startMenuPage.js:153 src/prefs/styleOptionKinds/bars.js:125
+#: src/prefs/startMenuPage.js:155 src/prefs/styleOptionKinds/bars.js:125
 msgid "Built-in icon"
 msgstr "内置图标"
 
-#: src/prefs/startMenuPage.js:154
+#: src/prefs/startMenuPage.js:156
 msgid "An icon set by the style replaces this one while it is set"
 msgstr "样式设置的图标在设置期间会替换此图标"
 
-#: src/prefs/startMenuPage.js:173
-msgid "Not used while the Eleven Start Menu is on"
-msgstr "Eleven 开始菜单开启时不使用"
+#: src/prefs/startMenuPage.js:175
+msgid "Not used while the Start Menu is on"
+msgstr "开始菜单开启时不使用"
 
-#: src/prefs/startMenuPage.js:177
+#: src/prefs/startMenuPage.js:179
 msgid "Place the Start button in the Dock or in the panel"
 msgstr "将开始按钮放在 Dock 或面板中"
 
-#: src/prefs/startMenuPage.js:178
+#: src/prefs/startMenuPage.js:180
 msgid ""
 "The Dock is off, so the Start button is hidden unless it is in the panel"
 msgstr "Dock 已关闭，因此除非开始按钮位于面板中，否则它会被隐藏"
 
-#: src/prefs/startMenuPage.js:197
+#: src/prefs/startMenuPage.js:199
 msgid "The Start button is hidden. Set Location to Panel to show it."
 msgstr "开始按钮已隐藏。将位置设置为面板即可显示。"
 
-#: src/prefs/startMenuPage.js:199
+#: src/prefs/startMenuPage.js:201
 msgid ""
-"The Start button is hidden. Turn on the Eleven Start Menu or the App Grid "
-"Button to show it."
-msgstr "开始按钮已隐藏。打开 Eleven 开始菜单或应用程序网格按钮即可显示。"
+"The Start button is hidden. Turn on the Start Menu or the App Grid Button to "
+"show it."
+msgstr "开始按钮已隐藏。打开开始菜单或应用程序网格按钮即可显示。"
 
-#: src/prefs/startMenuPage.js:220
+#: src/prefs/startMenuPage.js:223
 msgid "Opens To"
 msgstr "打开时显示"
 
-#: src/prefs/startMenuPage.js:221
+#: src/prefs/startMenuPage.js:224
 msgid "Choose what the Start Menu shows when it opens"
 msgstr "选择开始菜单打开时显示的内容"
 
-#: src/prefs/startMenuPage.js:222 src/prefs/startMenuPreview.js:40
-#: src/startMenu/startMenuController.js:1047
-#: src/startMenu/startMenuController.js:1158 src/prefs/styleGroupPreview.js:342
+#: src/prefs/startMenuPage.js:225 src/prefs/startMenuPreview.js:42
+#: src/startMenu/startMenuController.js:956
+#: src/startMenu/startMenuController.js:1067 src/prefs/styleGroupPreview.js:342
 #: src/prefs/styleGroupPreview.js:377
 msgid "Pinned"
 msgstr "已固定"
 
-#: src/prefs/startMenuPage.js:222
+#: src/prefs/startMenuPage.js:225
 msgid "All Apps"
 msgstr "所有应用"
 
-#: src/prefs/startMenuPage.js:227
+#: src/prefs/startMenuPage.js:230
 msgid "All Apps View"
 msgstr "所有应用视图"
 
-#: src/prefs/startMenuPage.js:228
+#: src/prefs/startMenuPage.js:231
 msgid "List all applications alphabetically or browse them by category"
 msgstr "按字母顺序列出所有应用程序或按类别浏览"
 
-#: src/prefs/startMenuPage.js:229
+#: src/prefs/startMenuPage.js:232
 msgid "A–Z"
 msgstr "A–Z"
 
-#: src/prefs/startMenuPage.js:229
+#: src/prefs/startMenuPage.js:232
 msgid "Categories"
 msgstr "类别"
 
-#: src/prefs/startMenuPage.js:235
+#: src/prefs/startMenuPage.js:238
 msgid "Choose what appears on the Pinned page"
 msgstr "选择已固定页面中显示的内容"
 
-#: src/prefs/startMenuPage.js:239
+#: src/prefs/startMenuPage.js:242
 msgid "Recommended Apps"
 msgstr "推荐应用"
 
-#: src/prefs/startMenuPage.js:240
+#: src/prefs/startMenuPage.js:243
 msgid "Display frequently used applications below pinned apps"
 msgstr "在已固定的应用下方展示常用的应用"
 
-#: src/prefs/startMenuPage.js:245
+#: src/prefs/startMenuPage.js:248
 msgid "App Names"
 msgstr "应用名称"
 
-#: src/prefs/startMenuPage.js:246
+#: src/prefs/startMenuPage.js:249
 msgid "Show names below pinned icons; when off, names appear in a tooltip"
 msgstr "在已固定图标下方显示名称；关闭时名称显示在工具提示中"
 
-#: src/prefs/startMenuPage.js:253
+#: src/prefs/startMenuPage.js:256
+msgid "Internet and E-mail"
+msgstr "互联网和电子邮件"
+
+#: src/prefs/startMenuPage.js:257
+msgid "Show your default browser and mail app at the top of the menu"
+msgstr "在菜单顶部显示默认浏览器和邮件应用"
+
+#: src/prefs/startMenuPage.js:266
 msgid "Menu Footer"
 msgstr "菜单底栏"
 
-#: src/prefs/startMenuPage.js:254
+#: src/prefs/startMenuPage.js:267
 msgid "Choose what appears in the strip along the bottom of the Start Menu"
 msgstr "选择开始菜单底部条中显示的内容"
 
-#: src/prefs/startMenuPage.js:258
+#: src/prefs/startMenuPage.js:271
 msgid "Profile Picture"
 msgstr "头像"
 
-#: src/prefs/startMenuPage.js:259
+#: src/prefs/startMenuPage.js:272
 msgid "Use your account picture in the Start Menu"
 msgstr "在开始菜单中使用您的账户头像"
 
-#: src/prefs/startMenuPage.js:264
-#: src/startMenu/startMenuFooterController.js:112
+#: src/prefs/startMenuPage.js:278 src/startMenu/startMenuFooterController.js:93
 msgid "Power Options"
 msgstr "电源选项"
 
-#: src/prefs/startMenuPage.js:265
+#: src/prefs/startMenuPage.js:279
 msgid "Show power actions here instead of in Quick Settings"
 msgstr "在此处而不是在快速设置中展示电源操作"
 
-#: src/prefs/startMenuPage.js:270
+#: src/prefs/startMenuPage.js:284
 msgid "Folder Shortcuts"
 msgstr "文件夹快捷方式"
 
-#: src/prefs/startMenuPage.js:271
+#: src/prefs/startMenuPage.js:285
 msgid "Show selected folders beside the Settings icon"
 msgstr "在设置图标旁显示所选文件夹"
 
-#: src/prefs/startMenuPage.js:283
+#: src/prefs/startMenuPage.js:298
 msgid "Show Running App Indicators"
 msgstr "显示运行中应用指示器"
 
-#: src/prefs/startMenuPage.js:288
+#: src/prefs/startMenuPage.js:303
 msgid "Show taskbar-style indicators below running application icons"
 msgstr "在运行中应用图标下方显示任务栏样式的指示器"
 
-#: src/prefs/startMenuPage.js:289
+#: src/prefs/startMenuPage.js:304
 msgid "Show panel-style indicators below running application icons"
 msgstr "在正在运行的应用程序图标下方显示面板样式的指示器"
 
-#: src/prefs/startMenuPage.js:293
+#: src/prefs/startMenuPage.js:308
 msgid "Center Start Menu on Monitor"
 msgstr "在显示器上居中展示开始菜单"
 
-#: src/prefs/startMenuPage.js:294
+#: src/prefs/startMenuPage.js:309
 msgid ""
 "Place the menu at the true horizontal center instead of over the Start button"
 msgstr "将菜单放置在真正的水平中心，而不是开始按钮上方"
 
-#: src/prefs/startMenuPage.js:305
+#: src/prefs/startMenuPage.js:323
 msgid "Not used while Opens To is set to All Apps"
 msgstr "“打开时显示”设为“所有应用”时不使用"
 
-#: src/prefs/startMenuPage.js:313
+#: src/prefs/startMenuPage.js:334
 msgid "Needs the Start button in the center"
 msgstr "需要开始按钮位于中间"
 
-#: src/prefs/startMenuPage.js:329
+#: src/prefs/startMenuPage.js:346
+msgid "Windows XP Extras"
+msgstr "Windows XP 附加项"
+
+#: src/prefs/startMenuPage.js:347
+msgid "Choose which extras the Windows XP Start Menu shows"
+msgstr "选择 Windows XP 开始菜单显示哪些附加项"
+
+#: src/prefs/startMenuPage.js:352 src/startMenu/windowsXpStartMenu.js:588
+msgid "My Recent Documents"
+msgstr "我最近的文档"
+
+#: src/prefs/startMenuPage.js:353
+msgid "List the files you opened recently"
+msgstr "列出最近打开的文件"
+
+#: src/prefs/startMenuPage.js:358 src/startMenu/windowsXpStartMenu.js:559
+msgid "My Network Places"
+msgstr "网上邻居"
+
+#: src/prefs/startMenuPage.js:359
+msgid "Open the network view in the file manager"
+msgstr "在文件管理器中打开网络视图"
+
+#: src/prefs/startMenuPage.js:364 src/startMenu/windowsXpStartMenu.js:521
+msgid "Set Program Access and Defaults"
+msgstr "设定程序访问和默认值"
+
+#: src/prefs/startMenuPage.js:365
+msgid "Open the Apps page in Settings"
+msgstr "打开设置中的应用页面"
+
+#: src/prefs/startMenuPage.js:370 src/startMenu/windowsXpStartMenu.js:527
+msgid "Connect To"
+msgstr "连接到"
+
+#: src/prefs/startMenuPage.js:371 src/prefs/startMenuPage.js:413
+msgid "Open network settings"
+msgstr "打开网络设置"
+
+#: src/prefs/startMenuPage.js:376
+msgid "Highlight New Apps"
+msgstr "突出显示新应用"
+
+#: src/prefs/startMenuPage.js:377
+msgid "Color newly installed apps in All Programs until you use them"
+msgstr "在“所有程序”中为新安装的应用着色，直到您使用它们"
+
+#: src/prefs/startMenuPage.js:391
 #: src/startMenu/startButtonContextMenuController.js:76
 msgid "Installed Apps"
 msgstr "已安装的应用"
 
-#: src/prefs/startMenuPage.js:330
+#: src/prefs/startMenuPage.js:392
 msgid "Open installed applications in Settings"
 msgstr "在设置中打开已安装的应用"
 
-#: src/prefs/startMenuPage.js:336
+#: src/prefs/startMenuPage.js:398
 #: src/startMenu/startButtonContextMenuController.js:83
 msgid "Event Viewer"
 msgstr "事件查看器"
 
-#: src/prefs/startMenuPage.js:337
+#: src/prefs/startMenuPage.js:399
 msgid "Open system logs"
 msgstr "打开系统日志"
 
-#: src/prefs/startMenuPage.js:343 src/startMenu/startMenuAppModel.js:51
+#: src/prefs/startMenuPage.js:405 src/startMenu/startMenuAppModel.js:53
 #: src/startMenu/startButtonContextMenuController.js:90
 #: src/shared/systemMenuControls/shortcuts.js:29
 #: src/shared/systemMenuControls/system.js:919 src/prefs/styleOptionRows.js:23
 msgid "System"
 msgstr "系统"
 
-#: src/prefs/startMenuPage.js:344
+#: src/prefs/startMenuPage.js:406
 msgid "Open system information in Settings"
 msgstr "在设置中打开系统信息"
 
-#: src/prefs/startMenuPage.js:350
+#: src/prefs/startMenuPage.js:412
 #: src/startMenu/startButtonContextMenuController.js:95
 msgid "Network Connections"
 msgstr "网络连接"
 
-#: src/prefs/startMenuPage.js:351
-msgid "Open network settings"
-msgstr "打开网络设置"
-
-#: src/prefs/startMenuPage.js:357
+#: src/prefs/startMenuPage.js:419
 #: src/startMenu/startButtonContextMenuController.js:102
 msgid "Disk Management"
 msgstr "磁盘管理"
 
-#: src/prefs/startMenuPage.js:358
+#: src/prefs/startMenuPage.js:420
 msgid "Open GNOME Disks"
 msgstr "打开 GNOME 磁盘"
 
-#: src/prefs/startMenuPage.js:364
+#: src/prefs/startMenuPage.js:426
 #: src/startMenu/startButtonContextMenuController.js:107
 #: src/shared/systemMenuControls/shortcuts.js:151
 msgid "Terminal"
 msgstr "终端"
 
-#: src/prefs/startMenuPage.js:365
+#: src/prefs/startMenuPage.js:427
 msgid "Open the available terminal application"
 msgstr "打开可用的终端应用"
 
-#: src/prefs/startMenuPage.js:371
+#: src/prefs/startMenuPage.js:433
 #: src/startMenu/startButtonContextMenuController.js:117
 #: src/panel/panelInteractionController.js:135
 msgid "Task Manager"
 msgstr "任务管理器"
 
-#: src/prefs/startMenuPage.js:372
+#: src/prefs/startMenuPage.js:434
 msgid "Open the configured task manager"
 msgstr "打开已配置的任务管理器"
 
-#: src/prefs/startMenuPage.js:378
+#: src/prefs/startMenuPage.js:440
 #: src/startMenu/startButtonContextMenuController.js:126
 msgid "File Explorer"
 msgstr "文件管理器"
 
-#: src/prefs/startMenuPage.js:379
+#: src/prefs/startMenuPage.js:441
 msgid "Open the default file manager"
 msgstr "打开默认文件管理器"
 
-#: src/prefs/startMenuPage.js:385
+#: src/prefs/startMenuPage.js:447
 #: src/startMenu/startButtonContextMenuController.js:133
 msgid "Run"
 msgstr "运行"
 
-#: src/prefs/startMenuPage.js:386
+#: src/prefs/startMenuPage.js:448
 msgid "Open the Run Command dialog"
 msgstr "打开“运行命令”对话框"
 
-#: src/prefs/startMenuPage.js:393
+#: src/prefs/startMenuPage.js:455
 msgid "Show the desktop"
 msgstr "显示桌面"
 
-#: src/prefs/startMenuPage.js:403
+#: src/prefs/startMenuPage.js:465
 msgid "Context Menu Shortcuts"
 msgstr "右键菜单快捷方式"
 
-#: src/prefs/startMenuPage.js:404
+#: src/prefs/startMenuPage.js:466
 msgid ""
 "Add system shortcuts to the menu shown when you right-click the Start button"
 msgstr "在右键单击开始按钮时显示的菜单中添加系统快捷方式"
 
-#: src/prefs/startMenuPage.js:450
-msgid "Needs the Eleven Start Menu"
-msgstr "需要 Eleven 开始菜单"
+#: src/prefs/startMenuPage.js:498
+msgid "Start Menu Style"
+msgstr "开始菜单样式"
 
-#: src/prefs/startMenuPage.js:457
+#: src/prefs/startMenuPage.js:500 src/prefs/startIconChooser.js:82
+#: src/prefs/startIconChooser.js:202
+msgid "Eleven-style"
+msgstr "11 风格"
+
+#: src/prefs/startMenuPage.js:504
+msgid "Choose which Start Menu the Start button opens"
+msgstr "选择开始按钮打开哪个开始菜单"
+
+#: src/prefs/startMenuPage.js:524
+msgid "Needs the Start Menu"
+msgstr "需要开始菜单"
+
+#: src/prefs/startMenuPage.js:531
 msgid "Start Menu Options"
 msgstr "开始菜单选项"
 
-#: src/prefs/startMenuPage.js:458
-msgid "Eleven Start Menu content, context menu, and appearance"
-msgstr "Eleven 开始菜单的内容、右键菜单和外观"
+#: src/prefs/startMenuPage.js:532
+msgid "Start Menu content, context menu, and appearance"
+msgstr "开始菜单的内容、右键菜单和外观"
 
-#: src/prefs/startMenuPage.js:462
+#: src/prefs/startMenuPage.js:536
 msgid "Keyboard Shortcuts"
 msgstr "键盘快捷键"
 
-#: src/prefs/startMenuPage.js:463
+#: src/prefs/startMenuPage.js:537
 msgid "Start Menu and Spotlight shortcuts"
 msgstr "开始菜单和 Spotlight 快捷键"
 
-#: src/prefs/startMenuPage.js:468
+#: src/prefs/startMenuPage.js:542
 msgid "Menu Content"
 msgstr "菜单内容"
 
-#: src/prefs/startMenuPage.js:479
+#: src/prefs/startMenuPage.js:553
 #: src/shared/systemMenuControls/shortcuts.js:129
 msgid "Shortcuts"
 msgstr "快捷键"
 
-#: src/prefs/startMenuPage.js:499
+#: src/prefs/startMenuPage.js:573
 msgid "Not available with the Windows XP theme"
 msgstr "使用 Windows XP 主题时不可用"
 
-#: src/prefs/startMenuPage.js:501
-msgid "Set the Start button Location to Panel to use the Eleven Start Menu"
-msgstr "将开始按钮位置设置为面板以使用 Eleven 开始菜单"
+#: src/prefs/startMenuPage.js:575
+msgid "Set the Start button Location to Panel to use the Start Menu"
+msgstr "将开始按钮位置设置为面板以使用开始菜单"
 
-#: src/prefs/startMenuPage.js:508
+#: src/prefs/startMenuPage.js:584
 msgid "No Start menu is available"
 msgstr "没有可用的开始菜单"
 
-#: src/prefs/startMenuPage.js:508
+#: src/prefs/startMenuPage.js:584
 msgid "Open General"
 msgstr "打开“常规”"
 
-#: src/prefs/startMenuPreview.js:42 src/prefs/startMenuPreview.js:44
-#: src/prefs/startMenuPreview.js:76 src/startMenu/startMenuController.js:1053
-#: src/startMenu/startMenuController.js:1253 src/prefs/styleGroupPreview.js:339
+#: src/prefs/startMenuPreview.js:44 src/prefs/startMenuPreview.js:46
+#: src/prefs/startMenuPreview.js:78 src/startMenu/startMenuController.js:962
+#: src/startMenu/startMenuController.js:1162 src/prefs/styleGroupPreview.js:339
 #: src/prefs/styleGroupPreview.js:356
 msgid "All apps"
 msgstr "所有应用"
 
-#: src/prefs/startMenuPreview.js:65
+#: src/prefs/startMenuPreview.js:67
 #: src/startMenu/startMenuPinnedViewController.js:94
 msgid "Recommended"
 msgstr "推荐的应用"
 
-#: src/prefs/startMenuPreview.js:226
+#: src/prefs/startMenuPreview.js:286
 msgid "Preview of the Start Menu"
 msgstr "开始菜单预览"
 
-#: src/prefs/startMenuPreview.js:299
+#: src/prefs/startMenuPreview.js:365
 msgid "Replaces the app grid on the Start button"
 msgstr "替换开始按钮上的应用程序网格"
 
-#: src/prefs/startMenuPreview.js:300
-msgid "Picture of the Eleven Start Menu"
-msgstr "Eleven 开始菜单的图片"
+#: src/prefs/startMenuPreview.js:366
+msgid "Picture of the Start Menu"
+msgstr "开始菜单的图片"
 
-#: src/prefs/startMenuPreview.js:306
+#: src/prefs/startMenuPreview.js:373
 msgid "Spotlight Search"
 msgstr "Spotlight 搜索"
 
-#: src/prefs/startMenuPreview.js:307
+#: src/prefs/startMenuPreview.js:375
+msgid ""
+"The shortcut is off, but the Windows XP Start Menu still searches with "
+"Spotlight"
+msgstr "快捷键已关闭，但 Windows XP 开始菜单仍使用 Spotlight 搜索"
+
+#: src/prefs/startMenuPreview.js:376
 msgid "Search from anywhere with a shortcut"
 msgstr "使用快捷键随处搜索"
 
-#: src/prefs/startMenuPreview.js:308
+#: src/prefs/startMenuPreview.js:378
 msgid "Picture of Spotlight Search"
 msgstr "Spotlight 搜索的图片"
 
@@ -3065,7 +3135,7 @@ msgid ""
 "turned off"
 msgstr "保持应用程序按字母顺序排列；关闭后恢复您自己的排列"
 
-#: src/prefs/appGridGroup.js:113 src/prefs/panelSubpages.js:186
+#: src/prefs/appGridGroup.js:113 src/prefs/panelSubpages.js:193
 #: src/prefs/applicationFoldersDialog.js:441
 msgid "Folders"
 msgstr "文件夹"
@@ -3141,137 +3211,137 @@ msgstr "按 Super+E 以打开文件管理器"
 msgid "Open your home folder with the system’s default file manager"
 msgstr "使用系统默认的文件管理器打开主文件夹"
 
-#: src/prefs/panelSubpages.js:109
+#: src/prefs/panelSubpages.js:110
 msgid "Shape and Position"
 msgstr "形状和位置"
 
-#: src/prefs/panelSubpages.js:110
+#: src/prefs/panelSubpages.js:111
 msgid "Screen edge, shape, length and floating"
 msgstr "屏幕边缘、形状、长度和浮动"
 
-#: src/prefs/panelSubpages.js:118
+#: src/prefs/panelSubpages.js:119
 #: src/shared/systemMenuControls/appearance.js:114
 #: src/shared/systemMenuControls/shortcuts.js:20
 msgid "Appearance"
 msgstr "外观"
 
-#: src/prefs/panelSubpages.js:125 src/prefs/stylesSetList.js:102
+#: src/prefs/panelSubpages.js:132 src/prefs/stylesSetList.js:102
 msgid "Style Sets"
 msgstr "样式集"
 
-#: src/prefs/panelSubpages.js:143
+#: src/prefs/panelSubpages.js:150
 msgid "Taskbar Contents"
 msgstr "任务栏内容"
 
-#: src/prefs/panelSubpages.js:143
+#: src/prefs/panelSubpages.js:150
 msgid "Panel Contents"
 msgstr "面板内容"
 
-#: src/prefs/panelSubpages.js:143
+#: src/prefs/panelSubpages.js:150
 msgid "Dock & Panel Contents"
 msgstr "Dock 和面板内容"
 
-#: src/prefs/panelSubpages.js:144
+#: src/prefs/panelSubpages.js:151
 msgid "Order, visibility, and spacing of items"
 msgstr "项目的顺序、可见性和间距"
 
-#: src/prefs/panelSubpages.js:154
+#: src/prefs/panelSubpages.js:161
 msgid "Locations"
 msgstr "位置"
 
-#: src/prefs/panelSubpages.js:155
+#: src/prefs/panelSubpages.js:162
 msgid "Folders, drives, and Trash"
 msgstr "文件夹、驱动器和回收站"
 
-#: src/prefs/panelSubpages.js:165 src/shared/systemMenuControls/shortcuts.js:23
+#: src/prefs/panelSubpages.js:172 src/shared/systemMenuControls/shortcuts.js:23
 msgid "Apps"
 msgstr "应用"
 
-#: src/prefs/panelSubpages.js:174
+#: src/prefs/panelSubpages.js:181
 msgid "App Actions"
 msgstr "应用操作"
 
-#: src/prefs/panelSubpages.js:175
+#: src/prefs/panelSubpages.js:182
 msgid "Clicking, scrolling, hovering, and window previews"
 msgstr "单击、滚动、悬停和窗口预览"
 
-#: src/prefs/panelSubpages.js:180
+#: src/prefs/panelSubpages.js:187
 msgid "Grouping and Overflow"
 msgstr "分组和溢出"
 
-#: src/prefs/panelSubpages.js:181
+#: src/prefs/panelSubpages.js:188
 msgid "Pinned apps, window grouping, overflow, and isolation"
 msgstr "已固定应用、窗口分组、溢出和隔离"
 
-#: src/prefs/panelSubpages.js:187
+#: src/prefs/panelSubpages.js:194
 msgid "Group applications into folders"
 msgstr "将应用分组到文件夹中"
 
-#: src/prefs/panelSubpages.js:192
+#: src/prefs/panelSubpages.js:199
 #: src/shared/systemMenuControls/appearance.js:166
 msgid "Animations"
 msgstr "动画"
 
-#: src/prefs/panelSubpages.js:193
+#: src/prefs/panelSubpages.js:200
 msgid "Click, hover and window minimize animations"
 msgstr "点击、悬停和窗口最小化动画"
 
-#: src/prefs/panelSubpages.js:214
+#: src/prefs/panelSubpages.js:221
 msgid "Auto-hide and Dodge"
 msgstr "自动隐藏和躲避"
 
-#: src/prefs/panelSubpages.js:215
+#: src/prefs/panelSubpages.js:222
 msgid "When to hide and how to reveal"
 msgstr "何时隐藏以及如何显示"
 
-#: src/prefs/panelSubpages.js:224
+#: src/prefs/panelSubpages.js:231
 msgid "Taskbar Behavior"
 msgstr "任务栏行为"
 
-#: src/prefs/panelSubpages.js:224
+#: src/prefs/panelSubpages.js:231
 msgid "Panel Behavior"
 msgstr "面板行为"
 
-#: src/prefs/panelSubpages.js:224
+#: src/prefs/panelSubpages.js:231
 msgid "Dock & Panel Behavior"
 msgstr "Dock 和面板行为"
 
-#: src/prefs/panelSubpages.js:225
+#: src/prefs/panelSubpages.js:232
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "滚动操作、菜单、通知和多显示器"
 
-#: src/startMenu/startMenuController.js:224
+#: src/startMenu/startMenuController.js:184
 #: src/taskbar/taskbarController.js:241
 msgid "Folder"
 msgstr "文件夹"
 
-#: src/startMenu/startMenuController.js:241
+#: src/startMenu/startMenuController.js:201
 msgid "Remove folder"
 msgstr "移除文件夹"
 
-#: src/startMenu/startMenuController.js:242
+#: src/startMenu/startMenuController.js:202
 msgid "Open All"
 msgstr "全部打开"
 
-#: src/startMenu/startMenuController.js:613 src/prefs/styleGroupPreview.js:365
-#: src/prefs/styleGroupPreview.js:1162
+#: src/startMenu/startMenuController.js:537 src/prefs/styleGroupPreview.js:365
+#: src/prefs/styleGroupPreview.js:1162 src/startMenu/windowsXpStartMenu.js:537
 msgid "Search"
 msgstr "搜索"
 
-#: src/startMenu/startMenuController.js:1067
+#: src/startMenu/startMenuController.js:976
 msgid "Back"
 msgstr "返回"
 
-#: src/startMenu/startMenuController.js:1231
+#: src/startMenu/startMenuController.js:1140
 #: src/panel/folderMenuController.js:279
 msgid "This folder is empty"
 msgstr "此文件夹为空"
 
-#: src/startMenu/startMenuController.js:1296
+#: src/startMenu/startMenuController.js:1205
 msgid "Search results"
 msgstr "搜索结果"
 
-#: src/startMenu/startMenuController.js:1322
+#: src/startMenu/startMenuController.js:1231
 msgid "No results found"
 msgstr "未找到结果"
 
@@ -3303,45 +3373,46 @@ msgstr "固定到开始菜单"
 msgid "Delete Desktop Shortcut"
 msgstr "删除桌面快捷方式"
 
-#: src/startMenu/startMenuAppModel.js:11
+#: src/startMenu/startMenuAppModel.js:13
+#: src/startMenu/windowsXpStartMenu.js:741
 msgid "Internet"
 msgstr "互联网"
 
-#: src/startMenu/startMenuAppModel.js:16 src/prefs/styleGroupPreview.js:292
+#: src/startMenu/startMenuAppModel.js:18 src/prefs/styleGroupPreview.js:292
 #: src/prefs/styleGroupPreview.js:303
 msgid "Office"
 msgstr "办公"
 
-#: src/startMenu/startMenuAppModel.js:21
+#: src/startMenu/startMenuAppModel.js:23
 msgid "Development"
 msgstr "开发"
 
-#: src/startMenu/startMenuAppModel.js:26
+#: src/startMenu/startMenuAppModel.js:28
 msgid "Games"
 msgstr "游戏"
 
-#: src/startMenu/startMenuAppModel.js:31
+#: src/startMenu/startMenuAppModel.js:33
 msgid "Graphics"
 msgstr "图形"
 
-#: src/startMenu/startMenuAppModel.js:36
+#: src/startMenu/startMenuAppModel.js:38
 msgid "Sound & Video"
 msgstr "影音"
 
-#: src/startMenu/startMenuAppModel.js:41
+#: src/startMenu/startMenuAppModel.js:43
 msgid "Education"
 msgstr "教育"
 
-#: src/startMenu/startMenuAppModel.js:46
+#: src/startMenu/startMenuAppModel.js:48
 msgid "Science"
 msgstr "科学"
 
-#: src/startMenu/startMenuAppModel.js:56
+#: src/startMenu/startMenuAppModel.js:58
 #: src/prefs/applicationFoldersPreview.js:381
 msgid "Utilities"
 msgstr "实用工具"
 
-#: src/startMenu/startMenuFooterController.js:104
+#: src/startMenu/startMenuFooterController.js:85
 #: src/shared/systemMenuControls/shortcuts.js:135
 #: src/prefs/applicationFoldersPreview.js:379
 #: src/prefs/systemMenuOptionRows.js:317
@@ -3354,6 +3425,7 @@ msgid "Suspend"
 msgstr "挂起"
 
 #: src/startMenu/startMenuPowerController.js:109
+#: src/startMenu/windowsXpStartMenu.js:482
 msgid "Restart"
 msgstr "重新启动"
 
@@ -3371,6 +3443,7 @@ msgid "Log Out"
 msgstr "注销"
 
 #: src/startMenu/startMenuPowerController.js:141
+#: src/startMenu/windowsXpStartMenu.js:451
 msgid "Switch User"
 msgstr "切换用户"
 
@@ -3583,6 +3656,7 @@ msgid "Accent Color"
 msgstr "强调色"
 
 #: src/shared/systemMenuControls/appearance.js:139
+#: src/prefs/windowsXpColorSchemes.js:88
 msgid "Blue"
 msgstr "蓝色"
 
@@ -3918,7 +3992,7 @@ msgstr "开启"
 
 #: src/shared/systemMenuControls/mouseTouchpad.js:101
 #: src/prefs/applicationFoldersDialog.js:267 src/prefs/everywhereRows.js:187
-#: src/prefs/styleOptionKinds/popups.js:76
+#: src/prefs/styleOptionKinds/popups.js:77
 msgid "Off"
 msgstr "关"
 
@@ -4400,7 +4474,7 @@ msgstr "清除所有通知"
 
 #: src/shared/systemMenuControls/shortcuts.js:294
 #: src/overflow/applicationOverflowItemController.js:152
-#: src/panel/showDesktopButtonController.js:327
+#: src/panel/showDesktopButtonController.js:343
 msgid "Show desktop"
 msgstr "展示桌面"
 
@@ -4685,11 +4759,11 @@ msgstr "无标题窗口"
 msgid "running"
 msgstr "正在运行"
 
-#: src/startMenu/startButtonController.js:1097
+#: src/startMenu/startButtonController.js:1099
 msgid "Start"
 msgstr "开始"
 
-#: src/startMenu/startButtonController.js:1097
+#: src/startMenu/startButtonController.js:1099
 #: src/prefs/styleGroupPreview.js:253 src/prefs/styleGroupPreview.js:1089
 #: src/shared/styleGroupData.js:257
 msgid "Applications"
@@ -4708,10 +4782,6 @@ msgstr "%s（符号图标）"
 #: src/prefs/startIconChooser.js:78 src/prefs/startIconChooser.js:191
 msgid "Default Icon"
 msgstr "默认图标"
-
-#: src/prefs/startIconChooser.js:82 src/prefs/startIconChooser.js:202
-msgid "Eleven-style"
-msgstr "11 风格"
 
 #: src/prefs/startIconChooser.js:84 src/prefs/startIconChooser.js:207
 msgid "Ten-style"
@@ -4767,8 +4837,8 @@ msgstr "任务栏设置"
 msgid "Application overflow"
 msgstr "应用溢出"
 
-#: src/overflow/trayOverflowController.js:369
-#: src/overflow/trayOverflowController.js:520
+#: src/overflow/trayOverflowController.js:392
+#: src/overflow/trayOverflowController.js:558
 msgid "Tray icons"
 msgstr "托盘图标"
 
@@ -5096,27 +5166,27 @@ msgstr "已被其他设置关闭"
 msgid "Hidden by another setting on this page"
 msgstr "已被此页面上的其他设置隐藏"
 
-#: src/prefs/startMenuAppearanceGroup.js:24
+#: src/prefs/startMenuAppearanceGroup.js:30
 msgid "Disable Blur My Shell panel and popup blur to use this option"
 msgstr "要使用此选项，请禁用 Blur My Shell 的面板与弹出窗口模糊"
 
-#: src/prefs/startMenuAppearanceGroup.js:26
+#: src/prefs/startMenuAppearanceGroup.js:32
 msgid "Disable Blur My Shell panel blur to use this option"
 msgstr "要使用此选项，请禁用 Blur My Shell 的面板模糊"
 
-#: src/prefs/startMenuAppearanceGroup.js:28
+#: src/prefs/startMenuAppearanceGroup.js:34
 msgid "Disable Blur My Shell popup blur to use this option"
 msgstr "要使用此选项，请禁用 Blur My Shell 的弹出窗口模糊"
 
-#: src/prefs/startMenuAppearanceGroup.js:30
+#: src/prefs/startMenuAppearanceGroup.js:36
 msgid "Overridden by the Start Menu and Spotlight Style"
 msgstr "被开始菜单和 Spotlight 样式覆盖"
 
-#: src/prefs/startMenuAppearanceGroup.js:32
+#: src/prefs/startMenuAppearanceGroup.js:38
 msgid "Overridden by the Other Menus and Popups style"
 msgstr "被“其他菜单和弹出窗口”样式覆盖"
 
-#: src/prefs/startMenuAppearanceGroup.js:35
+#: src/prefs/startMenuAppearanceGroup.js:41
 msgid ""
 "Has no effect while the Other Menus and Popups style styles the Start menu"
 msgstr "当“其他菜单和弹出窗口”样式作用于开始菜单时无效"
@@ -5330,55 +5400,55 @@ msgstr "查看任务栏并打开一个弹出窗口即可看到效果。返回则
 msgid "The desktop shows the result. Go back to leave everything as it was."
 msgstr "桌面会显示效果。返回则保持原样。"
 
-#: src/prefs/everywherePage.js:223
+#: src/prefs/everywherePage.js:234
 msgid "Change everywhere"
 msgstr "全局更改"
 
-#: src/prefs/everywherePage.js:243
+#: src/prefs/everywherePage.js:254
 msgid "More settings"
 msgstr "更多设置"
 
-#: src/prefs/everywherePage.js:245 src/prefs/everywherePage.js:267
+#: src/prefs/everywherePage.js:256 src/prefs/everywherePage.js:278
 msgid "Undo"
 msgstr "撤销"
 
-#: src/prefs/everywherePage.js:259
+#: src/prefs/everywherePage.js:270
 #, javascript-format
 msgid "Shadows are back in %s"
 msgstr "已恢复阴影：%s"
 
-#: src/prefs/everywherePage.js:259
+#: src/prefs/everywherePage.js:270
 #, javascript-format
 msgid "Change undone in %s"
 msgstr "已撤销更改：%s"
 
-#: src/prefs/everywherePage.js:266
+#: src/prefs/everywherePage.js:277
 #, javascript-format
 msgid "%s in %s"
 msgstr "%s：%s"
 
-#: src/prefs/everywherePage.js:295
+#: src/prefs/everywherePage.js:306
 #, javascript-format
 msgid "Shadows, surfaces, fonts, buttons and more, in all of “%s” at once"
 msgstr "一次更改整个“%s”的阴影、表面、字体、按钮等"
 
-#: src/prefs/everywherePage.js:296
+#: src/prefs/everywherePage.js:307
 msgid "Apply a style set first"
 msgstr "请先应用一个样式集"
 
-#: src/prefs/everywherePage.js:299
+#: src/prefs/everywherePage.js:310
 #, javascript-format
 msgid ""
 "Each action changes all elements of “%s” once. You can change single "
 "elements again afterwards."
 msgstr "每个操作会一次性更改“%s”的所有元素。之后仍可单独更改各个元素。"
 
-#: src/prefs/everywherePage.js:312
+#: src/prefs/everywherePage.js:323
 #, javascript-format
 msgid "Last change everywhere: %s. Undo keeps the %d you changed since."
 msgstr "上次全局更改：%s。撤销会保留您之后更改的 %d 个。"
 
-#: src/prefs/everywherePage.js:313
+#: src/prefs/everywherePage.js:324
 #, javascript-format
 msgid "Last change everywhere: %s"
 msgstr "上次全局更改：%s"
@@ -5595,36 +5665,36 @@ msgstr "按钮、项目和卡片"
 msgid "Gradients"
 msgstr "渐变"
 
-#: src/prefs/styleGroupPage.js:268
+#: src/prefs/styleGroupPage.js:266
 msgid "Text"
 msgstr "文本"
 
-#: src/prefs/styleGroupPage.js:270
+#: src/prefs/styleGroupPage.js:268
 msgid "Effects"
 msgstr "效果"
 
-#: src/prefs/styleGroupPage.js:440
+#: src/prefs/styleGroupPage.js:438
 msgid "Same as Normal"
 msgstr "与“正常”相同"
 
-#: src/prefs/styleGroupPage.js:482
+#: src/prefs/styleGroupPage.js:480
 #, javascript-format
 msgid "Inherits from %s"
 msgstr "继承自%s"
 
-#: src/prefs/styleGroupPage.js:483
+#: src/prefs/styleGroupPage.js:481
 msgid "Uses the theme’s look until you change it"
 msgstr "在您更改之前使用主题的外观"
 
-#: src/prefs/styleGroupPage.js:745
+#: src/prefs/styleGroupPage.js:743
 msgid "Look"
 msgstr "外观"
 
-#: src/prefs/styleGroupPage.js:768
+#: src/prefs/styleGroupPage.js:766
 msgid "Options"
 msgstr "选项"
 
-#: src/prefs/styleGroupPage.js:783
+#: src/prefs/styleGroupPage.js:781
 msgid "Restore original"
 msgstr "恢复原样"
 
@@ -6647,7 +6717,7 @@ msgstr "轻跳"
 msgid "Wiggle"
 msgstr "摇摆"
 
-#: src/startMenu/startButtonMenuController.js:262
+#: src/startMenu/startButtonMenuController.js:290
 msgid "Start Menu Settings"
 msgstr "开始菜单设置"
 
@@ -6655,7 +6725,7 @@ msgstr "开始菜单设置"
 msgid "Choose All, then right-click an app to pin it"
 msgstr "选择“所有”，然后右键点击应用以将其固定"
 
-#: src/startMenu/startMenuSearchView.js:82
+#: src/startMenu/startMenuSearchView.js:90
 msgid "Type here to search"
 msgstr "在此输入以搜索"
 
@@ -7830,12 +7900,12 @@ msgid "GNOME Shell"
 msgstr "GNOME Shell"
 
 #: src/shared/styleOptionPages/startMenu.js:19
-#: src/prefs/styleOptionKinds/popups.js:138
+#: src/prefs/styleOptionKinds/popups.js:143
 msgid "Match Taskbar Theme"
 msgstr "匹配任务栏主题"
 
 #: src/shared/styleOptionPages/startMenu.js:20
-#: src/prefs/styleOptionKinds/popups.js:140
+#: src/prefs/styleOptionKinds/popups.js:145
 msgid "Use the taskbar’s effective light or dark appearance"
 msgstr "使用任务栏实际的浅色或深色外观"
 
@@ -7848,12 +7918,12 @@ msgid "Use a custom appearance or follow the GNOME Shell theme"
 msgstr "使用自定义外观或跟随 GNOME Shell 主题"
 
 #: src/shared/styleOptionPages/startMenu.js:25
-#: src/prefs/styleOptionKinds/popups.js:173
+#: src/prefs/styleOptionKinds/popups.js:182
 msgid "Match Taskbar Transparency"
 msgstr "匹配任务栏透明度"
 
 #: src/shared/styleOptionPages/startMenu.js:27
-#: src/prefs/styleOptionKinds/popups.js:176
+#: src/prefs/styleOptionKinds/popups.js:185
 msgid "Use the taskbar’s configured transparency level"
 msgstr "使用任务栏配置的透明度级别"
 
@@ -8175,12 +8245,12 @@ msgid "Over the preview"
 msgstr "预览之上"
 
 #: src/shared/styleOptionPages/windowPopups.js:72
-#: src/prefs/styleOptionKinds/popups.js:102
+#: src/prefs/styleOptionKinds/popups.js:103
 msgid "Horizontal"
 msgstr "水平"
 
 #: src/shared/styleOptionPages/windowPopups.js:73
-#: src/prefs/styleOptionKinds/popups.js:103
+#: src/prefs/styleOptionKinds/popups.js:104
 msgid "Vertical"
 msgstr "垂直"
 
@@ -8232,41 +8302,161 @@ msgstr "Alt-Tab 网格中窗口卡片之间的间距"
 msgid "Set by Match Thickness to Icon Size"
 msgstr "由“厚度匹配图标尺寸”设置"
 
-#: src/prefs/styleOptionKinds/popups.js:105
+#: src/prefs/styleOptionKinds/popups.js:106
 msgid "Same as horizontal"
 msgstr "与水平相同"
 
-#: src/prefs/styleOptionKinds/popups.js:138
+#: src/prefs/styleOptionKinds/popups.js:143
 msgid "Match Panel Theme"
 msgstr "匹配面板主题"
 
-#: src/prefs/styleOptionKinds/popups.js:138
+#: src/prefs/styleOptionKinds/popups.js:143
 msgid "Match Dock Theme"
 msgstr "匹配 Dock 主题"
 
-#: src/prefs/styleOptionKinds/popups.js:141
+#: src/prefs/styleOptionKinds/popups.js:146
 msgid "Use the panel’s effective light or dark appearance"
 msgstr "使用面板实际的浅色或深色外观"
 
-#: src/prefs/styleOptionKinds/popups.js:142
+#: src/prefs/styleOptionKinds/popups.js:147
 msgid "Use the Dock’s effective light or dark appearance"
 msgstr "使用 Dock 实际的浅色或深色外观"
 
-#: src/prefs/styleOptionKinds/popups.js:173
+#: src/prefs/styleOptionKinds/popups.js:182
 msgid "Match Panel Transparency"
 msgstr "匹配面板透明度"
 
-#: src/prefs/styleOptionKinds/popups.js:173
+#: src/prefs/styleOptionKinds/popups.js:182
 msgid "Match Dock Transparency"
 msgstr "匹配 Dock 透明度"
 
-#: src/prefs/styleOptionKinds/popups.js:177
+#: src/prefs/styleOptionKinds/popups.js:186
 msgid "Use the panel’s configured transparency level"
 msgstr "使用面板已配置的透明度级别"
 
-#: src/prefs/styleOptionKinds/popups.js:178
+#: src/prefs/styleOptionKinds/popups.js:187
 msgid "Use the Dock’s configured transparency level"
 msgstr "使用 Dock 已配置的透明度级别"
+
+#: src/prefs/panelPreferenceRows.js:19 src/prefs/panelPreferenceRows.js:34
+msgid "Color Scheme"
+msgstr "配色方案"
+
+#: src/prefs/panelPreferenceRows.js:22 src/prefs/panelPreferenceRows.js:36
+msgid "Choose the colors of the Windows XP taskbar and Start Menu"
+msgstr "选择 Windows XP 任务栏和开始菜单的颜色"
+
+#: src/prefs/windowsXpColorSchemes.js:89
+msgid "Olive Green"
+msgstr "橄榄绿"
+
+#: src/prefs/windowsXpColorSchemes.js:90
+msgid "Silver"
+msgstr "银色"
+
+#: src/startMenu/windowsXpFlyout.js:83
+msgid "(Empty)"
+msgstr "(空)"
+
+#: src/startMenu/windowsXpStartMenu.js:409
+#: src/startMenu/windowsXpStartMenu.js:457
+msgid "Log Off"
+msgstr "注销"
+
+#: src/startMenu/windowsXpStartMenu.js:414
+#: src/startMenu/windowsXpStartMenu.js:466
+msgid "Turn Off Computer"
+msgstr "关闭计算机"
+
+#: src/startMenu/windowsXpStartMenu.js:448
+msgid "Log Off Windows"
+msgstr "注销 Windows"
+
+#: src/startMenu/windowsXpStartMenu.js:469
+msgid "Stand By"
+msgstr "待机"
+
+#: src/startMenu/windowsXpStartMenu.js:475
+msgid "Turn Off"
+msgstr "关闭"
+
+#: src/startMenu/windowsXpStartMenu.js:508
+msgid "My Documents"
+msgstr "我的文档"
+
+#: src/startMenu/windowsXpStartMenu.js:509
+msgid "My Pictures"
+msgstr "图片收藏"
+
+#: src/startMenu/windowsXpStartMenu.js:510
+msgid "My Music"
+msgstr "我的音乐"
+
+#: src/startMenu/windowsXpStartMenu.js:515
+msgid "Control Panel"
+msgstr "控制面板"
+
+#: src/startMenu/windowsXpStartMenu.js:532
+msgid "Printers and Faxes"
+msgstr "打印机和传真"
+
+#: src/startMenu/windowsXpStartMenu.js:538
+msgid "Run…"
+msgstr "运行…"
+
+#: src/startMenu/windowsXpStartMenu.js:543
+msgid "Help and Support"
+msgstr "帮助和支持"
+
+#: src/startMenu/windowsXpStartMenu.js:552
+msgid "My Computer"
+msgstr "我的电脑"
+
+#: src/startMenu/windowsXpStartMenu.js:685
+#: src/startMenu/windowsXpStartMenu.js:694
+msgid "All Programs"
+msgstr "所有程序"
+
+#: src/startMenu/windowsXpStartMenu.js:742
+msgid "E-mail"
+msgstr "电子邮件"
+
+#~ msgid "Eleven Start Menu"
+#~ msgstr "Eleven 开始菜单"
+
+#~ msgid "Replace the GNOME app grid with an Eleven-style menu"
+#~ msgstr "用 11 风格菜单替换 GNOME 应用网格"
+
+#~ msgid ""
+#~ "Show a Start button that opens the GNOME app grid when the Eleven Start "
+#~ "Menu is off"
+#~ msgstr "当 Eleven 开始菜单关闭时，显示一个打开 GNOME 应用程序网格的开始按钮"
+
+#~ msgid "Not used while the Eleven Start Menu is on"
+#~ msgstr "Eleven 开始菜单开启时不使用"
+
+#~ msgid ""
+#~ "The Start button is hidden. Turn on the Eleven Start Menu or the App Grid "
+#~ "Button to show it."
+#~ msgstr "开始按钮已隐藏。打开 Eleven 开始菜单或应用程序网格按钮即可显示。"
+
+#~ msgid "Needs the Eleven Start Menu"
+#~ msgstr "需要 Eleven 开始菜单"
+
+#~ msgid "Eleven Start Menu content, context menu, and appearance"
+#~ msgstr "Eleven 开始菜单的内容、右键菜单和外观"
+
+#~ msgid "Set the Start button Location to Panel to use the Eleven Start Menu"
+#~ msgstr "将开始按钮位置设置为面板以使用 Eleven 开始菜单"
+
+#~ msgid "Picture of the Eleven Start Menu"
+#~ msgstr "Eleven 开始菜单的图片"
+
+#~ msgid "Space between application icons"
+#~ msgstr "应用图标之间的间距"
+
+#~ msgid "Button Padding"
+#~ msgstr "按钮内边距"
 
 #~ msgid "When a Window Is Maximized"
 #~ msgstr "窗口最大化时"
@@ -8297,19 +8487,11 @@ msgstr "使用 Dock 已配置的透明度级别"
 #~ msgid "Midnight Glass"
 #~ msgstr "午夜玻璃"
 
-#, fuzzy
-#~ msgid "Midnight Glass Boxes"
-#~ msgstr "午夜玻璃"
-
 #~ msgid "Midday Glass"
 #~ msgstr "正午玻璃"
 
 #~ msgid "First Icon"
 #~ msgstr "首个图标"
-
-#, fuzzy
-#~ msgid "Thickness on the taskbar"
-#~ msgstr "关闭时使用任务栏的粗细"
 
 #~ msgid "Thickness in the folder popup"
 #~ msgstr "文件夹弹出窗口中的粗细"

@@ -24,6 +24,7 @@ export class StartMenuContextMenuController {
         hideTooltip,
         pinnedModel,
         refreshAfterPinChange,
+        releaseFocus,
         removeFolderLabel,
         openFolderAppsLabel,
         openFolderApps,
@@ -34,6 +35,7 @@ export class StartMenuContextMenuController {
         this._getInterestingWindows = getInterestingWindows;
         this._hideTooltip = hideTooltip;
         this._refreshAfterPinChange = refreshAfterPinChange;
+        this._releaseFocus = releaseFocus;
         this._defaultFolderName = defaultFolderName;
         this._removeFolderLabel = removeFolderLabel;
         this._openFolderAppsLabel = openFolderAppsLabel;
@@ -108,7 +110,7 @@ export class StartMenuContextMenuController {
         this._transientMenu.adopt(menu, menuManager, () => {
             if (pinChange)
                 this._refreshAfterPinChange(pinChange);
-        });
+        }, cursorPosition ? this._releaseFocus : undefined);
 
         menu.setApp(app);
         openPopupMenu(menu);
@@ -211,6 +213,7 @@ export class StartMenuContextMenuController {
         this._cursor.destroy();
         this._cursor = null;
         this._refreshAfterPinChange = null;
+        this._releaseFocus = null;
         this._removeFolderLabel = null;
         this._openFolderAppsLabel = null;
         this._openFolderApps = null;

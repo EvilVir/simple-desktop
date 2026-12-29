@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 23:44+0100\n"
+"POT-Creation-Date: 2026-12-29 01:32+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -17,7 +17,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: prefs.js:106 src/prefs/dockItemsPage.js:56
+#: prefs.js:106 src/prefs/panelItemOptionRows.js:347
+#: src/prefs/dockItemsPage.js:56 src/prefs/startMenuPreview.js:364
 #: src/shared/systemMenuControls/shortcuts.js:325 src/shared/stylePlaces.js:330
 msgid "Start Menu"
 msgstr "Başlat Menüsü"
@@ -430,7 +431,7 @@ msgstr "Uygulama Etiketlerini Gizle"
 msgid "Hide window titles beside application icons"
 msgstr "Uygulama simgelerinin yanındaki pencere başlıklarını gizle"
 
-#: src/prefs/applicationGroupingRows.js:25 src/prefs/startMenuPage.js:234
+#: src/prefs/applicationGroupingRows.js:25 src/prefs/startMenuPage.js:237
 msgid "Pinned Apps"
 msgstr "Sabitlenmiş Uygulamalar"
 
@@ -550,15 +551,19 @@ msgstr "Pencerelerin ne zaman tek bir uygulama simgesini paylaşacağını seç"
 msgid "Window Labels"
 msgstr "Pencere Etiketleri"
 
-#: src/prefs/availabilityNotices.js:44
+#: src/prefs/availabilityNotices.js:35
+msgid "Not used by the Windows XP Start Menu"
+msgstr "Windows XP Başlat Menüsü tarafından kullanılmaz"
+
+#: src/prefs/availabilityNotices.js:54
 msgid "Some settings are set by the Windows 10 style"
 msgstr "Bazı ayarlar Windows 10 stili tarafından belirlenir"
 
-#: src/prefs/availabilityNotices.js:44
+#: src/prefs/availabilityNotices.js:54
 msgid "Some settings are set by the Windows XP style"
 msgstr "Bazı ayarlar Windows XP stili tarafından belirlenir"
 
-#: src/prefs/availabilityNotices.js:45
+#: src/prefs/availabilityNotices.js:55
 msgid "Change Style"
 msgstr "Stili Değiştir"
 
@@ -1059,7 +1064,7 @@ msgstr "Görev çubuğunun önizlemesi"
 msgid "Placement"
 msgstr "Yerleşim"
 
-#: src/prefs/panelShapeRows.js:309 src/prefs/startMenuPage.js:108
+#: src/prefs/panelShapeRows.js:309 src/prefs/startMenuPage.js:110
 #: src/shared/styleOptionPages/appButtons.js:183
 #: src/shared/styleOptionPages/windowPopups.js:69
 #: src/shared/styleOptionPages/windowPopups.js:85
@@ -1325,7 +1330,7 @@ msgstr "Ev"
 msgid "Add the Home folder"
 msgstr "Ev klasörünü ekle"
 
-#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:392
+#: src/prefs/locationsGroup.js:14 src/prefs/startMenuPage.js:454
 #: src/startMenu/startButtonContextMenuController.js:138
 msgid "Desktop"
 msgstr "Masaüstü"
@@ -1432,9 +1437,9 @@ msgstr ""
 "Klasörler, sürücüler ve Çöp Kutusu'ndan önce tıklanabilir pencere küçük "
 "resimleri göster"
 
-#: src/prefs/locationsGroup.js:106 src/prefs/styleGroupPage.js:285
-#: src/prefs/styleGroupPage.js:286 src/prefs/styleGroupPage.js:287
-#: src/prefs/styleGroupPage.js:288 src/shared/styleGroupData.js:234
+#: src/prefs/locationsGroup.js:106 src/prefs/styleGroupPage.js:283
+#: src/prefs/styleGroupPage.js:284 src/prefs/styleGroupPage.js:285
+#: src/prefs/styleGroupPage.js:286 src/shared/styleGroupData.js:234
 msgid "Items"
 msgstr "Öğeler"
 
@@ -1581,7 +1586,7 @@ msgstr "Hızlı Ayarlar'a uygulama başına ses denetimleri ekle"
 msgid "Folder Menu Location"
 msgstr "Klasör Menüsü Konumu"
 
-#: src/prefs/panelItemsPage.js:115 src/prefs/startMenuPage.js:144
+#: src/prefs/panelItemsPage.js:115 src/prefs/startMenuPage.js:146
 #: src/prefs/systemMenuControlsGroups.js:184
 #: src/prefs/styleOptionKinds/bars.js:119
 msgid "Choose…"
@@ -1611,7 +1616,7 @@ msgstr "Orta Kutu"
 msgid "Right Box"
 msgstr "Sağ Kutu"
 
-#: src/prefs/panelItemsPage.js:221 src/prefs/startMenuPage.js:433
+#: src/prefs/panelItemsPage.js:221 src/prefs/startMenuPage.js:507
 #: src/prefs/taskbarBehaviorGroup.js:182
 msgid "Start Button"
 msgstr "Başlat Düğmesi"
@@ -1813,7 +1818,7 @@ msgstr "Önizleme"
 msgid "Invalid pattern"
 msgstr "Geçersiz biçim"
 
-#: src/prefs/panelItemOptionRows.js:223 src/prefs/styleGroupPage.js:783
+#: src/prefs/panelItemOptionRows.js:223 src/prefs/styleGroupPage.js:781
 msgid "Reset to Defaults"
 msgstr "Varsayılanlara Sıfırla"
 
@@ -1918,7 +1923,7 @@ msgstr "Tam Genişlik şekli gerekir"
 msgid "Needs Show Running Windows"
 msgstr "Çalışan Pencereleri Göster gerekir"
 
-#: src/prefs/panelItemOptionRows.js:341 src/prefs/startMenuPage.js:99
+#: src/prefs/panelItemOptionRows.js:341 src/prefs/startMenuPage.js:101
 msgid "Follow Application Alignment"
 msgstr "Uygulama Hizalamasını İzle"
 
@@ -1930,13 +1935,9 @@ msgstr ""
 "Başlat Düğmesini uygulama simgeleriyle birlikte taşı; konumunu seçmek için "
 "kapatın"
 
-#: src/prefs/panelItemOptionRows.js:347 src/prefs/startMenuPreview.js:298
-msgid "Eleven Start Menu"
-msgstr "Eleven Başlat Menüsü"
-
 #: src/prefs/panelItemOptionRows.js:348
-msgid "Replace the GNOME app grid with an Eleven-style menu"
-msgstr "GNOME uygulama ızgarasını Eleven tarzı bir menüyle değiştir"
+msgid "Replace the GNOME app grid with a Start Menu"
+msgstr "GNOME uygulama ızgarasını bir Başlat Menüsüyle değiştir"
 
 #: src/prefs/panelItemsPreview.js:22
 msgid "Preview of the item layout"
@@ -1960,8 +1961,8 @@ msgstr "Görev çubuğu"
 msgid "Show applications in the taskbar"
 msgstr "Uygulamaları görev çubuğunda göster"
 
-#: src/prefs/panelModeGroup.js:94 src/prefs/startMenuPage.js:90
-#: src/prefs/panelSubpages.js:19
+#: src/prefs/panelModeGroup.js:94 src/prefs/startMenuPage.js:92
+#: src/prefs/panelSubpages.js:20
 #: src/shared/systemMenuControls/simpleTaskbar.js:23
 #: src/shared/stylePlaces.js:417 src/shared/styleGroupData.js:160
 msgid "Dock"
@@ -1979,7 +1980,7 @@ msgstr "Varsayılan GNOME Paneli"
 msgid "Use the original GNOME panel with optional running window buttons"
 msgstr "İsteğe bağlı çalışan pencere düğmeleriyle özgün GNOME panelini kullan"
 
-#: src/prefs/panelModeGroup.js:106
+#: src/prefs/panelModeGroup.js:106 src/prefs/startMenuPage.js:501
 msgid "Windows XP"
 msgstr "Windows XP"
 
@@ -2117,130 +2118,130 @@ msgstr ""
 
 #: src/prefs/preferencesDialogs.js:30 src/prefs/startIconChooser.js:125
 #: src/prefs/stylesSetList.js:130 src/prefs/stylesSetList.js:346
-#: src/prefs/symbolicIconChooser.js:31
+#: src/prefs/symbolicIconChooser.js:31 src/startMenu/windowsXpExitDialog.js:97
 msgid "Cancel"
 msgstr "İptal"
 
-#: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:71
+#: src/prefs/preferencesDialogs.js:31 src/prefs/preferencesDialogs.js:72
 msgid "Reset"
 msgstr "Sıfırla"
 
-#: src/prefs/preferencesDialogs.js:72
+#: src/prefs/preferencesDialogs.js:73
 msgid "Restore the default settings"
 msgstr "Varsayılan ayarları geri yükle"
 
-#: src/prefs/preferencesDialogs.js:77
+#: src/prefs/preferencesDialogs.js:78
 msgid "Reset All Settings"
 msgstr "Tüm Ayarları Sıfırla"
 
-#: src/prefs/preferencesDialogs.js:81
+#: src/prefs/preferencesDialogs.js:82
 msgid ""
 "Restore defaults without changing pinned taskbar apps or Start Menu items"
 msgstr ""
 "Sabitlenmiş görev çubuğu uygulamalarını veya Başlat Menüsü öğelerini "
 "değiştirmeden varsayılanları geri yükle"
 
-#: src/prefs/preferencesDialogs.js:82
+#: src/prefs/preferencesDialogs.js:83
 msgid "Restore defaults without changing pinned apps or Start Menu items"
 msgstr ""
 "Sabitlenmiş uygulamaları veya Başlat Menüsü öğelerini değiştirmeden "
 "varsayılanlara dön"
 
-#: src/prefs/preferencesDialogs.js:85
+#: src/prefs/preferencesDialogs.js:86
 msgid "Reset…"
 msgstr "Sıfırla…"
 
-#: src/prefs/preferencesDialogs.js:99
+#: src/prefs/preferencesDialogs.js:100
 msgid "Set Custom Shortcut"
 msgstr "Özel Kısayol Ayarla"
 
-#: src/prefs/preferencesDialogs.js:112
+#: src/prefs/preferencesDialogs.js:113
 msgid "Press a keyboard shortcut"
 msgstr "Bir klavye kısayoluna bas"
 
-#: src/prefs/preferencesDialogs.js:113
+#: src/prefs/preferencesDialogs.js:114
 msgid "Press Backspace to clear it, or Escape to cancel."
 msgstr "Temizlemek için Backspace'e, iptal etmek için Escape'e bas."
 
-#: src/prefs/preferencesDialogs.js:153
+#: src/prefs/preferencesDialogs.js:154
 msgid "That shortcut needs a modifier key. Try another shortcut."
 msgstr "Bu kısayol bir değiştirici tuş gerektiriyor. Başka bir kısayol dene."
 
-#: src/prefs/preferencesDialogs.js:167
+#: src/prefs/preferencesDialogs.js:168
 msgid "That shortcut is already in use. Press a different shortcut."
 msgstr "Bu kısayol zaten kullanılıyor. Farklı bir kısayola bas."
 
-#: src/prefs/preferencesDialogs.js:182
+#: src/prefs/preferencesDialogs.js:183
 msgid "Choose a Folder"
 msgstr "Bir Klasör Seç"
 
-#: src/prefs/profileTransfer.js:78
+#: src/prefs/profileTransfer.js:81
 msgid "The selected file is not a valid Simple Desktop profile."
 msgstr "Seçilen dosya geçerli bir Simple Desktop profili değil."
 
-#: src/prefs/profileTransfer.js:90 src/prefs/profileTransfer.js:109
-#: src/prefs/profileTransfer.js:114
+#: src/prefs/profileTransfer.js:93 src/prefs/profileTransfer.js:112
+#: src/prefs/profileTransfer.js:117
 msgid "The selected profile is invalid."
 msgstr "Seçilen profil geçersiz."
 
-#: src/prefs/profileTransfer.js:95
+#: src/prefs/profileTransfer.js:98
 msgid "The selected profile is incompatible with this version."
 msgstr "Seçilen profil bu sürümle uyumlu değil."
 
-#: src/prefs/profileTransfer.js:152
+#: src/prefs/profileTransfer.js:159
 msgid "The profile could not be exported."
 msgstr "Profil dışa aktarılamadı."
 
-#: src/prefs/profileTransfer.js:169
+#: src/prefs/profileTransfer.js:176
 msgid "Profiles"
 msgstr "Profiller"
 
-#: src/prefs/profileTransfer.js:170
+#: src/prefs/profileTransfer.js:177
 msgid "Save all settings to a file or load them from one"
 msgstr "Tüm ayarları bir dosyaya kaydet veya bir dosyadan yükle"
 
-#: src/prefs/profileTransfer.js:175
+#: src/prefs/profileTransfer.js:182
 msgid "Export and Import Profiles"
 msgstr "Profilleri Dışa ve İçe Aktar"
 
-#: src/prefs/profileTransfer.js:179
+#: src/prefs/profileTransfer.js:186
 msgid "Save Taskbar settings, Dock settings, and Start Menu pins to a file"
 msgstr ""
 "Görev çubuğu ayarlarını, Dock ayarlarını ve Başlat Menüsü sabitlemelerini "
 "bir dosyaya kaydet"
 
-#: src/prefs/profileTransfer.js:180
+#: src/prefs/profileTransfer.js:187
 msgid "Save Panel settings, Dock settings, and Start Menu pins to a file"
 msgstr ""
 "Panel ayarlarını, Dock ayarlarını ve Başlat Menüsü sabitlemelerini bir "
 "dosyaya kaydet"
 
-#: src/prefs/profileTransfer.js:183
+#: src/prefs/profileTransfer.js:190
 msgid "Export…"
 msgstr "Dışa Aktar…"
 
-#: src/prefs/profileTransfer.js:187
+#: src/prefs/profileTransfer.js:194
 msgid "Import…"
 msgstr "İçe Aktar…"
 
-#: src/prefs/profileTransfer.js:202
+#: src/prefs/profileTransfer.js:209
 #, javascript-format
 msgid "The profile operation failed: %s"
 msgstr "Profil işlemi başarısız oldu: %s"
 
-#: src/prefs/profileTransfer.js:210
+#: src/prefs/profileTransfer.js:217
 msgid "Export Profiles"
 msgstr "Profilleri Dışa Aktar"
 
-#: src/prefs/profileTransfer.js:225
+#: src/prefs/profileTransfer.js:232
 msgid "Profile exported."
 msgstr "Profil dışa aktarıldı."
 
-#: src/prefs/profileTransfer.js:237
+#: src/prefs/profileTransfer.js:244
 msgid "Import Profiles"
 msgstr "Profilleri İçe Aktar"
 
-#: src/prefs/profileTransfer.js:252
+#: src/prefs/profileTransfer.js:259
 msgid "Profile imported."
 msgstr "Profil içe aktarıldı."
 
@@ -2260,52 +2261,51 @@ msgstr "Yukarı Taşı"
 msgid "Move Down"
 msgstr "Aşağı Taşı"
 
-#: src/prefs/startMenuPage.js:76
+#: src/prefs/startMenuPage.js:78
 msgid "Start Button Alignment"
 msgstr "Başlat Düğmesi Hizalaması"
 
-#: src/prefs/startMenuPage.js:77 src/shared/styleOptionPages/appButtons.js:104
+#: src/prefs/startMenuPage.js:79 src/shared/styleOptionPages/appButtons.js:104
 msgid "Start Button Appearance"
 msgstr "Başlat Düğmesi Görünümü"
 
-#: src/prefs/startMenuPage.js:81
+#: src/prefs/startMenuPage.js:83
 msgid "Show App Grid Button"
 msgstr "Uygulama Izgarası Düğmesini Göster"
 
-#: src/prefs/startMenuPage.js:82
+#: src/prefs/startMenuPage.js:84
 msgid ""
-"Show a Start button that opens the GNOME app grid when the Eleven Start Menu "
-"is off"
+"Show a Start button that opens the GNOME app grid when the Start Menu is off"
 msgstr ""
-"Eleven Başlat Menüsü kapalıyken GNOME uygulama ızgarasını açan bir Başlat "
-"Düğmesi göster"
+"Başlat Menüsü kapalıyken GNOME uygulama ızgarasını açan bir Başlat Düğmesi "
+"göster"
 
-#: src/prefs/startMenuPage.js:87
+#: src/prefs/startMenuPage.js:89
 msgid "Location"
 msgstr "Konum"
 
-#: src/prefs/startMenuPage.js:90
+#: src/prefs/startMenuPage.js:92
 msgid "Hidden"
 msgstr "Gizli"
 
-#: src/prefs/startMenuPage.js:91 src/prefs/panelSubpages.js:18
+#: src/prefs/startMenuPage.js:93 src/prefs/panelSubpages.js:19
 msgid "Panel"
 msgstr "Panel"
 
-#: src/prefs/startMenuPage.js:100
+#: src/prefs/startMenuPage.js:102
 msgid "Move the Start button with the application icons"
 msgstr "Başlat düğmesini uygulama simgeleriyle birlikte taşı"
 
-#: src/prefs/startMenuPage.js:128
+#: src/prefs/startMenuPage.js:130
 msgid "Edge Padding"
 msgstr "Kenar Boşluğu"
 
-#: src/prefs/startMenuPage.js:132
+#: src/prefs/startMenuPage.js:134
 msgid ""
 "Space between the Start button and the panel edge when it sits at either end"
 msgstr "Başlat Düğmesi uçlardan birindeyken panel kenarı ile arasındaki boşluk"
 
-#: src/prefs/startMenuPage.js:137 src/prefs/systemMenuControlsGroups.js:192
+#: src/prefs/startMenuPage.js:139 src/prefs/systemMenuControlsGroups.js:192
 #: src/shared/styleGroupData.js:144
 #: src/shared/styleOptionPages/appButtons.js:105
 #: src/shared/styleOptionPages/windowPopups.js:64
@@ -2313,342 +2313,415 @@ msgstr "Başlat Düğmesi uçlardan birindeyken panel kenarı ile arasındaki bo
 msgid "Icon"
 msgstr "Simge"
 
-#: src/prefs/startMenuPage.js:139 src/prefs/styleOptionKinds/bars.js:117
+#: src/prefs/startMenuPage.js:141 src/prefs/styleOptionKinds/bars.js:117
 msgid "Use the built-in icon"
 msgstr "Yerleşik simgeyi kullan"
 
-#: src/prefs/startMenuPage.js:153 src/prefs/styleOptionKinds/bars.js:125
+#: src/prefs/startMenuPage.js:155 src/prefs/styleOptionKinds/bars.js:125
 msgid "Built-in icon"
 msgstr "Yerleşik simge"
 
-#: src/prefs/startMenuPage.js:154
+#: src/prefs/startMenuPage.js:156
 msgid "An icon set by the style replaces this one while it is set"
 msgstr "Stilin ayarladığı simge, ayarlı olduğu sürece bunun yerine geçer"
 
-#: src/prefs/startMenuPage.js:173
-msgid "Not used while the Eleven Start Menu is on"
-msgstr "Eleven Başlat Menüsü açıkken kullanılmaz"
+#: src/prefs/startMenuPage.js:175
+msgid "Not used while the Start Menu is on"
+msgstr "Başlat Menüsü açıkken kullanılmaz"
 
-#: src/prefs/startMenuPage.js:177
+#: src/prefs/startMenuPage.js:179
 msgid "Place the Start button in the Dock or in the panel"
 msgstr "Başlat Düğmesini Dock'a veya panele yerleştir"
 
-#: src/prefs/startMenuPage.js:178
+#: src/prefs/startMenuPage.js:180
 msgid ""
 "The Dock is off, so the Start button is hidden unless it is in the panel"
 msgstr "Dock kapalı; panelde olmadıkça Başlat düğmesi gizlidir"
 
-#: src/prefs/startMenuPage.js:197
+#: src/prefs/startMenuPage.js:199
 msgid "The Start button is hidden. Set Location to Panel to show it."
 msgstr "Başlat Düğmesi gizli. Göstermek için konumu Panel olarak ayarlayın."
 
-#: src/prefs/startMenuPage.js:199
+#: src/prefs/startMenuPage.js:201
 msgid ""
-"The Start button is hidden. Turn on the Eleven Start Menu or the App Grid "
-"Button to show it."
+"The Start button is hidden. Turn on the Start Menu or the App Grid Button to "
+"show it."
 msgstr ""
-"Başlat Düğmesi gizli. Göstermek için Eleven Başlat Menüsünü veya Uygulama "
-"Izgarası Düğmesini açın."
+"Başlat Düğmesi gizli. Göstermek için Başlat Menüsünü veya Uygulama Izgarası "
+"Düğmesini açın."
 
-#: src/prefs/startMenuPage.js:220
+#: src/prefs/startMenuPage.js:223
 msgid "Opens To"
 msgstr "Açılış Sayfası"
 
-#: src/prefs/startMenuPage.js:221
+#: src/prefs/startMenuPage.js:224
 msgid "Choose what the Start Menu shows when it opens"
 msgstr "Başlat Menüsünün açılırken ne göstereceğini seçin"
 
-#: src/prefs/startMenuPage.js:222 src/prefs/startMenuPreview.js:40
-#: src/startMenu/startMenuController.js:1047
-#: src/startMenu/startMenuController.js:1158 src/prefs/styleGroupPreview.js:342
+#: src/prefs/startMenuPage.js:225 src/prefs/startMenuPreview.js:42
+#: src/startMenu/startMenuController.js:956
+#: src/startMenu/startMenuController.js:1067 src/prefs/styleGroupPreview.js:342
 #: src/prefs/styleGroupPreview.js:377
 msgid "Pinned"
 msgstr "Sabitlenmiş"
 
-#: src/prefs/startMenuPage.js:222
+#: src/prefs/startMenuPage.js:225
 msgid "All Apps"
 msgstr "Tüm Uygulamalar"
 
-#: src/prefs/startMenuPage.js:227
+#: src/prefs/startMenuPage.js:230
 msgid "All Apps View"
 msgstr "Tüm Uygulamalar Görünümü"
 
-#: src/prefs/startMenuPage.js:228
+#: src/prefs/startMenuPage.js:231
 msgid "List all applications alphabetically or browse them by category"
 msgstr "Tüm uygulamaları alfabetik olarak listele veya kategoriye göre göz at"
 
-#: src/prefs/startMenuPage.js:229
+#: src/prefs/startMenuPage.js:232
 msgid "A–Z"
 msgstr "A–Z"
 
-#: src/prefs/startMenuPage.js:229
+#: src/prefs/startMenuPage.js:232
 msgid "Categories"
 msgstr "Kategoriler"
 
-#: src/prefs/startMenuPage.js:235
+#: src/prefs/startMenuPage.js:238
 msgid "Choose what appears on the Pinned page"
 msgstr "Sabitlenmiş sayfasında nelerin görüneceğini seçin"
 
-#: src/prefs/startMenuPage.js:239
+#: src/prefs/startMenuPage.js:242
 msgid "Recommended Apps"
 msgstr "Önerilen Uygulamalar"
 
-#: src/prefs/startMenuPage.js:240
+#: src/prefs/startMenuPage.js:243
 msgid "Display frequently used applications below pinned apps"
 msgstr "Sık kullanılan uygulamaları sabitlenmiş uygulamaların altında göster"
 
-#: src/prefs/startMenuPage.js:245
+#: src/prefs/startMenuPage.js:248
 msgid "App Names"
 msgstr "Uygulama Adları"
 
-#: src/prefs/startMenuPage.js:246
+#: src/prefs/startMenuPage.js:249
 msgid "Show names below pinned icons; when off, names appear in a tooltip"
 msgstr ""
 "Adları sabitlenmiş simgelerin altında göster; kapalıyken adlar bir araç "
 "ipucunda görünür"
 
-#: src/prefs/startMenuPage.js:253
+#: src/prefs/startMenuPage.js:256
+msgid "Internet and E-mail"
+msgstr "İnternet ve E-posta"
+
+#: src/prefs/startMenuPage.js:257
+msgid "Show your default browser and mail app at the top of the menu"
+msgstr ""
+"Varsayılan tarayıcıyı ve e-posta uygulamasını menünün üst kısmında göster"
+
+#: src/prefs/startMenuPage.js:266
 msgid "Menu Footer"
 msgstr "Menü Altbilgisi"
 
-#: src/prefs/startMenuPage.js:254
+#: src/prefs/startMenuPage.js:267
 msgid "Choose what appears in the strip along the bottom of the Start Menu"
 msgstr "Başlat Menüsünün altındaki şeritte nelerin görüneceğini seçin"
 
-#: src/prefs/startMenuPage.js:258
+#: src/prefs/startMenuPage.js:271
 msgid "Profile Picture"
 msgstr "Profil Resmi"
 
-#: src/prefs/startMenuPage.js:259
+#: src/prefs/startMenuPage.js:272
 msgid "Use your account picture in the Start Menu"
 msgstr "Başlat Menüsü'nde hesap resminizi kullan"
 
-#: src/prefs/startMenuPage.js:264
-#: src/startMenu/startMenuFooterController.js:112
+#: src/prefs/startMenuPage.js:278 src/startMenu/startMenuFooterController.js:93
 msgid "Power Options"
 msgstr "Güç Seçenekleri"
 
-#: src/prefs/startMenuPage.js:265
+#: src/prefs/startMenuPage.js:279
 msgid "Show power actions here instead of in Quick Settings"
 msgstr "Güç eylemlerini Hızlı Ayarlar yerine burada göster"
 
-#: src/prefs/startMenuPage.js:270
+#: src/prefs/startMenuPage.js:284
 msgid "Folder Shortcuts"
 msgstr "Klasör Kısayolları"
 
-#: src/prefs/startMenuPage.js:271
+#: src/prefs/startMenuPage.js:285
 msgid "Show selected folders beside the Settings icon"
 msgstr "Seçili klasörleri Ayarlar simgesinin yanında göster"
 
-#: src/prefs/startMenuPage.js:283
+#: src/prefs/startMenuPage.js:298
 msgid "Show Running App Indicators"
 msgstr "Çalışan Uygulama Göstergelerini Göster"
 
-#: src/prefs/startMenuPage.js:288
+#: src/prefs/startMenuPage.js:303
 msgid "Show taskbar-style indicators below running application icons"
 msgstr ""
 "Çalışan uygulama simgelerinin altında görev çubuğu tarzı göstergeler göster"
 
-#: src/prefs/startMenuPage.js:289
+#: src/prefs/startMenuPage.js:304
 msgid "Show panel-style indicators below running application icons"
 msgstr "Çalışan uygulama simgelerinin altında panel tarzı göstergeler göster"
 
-#: src/prefs/startMenuPage.js:293
+#: src/prefs/startMenuPage.js:308
 msgid "Center Start Menu on Monitor"
 msgstr "Başlat Menüsü'nü Monitörde Ortala"
 
-#: src/prefs/startMenuPage.js:294
+#: src/prefs/startMenuPage.js:309
 msgid ""
 "Place the menu at the true horizontal center instead of over the Start button"
 msgstr "Menüyü Başlat düğmesinin üzeri yerine gerçek yatay merkeze yerleştir"
 
-#: src/prefs/startMenuPage.js:305
+#: src/prefs/startMenuPage.js:323
 msgid "Not used while Opens To is set to All Apps"
 msgstr "Açılış Sayfası Tüm Uygulamalar iken kullanılmaz"
 
-#: src/prefs/startMenuPage.js:313
+#: src/prefs/startMenuPage.js:334
 msgid "Needs the Start button in the center"
 msgstr "Başlat Düğmesinin ortada olması gerekir"
 
-#: src/prefs/startMenuPage.js:329
+#: src/prefs/startMenuPage.js:346
+msgid "Windows XP Extras"
+msgstr "Windows XP Ekstraları"
+
+#: src/prefs/startMenuPage.js:347
+msgid "Choose which extras the Windows XP Start Menu shows"
+msgstr "Windows XP Başlat Menüsünde hangi ekstraların gösterileceğini seçin"
+
+#: src/prefs/startMenuPage.js:352 src/startMenu/windowsXpStartMenu.js:588
+msgid "My Recent Documents"
+msgstr "Son Kullandığım Belgeler"
+
+#: src/prefs/startMenuPage.js:353
+msgid "List the files you opened recently"
+msgstr "Son açtığınız dosyaları listele"
+
+#: src/prefs/startMenuPage.js:358 src/startMenu/windowsXpStartMenu.js:559
+msgid "My Network Places"
+msgstr "Ağ Bağlantılarım"
+
+#: src/prefs/startMenuPage.js:359
+msgid "Open the network view in the file manager"
+msgstr "Dosya yöneticisinde ağ görünümünü aç"
+
+#: src/prefs/startMenuPage.js:364 src/startMenu/windowsXpStartMenu.js:521
+msgid "Set Program Access and Defaults"
+msgstr "Program Erişimini ve Varsayılanları Ayarla"
+
+#: src/prefs/startMenuPage.js:365
+msgid "Open the Apps page in Settings"
+msgstr "Ayarlar’da Uygulamalar sayfasını aç"
+
+#: src/prefs/startMenuPage.js:370 src/startMenu/windowsXpStartMenu.js:527
+msgid "Connect To"
+msgstr "Bağlan"
+
+#: src/prefs/startMenuPage.js:371 src/prefs/startMenuPage.js:413
+msgid "Open network settings"
+msgstr "Ağ ayarlarını aç"
+
+#: src/prefs/startMenuPage.js:376
+msgid "Highlight New Apps"
+msgstr "Yeni Uygulamaları Vurgula"
+
+#: src/prefs/startMenuPage.js:377
+msgid "Color newly installed apps in All Programs until you use them"
+msgstr ""
+"Yeni yüklenen uygulamaları siz kullanana kadar Tüm Programlar’da renklendir"
+
+#: src/prefs/startMenuPage.js:391
 #: src/startMenu/startButtonContextMenuController.js:76
 msgid "Installed Apps"
 msgstr "Yüklü Uygulamalar"
 
-#: src/prefs/startMenuPage.js:330
+#: src/prefs/startMenuPage.js:392
 msgid "Open installed applications in Settings"
 msgstr "Yüklü uygulamaları Ayarlar'da aç"
 
-#: src/prefs/startMenuPage.js:336
+#: src/prefs/startMenuPage.js:398
 #: src/startMenu/startButtonContextMenuController.js:83
 msgid "Event Viewer"
 msgstr "Olay Görüntüleyici"
 
-#: src/prefs/startMenuPage.js:337
+#: src/prefs/startMenuPage.js:399
 msgid "Open system logs"
 msgstr "Sistem günlüklerini aç"
 
-#: src/prefs/startMenuPage.js:343 src/startMenu/startMenuAppModel.js:51
+#: src/prefs/startMenuPage.js:405 src/startMenu/startMenuAppModel.js:53
 #: src/startMenu/startButtonContextMenuController.js:90
 #: src/shared/systemMenuControls/shortcuts.js:29
 #: src/shared/systemMenuControls/system.js:919 src/prefs/styleOptionRows.js:23
 msgid "System"
 msgstr "Sistem"
 
-#: src/prefs/startMenuPage.js:344
+#: src/prefs/startMenuPage.js:406
 msgid "Open system information in Settings"
 msgstr "Sistem bilgilerini Ayarlar'da aç"
 
-#: src/prefs/startMenuPage.js:350
+#: src/prefs/startMenuPage.js:412
 #: src/startMenu/startButtonContextMenuController.js:95
 msgid "Network Connections"
 msgstr "Ağ Bağlantıları"
 
-#: src/prefs/startMenuPage.js:351
-msgid "Open network settings"
-msgstr "Ağ ayarlarını aç"
-
-#: src/prefs/startMenuPage.js:357
+#: src/prefs/startMenuPage.js:419
 #: src/startMenu/startButtonContextMenuController.js:102
 msgid "Disk Management"
 msgstr "Disk Yönetimi"
 
-#: src/prefs/startMenuPage.js:358
+#: src/prefs/startMenuPage.js:420
 msgid "Open GNOME Disks"
 msgstr "GNOME Diskler'i aç"
 
-#: src/prefs/startMenuPage.js:364
+#: src/prefs/startMenuPage.js:426
 #: src/startMenu/startButtonContextMenuController.js:107
 #: src/shared/systemMenuControls/shortcuts.js:151
 msgid "Terminal"
 msgstr "Uçbirim"
 
-#: src/prefs/startMenuPage.js:365
+#: src/prefs/startMenuPage.js:427
 msgid "Open the available terminal application"
 msgstr "Kullanılabilir uçbirim uygulamasını aç"
 
-#: src/prefs/startMenuPage.js:371
+#: src/prefs/startMenuPage.js:433
 #: src/startMenu/startButtonContextMenuController.js:117
 #: src/panel/panelInteractionController.js:135
 msgid "Task Manager"
 msgstr "Görev Yöneticisi"
 
-#: src/prefs/startMenuPage.js:372
+#: src/prefs/startMenuPage.js:434
 msgid "Open the configured task manager"
 msgstr "Yapılandırılmış görev yöneticisini aç"
 
-#: src/prefs/startMenuPage.js:378
+#: src/prefs/startMenuPage.js:440
 #: src/startMenu/startButtonContextMenuController.js:126
 msgid "File Explorer"
 msgstr "Dosya Gezgini"
 
-#: src/prefs/startMenuPage.js:379
+#: src/prefs/startMenuPage.js:441
 msgid "Open the default file manager"
 msgstr "Varsayılan dosya yöneticisini aç"
 
-#: src/prefs/startMenuPage.js:385
+#: src/prefs/startMenuPage.js:447
 #: src/startMenu/startButtonContextMenuController.js:133
 msgid "Run"
 msgstr "Çalıştır"
 
-#: src/prefs/startMenuPage.js:386
+#: src/prefs/startMenuPage.js:448
 msgid "Open the Run Command dialog"
 msgstr "Çalıştır Komutu iletişim kutusunu aç"
 
-#: src/prefs/startMenuPage.js:393
+#: src/prefs/startMenuPage.js:455
 msgid "Show the desktop"
 msgstr "Masaüstünü göster"
 
-#: src/prefs/startMenuPage.js:403
+#: src/prefs/startMenuPage.js:465
 msgid "Context Menu Shortcuts"
 msgstr "Bağlam Menüsü Kısayolları"
 
-#: src/prefs/startMenuPage.js:404
+#: src/prefs/startMenuPage.js:466
 msgid ""
 "Add system shortcuts to the menu shown when you right-click the Start button"
 msgstr ""
 "Başlat Düğmesine sağ tıklandığında açılan menüye sistem kısayolları ekle"
 
-#: src/prefs/startMenuPage.js:450
-msgid "Needs the Eleven Start Menu"
-msgstr "Eleven Başlat Menüsü gerekir"
+#: src/prefs/startMenuPage.js:498
+msgid "Start Menu Style"
+msgstr "Başlat Menüsü Stili"
 
-#: src/prefs/startMenuPage.js:457
+#: src/prefs/startMenuPage.js:500 src/prefs/startIconChooser.js:82
+#: src/prefs/startIconChooser.js:202
+msgid "Eleven-style"
+msgstr "Eleven tarzı"
+
+#: src/prefs/startMenuPage.js:504
+msgid "Choose which Start Menu the Start button opens"
+msgstr "Başlat Düğmesinin hangi Başlat Menüsünü açacağını seçin"
+
+#: src/prefs/startMenuPage.js:524
+msgid "Needs the Start Menu"
+msgstr "Başlat Menüsü gerekir"
+
+#: src/prefs/startMenuPage.js:531
 msgid "Start Menu Options"
 msgstr "Başlat Menüsü Seçenekleri"
 
-#: src/prefs/startMenuPage.js:458
-msgid "Eleven Start Menu content, context menu, and appearance"
-msgstr "Eleven Başlat Menüsü içeriği, bağlam menüsü ve görünümü"
+#: src/prefs/startMenuPage.js:532
+msgid "Start Menu content, context menu, and appearance"
+msgstr "Başlat Menüsü içeriği, bağlam menüsü ve görünümü"
 
-#: src/prefs/startMenuPage.js:462
+#: src/prefs/startMenuPage.js:536
 msgid "Keyboard Shortcuts"
 msgstr "Klavye Kısayolları"
 
-#: src/prefs/startMenuPage.js:463
+#: src/prefs/startMenuPage.js:537
 msgid "Start Menu and Spotlight shortcuts"
 msgstr "Başlat Menüsü ve Spotlight kısayolları"
 
-#: src/prefs/startMenuPage.js:468
+#: src/prefs/startMenuPage.js:542
 msgid "Menu Content"
 msgstr "Menü İçeriği"
 
-#: src/prefs/startMenuPage.js:479
+#: src/prefs/startMenuPage.js:553
 #: src/shared/systemMenuControls/shortcuts.js:129
 msgid "Shortcuts"
 msgstr "Kısayollar"
 
-#: src/prefs/startMenuPage.js:499
+#: src/prefs/startMenuPage.js:573
 msgid "Not available with the Windows XP theme"
 msgstr "Windows XP temasıyla kullanılamaz"
 
-#: src/prefs/startMenuPage.js:501
-msgid "Set the Start button Location to Panel to use the Eleven Start Menu"
+#: src/prefs/startMenuPage.js:575
+msgid "Set the Start button Location to Panel to use the Start Menu"
 msgstr ""
-"Eleven Başlat Menüsünü kullanmak için Başlat Düğmesi konumunu Panel olarak "
-"ayarlayın"
+"Başlat Menüsünü kullanmak için Başlat Düğmesi konumunu Panel olarak ayarlayın"
 
-#: src/prefs/startMenuPage.js:508
+#: src/prefs/startMenuPage.js:584
 msgid "No Start menu is available"
 msgstr "Kullanılabilir Başlat menüsü yok"
 
-#: src/prefs/startMenuPage.js:508
+#: src/prefs/startMenuPage.js:584
 msgid "Open General"
 msgstr "Genel'i Aç"
 
-#: src/prefs/startMenuPreview.js:42 src/prefs/startMenuPreview.js:44
-#: src/prefs/startMenuPreview.js:76 src/startMenu/startMenuController.js:1053
-#: src/startMenu/startMenuController.js:1253 src/prefs/styleGroupPreview.js:339
+#: src/prefs/startMenuPreview.js:44 src/prefs/startMenuPreview.js:46
+#: src/prefs/startMenuPreview.js:78 src/startMenu/startMenuController.js:962
+#: src/startMenu/startMenuController.js:1162 src/prefs/styleGroupPreview.js:339
 #: src/prefs/styleGroupPreview.js:356
 msgid "All apps"
 msgstr "Tüm uygulamalar"
 
-#: src/prefs/startMenuPreview.js:65
+#: src/prefs/startMenuPreview.js:67
 #: src/startMenu/startMenuPinnedViewController.js:94
 msgid "Recommended"
 msgstr "Önerilen"
 
-#: src/prefs/startMenuPreview.js:226
+#: src/prefs/startMenuPreview.js:286
 msgid "Preview of the Start Menu"
 msgstr "Başlat Menüsünün önizlemesi"
 
-#: src/prefs/startMenuPreview.js:299
+#: src/prefs/startMenuPreview.js:365
 msgid "Replaces the app grid on the Start button"
 msgstr "Başlat Düğmesindeki uygulama ızgarasının yerini alır"
 
-#: src/prefs/startMenuPreview.js:300
-msgid "Picture of the Eleven Start Menu"
-msgstr "Eleven Başlat Menüsünün resmi"
+#: src/prefs/startMenuPreview.js:366
+msgid "Picture of the Start Menu"
+msgstr "Başlat Menüsünün resmi"
 
-#: src/prefs/startMenuPreview.js:306
+#: src/prefs/startMenuPreview.js:373
 msgid "Spotlight Search"
 msgstr "Spotlight Araması"
 
-#: src/prefs/startMenuPreview.js:307
+#: src/prefs/startMenuPreview.js:375
+msgid ""
+"The shortcut is off, but the Windows XP Start Menu still searches with "
+"Spotlight"
+msgstr ""
+"Kısayol kapalı, ancak Windows XP Başlat Menüsü aramak için Spotlight "
+"kullanmaya devam eder"
+
+#: src/prefs/startMenuPreview.js:376
 msgid "Search from anywhere with a shortcut"
 msgstr "Bir kısayolla her yerden arayın"
 
-#: src/prefs/startMenuPreview.js:308
+#: src/prefs/startMenuPreview.js:378
 msgid "Picture of Spotlight Search"
 msgstr "Spotlight Aramasının resmi"
 
@@ -3179,7 +3252,7 @@ msgid ""
 msgstr ""
 "Uygulamaları alfabetik sırada tut; kapatıldığında kendi düzeniniz geri gelir"
 
-#: src/prefs/appGridGroup.js:113 src/prefs/panelSubpages.js:186
+#: src/prefs/appGridGroup.js:113 src/prefs/panelSubpages.js:193
 #: src/prefs/applicationFoldersDialog.js:441
 msgid "Folders"
 msgstr "Klasörler"
@@ -3263,137 +3336,137 @@ msgstr "Super+E, Dosya Yöneticisini Açar"
 msgid "Open your home folder with the system’s default file manager"
 msgstr "Ev klasörünüzü sistemin varsayılan dosya yöneticisiyle aç"
 
-#: src/prefs/panelSubpages.js:109
+#: src/prefs/panelSubpages.js:110
 msgid "Shape and Position"
 msgstr "Şekil ve Konum"
 
-#: src/prefs/panelSubpages.js:110
+#: src/prefs/panelSubpages.js:111
 msgid "Screen edge, shape, length and floating"
 msgstr "Ekran kenarı, şekil, uzunluk ve yüzme"
 
-#: src/prefs/panelSubpages.js:118
+#: src/prefs/panelSubpages.js:119
 #: src/shared/systemMenuControls/appearance.js:114
 #: src/shared/systemMenuControls/shortcuts.js:20
 msgid "Appearance"
 msgstr "Görünüm"
 
-#: src/prefs/panelSubpages.js:125 src/prefs/stylesSetList.js:102
+#: src/prefs/panelSubpages.js:132 src/prefs/stylesSetList.js:102
 msgid "Style Sets"
 msgstr "Stil setleri"
 
-#: src/prefs/panelSubpages.js:143
+#: src/prefs/panelSubpages.js:150
 msgid "Taskbar Contents"
 msgstr "Görev Çubuğu İçeriği"
 
-#: src/prefs/panelSubpages.js:143
+#: src/prefs/panelSubpages.js:150
 msgid "Panel Contents"
 msgstr "Panel İçeriği"
 
-#: src/prefs/panelSubpages.js:143
+#: src/prefs/panelSubpages.js:150
 msgid "Dock & Panel Contents"
 msgstr "Dock ve Panel İçeriği"
 
-#: src/prefs/panelSubpages.js:144
+#: src/prefs/panelSubpages.js:151
 msgid "Order, visibility, and spacing of items"
 msgstr "Öğelerin sırası, görünürlüğü ve aralığı"
 
-#: src/prefs/panelSubpages.js:154
+#: src/prefs/panelSubpages.js:161
 msgid "Locations"
 msgstr "Konumlar"
 
-#: src/prefs/panelSubpages.js:155
+#: src/prefs/panelSubpages.js:162
 msgid "Folders, drives, and Trash"
 msgstr "Klasörler, sürücüler ve Çöp Kutusu"
 
-#: src/prefs/panelSubpages.js:165 src/shared/systemMenuControls/shortcuts.js:23
+#: src/prefs/panelSubpages.js:172 src/shared/systemMenuControls/shortcuts.js:23
 msgid "Apps"
 msgstr "Uygulamalar"
 
-#: src/prefs/panelSubpages.js:174
+#: src/prefs/panelSubpages.js:181
 msgid "App Actions"
 msgstr "Uygulama Eylemleri"
 
-#: src/prefs/panelSubpages.js:175
+#: src/prefs/panelSubpages.js:182
 msgid "Clicking, scrolling, hovering, and window previews"
 msgstr "Tıklama, kaydırma, üzerine gelme ve pencere önizlemeleri"
 
-#: src/prefs/panelSubpages.js:180
+#: src/prefs/panelSubpages.js:187
 msgid "Grouping and Overflow"
 msgstr "Gruplama ve Taşma"
 
-#: src/prefs/panelSubpages.js:181
+#: src/prefs/panelSubpages.js:188
 msgid "Pinned apps, window grouping, overflow, and isolation"
 msgstr "Sabitlenmiş uygulamalar, pencere gruplama, taşma ve yalıtım"
 
-#: src/prefs/panelSubpages.js:187
+#: src/prefs/panelSubpages.js:194
 msgid "Group applications into folders"
 msgstr "Uygulamaları klasörlerde grupla"
 
-#: src/prefs/panelSubpages.js:192
+#: src/prefs/panelSubpages.js:199
 #: src/shared/systemMenuControls/appearance.js:166
 msgid "Animations"
 msgstr "Animasyonlar"
 
-#: src/prefs/panelSubpages.js:193
+#: src/prefs/panelSubpages.js:200
 msgid "Click, hover and window minimize animations"
 msgstr "Tıklama, üzerine gelme ve pencere küçültme animasyonları"
 
-#: src/prefs/panelSubpages.js:214
+#: src/prefs/panelSubpages.js:221
 msgid "Auto-hide and Dodge"
 msgstr "Otomatik Gizleme ve Kaçınma"
 
-#: src/prefs/panelSubpages.js:215
+#: src/prefs/panelSubpages.js:222
 msgid "When to hide and how to reveal"
 msgstr "Ne zaman gizleneceği ve nasıl gösterileceği"
 
-#: src/prefs/panelSubpages.js:224
+#: src/prefs/panelSubpages.js:231
 msgid "Taskbar Behavior"
 msgstr "Görev Çubuğu Davranışı"
 
-#: src/prefs/panelSubpages.js:224
+#: src/prefs/panelSubpages.js:231
 msgid "Panel Behavior"
 msgstr "Panel Davranışı"
 
-#: src/prefs/panelSubpages.js:224
+#: src/prefs/panelSubpages.js:231
 msgid "Dock & Panel Behavior"
 msgstr "Dock ve Panel Davranışı"
 
-#: src/prefs/panelSubpages.js:225
+#: src/prefs/panelSubpages.js:232
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "Kaydırma eylemleri, menüler, bildirimler ve birden fazla monitör"
 
-#: src/startMenu/startMenuController.js:224
+#: src/startMenu/startMenuController.js:184
 #: src/taskbar/taskbarController.js:241
 msgid "Folder"
 msgstr "Klasör"
 
-#: src/startMenu/startMenuController.js:241
+#: src/startMenu/startMenuController.js:201
 msgid "Remove folder"
 msgstr "Klasörü kaldır"
 
-#: src/startMenu/startMenuController.js:242
+#: src/startMenu/startMenuController.js:202
 msgid "Open All"
 msgstr "Tümünü Aç"
 
-#: src/startMenu/startMenuController.js:613 src/prefs/styleGroupPreview.js:365
-#: src/prefs/styleGroupPreview.js:1162
+#: src/startMenu/startMenuController.js:537 src/prefs/styleGroupPreview.js:365
+#: src/prefs/styleGroupPreview.js:1162 src/startMenu/windowsXpStartMenu.js:537
 msgid "Search"
 msgstr "Ara"
 
-#: src/startMenu/startMenuController.js:1067
+#: src/startMenu/startMenuController.js:976
 msgid "Back"
 msgstr "Geri"
 
-#: src/startMenu/startMenuController.js:1231
+#: src/startMenu/startMenuController.js:1140
 #: src/panel/folderMenuController.js:279
 msgid "This folder is empty"
 msgstr "Bu klasör boş"
 
-#: src/startMenu/startMenuController.js:1296
+#: src/startMenu/startMenuController.js:1205
 msgid "Search results"
 msgstr "Arama sonuçları"
 
-#: src/startMenu/startMenuController.js:1322
+#: src/startMenu/startMenuController.js:1231
 msgid "No results found"
 msgstr "Sonuç bulunamadı"
 
@@ -3425,45 +3498,46 @@ msgstr "Başlat'a Sabitle"
 msgid "Delete Desktop Shortcut"
 msgstr "Masaüstü Kısayolunu Sil"
 
-#: src/startMenu/startMenuAppModel.js:11
+#: src/startMenu/startMenuAppModel.js:13
+#: src/startMenu/windowsXpStartMenu.js:741
 msgid "Internet"
 msgstr "İnternet"
 
-#: src/startMenu/startMenuAppModel.js:16 src/prefs/styleGroupPreview.js:292
+#: src/startMenu/startMenuAppModel.js:18 src/prefs/styleGroupPreview.js:292
 #: src/prefs/styleGroupPreview.js:303
 msgid "Office"
 msgstr "Ofis"
 
-#: src/startMenu/startMenuAppModel.js:21
+#: src/startMenu/startMenuAppModel.js:23
 msgid "Development"
 msgstr "Geliştirme"
 
-#: src/startMenu/startMenuAppModel.js:26
+#: src/startMenu/startMenuAppModel.js:28
 msgid "Games"
 msgstr "Oyunlar"
 
-#: src/startMenu/startMenuAppModel.js:31
+#: src/startMenu/startMenuAppModel.js:33
 msgid "Graphics"
 msgstr "Grafikler"
 
-#: src/startMenu/startMenuAppModel.js:36
+#: src/startMenu/startMenuAppModel.js:38
 msgid "Sound & Video"
 msgstr "Ses ve Video"
 
-#: src/startMenu/startMenuAppModel.js:41
+#: src/startMenu/startMenuAppModel.js:43
 msgid "Education"
 msgstr "Eğitim"
 
-#: src/startMenu/startMenuAppModel.js:46
+#: src/startMenu/startMenuAppModel.js:48
 msgid "Science"
 msgstr "Bilim"
 
-#: src/startMenu/startMenuAppModel.js:56
+#: src/startMenu/startMenuAppModel.js:58
 #: src/prefs/applicationFoldersPreview.js:381
 msgid "Utilities"
 msgstr "Araçlar"
 
-#: src/startMenu/startMenuFooterController.js:104
+#: src/startMenu/startMenuFooterController.js:85
 #: src/shared/systemMenuControls/shortcuts.js:135
 #: src/prefs/applicationFoldersPreview.js:379
 #: src/prefs/systemMenuOptionRows.js:317
@@ -3476,6 +3550,7 @@ msgid "Suspend"
 msgstr "Askıya Al"
 
 #: src/startMenu/startMenuPowerController.js:109
+#: src/startMenu/windowsXpStartMenu.js:482
 msgid "Restart"
 msgstr "Yeniden Başlat"
 
@@ -3493,6 +3568,7 @@ msgid "Log Out"
 msgstr "Oturumu Kapat"
 
 #: src/startMenu/startMenuPowerController.js:141
+#: src/startMenu/windowsXpStartMenu.js:451
 msgid "Switch User"
 msgstr "Kullanıcı Değiştir"
 
@@ -3705,6 +3781,7 @@ msgid "Accent Color"
 msgstr "Vurgu rengi"
 
 #: src/shared/systemMenuControls/appearance.js:139
+#: src/prefs/windowsXpColorSchemes.js:88
 msgid "Blue"
 msgstr "Mavi"
 
@@ -4040,7 +4117,7 @@ msgstr "Açık"
 
 #: src/shared/systemMenuControls/mouseTouchpad.js:101
 #: src/prefs/applicationFoldersDialog.js:267 src/prefs/everywhereRows.js:187
-#: src/prefs/styleOptionKinds/popups.js:76
+#: src/prefs/styleOptionKinds/popups.js:77
 msgid "Off"
 msgstr "Kapalı"
 
@@ -4522,7 +4599,7 @@ msgstr "Tüm bildirimleri temizle"
 
 #: src/shared/systemMenuControls/shortcuts.js:294
 #: src/overflow/applicationOverflowItemController.js:152
-#: src/panel/showDesktopButtonController.js:327
+#: src/panel/showDesktopButtonController.js:343
 msgid "Show desktop"
 msgstr "Masaüstünü göster"
 
@@ -4807,11 +4884,11 @@ msgstr "Adsız Pencere"
 msgid "running"
 msgstr "çalışıyor"
 
-#: src/startMenu/startButtonController.js:1097
+#: src/startMenu/startButtonController.js:1099
 msgid "Start"
 msgstr "Başlat"
 
-#: src/startMenu/startButtonController.js:1097
+#: src/startMenu/startButtonController.js:1099
 #: src/prefs/styleGroupPreview.js:253 src/prefs/styleGroupPreview.js:1089
 #: src/shared/styleGroupData.js:257
 msgid "Applications"
@@ -4830,10 +4907,6 @@ msgstr "%s (Sembolik)"
 #: src/prefs/startIconChooser.js:78 src/prefs/startIconChooser.js:191
 msgid "Default Icon"
 msgstr "Varsayılan Simge"
-
-#: src/prefs/startIconChooser.js:82 src/prefs/startIconChooser.js:202
-msgid "Eleven-style"
-msgstr "Eleven tarzı"
 
 #: src/prefs/startIconChooser.js:84 src/prefs/startIconChooser.js:207
 msgid "Ten-style"
@@ -4891,8 +4964,8 @@ msgstr "Görev Çubuğu Ayarları"
 msgid "Application overflow"
 msgstr "Uygulama taşması"
 
-#: src/overflow/trayOverflowController.js:369
-#: src/overflow/trayOverflowController.js:520
+#: src/overflow/trayOverflowController.js:392
+#: src/overflow/trayOverflowController.js:558
 msgid "Tray icons"
 msgstr "Sistem tepsisi simgeleri"
 
@@ -5227,32 +5300,32 @@ msgstr "Başka bir ayar tarafından kapatıldı"
 msgid "Hidden by another setting on this page"
 msgstr "Bu sayfadaki başka bir ayar tarafından gizlendi"
 
-#: src/prefs/startMenuAppearanceGroup.js:24
+#: src/prefs/startMenuAppearanceGroup.js:30
 msgid "Disable Blur My Shell panel and popup blur to use this option"
 msgstr ""
 "Bu seçeneği kullanmak için Blur My Shell panel ve açılır pencere "
 "bulanıklığını devre dışı bırak"
 
-#: src/prefs/startMenuAppearanceGroup.js:26
+#: src/prefs/startMenuAppearanceGroup.js:32
 msgid "Disable Blur My Shell panel blur to use this option"
 msgstr ""
 "Bu seçeneği kullanmak için Blur My Shell panel bulanıklığını devre dışı bırak"
 
-#: src/prefs/startMenuAppearanceGroup.js:28
+#: src/prefs/startMenuAppearanceGroup.js:34
 msgid "Disable Blur My Shell popup blur to use this option"
 msgstr ""
 "Bu seçeneği kullanmak için Blur My Shell açılır pencere bulanıklığını devre "
 "dışı bırak"
 
-#: src/prefs/startMenuAppearanceGroup.js:30
+#: src/prefs/startMenuAppearanceGroup.js:36
 msgid "Overridden by the Start Menu and Spotlight Style"
 msgstr "Başlat Menüsü ve Spotlight Stili tarafından geçersiz kılınır"
 
-#: src/prefs/startMenuAppearanceGroup.js:32
+#: src/prefs/startMenuAppearanceGroup.js:38
 msgid "Overridden by the Other Menus and Popups style"
 msgstr "“Diğer Menüler ve Açılır Pencereler” stili tarafından geçersiz kılınır"
 
-#: src/prefs/startMenuAppearanceGroup.js:35
+#: src/prefs/startMenuAppearanceGroup.js:41
 msgid ""
 "Has no effect while the Other Menus and Popups style styles the Start menu"
 msgstr ""
@@ -5484,45 +5557,45 @@ msgid "The desktop shows the result. Go back to leave everything as it was."
 msgstr ""
 "Sonuç masaüstünde görünür. Her şeyi olduğu gibi bırakmak için geri dönün."
 
-#: src/prefs/everywherePage.js:223
+#: src/prefs/everywherePage.js:234
 msgid "Change everywhere"
 msgstr "Her yerde değiştir"
 
-#: src/prefs/everywherePage.js:243
+#: src/prefs/everywherePage.js:254
 msgid "More settings"
 msgstr "Diğer ayarlar"
 
-#: src/prefs/everywherePage.js:245 src/prefs/everywherePage.js:267
+#: src/prefs/everywherePage.js:256 src/prefs/everywherePage.js:278
 msgid "Undo"
 msgstr "Geri al"
 
-#: src/prefs/everywherePage.js:259
+#: src/prefs/everywherePage.js:270
 #, javascript-format
 msgid "Shadows are back in %s"
 msgstr "Gölgeler geri geldi: %s"
 
-#: src/prefs/everywherePage.js:259
+#: src/prefs/everywherePage.js:270
 #, javascript-format
 msgid "Change undone in %s"
 msgstr "Değişiklik geri alındı: %s"
 
-#: src/prefs/everywherePage.js:266
+#: src/prefs/everywherePage.js:277
 #, javascript-format
 msgid "%s in %s"
 msgstr "%s: %s"
 
-#: src/prefs/everywherePage.js:295
+#: src/prefs/everywherePage.js:306
 #, javascript-format
 msgid "Shadows, surfaces, fonts, buttons and more, in all of “%s” at once"
 msgstr ""
 "Gölgeler, yüzeyler, yazı tipleri, düğmeler ve dahası, tüm “%s” setinde bir "
 "kerede"
 
-#: src/prefs/everywherePage.js:296
+#: src/prefs/everywherePage.js:307
 msgid "Apply a style set first"
 msgstr "Önce bir stil seti uygulayın"
 
-#: src/prefs/everywherePage.js:299
+#: src/prefs/everywherePage.js:310
 #, javascript-format
 msgid ""
 "Each action changes all elements of “%s” once. You can change single "
@@ -5531,14 +5604,14 @@ msgstr ""
 "Her eylem “%s” setinin tüm öğelerini bir kez değiştirir. Sonrasında tek tek "
 "öğeleri yeniden değiştirebilirsiniz."
 
-#: src/prefs/everywherePage.js:312
+#: src/prefs/everywherePage.js:323
 #, javascript-format
 msgid "Last change everywhere: %s. Undo keeps the %d you changed since."
 msgstr ""
 "Her yerdeki son değişiklik: %s. Geri alma, sonradan değiştirdiğiniz %d öğeyi "
 "korur."
 
-#: src/prefs/everywherePage.js:313
+#: src/prefs/everywherePage.js:324
 #, javascript-format
 msgid "Last change everywhere: %s"
 msgstr "Her yerdeki son değişiklik: %s"
@@ -5756,36 +5829,36 @@ msgstr "Düğmeler, öğeler ve kartlar"
 msgid "Gradients"
 msgstr "Gradyanlar"
 
-#: src/prefs/styleGroupPage.js:268
+#: src/prefs/styleGroupPage.js:266
 msgid "Text"
 msgstr "Metin"
 
-#: src/prefs/styleGroupPage.js:270
+#: src/prefs/styleGroupPage.js:268
 msgid "Effects"
 msgstr "Efektler"
 
-#: src/prefs/styleGroupPage.js:440
+#: src/prefs/styleGroupPage.js:438
 msgid "Same as Normal"
 msgstr "Normal ile aynı"
 
-#: src/prefs/styleGroupPage.js:482
+#: src/prefs/styleGroupPage.js:480
 #, javascript-format
 msgid "Inherits from %s"
 msgstr "Devralınan: %s"
 
-#: src/prefs/styleGroupPage.js:483
+#: src/prefs/styleGroupPage.js:481
 msgid "Uses the theme’s look until you change it"
 msgstr "Siz değiştirene kadar temanın görünümünü kullanır"
 
-#: src/prefs/styleGroupPage.js:745
+#: src/prefs/styleGroupPage.js:743
 msgid "Look"
 msgstr "Görünüm"
 
-#: src/prefs/styleGroupPage.js:768
+#: src/prefs/styleGroupPage.js:766
 msgid "Options"
 msgstr "Seçenekler"
 
-#: src/prefs/styleGroupPage.js:783
+#: src/prefs/styleGroupPage.js:781
 msgid "Restore original"
 msgstr "Orijinali geri yükle"
 
@@ -6831,7 +6904,7 @@ msgstr "Sekme"
 msgid "Wiggle"
 msgstr "Sallanma"
 
-#: src/startMenu/startButtonMenuController.js:262
+#: src/startMenu/startButtonMenuController.js:290
 msgid "Start Menu Settings"
 msgstr "Başlat Menüsü Ayarları"
 
@@ -6839,7 +6912,7 @@ msgstr "Başlat Menüsü Ayarları"
 msgid "Choose All, then right-click an app to pin it"
 msgstr "Tümü'nü seç, ardından sabitlemek için bir uygulamaya sağ tıkla"
 
-#: src/startMenu/startMenuSearchView.js:82
+#: src/startMenu/startMenuSearchView.js:90
 msgid "Type here to search"
 msgstr "Aramak için buraya yaz"
 
@@ -8029,12 +8102,12 @@ msgid "GNOME Shell"
 msgstr "GNOME Shell"
 
 #: src/shared/styleOptionPages/startMenu.js:19
-#: src/prefs/styleOptionKinds/popups.js:138
+#: src/prefs/styleOptionKinds/popups.js:143
 msgid "Match Taskbar Theme"
 msgstr "Görev Çubuğu Temasını Kullan"
 
 #: src/shared/styleOptionPages/startMenu.js:20
-#: src/prefs/styleOptionKinds/popups.js:140
+#: src/prefs/styleOptionKinds/popups.js:145
 msgid "Use the taskbar’s effective light or dark appearance"
 msgstr "Görev çubuğunun geçerli açık veya koyu görünümünü kullan"
 
@@ -8047,12 +8120,12 @@ msgid "Use a custom appearance or follow the GNOME Shell theme"
 msgstr "Özel bir görünüm kullan veya GNOME Shell temasını izle"
 
 #: src/shared/styleOptionPages/startMenu.js:25
-#: src/prefs/styleOptionKinds/popups.js:173
+#: src/prefs/styleOptionKinds/popups.js:182
 msgid "Match Taskbar Transparency"
 msgstr "Görev Çubuğu Saydamlığını Kullan"
 
 #: src/shared/styleOptionPages/startMenu.js:27
-#: src/prefs/styleOptionKinds/popups.js:176
+#: src/prefs/styleOptionKinds/popups.js:185
 msgid "Use the taskbar’s configured transparency level"
 msgstr "Görev çubuğunun yapılandırılmış saydamlık düzeyini kullan"
 
@@ -8382,12 +8455,12 @@ msgid "Over the preview"
 msgstr "Önizlemenin üzerinde"
 
 #: src/shared/styleOptionPages/windowPopups.js:72
-#: src/prefs/styleOptionKinds/popups.js:102
+#: src/prefs/styleOptionKinds/popups.js:103
 msgid "Horizontal"
 msgstr "Yatay"
 
 #: src/shared/styleOptionPages/windowPopups.js:73
-#: src/prefs/styleOptionKinds/popups.js:103
+#: src/prefs/styleOptionKinds/popups.js:104
 msgid "Vertical"
 msgstr "Dikey"
 
@@ -8440,41 +8513,167 @@ msgstr "Alt-Tab ızgarasındaki pencere kartları arasındaki boşluk"
 msgid "Set by Match Thickness to Icon Size"
 msgstr "Kalınlığı Simge Boyutuyla Eşleştir tarafından ayarlanır"
 
-#: src/prefs/styleOptionKinds/popups.js:105
+#: src/prefs/styleOptionKinds/popups.js:106
 msgid "Same as horizontal"
 msgstr "Yatayla aynı"
 
-#: src/prefs/styleOptionKinds/popups.js:138
+#: src/prefs/styleOptionKinds/popups.js:143
 msgid "Match Panel Theme"
 msgstr "Panel Temasını Kullan"
 
-#: src/prefs/styleOptionKinds/popups.js:138
+#: src/prefs/styleOptionKinds/popups.js:143
 msgid "Match Dock Theme"
 msgstr "Dock Temasını Kullan"
 
-#: src/prefs/styleOptionKinds/popups.js:141
+#: src/prefs/styleOptionKinds/popups.js:146
 msgid "Use the panel’s effective light or dark appearance"
 msgstr "Panelin geçerli açık veya koyu görünümünü kullan"
 
-#: src/prefs/styleOptionKinds/popups.js:142
+#: src/prefs/styleOptionKinds/popups.js:147
 msgid "Use the Dock’s effective light or dark appearance"
 msgstr "Dock’un geçerli açık veya koyu görünümünü kullan"
 
-#: src/prefs/styleOptionKinds/popups.js:173
+#: src/prefs/styleOptionKinds/popups.js:182
 msgid "Match Panel Transparency"
 msgstr "Panel Saydamlığını Kullan"
 
-#: src/prefs/styleOptionKinds/popups.js:173
+#: src/prefs/styleOptionKinds/popups.js:182
 msgid "Match Dock Transparency"
 msgstr "Dock Saydamlığını Kullan"
 
-#: src/prefs/styleOptionKinds/popups.js:177
+#: src/prefs/styleOptionKinds/popups.js:186
 msgid "Use the panel’s configured transparency level"
 msgstr "Panelin yapılandırılmış saydamlık seviyesini kullan"
 
-#: src/prefs/styleOptionKinds/popups.js:178
+#: src/prefs/styleOptionKinds/popups.js:187
 msgid "Use the Dock’s configured transparency level"
 msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
+
+#: src/prefs/panelPreferenceRows.js:19 src/prefs/panelPreferenceRows.js:34
+msgid "Color Scheme"
+msgstr "Renk Düzeni"
+
+#: src/prefs/panelPreferenceRows.js:22 src/prefs/panelPreferenceRows.js:36
+msgid "Choose the colors of the Windows XP taskbar and Start Menu"
+msgstr "Windows XP görev çubuğunun ve Başlat menüsünün renklerini seçin"
+
+#: src/prefs/windowsXpColorSchemes.js:89
+msgid "Olive Green"
+msgstr "Zeytin Yeşili"
+
+#: src/prefs/windowsXpColorSchemes.js:90
+msgid "Silver"
+msgstr "Gümüş"
+
+#: src/startMenu/windowsXpFlyout.js:83
+msgid "(Empty)"
+msgstr "(Boş)"
+
+#: src/startMenu/windowsXpStartMenu.js:409
+#: src/startMenu/windowsXpStartMenu.js:457
+msgid "Log Off"
+msgstr "Oturumu Kapat"
+
+#: src/startMenu/windowsXpStartMenu.js:414
+#: src/startMenu/windowsXpStartMenu.js:466
+msgid "Turn Off Computer"
+msgstr "Bilgisayarı Kapat"
+
+#: src/startMenu/windowsXpStartMenu.js:448
+msgid "Log Off Windows"
+msgstr "Windows Oturumunu Kapat"
+
+#: src/startMenu/windowsXpStartMenu.js:469
+msgid "Stand By"
+msgstr "Beklemeye Al"
+
+#: src/startMenu/windowsXpStartMenu.js:475
+msgid "Turn Off"
+msgstr "Kapat"
+
+#: src/startMenu/windowsXpStartMenu.js:508
+msgid "My Documents"
+msgstr "Belgelerim"
+
+#: src/startMenu/windowsXpStartMenu.js:509
+msgid "My Pictures"
+msgstr "Resimlerim"
+
+#: src/startMenu/windowsXpStartMenu.js:510
+msgid "My Music"
+msgstr "Müziğim"
+
+#: src/startMenu/windowsXpStartMenu.js:515
+msgid "Control Panel"
+msgstr "Denetim Masası"
+
+#: src/startMenu/windowsXpStartMenu.js:532
+msgid "Printers and Faxes"
+msgstr "Yazıcılar ve Fakslar"
+
+#: src/startMenu/windowsXpStartMenu.js:538
+msgid "Run…"
+msgstr "Çalıştır…"
+
+#: src/startMenu/windowsXpStartMenu.js:543
+msgid "Help and Support"
+msgstr "Yardım ve Destek"
+
+#: src/startMenu/windowsXpStartMenu.js:552
+msgid "My Computer"
+msgstr "Bilgisayarım"
+
+#: src/startMenu/windowsXpStartMenu.js:685
+#: src/startMenu/windowsXpStartMenu.js:694
+msgid "All Programs"
+msgstr "Tüm Programlar"
+
+#: src/startMenu/windowsXpStartMenu.js:742
+msgid "E-mail"
+msgstr "E-posta"
+
+#~ msgid "Eleven Start Menu"
+#~ msgstr "Eleven Başlat Menüsü"
+
+#~ msgid "Replace the GNOME app grid with an Eleven-style menu"
+#~ msgstr "GNOME uygulama ızgarasını Eleven tarzı bir menüyle değiştir"
+
+#~ msgid ""
+#~ "Show a Start button that opens the GNOME app grid when the Eleven Start "
+#~ "Menu is off"
+#~ msgstr ""
+#~ "Eleven Başlat Menüsü kapalıyken GNOME uygulama ızgarasını açan bir Başlat "
+#~ "Düğmesi göster"
+
+#~ msgid "Not used while the Eleven Start Menu is on"
+#~ msgstr "Eleven Başlat Menüsü açıkken kullanılmaz"
+
+#~ msgid ""
+#~ "The Start button is hidden. Turn on the Eleven Start Menu or the App Grid "
+#~ "Button to show it."
+#~ msgstr ""
+#~ "Başlat Düğmesi gizli. Göstermek için Eleven Başlat Menüsünü veya Uygulama "
+#~ "Izgarası Düğmesini açın."
+
+#~ msgid "Needs the Eleven Start Menu"
+#~ msgstr "Eleven Başlat Menüsü gerekir"
+
+#~ msgid "Eleven Start Menu content, context menu, and appearance"
+#~ msgstr "Eleven Başlat Menüsü içeriği, bağlam menüsü ve görünümü"
+
+#~ msgid "Set the Start button Location to Panel to use the Eleven Start Menu"
+#~ msgstr ""
+#~ "Eleven Başlat Menüsünü kullanmak için Başlat Düğmesi konumunu Panel "
+#~ "olarak ayarlayın"
+
+#~ msgid "Picture of the Eleven Start Menu"
+#~ msgstr "Eleven Başlat Menüsünün resmi"
+
+#~ msgid "Space between application icons"
+#~ msgstr "Uygulama simgeleri arasındaki boşluk"
+
+#~ msgid "Button Padding"
+#~ msgstr "Düğme Dolgusu"
 
 #~ msgid "When a Window Is Maximized"
 #~ msgstr "Bir Pencere Ekranı Kapladığında"
@@ -8507,19 +8706,11 @@ msgstr "Dock’un yapılandırılmış saydamlık düzeyini kullan"
 #~ msgid "Midnight Glass"
 #~ msgstr "Gece Yarısı Camı"
 
-#, fuzzy
-#~ msgid "Midnight Glass Boxes"
-#~ msgstr "Gece Yarısı Camı"
-
 #~ msgid "Midday Glass"
 #~ msgstr "Öğle Camı"
 
 #~ msgid "First Icon"
 #~ msgstr "İlk Simge"
-
-#, fuzzy
-#~ msgid "Thickness on the taskbar"
-#~ msgstr "Kapalıyken görev çubuğunun kalınlığı kullanılır"
 
 #~ msgid "Thickness in the folder popup"
 #~ msgstr "Klasör açılır penceresindeki kalınlık"

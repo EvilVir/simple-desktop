@@ -8,7 +8,7 @@ start_menu_footer() {
     check "$(js start_menu_footer_1)"
     wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const style = footer.actor.get_style() ?? "";
-        const text = footer._userNameLabel.get_style() ?? "";
+        const text = footer._userDetails.nameLabel.get_style() ?? "";
         return style.includes("24, 80, 100") && style.includes("255, 190, 80") &&
             style.includes("border-radius: 16px") && style.includes("padding: 14px 24px 14px 24px") &&
             text.includes("255, 230, 110") && Boolean(footer.actor.get_effect("simple-taskbar-style-effects"));'
@@ -18,7 +18,7 @@ start_menu_footer() {
         menu.close();
         return true;'
     wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
-        return !footer.actor.get_style() && !footer._userNameLabel.get_style() &&
+        return !footer.actor.get_style() && !footer._userDetails.nameLabel.get_style() &&
             !footer.actor.get_effect("simple-taskbar-style-effects");'
     test "Check Start menu footer text shadow without a surface"
     check 'const menu = ext._core.startButtonController._menuController.startMenu;
@@ -34,9 +34,9 @@ start_menu_footer() {
         }));
         return menu.isOpen;'
     wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
-        const style = footer._userNameLabel.get_style() ?? "";
+        const style = footer._userDetails.nameLabel.get_style() ?? "";
         return style.includes("-simple-taskbar-text-shadow:") && style.includes("246, 30, 173") &&
-            Boolean(footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline"));'
+            Boolean(footer._userDetails.nameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline"));'
     check 'const settings = ext._settings;
         settings.set_string("style-library", JSON.stringify({version: 2, sets: {fshadow: {name: "FooterShadow", styles: {
             "startMenu-footer-normal": {
@@ -52,18 +52,18 @@ start_menu_footer() {
         }));
         return true;'
     wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
-        const style = footer._userNameLabel.get_style() ?? "";
+        const style = footer._userDetails.nameLabel.get_style() ?? "";
         return style.includes("text-shadow:") && style.includes("10, 242, 65") &&
             !style.includes("-simple-taskbar-text-shadow:") &&
-            !footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline");'
+            !footer._userDetails.nameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline");'
     check 'const menu = ext._core.startButtonController._menuController.startMenu;
         ext._settings.reset("style-assignments");
         ext._settings.reset("style-library");
         menu.close();
         return true;'
     wait_until 'const footer = ext._core.startButtonController._menuController.startMenu._footerController;
-        return !footer._userNameLabel.get_style() &&
-            !footer._userNameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline");'
+        return !footer._userDetails.nameLabel.get_style() &&
+            !footer._userDetails.nameLabel.clutter_text.get_effect("simple-taskbar-content-shadow-outline");'
     test "Check Start menu footer horizontal text alignment"
     check 'const menu = ext._core.startButtonController._menuController.startMenu;
         menu.open();
@@ -72,7 +72,7 @@ start_menu_footer() {
     check 'const Clutter = imports.gi.Clutter;
         const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const button = footer.actor.get_first_child();
-        global.testFooterHalign = {baseX: footer._userNameLabel.get_transformed_position()[0]};
+        global.testFooterHalign = {baseX: footer._userDetails.nameLabel.get_transformed_position()[0]};
         const settings = ext._settings;
         settings.set_string("style-library", JSON.stringify({version: 2, sets: {fhalign: {name: "FooterHalign", styles: {
             "startMenu-footer-normal": {textHalign: "right"},
@@ -85,7 +85,7 @@ start_menu_footer() {
     check 'const Clutter = imports.gi.Clutter;
         const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const button = footer.actor.get_first_child();
-        const rightX = footer._userNameLabel.get_transformed_position()[0];
+        const rightX = footer._userDetails.nameLabel.get_transformed_position()[0];
         global.testFooterHalign.rightX = rightX;
         return button.x_align === Clutter.ActorAlign.END && rightX > global.testFooterHalign.baseX + 100;'
     check 'const settings = ext._settings;
@@ -96,7 +96,7 @@ start_menu_footer() {
     wait_until 'const Clutter = imports.gi.Clutter;
         const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const button = footer.actor.get_first_child();
-        const centerX = footer._userNameLabel.get_transformed_position()[0];
+        const centerX = footer._userDetails.nameLabel.get_transformed_position()[0];
         return button.x_align === Clutter.ActorAlign.CENTER &&
             centerX > global.testFooterHalign.baseX + 50 &&
             centerX < global.testFooterHalign.rightX - 50;'
@@ -113,7 +113,7 @@ start_menu_footer() {
     wait_until 'const Clutter = imports.gi.Clutter;
         const footer = ext._core.startButtonController._menuController.startMenu._footerController;
         const button = footer.actor.get_first_child();
-        const x = footer._userNameLabel.get_transformed_position()[0];
+        const x = footer._userDetails.nameLabel.get_transformed_position()[0];
         return button.x_align === Clutter.ActorAlign.START && Math.abs(x - global.testFooterHalign.baseX) <= 2;'
     check 'const menu = ext._core.startButtonController._menuController.startMenu;
         ext._settings.reset("style-assignments");

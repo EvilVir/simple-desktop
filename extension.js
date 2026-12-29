@@ -151,7 +151,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._windowEdgeController.enable();
         this._notificationFocusController = new NotificationFocusController(this._settings);
         this._notificationFocusController.enable();
-        this._windowsXpThemeController = new WindowsXpThemeController(this._settings);
+        this._windowsXpThemeController = new WindowsXpThemeController(this._settings, this.dir);
         this._panelModeController = new PanelModeController(this._settings, this._windowsXpThemeController, {
             onDefaultPanelChanged: () => this._queueRebuild(),
             onWindowsXpModeChanged: () => {
@@ -266,6 +266,7 @@ export default class SimpleTaskbarExtension extends Extension {
             setShowDesktopPanelCorner: corner =>
                 this._showDesktopButtonController.setPanelCorner(corner),
             folderMenuButton: this._folderMenuController.actor,
+            getTrayDrawer: () => this._trayOverflowController.drawerActor,
             onAppAlignmentChanged: () => this._applyTaskbarAppearance(),
             isTaskbarAdaptive: () =>
                 panelApplicationsEnabled(this._settings) &&
