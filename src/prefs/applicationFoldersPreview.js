@@ -21,9 +21,9 @@ import {taskbarIconButtonWidth} from '../shared/panelSizing.js';
 import {fanSlotsAt, folderIconLayouts} from '../shared/taskbarAppFolderLayouts.js';
 import {fillRoundedRectangle, roundedRectangle, setColor} from './choiceCards.js';
 import {previewBarThickness, previewIconSize, previewStripCornerRadius} from './barAppearancePreview.js';
-import {addFeaturePreview, drawPreviewFolder, drawPreviewPointer, PREVIEW_SELECTED} from './featurePreview.js';
+import {addFeaturePreview, drawPreviewPointer, PREVIEW_SELECTED} from './featurePreview.js';
 import {barPreviewShape, barShapeKeys} from './panelShapeRows.js';
-import {PREVIEW_APP_ICONS, paintPreviewIcon, snapToPixel} from './previewIcons.js';
+import {PREVIEW_APP_ICONS, createCustomIconSample, paintPreviewIcon, snapToPixel} from './previewIcons.js';
 
 const PREVIEW_HEIGHT = 300;
 const PREVIEW_INSET = 16;
@@ -139,14 +139,22 @@ function drawBadge(cr, text, tile) {
     PangoCairo.show_layout(cr, layout);
 }
 
-function drawFolderIcon(cr, settings, tile, members, lookupIcon, accent) {
-    const style = settings.get_string('app-folder-icon-style');
-    const layout = STYLE_LAYOUTS[style] ?? STYLE_LAYOUTS.grid;
+function drawFolderIcon(cr, settings, tile, members, lookupIcon, customSample) {
+    const extent = folderIconContentExtent(settings.get_int('app-folder-icon-padding'));
+    let style = settings.get_string('app-folder-icon-style');
     if (style === 'custom') {
-        const inset = tile.size * 0.1;
-        drawPreviewFolder(cr, tile.x + inset, tile.y + inset * 1.2, tile.size - 2 * inset, accent);
-        return;
+        const customIcon = settings.get_string('app-folder-icon-custom-icon');
+        if (customIcon) {
+            const size = extent * tile.size;
+            const inset = (tile.size - size) / 2;
+            paintPreviewIcon(cr, lookupIcon(customSample(customIcon), size),
+                {x: tile.x + inset, y: tile.y + inset, size});
+            return;
+        }
+        // The taskbar shows the grid until an icon is chosen.
+        style = 'grid';
     }
+    const layout = STYLE_LAYOUTS[style] ?? STYLE_LAYOUTS.grid;
     const inactiveStyle = settings.get_string('app-folder-icon-inactive-style');
     const overlaps = appFolderStyleOverlaps(style);
     let apps = members.map((app, index) => ({app, running: index === RUNNING_MEMBER}));
@@ -156,7 +164,6 @@ function drawFolderIcon(cr, settings, tile, members, lookupIcon, accent) {
         apps.sort((first, second) => Number(second.running) - Number(first.running));
     const shown = folderIconMembers(style, settings.get_int('app-folder-icon-position'), apps)
         .slice(0, layout.maxApps);
-    const extent = folderIconContentExtent(settings.get_int('app-folder-icon-padding'));
     const slots = fitSlots(layout.slots(shown.length), extent);
     const cutout = overlaps && settings.get_boolean('app-folder-icon-cutout')
         ? settings.get_double('app-folder-icon-cutout-width') : 0;
@@ -379,11 +386,12 @@ export function addApplicationFoldersPreview(page, settings, connectSettings, {d
     const appNames = [_('Text Editor'), _('Files'), _('Mail'), _('Settings'), _('Calculator')];
     const barApps = [PREVIEW_APP_ICONS.browser, null, PREVIEW_APP_ICONS.software];
     const folderName = _('Utilities');
+    const customSample = createCustomIconSample();
     const keys = new Set([
         ...barShapeKeys(dock),
         'icon-size', 'icon-spacing', 'icon-edge-padding', 'panel-height', 'panel-height-follow-icon-size',
         'dock-panel-height', 'dock-panel-height-follow-icon-size', 'dock-highlight-edge-gap', 'taskbar-highlight-edge-gap',
-        'app-folder-icon-style', 'app-folder-icon-position', 'app-folder-icon-padding',
+        'app-folder-icon-style', 'app-folder-icon-custom-icon', 'app-folder-icon-position', 'app-folder-icon-padding',
         'app-folder-icon-cutout', 'app-folder-icon-cutout-width',
         'app-folder-icon-inactive-style', 'app-folder-icon-inactive-opacity', 'app-folder-icon-reorder',
         'app-folder-keep-icon-highlight', 'app-folder-popup-layout', 'app-folder-popup-columns',
@@ -441,7 +449,7 @@ export function addApplicationFoldersPreview(page, settings, connectSettings, {d
             }
             drawPopup(cr, settings, popup, scene.popupAt, {light, folderName, appNames, lookupIcon: lookup, position: scene.shape.position});
             // Only the folder icon goes above a popup that overlaps it.
-            drawFolderIcon(cr, settings, scene.folder, members, lookup, PREVIEW_SELECTED);
+            drawFolderIcon(cr, settings, scene.folder, members, lookup, customSample);
             cr.restore();
         },
     });
