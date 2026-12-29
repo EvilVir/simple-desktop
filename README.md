@@ -11,6 +11,7 @@
 <p align="center">
   <a href="https://extensions.gnome.org/extension/10448/simple-taskbar/"><img src="https://img.shields.io/badge/Install%20on-GNOME%20Extensions-blue?style=for-the-badge&logo=gnome&logoColor=white" alt="Install on GNOME Extensions"></a>
   <a href="https://www.buymeacoffee.com/sultech"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black" alt="Buy Me a Coffee"></a>
+  <a href="#support-development"><img src="https://img.shields.io/badge/Donate%20Crypto-F7931A?style=for-the-badge&logo=bitcoin&logoColor=white" alt="Donate crypto"></a>
 </p>
 
 [![Downloads](https://img.shields.io/gnome-extensions/dt/simple-taskbar@sultech?style=flat-square&color=38bdf8)](https://extensions.gnome.org/extension/10448/simple-taskbar/)
@@ -20,11 +21,9 @@
 
 </div>
 
-Simple Desktop gives GNOME a familiar taskbar, an optional Dock and a Start Menu.
-Pin your favourite apps, preview open windows and choose a layout that suits you,
-while keeping GNOME's clock, calendar, Quick Settings and extension icons.
-Bring your desktop to life with macOS-style icon magnification and the Magic
-Lamp animation when minimising and restoring windows.
+Turn GNOME into the desktop you want. Simple Desktop gives you a taskbar, a Dock
+or a classic Windows look, with a Start Menu to match, and keeps GNOME's clock,
+calendar, Quick Settings and extension icons working as usual.
 
 <div align="center">
 <table>
@@ -55,6 +54,14 @@ Lamp animation when minimising and restoring windows.
     </td>
   </tr>
 </table>
+
+**[See it in action](#see-it-in-action)** ·
+**[Layouts](#choose-your-layout)** ·
+**[Install](#install)** ·
+**[Features](#what-you-can-do)** ·
+**[Shortcuts](#keyboard-shortcuts)** ·
+**[Settings](#make-it-yours)**
+
 </div>
 
 ---
@@ -63,33 +70,43 @@ Lamp animation when minimising and restoring windows.
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="docs/images/demo-taskbar.webp" alt="Taskbar mode on the GNOME panel" width="100%">
-      <br><br><sub><b>Taskbar Mode</b></sub>
+    <td align="center" width="50%" valign="top">
+      <img src="docs/images/demo-taskbar.webp" alt="Taskbar with grouped window previews and window peeking" width="100%">
+      <br><b>Window previews</b><br><sub>Hover an app to preview its windows and peek at each one</sub>
     </td>
-    <td align="center" width="50%">
-      <img src="docs/images/demo-dock.webp" alt="Dock with icon magnification and its context menu" width="100%">
-      <br><br><sub><b>Dock with Icon Magnification</b></sub>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <img src="docs/images/demo-windows-xp.webp" alt="Windows XP Theme with grouped windows and Show Desktop" width="100%">
-      <br><br><sub><b>Windows XP Theme</b></sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/images/demo-dock-dark.webp" alt="Dark Dock with tooltips, hover animation and settings" width="100%">
-      <br><br><sub><b>Hover Animations and Settings</b></sub>
+    <td align="center" width="50%" valign="top">
+      <img src="docs/images/demo-dock.webp" alt="macOS style Dock with icon magnification and the Magic Lamp effect" width="100%">
+      <br><b>Dock with magnification</b><br><sub>Icons grow as you pass, and windows minimise with Magic Lamp</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" width="50%">
-      <img src="docs/images/start-menu-light.webp" alt="Start Menu in the light theme" width="100%">
-      <br><br><sub><b>Start Menu in the Light Theme</b></sub>
+    <td align="center" width="50%" valign="top">
+      <img src="docs/images/demo-start-menu.webp" alt="Start Menu with pinned apps, a folder being made and the All Apps list" width="100%">
+      <br><b>Start Menu</b><br><sub>Pin apps, drag them together into folders, or browse them all</sub>
     </td>
-    <td align="center" width="50%">
-      <img src="docs/images/demo-start-menu-dark.webp" alt="Eleven-style Start Menu in the dark theme" width="100%">
-      <br><br><sub><b>Start Menu in the Dark Theme</b></sub>
+    <td align="center" width="50%" valign="top">
+      <img src="docs/images/demo-spotlight.webp" alt="Spotlight Search finding an app and working out a sum" width="100%">
+      <br><b>Spotlight Search</b><br><sub>Turn it on, then press Super+Space to find apps or do a quick sum</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <img src="docs/images/demo-windows-xp.webp" alt="Windows XP Start Menu opening All Programs" width="100%">
+      <br><b>Windows XP mode</b><br><sub>The classic taskbar and Start Menu, All Programs included</sub>
+    </td>
+    <td align="center" width="50%" valign="top">
+      <img src="docs/images/demo-xp-themes.webp" alt="Windows XP mode changing between its seven colour themes" width="100%">
+      <br><b>Seven colour themes</b><br><sub>Blue, Olive Green, Silver, Royale, Royale Noir, Zune and Embedded</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%" valign="top">
+      <img src="docs/images/demo-tray.webp" alt="Tray opening from the panel arrow and an icon being dragged into it" width="100%">
+      <br><b>A tray you can organise</b><br><sub>Drag app and extension icons in or out from behind the arrow</sub>
+    </td>
+    <td align="center" width="50%" valign="top">
+      <img src="docs/images/demo-alt-tab.webp" alt="Alt+Tab switcher showing a grid of live window previews" width="100%">
+      <br><b>Grid Alt+Tab</b><br><sub>Live previews of every window while you switch</sub>
     </td>
   </tr>
 </table>
@@ -105,8 +122,8 @@ Lamp animation when minimising and restoring windows.
 | **macOS Dock** | A light Dock with magnification, Magic Lamp and minimized window previews. |
 | **Default GNOME Panel** | GNOME's familiar panel, with optional window buttons. |
 
-Choose your mode on the **Modes** page. Your settings are remembered when you switch
-away and return.
+Switch between them on the **Modes** page whenever you like. Each mode remembers its
+own settings.
 
 ## Install
 
@@ -197,8 +214,12 @@ there too and preserves taskbar favourites and Start Menu pins.
 Shortcuts can be changed or turned off in the preferences. You can also choose
 your own shortcut for the Start Menu.
 
+## All features
+
+The full list, by area. Open the ones you want.
+
 <details>
-<summary>All features and detailed controls</summary>
+<summary><b>General</b></summary>
 
 The Overview options on the Modes page let you choose whether to hide GNOME's
 Overview Dash and start the session on the desktop. Startup changes apply at
@@ -212,7 +233,10 @@ the GNOME panel and Dock have separate Overview options.
 Simple Desktop follows GNOME's application favourites and their order, so
 pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 
-### Applications
+</details>
+
+<details>
+<summary><b>Applications</b></summary>
 
 - **Click actions** — choose from *Cycle Windows + Minimize*, *Cycle Through Windows*,
   *Toggle Single / Preview Multiple*, *Toggle Single / Cycle Multiple*,
@@ -239,7 +263,10 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Isolation** by current workspace or by the monitor the taskbar is on
 - **Separators** between pinned and running applications, and between applications and locations
 
-### Icons and Effects
+</details>
+
+<details>
+<summary><b>Icons and Effects</b></summary>
 
 - **Icon size** 13–128px, **spacing** 0–16px, and a **minimum size** for when space runs short
 - **Icon edge padding** 3–20px to control the space between icons and the panel edges
@@ -261,14 +288,18 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
   the icon's full length, with custom focused and unfocused colours or **Match Icon
   Color** taken from the application's own icon
 
-### Panel Appearance
+</details>
+
+<details>
+<summary><b>Panel Appearance</b></summary>
 
 - **Thickness** up to 175px, with a 30px minimum in Default GNOME Panel mode; the minimum in taskbar mode depends on icon edge padding
 - **Match thickness to icon size**, or set the thickness manually and let oversized icons shrink to fit
 - **Position** on the top, bottom, left or right edge
 - **Dynamic Panel Mode** sizes the taskbar to its contents and expands as items are added, up to 1–90% of the monitor
-- **Floating Panel Mode** adds a small gap from the screen edge that closes for maximized windows;
+- **Floating Panel Mode** adds a small gap from the screen edge, 1–32px;
   it works on its own or with Dynamic Panel Mode, with a corner radius up to 64px
+- **Snap to the edge** — close the floating gap for maximized or tiled windows, for any nearby window, or never
 - **Themes** — light, dark, or follow GNOME Shell
 - **Custom colours**, gradients, gradient direction, and light or dark panel text
 - **Transparency** and separate borders per light and dark theme
@@ -277,13 +308,17 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
   trigger distance, transparency when no window matches, and animation duration
 - **Blur My Shell** translucency and blur on primary and secondary panels, with Simple Desktop's own background as the fallback on secondary panels
 
-### Behaviour
+</details>
+
+<details>
+<summary><b>Behaviour</b></summary>
 
 - **Auto-hide** with animation on every panel, revealed at the screen edge
 - **Dodge windows** — hide for all windows, the focused application's windows, only the focused window, or only maximized windows, with an optional pointer reveal
 - **Intellihide options** — instant, delayed or pressure-based edge reveal, adjustable hide delay, optional pointer reveal over fullscreen applications,
   reveal while the Overview is open, and an option to limit reveal to a dynamic or floating taskbar's own edge
-- **Hot edge** at the bottom that toggles Overview, with adjustable activation pressure and an optional ripple
+- **Stop windows at the edge** — dragged windows can stop at the taskbar, panel or Dock instead of sliding behind it
+- **Hot edge** at the bottom that toggles Overview or opens the app grid, with adjustable activation pressure and an optional ripple
 - **App Grid layout** — automatic sizing or custom dimensions of 2–12 columns and 2–10 rows,
   alphabetical sorting and a switch to turn folders off, available under **Features → App Grid**
 - **Scroll over empty space** to switch workspace, cycle windows or change volume, with an adjustable delay
@@ -291,7 +326,7 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Application volume mixer** in Quick Settings for individual streams, going above 100% when GNOME's over-amplification is on
 - **Tray icons** gathered behind a panel arrow, positioned where you want it — drag tray icons and
   other extensions' panel icons in or out of it, or drag them inside it to reorder them.
-  In Windows XP mode other extensions' icons start inside it
+  In Windows XP mode the tray slides open next to the clock, and other extensions' icons start inside it
 - **Task Manager** entry in the panel menu — any installed application, defaulting to
   Resources and falling back to GNOME System Monitor or Mission Center when it is missing
 - **Multi-monitor** — show the taskbar on every connected monitor
@@ -299,7 +334,10 @@ pinning anywhere updates the taskbar, the Dock and GNOME's own Dash together.
 - **Notification banners** aligned to the panel edge and clock position
 - **Lock the taskbar** against accidental rearrangement
 
-### Panel Items
+</details>
+
+<details>
+<summary><b>Panel Items</b></summary>
 
 Three item groups — **Left**, **Center** and **Right** on horizontal panels, or
 **Top**, **Middle** and **Bottom** on vertical ones — hold the Start and
@@ -309,6 +347,10 @@ Menu (Quick Settings, volume, network and power), Clock and Show Desktop.
 - **Modules** — turn the tray icon arrow, application volume mixer, focused application and Folder Menu on or off in one place
 - **Focused application** shows the active application's icon with its name, its window title or both
 - **Item ordering** with Move Up and Move Down inside each group, around a fixed box row for other GNOME Shell and extension items
+- **Clock** — GNOME's style, or a Windows style with the time above the date, a choice of date order
+  and `/`, `.` or `-` between the day, month and year
+- **Item highlights** — match the application icons or keep GNOME's, with a corner radius up to 16px
+- **Subtle screen sharing indicators** — tinted icons instead of a filled background while sharing or recording
 - **Button padding** — Automatic follows Just Perfection when present and 3px otherwise,
   while an explicit 0–20px value takes precedence. Default GNOME Panel mode starts
   at 12px; each mode remembers its own value
@@ -321,14 +363,21 @@ Menu (Quick Settings, volume, network and power), Clock and Show Desktop.
 - **Show Desktop appearance** — adjustable button width, an invisible-button option and a custom separator colour
 - **Reset All Settings** restores defaults without touching taskbar favourites or Start Menu pins
 
-### Locations
+</details>
+
+<details>
+<summary><b>Locations</b></summary>
 
 - Common folders, Trash, and connected drives and volumes, in the taskbar and the Dock independently
+- The Projects folder, on systems with GLib 2.90 or newer
 - **Minimized window previews** — clickable thumbnails of minimized windows before folders, drives and Trash, with Magic Lamp minimizing into them
 - Drive entries can be limited to mounted drives, or include network volumes
 - Home, Desktop, Documents, Downloads, Music, Pictures and Videos shortcuts in the Nautilus application menu
 
-### Dock
+</details>
+
+<details>
+<summary><b>Dock</b></summary>
 
 Dock mode moves applications out of the panel into a separate Dock, with its own
 copy of the icon, effect, indicator, overflow and isolation settings. **macOS Dock**
@@ -340,13 +389,17 @@ animation, Magic Lamp and minimized window previews, and keeps its own settings.
 - **Corner radius** up to 64px, plus independent themes, transparency, gradients, text
   colour, borders and Blur My Shell
 - **Full-width Dock thickness** can follow icon size or be set manually
-- **Floating** option for both the Dock and the full-width Dock, keeping a small gap from the screen edge
+- **Floating** option for both the Dock and the full-width Dock, keeping a small gap from the screen edge,
+  with the same snap to the edge choices as the taskbar
 - **Auto-hide** with the same window-dodge modes, its own reveal and hide timings, reveal in Overview,
   and an option to limit reveal to the Dock's own edge
 - **Scroll** over empty Dock space to switch workspace, cycle windows or change volume
 - Shown on every connected monitor, with its own item order and locations
 
-### Start Menu
+</details>
+
+<details>
+<summary><b>Start Menu</b></summary>
 
 The Eleven-style Start Menu is enabled by default. A Windows XP style can be
 chosen instead in any panel mode.
@@ -365,6 +418,14 @@ chosen instead in any panel mode.
 - **Type to search** while a menu item is focused, without first selecting the search field
 - **Themes** — dark, light or follow GNOME Shell, with panel-matched transparency and optional monitor-centred positioning
 
+The Windows XP Start Menu has its own layout:
+
+- **Pinned and frequent apps** on the left, with your default browser and mail app at the top
+- **All Programs** with your apps sorted into folders, and newly installed apps highlighted until you use them
+- **My Documents, My Pictures, My Music, My Computer**, Control Panel, Search and Run on the right
+- **Optional extras** — My Recent Documents, My Network Places, Connect To, and Set Program Access and Defaults
+- **Log Off and Turn Off Computer** popups in the same style
+
 The Start button can be the Eleven-style button or GNOME's original
 Applications button. It follows application alignment or takes a manual
 position, with custom padding, an optional separator and a bundled or personal
@@ -375,7 +436,10 @@ opens its settings. Its context menu can offer Installed Apps, Event Viewer,
 System, Network Connections, Disk Management, Terminal, Task Manager, File
 Explorer, Run and Desktop.
 
-### Spotlight Search
+</details>
+
+<details>
+<summary><b>Spotlight Search</b></summary>
 
 Spotlight Search is an optional search bar that opens in the middle of the
 screen with Super+Space, alongside the Start Menu or the GNOME app grid. Turn it
@@ -385,7 +449,10 @@ running indicator settings. While it is on, it takes Super+Space over from
 GNOME's input source switching and gives it back when turned off. The shortcut
 can be changed under **Start Menu → Keyboard Shortcuts**.
 
-### Window Switching
+</details>
+
+<details>
+<summary><b>Window Switching</b></summary>
 
 Grid Alt-Tab replaces the application switcher with a responsive grid of live
 window previews, keeping normal Alt+Tab and Shift+Alt+Tab selection. It is
@@ -398,6 +465,7 @@ the selected window when Alt is released.
 - Popup on the current monitor or always the primary
 
 </details>
+
 
 ## Using other extensions
 
@@ -485,6 +553,30 @@ scripts, translation sources and generated schema binaries are left out.
     rm -rf ~/.local/share/gnome-shell/extensions/simple-taskbar@sultech
 
 </details>
+
+## Support development
+
+If Simple Desktop is useful to you, you can support its development on
+[Buy Me a Coffee](https://www.buymeacoffee.com/sultech) or with crypto. Use the copy
+button beside an address to copy it.
+
+**Solana (SOL)**
+
+```text
+BfYcvh1Ja3tUhRMJCuyBNHqdNwNxL7JKFAYLvnhSta2z
+```
+
+**Ethereum (ETH)**
+
+```text
+0xaA076D2524e45abd2F2b5Be4f1Bee55b2437b635
+```
+
+**Bitcoin (BTC)**
+
+```text
+bc1qndvpprmgxc5wj3q5yf6vwdhx0whsdapvgasw2t
+```
 
 ## Licence
 
