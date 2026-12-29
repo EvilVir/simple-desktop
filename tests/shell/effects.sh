@@ -423,8 +423,23 @@ surface_effects() {
     sleep 1  # settle
     check 'const state = global.testGlassPress;
         const paints = state.effect.paints - state.paints;
-        state.move(700, 360);
+        state.cover();
         return paints === 0 || String(paints);'
+    sleep 0.5  # frames
+    check 'const state = global.testGlassPress;
+        state.effect.asked = 0;
+        state.move(305, 215);
+        return state.effect.touch === 0 || String(state.effect.touch);'
+    sleep 0.3  # frames
+    check 'const state = global.testGlassPress;
+        const {asked} = state.effect;
+        state.covering.destroy();
+        return asked === 0 || String(asked);'
+    sleep 0.5  # frames
+    check 'const state = global.testGlassPress;
+        const {touch} = state.effect;
+        state.move(700, 360);
+        return touch === 1 || String(touch);'
     sleep 0.6  # frames
     screenshot glass-press-left >/dev/null
     check 'const state = global.testGlassPress;

@@ -18,7 +18,14 @@ ext => {
         state.backdrop.add_child(new St.Widget({x, y: 0, width: 4, height: 260, style: "background-color: #ffffff;"}));
     state.layer = new St.Widget({x: 20, y: 20, width: 400, height: 220, style: "border-radius: 18px;"});
     state.backdrop.add_child(state.layer);
-    Main.layoutManager.uiGroup.add_child(state.backdrop);
+    // Below all the Shell has in the UI group, most of which draws nothing.
+    Main.layoutManager.uiGroup.insert_child_above(state.backdrop, global.window_group);
+    // Something that takes no input, as a tooltip, over the pointer.
+    state.cover = () => {
+        state.covering = new St.Widget({x: 280, y: 190, width: 60, height: 40, reactive: false,
+            style: "background-color: #808080;"});
+        Main.layoutManager.uiGroup.add_child(state.covering);
+    };
     Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js",
         "src/shared/highlightEffectSources.js"].map(path => import(extension.dir.get_child(path).get_uri())))
         .then(([paint, effects, sources]) => {

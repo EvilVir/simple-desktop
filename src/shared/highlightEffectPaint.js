@@ -19,6 +19,7 @@ import {
     followPointer,
     pointerDistance,
     pointerIn,
+    pointerOn,
     useWallpaper,
     wallpaperTexture,
 } from './highlightEffectSources.js';
@@ -44,7 +45,8 @@ import {PAINT_LEVEL, addPainter} from './surfacePainters.js';
 
 const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT];
 // How long an effect that is touched (needs.pointer.touch) takes to grow in
-// under a pointer that comes onto its layer, and to fade out as it leaves.
+// under a pointer that comes onto its layer (pointerOn), and to fade out as
+// it leaves.
 const TOUCH_DURATION = 150;
 // The pointer of an effect whose reach it is past, or that has none.
 const FAR = Object.freeze([-1e5, -1e5]);
@@ -480,7 +482,7 @@ class HighlightEffect extends Clutter.Effect {
         if (!this.painting)
             return;
         if (this.needs.pointer.touch) {
-            this._setTouched(this._isOver(actor));
+            this._setTouched(pointerOn(actor));
             if (!this._touched)
                 return;
         }
@@ -498,11 +500,6 @@ class HighlightEffect extends Clutter.Effect {
         if (held)
             return nearest;
         return reach && Math.hypot(pointer[0] - nearest[0], pointer[1] - nearest[1]) > reach ? FAR : pointer;
-    }
-
-    _isOver(actor) {
-        const pointer = pointerIn(actor);
-        return actor.get_size().every((size, axis) => pointer[axis] >= 0 && pointer[axis] < size);
     }
 
     // The pointer came onto the layer or left it: the effect fades there from
@@ -539,9 +536,10 @@ class HighlightEffect extends Clutter.Effect {
     }
 
     // A layer that opens or moves under a resting pointer finds it by its
-    // own paint, which must not start anything itself.
+    // own paint, and so does one that something opens over or leaves, as that
+    // redraws the layer. The paint must not start anything itself.
     _checkTouch(actor) {
-        if (this._touchId || this._isOver(actor) === this._touched)
+        if (this._touchId || (!this._touched && pointerDistance(actor) > 0))
             return;
         this._touchId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             this._touchId = 0;

@@ -11,6 +11,7 @@ import GLib from 'gi://GLib';
 import Graphene from 'gi://Graphene';
 import Meta from 'gi://Meta';
 import Mtk from 'gi://Mtk';
+import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
@@ -63,6 +64,44 @@ export function pointerIn(actor) {
     const [x, y] = global.get_pointer();
     const [ok, localX, localY] = actor.transform_stage_point(x, y);
     return ok ? [localX, localY] : [-1e5, -1e5];
+}
+
+// What shows on top at a point of the stage, whether it takes input or not.
+// While a banner shows, the message tray lies over the whole work area and
+// draws nothing beside the banner: what is below it counts there.
+function topActorAt(x, y) {
+    const pick = () => global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
+    const top = pick();
+    if (top !== Main.messageTray)
+        return top;
+    Shell.util_set_hidden_from_pick(top, true);
+    try {
+        return pick();
+    } finally {
+        Shell.util_set_hidden_from_pick(top, false);
+    }
+}
+
+// Whether the pointer is on an actor and nothing of another bar, popup or
+// tooltip (each a child of the UI group) lies between. A clone over a bar
+// that draws an item of it larger, with its highlight beside it, counts as a
+// part of the bar.
+export function pointerOn(actor) {
+    const pointer = pointerIn(actor);
+    if (!actor.get_size().every((size, axis) => pointer[axis] >= 0 && pointer[axis] < size))
+        return false;
+    const {uiGroup} = Main.layoutManager;
+    let surface = actor;
+    while (surface.get_parent() && surface.get_parent() !== uiGroup)
+        surface = surface.get_parent();
+    for (let top = topActorAt(...global.get_pointer()); top && top !== uiGroup; top = top.get_parent()) {
+        if (top === surface)
+            return true;
+        if ([top, ...top.get_children()].some(part => part instanceof Clutter.Clone && part.source &&
+            surface.contains(part.source)))
+            return true;
+    }
+    return false;
 }
 
 // How far, in stage pixels, the pointer is from the box of an actor.
