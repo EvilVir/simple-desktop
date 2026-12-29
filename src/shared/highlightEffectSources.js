@@ -95,6 +95,10 @@ const MAX_PASS_SIGMA = 3;
 const MAX_SHRINK = 8;
 // The variance, in texels, those splines add to the blur.
 const SPLINE_VARIANCE = 1 / 3;
+// How many textures of a monitor stay that no effect drew last: those of an
+// effect that paints at two scales (a clone, a zoom) take turns, while each
+// step of a dragged Wallpaper blur leaves one no effect asks for again.
+const SPARE_TEXTURES = 2;
 // How many wallpaper textures were drawn (for tests).
 let wallpaperDraws = 0;
 
@@ -193,6 +197,15 @@ function shellBackground(monitor) {
     return Main.layoutManager._bgManagers?.[monitor]?.backgroundActor?.content?.background ?? null;
 }
 
+// Lets go of the textures of a monitor no effect drew last, but the few drawn
+// latest. The textures are in the order of their last use.
+function dropSpareTextures({textures, lastKeys}) {
+    const wanted = new Set(lastKeys.values());
+    const spare = [...textures.keys()].filter(key => !wanted.has(key));
+    for (const key of spare.slice(0, Math.max(0, spare.length - SPARE_TEXTURES)))
+        textures.delete(key);
+}
+
 // Drops the textures of a monitor and redraws the effects that use them.
 function wallpaperChanged(entry) {
     entry.textures.clear();
@@ -212,7 +225,8 @@ function wallpaperEntry(monitor) {
             meta_display: global.display, monitor, content, opacity: 0, reactive: false,
         });
         Main.layoutManager.uiGroup.insert_child_below(actor, null);
-        entry = {actor, textures: new Map(), geometry: null, manager: null};
+        // lastKeys: the texture each effect drew last.
+        entry = {actor, textures: new Map(), lastKeys: new Map(), geometry: null, manager: null};
         wallpapers.set(monitor, entry);
         // Shell shutdown destroys the UI group with it.
         actor.connect('destroy', () => {
@@ -309,8 +323,14 @@ export function useWallpaper(user, used) {
         return;
     }
     wallpaperUsers.delete(user);
-    if (wallpaperUsers.size === 0)
+    if (wallpaperUsers.size === 0) {
         clearWallpapers();
+        return;
+    }
+    for (const entry of wallpapers.values()) {
+        if (entry.lastKeys.delete(user))
+            dropSpareTextures(entry);
+    }
 }
 
 function clearWallpapers() {
@@ -333,12 +353,18 @@ export function wallpaperDrawCount() {
     return wallpaperDraws;
 }
 
+// How many wallpaper textures are kept (for tests).
+export function wallpaperTextureCount() {
+    return [...wallpapers.values()].reduce((sum, {textures}) => sum + textures.size, 0);
+}
+
 // The desktop background of the monitor under a stage rectangle (left, top,
 // width, height), blurred by blur texels, in a texture of scale texels per
 // stage pixel: {texture, geometry: [x, y, width, height] of the monitor in
 // stage pixels}, or null when there is none. A texture not drawn yet is
-// drawn by nodes added to node, which paint before what follows them.
-export function wallpaperTexture(node, rect, scale, blur) {
+// drawn by nodes added to node, which paint before what follows them. user is
+// the effect that draws it.
+export function wallpaperTexture(node, rect, scale, blur, user) {
     const [left, top, width, height] = rect;
     const monitor = global.display.get_monitor_index_for_rect(new Mtk.Rectangle({
         x: Math.floor(left), y: Math.floor(top), width: Math.max(Math.ceil(width), 1),
@@ -351,10 +377,12 @@ export function wallpaperTexture(node, rect, scale, blur) {
         return null;
     }
     const key = `${Math.round(scale * 100) / 100}:${blur}`;
-    let texture = entry.textures.get(key);
-    if (!texture) {
-        texture = drawWallpaper(node, entry, Math.round(scale * 100) / 100, blur);
-        entry.textures.set(key, texture);
+    const texture = entry.textures.get(key) ?? drawWallpaper(node, entry, Math.round(scale * 100) / 100, blur);
+    entry.textures.delete(key);
+    entry.textures.set(key, texture);
+    if (entry.lastKeys.get(user) !== key) {
+        entry.lastKeys.set(user, key);
+        dropSpareTextures(entry);
     }
     return {texture, geometry: entry.geometry};
 }

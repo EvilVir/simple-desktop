@@ -142,6 +142,24 @@ async ext => {
             await check(`Focused ${focused}, Running ${running}`, {focused, running});
         }
     }
+    // None paints nothing, not the grey of a missing colour, and Icon Dominant
+    // fades by its Color transparency and the Transparency.
+    const drawnAlpha = async raw => {
+        use({[RUNNING]: {background: raw}});
+        await sleep(500);
+        return items.running._taskbarIndicator._resolveColors(null)[0].alpha;
+    };
+    const none = await drawnAlpha({source: "none"});
+    const faded = await drawnAlpha({source: "dominant", colorTransparency: 50, transparency: 50});
+    // An app whose icon has no colour to read fades too.
+    const {getColor} = appearance._iconColors;
+    appearance._iconColors.getColor = () => null;
+    const missing = appearance.indicatorColor(items.running);
+    appearance._iconColors.getColor = getColor;
+    if (missing !== "rgba(230, 230, 230, 0.250)")
+        failures.push(`An app without an icon colour draws ${missing}`);
+    if (none !== 0 || Math.abs(faded - 64) > 1)
+        failures.push(`None draws the alpha ${none}, Icon Dominant at 50 and 50 % ${faded}`);
     use({});
     await check("No indicator style", {focused: "theme", running: "theme"});
 

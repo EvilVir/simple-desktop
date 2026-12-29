@@ -25,6 +25,7 @@ import {
 } from '../shared/highlightSettings.js';
 import {placeRadius} from '../shared/cornerRadius.js';
 import {ACCENT_COLOR_KEY, ATTENTION_PLACE, INDICATOR_OPACITY_KEYS, INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
+import {NEUTRAL_ICON_COLOR} from '../shared/iconColor.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
@@ -625,12 +626,17 @@ export class TaskbarWindowAttentionController {
         const source = this._settings.get_string(keys.sparkColorSource);
         if (source === 'none')
             return [0, 0, 0, 0];
+        const stored = parseColor(this._settings.get_string(keys.sparkColor));
+        const transparency = this._settings.get_int(keys.sparkColorTransparency);
+        // An icon without a color gives a neutral one, not the custom color
+        // stored below the source.
         const color = source === 'accent' ? parseColor(this._settings.get_string(ACCENT_COLOR_KEY))
-            : source === 'dominant' ? this._appearanceController.dominantColor(item) : null;
+            : source === 'dominant' ? this._appearanceController.dominantColor(item) ??
+                (stored || transparency ? NEUTRAL_ICON_COLOR : null) : null;
         if (!color)
-            return parseColor(this._settings.get_string(keys.sparkColor));
+            return stored;
         const [red, green, blue, alpha = 1] = color;
-        return [red, green, blue, alpha * (1 - this._settings.get_int(keys.sparkColorTransparency) / 100)];
+        return [red, green, blue, alpha * (1 - transparency / 100)];
     }
 
     _startMotion(item, state) {

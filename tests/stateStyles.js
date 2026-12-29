@@ -14,15 +14,18 @@ import {createRoutedSettings} from '../src/shared/routedSettings.js';
 import {customHighlightLook} from '../src/shared/highlightSettings.js';
 import {HighlightScopeSettings} from '../src/shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STATE_PREFIXES, HIGHLIGHT_STYLE_SCOPES, highlightStateKeys} from '../src/shared/highlightStyleScopes.js';
-import {GROUP_STYLES, STYLE_STATES} from '../src/shared/styleGroupData.js';
+import {GROUP_STYLES, OPEN_STYLED_KEY, STYLE_STATES} from '../src/shared/styleGroupData.js';
+import {borderIsDominant, elementBorder, elementText} from '../src/shared/elementStyle.js';
 import {parentStyleId} from '../src/shared/styleInheritance.js';
+import {fadedLayerOpacity} from '../src/shared/layerFade.js';
 import {readHighlightEffect} from '../src/shared/highlightEffects/index.js';
 import {readEffect} from '../src/shared/styleEffects.js';
 import {SURFACE_KEYS, parseColor, resolveSurface} from '../src/shared/surfaceStyle.js';
-import {STYLE_PLACES} from '../src/shared/stylePlaces.js';
+import {INDICATOR_OPACITY_KEYS, STYLE_PLACES} from '../src/shared/stylePlaces.js';
 import {SURFACE_EFFECT_KEYS} from '../src/shared/surfaceEffectPlaces.js';
 import {
     COLOR_SOURCE,
+    SET_PARTS_REVISION,
     STYLE_LIBRARY_KEY,
     addSet,
     applySet,
@@ -95,8 +98,8 @@ const flush = () => {
 const fill = red => normalizeStyle({
     background: {source: COLOR_SOURCE.CUSTOM, color: `rgb(${red},0,0)`, transparency: 50},
 });
-function apply(styles) {
-    const set = {name: 'States', styles};
+function apply(styles, partsRevision = undefined) {
+    const set = {name: 'States', partsRevision, styles};
     const {library, ref} = addSet(parseLibrary(settings.get_string(STYLE_LIBRARY_KEY)), set);
     settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));
     applySet(settings, ref, librarySet(library, ref));
@@ -180,6 +183,48 @@ assert(bar.start[3] === 0 && bar.blur.enabled && bar.blur.opacity === 1 &&
 assert(parseColor(text.gradient).join() === '10,20,30,0' && parseColor(text.border)[3] === 0 &&
     parseColor(text.text)[3] === 0 && readEffect(text.textShadow)?.outlined === true,
     `A clock of None colors holds ${JSON.stringify(text)}`);
+
+// 6. The border of Icon Dominant of a full Open style takes the color of the
+// icon on the Start button too; one kept only on its highlight (startOnly)
+// draws the stored color with its alpha.
+const openLook = startOnly => {
+    apply({'appButtons-buttons-open': {startOnly, background: {source: 'custom', color: 'rgb(1,2,3)'},
+        border: {source: 'dominant', color: 'rgba(255,0,0,0.2)', colorTransparency: 50, width: 3}}}, SET_PARTS_REVISION);
+    const full = settings.get_boolean(OPEN_STYLED_KEY);
+    return customHighlightLook(scoped('startButton'), {hovered: true, panelButton: true, open: true,
+        border: full && borderIsDominant(settings, 'iconOpen')
+            ? elementBorder(settings, 'iconOpen', () => [0, 0, 255, 1]) : null}).style;
+};
+for (const [startOnly, border] of [[false, 'rgba(0, 0, 255, 0.500)'], [true, 'rgba(255, 0, 0, 0.200)']]) {
+    const style = openLook(startOnly);
+    assert(style.includes(`border-color: ${border}`) && style.includes('border-width: 3px'),
+        `An open Start button (startOnly ${startOnly}) draws ${style}`);
+}
+
+// 7. Transparency fades a background as one piece: over what is behind it,
+// each layer shows as much as in the whole background, times the opacity.
+for (const [color, over] of [[none, 0.5], [{source: 'custom', color: 'rgba(1,2,3,0.6)'}, 0.3], [none, 1]]) {
+    apply({'taskbar-bar-normal': {background: {...color, transparency: 100 - over * 100},
+        highlightEffect: {...mica, options: {tintStrength: 100}}, blur: {enabled: true, radius: 20}}},
+    SET_PARTS_REVISION);
+    const fill = resolveSurface(settings, SURFACE_KEYS.taskbar, {fallback: null, opacity: over}).start[3];
+    const {opacity} = readHighlightEffect(key(SURFACE_EFFECT_KEYS.taskbar));
+    const effect = 0.8 * fadedLayerOpacity(opacity.over, opacity.alphas[0]);
+    const blur = key('native-blur-opacity') / 100;
+    const picked = fill / over;
+    const drawn = [fill, effect * (1 - fill), blur * (1 - effect) * (1 - fill)];
+    const whole = [picked, 0.8 * (1 - picked), 0.2 * (1 - picked)];
+    assert(drawn.every((share, index) => Math.abs(share - over * whole[index]) < 0.005),
+        `A background at ${over} draws the shares ${drawn} of ${whole}`);
+}
+
+// 8. A color of Icon Dominant takes its own Color transparency and the
+// Transparency of the part, as an indicator and as a text.
+const faded = {source: 'dominant', color: 'rgb(9,9,9)', colorTransparency: 50, transparency: 40};
+apply({'appButtons-indicators-running': {background: faded}, 'otherButtons-buttons-normal': {text: faded}},
+    SET_PARTS_REVISION);
+const drawnFades = [key(INDICATOR_OPACITY_KEYS.running), elementText(settings, clock, () => [1, 2, 3, 1]).color[3]];
+assert(drawnFades.join() === '30,0.3', `Icon Dominant at 50 and 40 % draws ${drawnFades}`);
 
 settings.destroy();
 globalThis.print('PASS stateStyles');

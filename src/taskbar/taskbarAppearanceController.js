@@ -77,6 +77,7 @@ import {
     themeTextTransparencyCss,
     withAlpha,
 } from '../shared/surfaceStyle.js';
+import {NEUTRAL_ICON_COLOR} from '../shared/iconColor.js';
 import {taskbarLabelText} from './taskbarItemWindows.js';
 
 const APP_LABEL_SPACING = 8;
@@ -815,13 +816,15 @@ export class TaskbarAppearanceController {
         )) || null;
     }
 
-    // The color of an icon as an indicator, with the Color transparency of
-    // the style of its state, or null.
+    // The color of an icon as an indicator, with the Color transparency and
+    // the Transparency of the style of its state. An app without an icon to
+    // read takes the theme's (null), or a neutral one to fade.
     _iconIndicatorColor(app, item) {
         const color = this._iconColors.getColor(app) || null;
         const opacity = this._settings.get_int(
             item._taskbarFocused ? INDICATOR_OPACITY_KEYS.focused : INDICATOR_OPACITY_KEYS.running);
-        return color && opacity < 100 ? cssRgba(withAlpha(parseColor(color), opacity / 100)) : color;
+        return opacity < 100
+            ? cssRgba(withAlpha(color ? parseColor(color) : NEUTRAL_ICON_COLOR, opacity / 100)) : color;
     }
 
     // The color the running indicator of the item is drawn in, as

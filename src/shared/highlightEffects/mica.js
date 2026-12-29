@@ -65,9 +65,15 @@ export default Object.freeze({
         };
     },
 
+    // How much of what is below it an even material covers, 0 to 1
+    // (index.js:effectCoverage).
+    coverage(options) {
+        return options.tintStrength / 100 * MAX_TINT_ALPHA;
+    },
+
     uniforms({options}) {
         return {
-            mica_tint: [options.tintStrength / 100 * MAX_TINT_ALPHA],
+            mica_tint: [this.coverage(options)],
         };
     },
 });

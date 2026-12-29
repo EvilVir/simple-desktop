@@ -805,10 +805,29 @@ surface_effects() {
             const state = global.testEffects;
             const effect = state.paint.highlightEffectOn(state.layer);
             const result = [effect.strength, effect.busy, effect.clockRunning];
+            state.paint.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
+            // A state with another Transparency fades to it from this one,
+            // though the effect stays.
+            const opacity = {over: 0.2, alphas: [0.5, 0.5]};
+            state.paint.syncStateEffect(state.layer, {definition: state.definition, opacity}, {fade: true});
+            result.push(effect.strength, effect._opacity.over, Boolean(effect._timeline));
+            return JSON.stringify(result) === "[0,false,false,1,1,true]" || JSON.stringify(result);'
+        sleep 0.6  # settle
+        # One without the effect takes it away, also with the pointer near.
+        check 'const state = global.testEffects;
+            const effect = state.paint.highlightEffectOn(state.layer);
+            const over = effect._opacity.over;
+            effect.near = true;
+            state.paint.syncStateEffect(state.layer, null, {fade: true});
+            return over === 0.2 && effect._timeline ? true : JSON.stringify([over, effect.target]);'
+        sleep 0.6  # settle
+        check 'const {St} = imports.gi;
+            const state = global.testEffects;
+            const left = state.paint.highlightEffectOn(state.layer);
             state.paint.syncHighlightEffect(state.layer, null);
             state.layer.destroy();
             St.Settings.get().inhibit_animations();
-            return JSON.stringify(result) === "[0,false,false]" || JSON.stringify(result);'
+            return !left || JSON.stringify([left.strength, left.near, left.target]);'
         # A copy that draws a layer in its place (the hover zoom) takes the
         # effect and, at once, every new option value of the layer.
         check 'const {St} = imports.gi;
@@ -1073,13 +1092,25 @@ surface_effects() {
         sleep 0.4  # frames
         screenshot mica-blur-$blur >/dev/null
     done
+    # Under a gradient from an opaque color to None, half faded.
+    check 'global.testMicaBlur.show({tintStrength: 100, wallpaperBlur: 0},
+        {over: 0.5, alphas: [1, 0], angle: 90, midpoint: 50}); return true;'
+    sleep 0.4  # frames
+    screenshot mica-blur-faded >/dev/null
+    # The textures of radii no effect asks for any more go, but the last few.
+    for blur in 1 2 3; do
+        check "global.testMicaBlur.show({wallpaperBlur: $blur}); return true;"
+        sleep 0.4  # frames
+    done
+    check 'const count = global.testMicaBlur.sources.wallpaperTextureCount();
+        return count <= 3 || `${count} wallpaper textures are kept`;'
     check 'global.testMicaBlur.show({}); return true;'
     sleep 0.4  # frames
     screenshot mica-blur-default >/dev/null
     check 'global.testMicaBlur.show(null); return true;'
     sleep 0.4  # frames
     screenshot mica-blur-none >/dev/null
-    python3 -I tests/shell/screenshots.py mica-blur "$OUT_DIR"/mica-blur-{0,24,200,default,none}.png || exit 1
+    python3 -I tests/shell/screenshots.py mica-blur "$OUT_DIR"/mica-blur-{0,24,200,default,none,faded}.png || exit 1
     check 'const state = global.testMicaBlur;
         state.show({});
         state.draws = state.sources.wallpaperDrawCount();

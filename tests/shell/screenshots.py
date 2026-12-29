@@ -239,7 +239,7 @@ def mica_blur(*paths):
     # The layer is at 140,126, 240 by 100, over a wallpaper of black and white
     # stripes 32 px wide (white where x // 32 is odd): its middle row, clear
     # of the rounded corners.
-    sharp, soft, softer, default, none = map(rgb, paths)
+    sharp, soft, softer, default, none, faded = map(rgb, paths)
     xs = range(160, 360)
 
     def row(image):
@@ -268,6 +268,15 @@ def mica_blur(*paths):
         sys.exit(f'Mica at blur 200 was not smoother than at 24: {measured}')
     if measured['default'][0] < 20 or measured['default'][2] < 20:
         sys.exit(f'The tint covered the wallpaper at the default options: {measured["default"]}')
+    # The green of the white stripes over the red cover, faded for an opaque
+    # color at the left end and none at the right one (layerFade.js).
+    for x in (x for x in xs if (x // 32) % 2 and x % 32 == 16):
+        t = (x + 0.5 - 140) / 240
+        wanted = sharp.getpixel((x, 176))[1] * t / (1 + t)
+        drawn = faded.getpixel((x, 176))[1]
+        print(f'Mica under a gradient at {t:.2f}: green {drawn}, wanted {wanted:.1f}')
+        if abs(drawn - wanted) > 3:
+            sys.exit(f'Mica under a gradient does not fade with it at {t:.2f}: {drawn}, not {wanted:.1f}')
 
 
 def aurora(*paths):
