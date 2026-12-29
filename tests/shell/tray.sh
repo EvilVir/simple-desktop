@@ -277,6 +277,10 @@ tray_drag_from_popup() {
 tray_drag() {
     test "Check that a tray icon dragged with the pointer is pinned and unpinned"
     toggle EnableExtension 1
+    # When this unit runs first, the startup Overview still owns a modal
+    # grab. Start on the desktop so a leftover grab belongs to this test.
+    check 'Main.overview.hide(); return true;'
+    wait_until 'return !Main.overview.visible && !Main.overview.animationInProgress && Main.modalCount === 0;'
     check_async "$(js tray_drag_1)"
     wait_until 'return Boolean(global.trayDrag.entry() && global.trayDrag.launcher()?.mapped);'
     echo "Drop on the bar"
