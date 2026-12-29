@@ -237,6 +237,10 @@ tray_item_border() {
     wait_until 'return global.trayBorder.cell().hover;'
     sleep 0.3  # frames
     check 'return global.trayBorder.drawn();'
+    # The app quits under the pointer: its item is not styled again. (Shell
+    # would log a disposed indicator, which fails the run.)
+    check 'global.trayBorder.quit(); return true;'
+    wait_until 'return !global.trayBorder.cell() && ext._trayOverflowController._grid.get_n_children() === 0;'
     check 'global.trayBorder.leave(); ext._trayOverflowController._menu.close(); return true;'
     sleep 0.3  # settle
     check 'return global.trayBorder.cleanUp();'

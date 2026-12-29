@@ -794,6 +794,10 @@ export class TrayOverflowController {
     }
 
     _syncItemStyle(entry) {
+        // An indicator that went away is disposed before its cell is.
+        if (this._stashed.get(entry.role) !== entry)
+            return;
+
         const {cell, indicator, labelStyles} = entry;
         const pressed = this._pressedItem?.entry === entry;
         const pointer = cell.hover && !pressed ? 'Hover' : pointerState(indicator, pressed);
@@ -1298,6 +1302,7 @@ export class TrayOverflowController {
         this._forgetPendingHide(container);
         container.show();
         const entry = {
+            role,
             indicator,
             origin,
             cell,
@@ -1403,6 +1408,9 @@ export class TrayOverflowController {
             this._pressedItem = null;
         this._cancelDrag(entry.indicator);
         this._unwatchIdentity(entry.indicator);
+        // Clutter still reports the hover and the mapping of a destroyed
+        // actor once its destroy handlers have run.
+        entry.indicator.disconnectObject(this);
         this._syncIndicatorMenuStacking(entry.indicator, false);
         this._queueRelayout();
     }

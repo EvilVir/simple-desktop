@@ -2,7 +2,7 @@
 /* global Main */
 // Check that a tray item state with Background off and a Border draws its
 // border over a Normal without one (fix list F64). global.trayBorder: the
-// cell, hover(), drawn() and cleanUp().
+// cell, hover(), drawn(), quit() (destroys the indicator) and cleanUp().
 async ext => {
     const {Clutter, GLib, St} = imports.gi;
     const tray = ext._trayOverflowController;
@@ -49,9 +49,9 @@ async ext => {
             return Boolean(shadow?.inset) && seen ||
                 JSON.stringify({style: cell.get_style(), shadow: Boolean(shadow), seen});
         },
+        quit: () => indicator.destroy(),
         cleanUp: () => {
             settings.set_boolean("tray-overflow-enabled", false);
-            indicator.destroy();
             settings.reset("style-library");
             settings.reset("style-assignments");
             delete global.trayBorder;
