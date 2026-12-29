@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 00:56+0000\n"
+"POT-Creation-Date: 2026-12-29 22:16+0000\n"
 "PO-Revision-Date: 2026-12-08 22:00+0000\n"
 "Last-Translator: sultech\n"
 "Language-Team: Chinese (Traditional)\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: src/panel/showDesktopButtonController.js:151
+#: src/panel/showDesktopButtonController.js:150
 #: src/overflow/applicationOverflowItemController.js:128
 msgid "Show desktop"
 msgstr "展示桌面"
@@ -26,78 +26,78 @@ msgstr "展示桌面"
 msgid "Application overflow"
 msgstr "應用溢位"
 
-#: prefs.js:67 src/prefs/applicationIconsGroup.js:219
+#: prefs.js:68 src/prefs/applicationIconsGroup.js:219
 #: src/prefs/panelShapeRows.js:307
 msgid "Left"
 msgstr "左側"
 
-#: prefs.js:68
+#: prefs.js:69
 msgid "Center"
 msgstr "居中"
 
-#: prefs.js:69 src/prefs/applicationIconsGroup.js:220
+#: prefs.js:70 src/prefs/applicationIconsGroup.js:220
 #: src/prefs/panelShapeRows.js:307
 msgid "Right"
 msgstr "右側"
 
-#: prefs.js:84 src/prefs/panelItemOptionRows.js:185
+#: prefs.js:85 src/prefs/panelItemOptionRows.js:198
 #: src/prefs/dockItemsPage.js:60 src/prefs/startMenuPreview.js:360
 msgid "Start Menu"
 msgstr "開始選單"
 
-#: prefs.js:87
+#: prefs.js:88
 msgid "General"
 msgstr "常規"
 
-#: prefs.js:90
+#: prefs.js:91
 msgid "Choose the menus and set up the Start button"
 msgstr "選擇選單並設定開始按鈕"
 
-#: src/prefs/aboutPage.js:37
+#: src/prefs/aboutPage.js:38
 msgid "About"
 msgstr "關於"
 
-#: src/prefs/aboutPage.js:70 src/prefs/preferencesLayout.js:111
+#: src/prefs/aboutPage.js:69 src/prefs/preferencesLayout.js:111
 msgid "Simple Desktop"
 msgstr "Simple Desktop"
 
-#: src/prefs/aboutPage.js:75
+#: src/prefs/aboutPage.js:74
 msgid "A configurable taskbar, GNOME panel, and Dock for GNOME Shell"
 msgstr "可配置的 GNOME Shell 工作列、GNOME 面板和 Dock"
 
-#: src/prefs/aboutPage.js:82
+#: src/prefs/aboutPage.js:81
 msgid "GNOME Shell 48–51 • GPL-2.0-or-later"
 msgstr "GNOME Shell 48–51 • GPL-2.0-or-later"
 
-#: src/prefs/aboutPage.js:93
+#: src/prefs/aboutPage.js:92
 msgid "Links"
 msgstr "連結"
 
-#: src/prefs/aboutPage.js:100
+#: src/prefs/aboutPage.js:99
 msgid "GitHub Repository"
 msgstr "GitHub 倉庫"
 
-#: src/prefs/aboutPage.js:108
+#: src/prefs/aboutPage.js:107
 msgid "Report an Issue"
 msgstr "報告問題"
 
-#: src/prefs/aboutPage.js:138
+#: src/prefs/aboutPage.js:137
 msgid "Credits"
 msgstr "致謝"
 
-#: src/prefs/aboutPage.js:143
+#: src/prefs/aboutPage.js:142
 msgid "Sultech"
 msgstr "Sultech"
 
-#: src/prefs/aboutPage.js:144
+#: src/prefs/aboutPage.js:143
 msgid "Author"
 msgstr "作者"
 
-#: src/prefs/aboutPage.js:148 src/prefs/featuresSection.js:18
+#: src/prefs/aboutPage.js:147 src/prefs/featuresSection.js:18
 msgid "Features"
 msgstr "功能"
 
-#: src/prefs/aboutPage.js:149
+#: src/prefs/aboutPage.js:148
 msgid ""
 "Configurable Taskbar, Default GNOME Panel, Dock and Windows XP Theme modes · "
 "Live window previews · Grid Alt-Tab · Start Menu · Multi-monitor support"
@@ -105,33 +105,33 @@ msgstr ""
 "可配置的工作列、預設 GNOME 面板、Dock 和 Windows XP 主題模式 · 即時視窗預覽 "
 "· 網格 Alt-Tab · 開始選單 · 多顯示器支援"
 
-#: src/prefs/aboutPage.js:153
+#: src/prefs/aboutPage.js:152
 msgid "License"
 msgstr "授權條款"
 
-#: src/prefs/aboutPage.js:154
+#: src/prefs/aboutPage.js:153
 msgid "Simple Desktop is distributed under GPL-2.0-or-later"
 msgstr "Simple Desktop 根據 GPL-2.0-or-later 授權條款釋出"
 
-#: src/prefs/aboutPage.js:161
+#: src/prefs/aboutPage.js:160
 msgid "Support Development"
 msgstr "支援開發"
 
-#: src/prefs/aboutPage.js:162
+#: src/prefs/aboutPage.js:161
 msgid ""
 "If Simple Desktop is useful to you, consider supporting its development."
 msgstr "如果 Simple Desktop 對您有幫助，歡迎支援其開發。"
 
-#: src/prefs/aboutPage.js:169
+#: src/prefs/aboutPage.js:168
 msgid "Buy Me a Coffee"
 msgstr "Buy Me a Coffee"
 
-#: src/prefs/aboutPage.js:190
+#: src/prefs/aboutPage.js:189
 #, javascript-format
 msgid "Copy %s address"
 msgstr "複製 %s 地址"
 
-#: src/prefs/aboutPage.js:198
+#: src/prefs/aboutPage.js:197
 #, javascript-format
 msgid "%s address copied"
 msgstr "已複製 %s 地址"
@@ -236,59 +236,68 @@ msgstr "其他點選操作"
 msgid "Configure modifier-click and middle-click actions"
 msgstr "配置組合鍵點選和中鍵點選操作"
 
-#: src/prefs/applicationActionRows.js:120
-msgid "Preview Options"
-msgstr "預覽選項"
-
 #: src/prefs/applicationActionRows.js:121
-msgid "Set the timing and actions for window previews"
-msgstr "設定視窗預覽的時間和操作"
-
-#: src/prefs/applicationActionRows.js:126
-msgid "Time Before Showing"
-msgstr "顯示前等待時間"
-
-#: src/prefs/applicationActionRows.js:126
-msgid "Delay in milliseconds before opening a preview"
-msgstr "開啟預覽前的延遲（毫秒）"
-
-#: src/prefs/applicationActionRows.js:127
-msgid "Time Before Hiding"
-msgstr "隱藏前等待時間"
-
-#: src/prefs/applicationActionRows.js:127
-msgid "Delay in milliseconds before closing a preview"
-msgstr "關閉預覽前的延遲（毫秒）"
-
-#: src/prefs/applicationActionRows.js:135
-msgid "Middle-Click Closes the Window"
-msgstr "中鍵點選關閉視窗"
-
-#: src/prefs/applicationActionRows.js:136
-msgid "Close a window by middle-clicking its preview"
-msgstr "中鍵點選視窗預覽以關閉視窗"
-
-#: src/prefs/applicationActionRows.js:141
-msgid "Window Peeking"
-msgstr "視窗窺視"
-
-#: src/prefs/applicationActionRows.js:142
-msgid "Bring the hovered window to the front temporarily"
-msgstr "暫時將指標下的視窗置於前臺"
-
-#: src/prefs/applicationActionRows.js:147
 msgid "Time Before Peeking"
 msgstr "窺視前等待時間"
 
-#: src/prefs/applicationActionRows.js:154
+#: src/prefs/applicationActionRows.js:128
 msgid "Delay in milliseconds before peeking"
 msgstr "窺視前的延遲（毫秒）"
 
-#: src/prefs/applicationActionRows.js:158
+#: src/prefs/applicationActionRows.js:145
+msgid "Preview Options"
+msgstr "預覽選項"
+
+#: src/prefs/applicationActionRows.js:146
+msgid "Set the timing and actions for window previews"
+msgstr "設定視窗預覽的時間和操作"
+
+#: src/prefs/applicationActionRows.js:151
+msgid "Time Before Showing"
+msgstr "顯示前等待時間"
+
+#: src/prefs/applicationActionRows.js:151
+msgid "Delay in milliseconds before opening a preview"
+msgstr "開啟預覽前的延遲（毫秒）"
+
+#: src/prefs/applicationActionRows.js:152
+msgid "Time Before Hiding"
+msgstr "隱藏前等待時間"
+
+#: src/prefs/applicationActionRows.js:152
+msgid "Delay in milliseconds before closing a preview"
+msgstr "關閉預覽前的延遲（毫秒）"
+
+#: src/prefs/applicationActionRows.js:160
+msgid "Middle-Click Closes the Window"
+msgstr "中鍵點選關閉視窗"
+
+#: src/prefs/applicationActionRows.js:161
+msgid "Close a window by middle-clicking its preview"
+msgstr "中鍵點選視窗預覽以關閉視窗"
+
+#: src/prefs/applicationActionRows.js:166
+msgid "Media Controls"
+msgstr "媒體控制"
+
+#: src/prefs/applicationActionRows.js:167
+msgid ""
+"Show playback buttons below the preview of an application that plays media"
+msgstr "在播放媒體的應用程式預覽下方顯示播放按鈕"
+
+#: src/prefs/applicationActionRows.js:172
+msgid "Window Peeking"
+msgstr "視窗窺視"
+
+#: src/prefs/applicationActionRows.js:173
+msgid "Bring the hovered window to the front temporarily"
+msgstr "暫時將指標下的視窗置於前臺"
+
+#: src/prefs/applicationActionRows.js:179
 msgid "Other Window Opacity"
 msgstr "其他視窗不透明度"
 
-#: src/prefs/applicationActionRows.js:164
+#: src/prefs/applicationActionRows.js:180
 msgid "Opacity of other windows while peeking"
 msgstr "窺視時其他視窗的不透明度"
 
@@ -821,7 +830,7 @@ msgid "Show running applications only in the Dock for their monitor"
 msgstr "僅在應用所在的顯示器 Dock 中顯示正在執行的應用"
 
 #: src/prefs/applicationIconsGroup.js:459
-#: src/prefs/highlightSettingsGroup.js:52 src/prefs/panelItemOptionRows.js:161
+#: src/prefs/highlightSettingsGroup.js:52 src/prefs/panelItemOptionRows.js:174
 msgid "Needs the Full Width shape"
 msgstr "需要“全寬”形狀"
 
@@ -2210,7 +2219,7 @@ msgstr "中間框"
 msgid "Right Box"
 msgstr "右側框"
 
-#: src/prefs/panelItemsPage.js:294 src/prefs/startMenuPage.js:509
+#: src/prefs/panelItemsPage.js:294 src/prefs/startMenuPage.js:508
 msgid "Start Button"
 msgstr "開始按鈕"
 
@@ -2227,7 +2236,7 @@ msgid "GNOME workspace overview button"
 msgstr "GNOME 工作區概覽按鈕"
 
 #: src/prefs/panelItemsPage.js:315 src/prefs/dockItemsPage.js:67
-#: src/startMenu/startButtonController.js:815
+#: src/startMenu/startButtonController.js:801
 msgid "Applications"
 msgstr "應用程式"
 
@@ -2309,185 +2318,201 @@ msgstr "中間框"
 msgid "Bottom Box"
 msgstr "底部框"
 
-#: src/prefs/panelItemsPage.js:625 src/prefs/panelItemOptionRows.js:169
+#: src/prefs/panelItemsPage.js:625 src/prefs/panelItemOptionRows.js:182
 msgid "Needs the top or bottom position"
 msgstr "需要頂部或底部位置"
 
-#: src/prefs/panelItemOptionRows.js:20
+#: src/prefs/panelItemOptionRows.js:21
 msgid "This GNOME setting also changes the clock on the lock screen"
 msgstr "此 GNOME 設定也會更改鎖定畫面上的時鐘"
 
-#: src/prefs/panelItemOptionRows.js:22
+#: src/prefs/panelItemOptionRows.js:23
 msgid "Show Date"
 msgstr "顯示日期"
 
-#: src/prefs/panelItemOptionRows.js:23
+#: src/prefs/panelItemOptionRows.js:24
 msgid "Show Weekday"
 msgstr "顯示星期"
 
-#: src/prefs/panelItemOptionRows.js:24
+#: src/prefs/panelItemOptionRows.js:25
 msgid "Show Seconds"
 msgstr "顯示秒數"
 
-#: src/prefs/panelItemOptionRows.js:29
+#: src/prefs/panelItemOptionRows.js:30
 msgid "Time Format"
 msgstr "時間格式"
 
-#: src/prefs/panelItemOptionRows.js:31
+#: src/prefs/panelItemOptionRows.js:32
 msgid "24-hour"
 msgstr "24 小時制"
 
-#: src/prefs/panelItemOptionRows.js:32
+#: src/prefs/panelItemOptionRows.js:33
 msgid "12-hour"
 msgstr "12 小時制"
 
-#: src/prefs/panelItemOptionRows.js:38
+#: src/prefs/panelItemOptionRows.js:39
 msgid "Clock Style"
 msgstr "時鐘樣式"
 
-#: src/prefs/panelItemOptionRows.js:40 src/prefs/startIconChooser.js:80
-#: src/prefs/startIconChooser.js:203
+#: src/prefs/panelItemOptionRows.js:41 src/prefs/startIconChooser.js:80
+#: src/prefs/startIconChooser.js:202
 msgid "GNOME"
 msgstr "GNOME"
 
-#: src/prefs/panelItemOptionRows.js:41
+#: src/prefs/panelItemOptionRows.js:42
 msgid "Windows"
 msgstr "Windows"
 
-#: src/prefs/panelItemOptionRows.js:50
+#: src/prefs/panelItemOptionRows.js:51
 msgid ""
 "Windows uses a lighter font and stacks the time above the date or weekday "
 "when the taskbar has room"
 msgstr ""
 "Windows 樣式使用較細的字型，並在工作列空間足夠時將時間顯示在日期或星期上方"
 
-#: src/prefs/panelItemOptionRows.js:51
+#: src/prefs/panelItemOptionRows.js:52
 msgid ""
 "Windows uses a lighter font and stacks the time above the date or weekday "
 "when the panel has room"
 msgstr "當面板有空間時，Windows 使用較細的字型，並將時間放在日期或星期上方"
 
-#: src/prefs/panelItemOptionRows.js:55
+#: src/prefs/panelItemOptionRows.js:56
 msgid "Date Order"
 msgstr "日期順序"
 
-#: src/prefs/panelItemOptionRows.js:57
+#: src/prefs/panelItemOptionRows.js:58
 msgid "DD/MM/YYYY"
 msgstr "日/月/年"
 
-#: src/prefs/panelItemOptionRows.js:58
+#: src/prefs/panelItemOptionRows.js:59
 msgid "MM/DD/YYYY"
 msgstr "月/日/年"
 
-#: src/prefs/panelItemOptionRows.js:59
+#: src/prefs/panelItemOptionRows.js:60
 msgid "YYYY/MM/DD"
 msgstr "年/月/日"
 
-#: src/prefs/panelItemOptionRows.js:62
+#: src/prefs/panelItemOptionRows.js:63
 msgid "Order of the day, month and year in the Windows-style clock"
 msgstr "Windows 樣式時鐘中日、月、年的排列順序"
 
-#: src/prefs/panelItemOptionRows.js:66
+#: src/prefs/panelItemOptionRows.js:67
 msgid "Date Separator"
 msgstr "日期分隔符號"
 
-#: src/prefs/panelItemOptionRows.js:73
+#: src/prefs/panelItemOptionRows.js:74
 msgid "Character between the day, month and year in the Windows-style clock"
 msgstr "Windows 風格時鐘中日、月、年之間的字元"
 
-#: src/prefs/panelItemOptionRows.js:90
+#: src/prefs/panelItemOptionRows.js:91
 msgid "Label Text"
 msgstr "標籤文字"
 
-#: src/prefs/panelItemOptionRows.js:92
+#: src/prefs/panelItemOptionRows.js:93
 msgid "Application Name"
 msgstr "應用程式名稱"
 
-#: src/prefs/panelItemOptionRows.js:93
+#: src/prefs/panelItemOptionRows.js:94
 msgid "Window Title"
 msgstr "視窗標題"
 
-#: src/prefs/panelItemOptionRows.js:94
+#: src/prefs/panelItemOptionRows.js:95
 msgid "Application Name and Window Title"
 msgstr "應用程式名稱和視窗標題"
 
-#: src/prefs/panelItemOptionRows.js:97
+#: src/prefs/panelItemOptionRows.js:98
 msgid "Choose what the focused application shows"
 msgstr "選擇焦點應用顯示的內容"
 
-#: src/prefs/panelItemOptionRows.js:101
+#: src/prefs/panelItemOptionRows.js:102
 msgid "Maximum Width"
 msgstr "最大寬度"
 
-#: src/prefs/panelItemOptionRows.js:107
+#: src/prefs/panelItemOptionRows.js:108
 msgid "Longer labels are shortened with an ellipsis"
 msgstr "較長的標籤將以省略號縮短"
 
-#: src/prefs/panelItemOptionRows.js:114
+#: src/prefs/panelItemOptionRows.js:115
 msgid "Cancel When a Window Is Restored"
 msgstr "恢復視窗時取消"
 
-#: src/prefs/panelItemOptionRows.js:115
+#: src/prefs/panelItemOptionRows.js:116
 msgid "The next click hides visible windows instead of restoring the others"
 msgstr "下一次點選將隱藏可見視窗，而不是恢復其他視窗"
 
-#: src/prefs/panelItemOptionRows.js:120
+#: src/prefs/panelItemOptionRows.js:121
+msgid "Peek at the Desktop"
+msgstr "窺視桌面"
+
+#: src/prefs/panelItemOptionRows.js:122
+msgid "Fade out the windows while the pointer rests on the button"
+msgstr "指標停留在按鈕上時淡出視窗"
+
+#: src/prefs/panelItemOptionRows.js:128
+msgid "Window Opacity"
+msgstr "視窗不透明度"
+
+#: src/prefs/panelItemOptionRows.js:129
+msgid "Opacity of the windows while peeking"
+msgstr "窺視時視窗的不透明度"
+
+#: src/prefs/panelItemOptionRows.js:133
 msgid "Button Width"
 msgstr "按鈕寬度"
 
-#: src/prefs/panelItemOptionRows.js:125
+#: src/prefs/panelItemOptionRows.js:138
 msgid "Width in pixels; height is used when the taskbar or Dock is vertical"
 msgstr "寬度（像素）；工作列或 Dock 垂直時使用高度"
 
-#: src/prefs/panelItemOptionRows.js:126
+#: src/prefs/panelItemOptionRows.js:139
 msgid "Width in pixels; height is used when the panel or Dock is vertical"
 msgstr "寬度（像素）；當面板或 Dock 垂直時使用高度"
 
-#: src/prefs/panelItemOptionRows.js:131
+#: src/prefs/panelItemOptionRows.js:144
 msgid "Invisible Button"
 msgstr "隱形按鈕"
 
-#: src/prefs/panelItemOptionRows.js:132
+#: src/prefs/panelItemOptionRows.js:145
 msgid ""
 "Leave the button undrawn while it stays clickable and still highlights on "
 "hover"
 msgstr "不繪製按鈕，但仍可點選，並且在懸停時依然醒目提示"
 
-#: src/prefs/panelItemOptionRows.js:137
+#: src/prefs/panelItemOptionRows.js:150
 msgid "Custom Separator Color"
 msgstr "自訂分隔線顏色"
 
-#: src/prefs/panelItemOptionRows.js:138
+#: src/prefs/panelItemOptionRows.js:151
 msgid "Use a chosen color for the Show Desktop separator"
 msgstr "為顯示桌面分隔線使用所選顏色"
 
-#: src/prefs/panelItemOptionRows.js:143
+#: src/prefs/panelItemOptionRows.js:156
 msgid "Separator Color"
 msgstr "分隔線顏色"
 
-#: src/prefs/panelItemOptionRows.js:158
+#: src/prefs/panelItemOptionRows.js:171
 msgid "Not used with the Fit to Contents shape"
 msgstr "“適應內容”形狀下不使用"
 
-#: src/prefs/panelItemOptionRows.js:160 src/prefs/panelItemOptionRows.js:174
+#: src/prefs/panelItemOptionRows.js:173 src/prefs/panelItemOptionRows.js:187
 msgid "Needs Location set to Panel"
 msgstr "需要將位置設為“面板”"
 
-#: src/prefs/panelItemOptionRows.js:170
+#: src/prefs/panelItemOptionRows.js:183
 msgid "Needs Show Running Windows"
 msgstr "需要“顯示執行視窗”"
 
-#: src/prefs/panelItemOptionRows.js:179 src/prefs/startMenuPage.js:95
+#: src/prefs/panelItemOptionRows.js:192 src/prefs/startMenuPage.js:95
 msgid "Follow Application Alignment"
 msgstr "跟隨應用對齊方式"
 
-#: src/prefs/panelItemOptionRows.js:180
+#: src/prefs/panelItemOptionRows.js:193
 msgid ""
 "Move the Start button with the application icons; turn off to choose its "
 "position"
 msgstr "隨應用程式圖示移動開始按鈕；關閉後可選擇其位置"
 
-#: src/prefs/panelItemOptionRows.js:186
+#: src/prefs/panelItemOptionRows.js:199
 msgid "Replace the GNOME app grid with a Start Menu"
 msgstr "用開始選單替換 GNOME 應用網格"
 
@@ -2532,7 +2557,7 @@ msgstr "預設 GNOME 面板"
 msgid "Use the original GNOME panel with optional running window buttons"
 msgstr "使用原始 GNOME 面板，可選擇顯示執行視窗按鈕"
 
-#: src/prefs/panelModeGroup.js:117 src/prefs/startMenuPage.js:503
+#: src/prefs/panelModeGroup.js:117 src/prefs/startMenuPage.js:502
 msgid "Windows XP"
 msgstr "Windows XP"
 
@@ -2654,7 +2679,7 @@ msgstr ""
 "這將恢復面板和開始選單設定。已釘選應用和開始選單項目（包括資料夾及其順序）將"
 "保留。"
 
-#: src/prefs/preferencesDialogs.js:28 src/prefs/startIconChooser.js:122
+#: src/prefs/preferencesDialogs.js:28 src/prefs/startIconChooser.js:121
 #: src/startMenu/windowsXpExitDialog.js:97
 msgid "Cancel"
 msgstr "取消"
@@ -2887,8 +2912,8 @@ msgid "Choose what the Start Menu shows when it opens"
 msgstr "選擇開始選單開啟時顯示的內容"
 
 #: src/prefs/startMenuPage.js:224 src/prefs/startMenuPreview.js:40
-#: src/startMenu/startMenuController.js:792
-#: src/startMenu/startMenuController.js:901
+#: src/startMenu/startMenuController.js:793
+#: src/startMenu/startMenuController.js:902
 msgid "Pinned"
 msgstr "已釘選"
 
@@ -3009,7 +3034,7 @@ msgstr "Windows XP 附加項目"
 msgid "Choose which extras the Windows XP Start Menu shows"
 msgstr "選擇 Windows XP 開始選單顯示哪些附加項目"
 
-#: src/prefs/startMenuPage.js:351 src/startMenu/windowsXpStartMenu.js:589
+#: src/prefs/startMenuPage.js:351 src/startMenu/windowsXpStartMenu.js:587
 msgid "My Recent Documents"
 msgstr "我最近的文件"
 
@@ -3017,7 +3042,7 @@ msgstr "我最近的文件"
 msgid "List the files you opened recently"
 msgstr "列出最近開啟的檔案"
 
-#: src/prefs/startMenuPage.js:357 src/startMenu/windowsXpStartMenu.js:560
+#: src/prefs/startMenuPage.js:357 src/startMenu/windowsXpStartMenu.js:558
 msgid "My Network Places"
 msgstr "網路上的芳鄰"
 
@@ -3025,7 +3050,7 @@ msgstr "網路上的芳鄰"
 msgid "Open the network view in the file manager"
 msgstr "在檔案管理員中開啟網路檢視"
 
-#: src/prefs/startMenuPage.js:363 src/startMenu/windowsXpStartMenu.js:522
+#: src/prefs/startMenuPage.js:363 src/startMenu/windowsXpStartMenu.js:520
 msgid "Set Program Access and Defaults"
 msgstr "設定程式存取及預設值"
 
@@ -3033,7 +3058,7 @@ msgstr "設定程式存取及預設值"
 msgid "Open the Apps page in Settings"
 msgstr "開啟設定中的應用程式頁面"
 
-#: src/prefs/startMenuPage.js:369 src/startMenu/windowsXpStartMenu.js:528
+#: src/prefs/startMenuPage.js:369 src/startMenu/windowsXpStartMenu.js:526
 msgid "Connect To"
 msgstr "連線到"
 
@@ -3135,70 +3160,70 @@ msgid ""
 "Add system shortcuts to the menu shown when you right-click the Start button"
 msgstr "在按右鍵點選開始按鈕時顯示的選單中新增系統捷徑"
 
-#: src/prefs/startMenuPage.js:500
+#: src/prefs/startMenuPage.js:499
 msgid "Start Menu Style"
 msgstr "開始選單樣式"
 
-#: src/prefs/startMenuPage.js:502 src/prefs/startIconChooser.js:82
-#: src/prefs/startIconChooser.js:208
+#: src/prefs/startMenuPage.js:501 src/prefs/startIconChooser.js:82
+#: src/prefs/startIconChooser.js:207
 msgid "Eleven-style"
 msgstr "11 風格"
 
-#: src/prefs/startMenuPage.js:506
+#: src/prefs/startMenuPage.js:505
 msgid "Choose which Start Menu the Start button opens"
 msgstr "選擇開始按鈕開啟哪個開始選單"
 
-#: src/prefs/startMenuPage.js:527
+#: src/prefs/startMenuPage.js:525
 msgid "Needs the Start Menu"
 msgstr "需要開始選單"
 
-#: src/prefs/startMenuPage.js:534
+#: src/prefs/startMenuPage.js:532
 msgid "Start Menu Options"
 msgstr "開始選單選項"
 
-#: src/prefs/startMenuPage.js:535
+#: src/prefs/startMenuPage.js:533
 msgid "Start Menu content, context menu, and appearance"
 msgstr "開始選單的內容、右鍵選單和外觀"
 
-#: src/prefs/startMenuPage.js:539
+#: src/prefs/startMenuPage.js:537
 msgid "Keyboard Shortcuts"
 msgstr "鍵盤快捷鍵"
 
-#: src/prefs/startMenuPage.js:540
+#: src/prefs/startMenuPage.js:538
 msgid "Start Menu and Spotlight shortcuts"
 msgstr "開始選單和 Spotlight 快捷鍵"
 
-#: src/prefs/startMenuPage.js:545
+#: src/prefs/startMenuPage.js:543
 msgid "Menu Content"
 msgstr "選單內容"
 
-#: src/prefs/startMenuPage.js:555 src/prefs/panelSubpages.js:116
+#: src/prefs/startMenuPage.js:553 src/prefs/panelSubpages.js:116
 msgid "Appearance"
 msgstr "外觀"
 
-#: src/prefs/startMenuPage.js:564
+#: src/prefs/startMenuPage.js:562
 msgid "Shortcuts"
 msgstr "快捷鍵"
 
-#: src/prefs/startMenuPage.js:584
+#: src/prefs/startMenuPage.js:582
 msgid "Not available with the Windows XP theme"
 msgstr "使用 Windows XP 主題時不可用"
 
-#: src/prefs/startMenuPage.js:586
+#: src/prefs/startMenuPage.js:584
 msgid "Set the Start button Location to Panel to use the Start Menu"
 msgstr "將開始按鈕位置設定為面板以使用開始選單"
 
-#: src/prefs/startMenuPage.js:596
+#: src/prefs/startMenuPage.js:594
 msgid "No Start menu is available"
 msgstr "沒有可用的開始選單"
 
-#: src/prefs/startMenuPage.js:596
+#: src/prefs/startMenuPage.js:594
 msgid "Open General"
 msgstr "開啟“常規”"
 
 #: src/prefs/startMenuPreview.js:42 src/prefs/startMenuPreview.js:74
-#: src/startMenu/startMenuController.js:797
-#: src/startMenu/startMenuController.js:996
+#: src/startMenu/startMenuController.js:798
+#: src/startMenu/startMenuController.js:997
 msgid "All apps"
 msgstr "所有應用"
 
@@ -3783,37 +3808,37 @@ msgstr "Dock 和面板行為"
 msgid "Scroll actions, menus, notifications, and multiple monitors"
 msgstr "捲動操作、選單、通知和多顯示器"
 
-#: src/startMenu/startMenuController.js:157
+#: src/startMenu/startMenuController.js:158
 msgid "Folder"
 msgstr "資料夾"
 
-#: src/startMenu/startMenuController.js:171
+#: src/startMenu/startMenuController.js:172
 msgid "Remove folder"
 msgstr "移除資料夾"
 
-#: src/startMenu/startMenuController.js:172
+#: src/startMenu/startMenuController.js:173
 msgid "Open All"
 msgstr "全部開啟"
 
-#: src/startMenu/startMenuController.js:477
-#: src/startMenu/windowsXpStartMenu.js:538
+#: src/startMenu/startMenuController.js:478
+#: src/startMenu/windowsXpStartMenu.js:536
 msgid "Search"
 msgstr "搜尋"
 
-#: src/startMenu/startMenuController.js:811
+#: src/startMenu/startMenuController.js:812
 msgid "Back"
 msgstr "返回"
 
-#: src/startMenu/startMenuController.js:974
+#: src/startMenu/startMenuController.js:975
 #: src/panel/folderMenuController.js:256
 msgid "This folder is empty"
 msgstr "此資料夾為空"
 
-#: src/startMenu/startMenuController.js:1039
+#: src/startMenu/startMenuController.js:1040
 msgid "Search results"
 msgstr "搜尋結果"
 
-#: src/startMenu/startMenuController.js:1065
+#: src/startMenu/startMenuController.js:1066
 msgid "No results found"
 msgstr "未找到結果"
 
@@ -3846,7 +3871,7 @@ msgid "Delete Desktop Shortcut"
 msgstr "刪除桌面捷徑"
 
 #: src/startMenu/startMenuAppModel.js:13
-#: src/startMenu/windowsXpStartMenu.js:742
+#: src/startMenu/windowsXpStartMenu.js:740
 msgid "Internet"
 msgstr "網際網路"
 
@@ -3891,7 +3916,7 @@ msgid "Suspend"
 msgstr "掛起"
 
 #: src/startMenu/startMenuPowerController.js:109
-#: src/startMenu/windowsXpStartMenu.js:483
+#: src/startMenu/windowsXpStartMenu.js:481
 msgid "Restart"
 msgstr "重新啟動"
 
@@ -3908,7 +3933,7 @@ msgid "Log Out"
 msgstr "登出"
 
 #: src/startMenu/startMenuPowerController.js:141
-#: src/startMenu/windowsXpStartMenu.js:452
+#: src/startMenu/windowsXpStartMenu.js:450
 msgid "Switch User"
 msgstr "切換使用者"
 
@@ -4003,7 +4028,7 @@ msgstr "開啟"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:768
+#: src/taskbar/windowPreviewController.js:849
 #: src/windowSwitching/gridAltTabPopup.js:221
 #: src/windowSwitching/gridAltTabPopup.js:306
 msgid "Untitled Window"
@@ -4014,7 +4039,7 @@ msgstr "無標題視窗"
 msgid "running"
 msgstr "正在執行"
 
-#: src/startMenu/startButtonController.js:815
+#: src/startMenu/startButtonController.js:801
 msgid "Start"
 msgstr "開始"
 
@@ -4028,31 +4053,31 @@ msgstr "%s 備選"
 msgid "%s (Symbolic)"
 msgstr "%s（符號圖示）"
 
-#: src/prefs/startIconChooser.js:78 src/prefs/startIconChooser.js:197
+#: src/prefs/startIconChooser.js:78 src/prefs/startIconChooser.js:196
 msgid "Default Icon"
 msgstr "預設圖示"
 
-#: src/prefs/startIconChooser.js:84 src/prefs/startIconChooser.js:213
+#: src/prefs/startIconChooser.js:84 src/prefs/startIconChooser.js:212
 msgid "Ten-style"
 msgstr "10 風格"
 
-#: src/prefs/startIconChooser.js:101 src/prefs/startIconChooser.js:337
+#: src/prefs/startIconChooser.js:101 src/prefs/startIconChooser.js:318
 msgid "Choose a Start Button Icon"
 msgstr "選擇開始按鈕圖示"
 
-#: src/prefs/startIconChooser.js:128
+#: src/prefs/startIconChooser.js:127
 msgid "Select"
 msgstr "選擇"
 
-#: src/prefs/startIconChooser.js:148
+#: src/prefs/startIconChooser.js:147
 msgid "Search icons…"
 msgstr "搜尋圖示…"
 
-#: src/prefs/startIconChooser.js:182
+#: src/prefs/startIconChooser.js:181
 msgid "Browse Files…"
 msgstr "瀏覽檔案…"
 
-#: src/prefs/startIconChooser.js:321
+#: src/prefs/startIconChooser.js:302
 msgid "Image Files"
 msgstr "影像檔案"
 
@@ -4090,7 +4115,19 @@ msgstr "工作列設定"
 msgid "Tray icons"
 msgstr "托盤圖示"
 
-#: src/taskbar/windowPreviewController.js:830
+#: src/taskbar/windowPreviewController.js:53
+msgid "Previous"
+msgstr "上一首"
+
+#: src/taskbar/windowPreviewController.js:54
+msgid "Play or Pause"
+msgstr "播放或暫停"
+
+#: src/taskbar/windowPreviewController.js:55
+msgid "Next"
+msgstr "下一首"
+
+#: src/taskbar/windowPreviewController.js:911
 msgid "Close Window"
 msgstr "關閉視窗"
 
@@ -4114,28 +4151,28 @@ msgstr "%s 已從 Dock 取消釘選。"
 msgid "%s has been unpinned from the taskbar."
 msgstr "%s 已從工作列取消釘選。"
 
-#: src/integration/volumeMixerController.js:104
+#: src/integration/volumeMixerController.js:101
 msgid "Application"
 msgstr "應用程式"
 
-#: src/integration/volumeMixerController.js:138
+#: src/integration/volumeMixerController.js:135
 #, javascript-format
 msgid "%s volume"
 msgstr "%s 音量"
 
-#: src/integration/volumeMixerController.js:345
+#: src/integration/volumeMixerController.js:342
 msgid "Mixer"
 msgstr "混成器"
 
-#: src/integration/volumeMixerController.js:356
+#: src/integration/volumeMixerController.js:353
 msgid "Open application volume controls"
 msgstr "開啟應用音量控制"
 
-#: src/integration/volumeMixerController.js:359
+#: src/integration/volumeMixerController.js:356
 msgid "Application Volume"
 msgstr "應用音量"
 
-#: src/integration/volumeMixerController.js:459
+#: src/integration/volumeMixerController.js:454
 msgid "No applications are playing audio"
 msgstr "沒有應用正在播放音訊"
 
@@ -4336,7 +4373,7 @@ msgstr "橄欖綠"
 msgid "Silver"
 msgstr "銀色"
 
-#: src/startMenu/startButtonMenuController.js:290
+#: src/startMenu/startButtonMenuController.js:287
 msgid "Start Menu Settings"
 msgstr "開始選單設定"
 
@@ -4344,66 +4381,66 @@ msgstr "開始選單設定"
 msgid "(Empty)"
 msgstr "(空的)"
 
-#: src/startMenu/windowsXpStartMenu.js:410
-#: src/startMenu/windowsXpStartMenu.js:458
+#: src/startMenu/windowsXpStartMenu.js:408
+#: src/startMenu/windowsXpStartMenu.js:456
 msgid "Log Off"
 msgstr "登出"
 
-#: src/startMenu/windowsXpStartMenu.js:415
-#: src/startMenu/windowsXpStartMenu.js:467
+#: src/startMenu/windowsXpStartMenu.js:413
+#: src/startMenu/windowsXpStartMenu.js:465
 msgid "Turn Off Computer"
 msgstr "關閉電腦"
 
-#: src/startMenu/windowsXpStartMenu.js:449
+#: src/startMenu/windowsXpStartMenu.js:447
 msgid "Log Off Windows"
 msgstr "登出 Windows"
 
-#: src/startMenu/windowsXpStartMenu.js:470
+#: src/startMenu/windowsXpStartMenu.js:468
 msgid "Stand By"
 msgstr "待命"
 
-#: src/startMenu/windowsXpStartMenu.js:476
+#: src/startMenu/windowsXpStartMenu.js:474
 msgid "Turn Off"
 msgstr "關閉"
 
-#: src/startMenu/windowsXpStartMenu.js:509
+#: src/startMenu/windowsXpStartMenu.js:507
 msgid "My Documents"
 msgstr "我的文件"
 
-#: src/startMenu/windowsXpStartMenu.js:510
+#: src/startMenu/windowsXpStartMenu.js:508
 msgid "My Pictures"
 msgstr "我的圖片"
 
-#: src/startMenu/windowsXpStartMenu.js:511
+#: src/startMenu/windowsXpStartMenu.js:509
 msgid "My Music"
 msgstr "我的音樂"
 
-#: src/startMenu/windowsXpStartMenu.js:516
+#: src/startMenu/windowsXpStartMenu.js:514
 msgid "Control Panel"
 msgstr "控制台"
 
-#: src/startMenu/windowsXpStartMenu.js:533
+#: src/startMenu/windowsXpStartMenu.js:531
 msgid "Printers and Faxes"
 msgstr "印表機和傳真"
 
-#: src/startMenu/windowsXpStartMenu.js:539
+#: src/startMenu/windowsXpStartMenu.js:537
 msgid "Run…"
 msgstr "執行…"
 
-#: src/startMenu/windowsXpStartMenu.js:544
+#: src/startMenu/windowsXpStartMenu.js:542
 msgid "Help and Support"
 msgstr "說明及支援"
 
-#: src/startMenu/windowsXpStartMenu.js:553
+#: src/startMenu/windowsXpStartMenu.js:551
 msgid "My Computer"
 msgstr "我的電腦"
 
-#: src/startMenu/windowsXpStartMenu.js:686
-#: src/startMenu/windowsXpStartMenu.js:695
+#: src/startMenu/windowsXpStartMenu.js:684
+#: src/startMenu/windowsXpStartMenu.js:693
 msgid "All Programs"
 msgstr "所有程式"
 
-#: src/startMenu/windowsXpStartMenu.js:743
+#: src/startMenu/windowsXpStartMenu.js:741
 msgid "E-mail"
 msgstr "電子郵件"
 
