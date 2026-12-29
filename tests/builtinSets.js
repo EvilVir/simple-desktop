@@ -154,6 +154,11 @@ for (const [id, set] of Object.entries(SETS)) {
     const sizes = Object.fromEntries(Object.values(set.styles).flatMap(style => Object.entries(style.options))
         .filter(([key]) => /(^|-)icon-size$|^(dock-)?panel-height/.test(key)));
     assert(sameValue(sizes, SIZES), `${id} has the sizes ${JSON.stringify(sizes)}`);
+    // The sizes of the tray menu (user decision 2026-12-29).
+    const paddings = ['popups-normal', 'trayItems-normal'].map(part => set.styles[`trayPopups-${part}`].padding);
+    assert(sameValue(paddings, [8, 6].map(side => ({top: side, right: side, bottom: side, left: side}))) &&
+        option('trayPopups-popups-normal', 'tray-overflow-menu-spacing') === 12,
+    `${id} has other sizes in the tray menu: ${JSON.stringify(paddings)}`);
     // One material: no blur where a surface effect can draw.
     for (const {id: styleId} of GROUP_STYLES.filter(entry => drawsSurfaceEffect(entry.id))) {
         assert(!effectiveStyle(set.styles, styleId)?.blur.enabled,
