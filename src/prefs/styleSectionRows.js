@@ -139,8 +139,11 @@ function colorSourceRows(group, title, sources, field, colorTitle, update, domin
         restoring = true;
         button.rgba = color;
         restoring = false;
+        // The source too: the list says nothing when it shows it already, as
+        // while the switch of the colour is off.
         update(target => {
             target.color = original.color;
+            target.source = original.source;
         });
         if (original.source === COLOR_SOURCE.DOMINANT) {
             const before = picked;
@@ -206,9 +209,9 @@ function colorSwitchRow(title, colorTitle, style, pick, update,
     revert(row, original => (field().source === THEME) !== (pick(original).source === THEME), original => {
         const before = pick(original);
         if (before.source !== THEME) {
-            lastSource = before.source;
             color.restore(before);
             color.transparency.set_value(colorTransparencyOf(before));
+            lastSource = before.source;
         }
         row.enable_expansion = before.source !== THEME;
     });

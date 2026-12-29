@@ -89,4 +89,26 @@ for (const [setTitle, setId, groupTitle, styleId, stock] of [
     navigation.pop();
     await wait(100);
 }
+
+// Restore Default on the switch of a colour that is off brings its source
+// back with it, though the list below still shows that source.
+const hover = () => librarySet(library(), 'builtin:originalDark').styles['appButtons-buttons-hover'].border;
+const shipped = hover().source;
+activate('Original Dark');
+await wait(100);
+activate('Taskbar app, folder and Start menu buttons');
+await wait(100);
+find(navigation.visible_page, widget => widget instanceof Adw.ToggleGroup && Boolean(widget.get_toggle_by_name('hover')))
+    .active_name = 'hover';
+await wait(400);
+const border = find(navigation.visible_page, widget => widget instanceof Adw.ExpanderRow &&
+    widget._styleInherit?.field === 'border');
+border.enable_expansion = false;
+await wait(400);
+const off = hover().source;
+find(border, widget => widget instanceof Gtk.Button && widget.tooltip_text === 'Restore Default' && widget.visible)
+    .emit('clicked');
+await wait(400);
+check(shipped !== 'theme' && off === 'theme' && border.enable_expansion && hover().source === shipped,
+    `Restore Default of a Border of ${shipped}, off as ${off}, stored ${hover().source}`);
 window.destroy();
