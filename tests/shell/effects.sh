@@ -156,22 +156,22 @@ surface_effects() {
         return true;'
     sleep 0.4  # settle
     # The refraction width sets the band of every material of the bar: 28 by
-    # default, which is the band of before (0.4 of the smaller side, 5 to 28).
-    # Wider values keep widening the band of small shapes, past half the side
-    # (a dome lens) up to 96.
+    # default on a large surface and a quarter of the smaller side of a small
+    # one. Wider values keep widening the band of small shapes, always below
+    # half the side, so a clear middle remains.
     check "$glass_targets
         const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
             .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
         const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band,
-            effect._metrics(20).band, effect._metrics(5).band]);
+            effect._metrics(40).band, effect._metrics(8).band].map(value => Math.round(value * 10) / 10));
         global.surfaceEffect(ext._settings, \"liquid-glass\", undefined, {refractionWidth: 6});
         return (effects.length === names.length + 1 &&
-            bands.every(band => band.join() === [28, 28, 8, 5].join())) || JSON.stringify(bands);"
+            bands.every(band => band.join() === [28, 28, 10, 2].join())) || JSON.stringify(bands);"
     sleep 0.4  # settle
     check "$glass_targets
         const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
             .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-        const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band, effect._metrics(5).band]);
+        const bands = effects.map(effect => [effect.options.refractionWidth, effect._metrics(1000).band, effect._metrics(2).band]);
         global.surfaceEffect(ext._settings, \"liquid-glass\");
         const effect = effects[0];
         const saved = effect.options;
@@ -181,8 +181,8 @@ surface_effects() {
         });
         effect.options = saved;
         const rising = button.every((band, i) => i === 0 || band > button[i - 1]);
-        return (effects.length === names.length + 1 && rising && button[0] === 4 && button[2] === 19.2 &&
-            button[6] === 65.8 && bands.every(band => band.join() === [6, 6, 5].join())) ||
+        return (effects.length === names.length + 1 && rising && button[2] === 12 &&
+            button[6] < 22 && bands.every(band => band.join() === [6, 6, 0.5].join())) ||
             JSON.stringify({bands, button});"
     sleep 0.4  # settle
     # The chromatic aberration reaches every material of the bar: 50 % by
@@ -197,10 +197,10 @@ surface_effects() {
     check "$glass_targets
         const effects = [state.editor._taskbarHighlight, ...names.flatMap(name => targets[name][1])]
             .map(actor => actor?.get_effect(\"simple-taskbar-glass-material\")).filter(Boolean);
-        const values = effects.map(effect => [effect.options.chromaticAberration, effect._metrics(48).dispersion, effect._metrics(48).fringe]);
+        const values = effects.map(effect => [effect.options.chromaticAberration, effect._metrics(48).dispersion]);
         global.surfaceEffect(ext._settings, \"liquid-glass\");
         state.editor.set_hover(false);
-        return (effects.length === names.length + 1 && values.every(value => value.join() === [0, 0, 0].join())) ||
+        return (effects.length === names.length + 1 && values.every(value => value.join() === [0, 0].join())) ||
             JSON.stringify(values);"
     sleep 0.4  # settle
     # A copy that draws a layer in its place (the hover zoom of an app button)
@@ -338,10 +338,11 @@ surface_effects() {
         return none === null || none.strength;'
     sleep 2  # settle
 
-    # Chromatic aberration splits the colours of the rim also over an even
-    # backdrop, where splitting the copy of the backdrop shows nothing: at the
-    # default the red and blue of the rim part, at 0 the rim stays white.
-    test "Check that Glass chromatic aberration splits the rim colours over an even backdrop"
+    # Chromatic aberration splits the colours of what is behind at the edge:
+    # at the default the red and blue of a pattern part there, at 0 they stay
+    # together. Over an even backdrop there is nothing to split, so no
+    # coloured line shows at either.
+    test "Check that Glass chromatic aberration splits only the colours of a pattern behind it"
     check "$(js surface_effects_3)"
     sleep 0.5  # settle
     check 'const state = global.testGlassChroma;
@@ -364,9 +365,12 @@ surface_effects() {
 
     # A wide refraction band bends what is behind across the band, not only at
     # its outer edge: on a surface as large as a folder popup, Refraction width
-    # 96 shifts the stripes behind it halfway into the band by several pixels.
+    # 96 shifts the stripes behind it 60 px inside its edge by several pixels.
     # The bend stopped at 18 framebuffer px whatever the width, so the backdrop
     # 48 px in moved about 2 px and showed straight through.
+    # Beside it a surface at the default options: a red and a blue stripe that
+    # lie side by side along its edge, inside the band, show a second time in
+    # the reverse order right at the edge, and the middle stays as it is.
     test "Check that a wide Glass refraction band bends what is behind across the band"
     check "$(js surface_effects_15)"
     sleep 0.5  # settle
@@ -377,6 +381,7 @@ surface_effects() {
     screenshot glass-band-bent >/dev/null
     check 'const state = global.testGlassBand;
         state.module.syncHighlightEffect(state.layer, null);
+        state.module.syncHighlightEffect(state.mirror, null);
         return true;'
     sleep 0.4  # frames
     screenshot glass-band-plain >/dev/null
@@ -384,6 +389,8 @@ surface_effects() {
         delete global.testGlassBand;
         return true;'
     python3 -I tests/shell/screenshots.py glass-band "$OUT_DIR/glass-band-bent.png" "$OUT_DIR/glass-band-plain.png" || exit 1
+    test "Check that Glass mirrors what is behind it at its edge and leaves the middle clear"
+    python3 -I tests/shell/screenshots.py glass-mirror "$OUT_DIR/glass-band-bent.png" "$OUT_DIR/glass-band-plain.png" || exit 1
 
     # A flat, opaque surface makes the inner bevel and its reversal measurable.
     test "Check that Emboss reverses its inner lighting for the pressed look"
@@ -397,7 +404,7 @@ surface_effects() {
     python3 -I tests/shell/screenshots.py emboss "$OUT_DIR/emboss-raised.png" "$OUT_DIR/emboss-inset.png" || exit 1
 
     # A redraw of a part of the area the Glass backdrop copies (here a small
-    # actor in its margin above the layer) leaves the rest of the framebuffer
+    # actor behind the layer) leaves the rest of the framebuffer
     # from the frame before, so it is followed by one redraw of all of it, and
     # then the stage stays still: the frame of that repair is not repaired again.
     # The effect starts on a drawn layer, as a hover starts one on a button.
@@ -408,7 +415,7 @@ surface_effects() {
     clock_still 10
     check 'const state = global.testGlassRepair;
         const effect = state.layer.get_effect("simple-taskbar-glass-material");
-        if (state.error || effect?.strength !== 1 || effect._metrics(48).margin < 20)
+        if (state.error || effect?.strength !== 1)
             return JSON.stringify([state.error, effect?.strength, effect?._metrics(48)]);
         state.effect = effect;
         state.repairs = effect.repairs;
@@ -1163,7 +1170,26 @@ background_off_surfaces() {
     entries=${entries#"(true, '\""}
     entries=${entries%"\"')"}
     echo "Surface boxes: $entries"
-    check 'return global.testBgOff.cleanUp();'
+    # The bar and the application buttons drew Glass under the gradient of
+    # their style, the popups and the tooltips over it, so with the same style
+    # the rim of a tooltip was far brighter than that of the button below it.
+    # A folder popup drew no specular rim: it went into the buffer of its
+    # title, which is as large as the title.
+    test "Check that Glass draws the same rim on every element over an even backdrop"
+    check_async "$(js glass_even_1)"
+    sleep 1  # settle
+    local rims=
+    for surface in bar folderPopup tray tooltip; do
+        check_async "return await global.testBgOff.surfaces.$surface.show();"
+        sleep 0.5  # frames
+        screenshot "glass-even-$surface" >/dev/null
+        rims+=" $(shell_eval "global.testGlassEven('$surface')" | tr -d "(),'\"" | sed 's/^true //')"
+        check "global.testBgOff.surfaces.$surface.hide(); return true;"
+        sleep 0.4  # settle
+    done
+    check 'delete global.testGlassEven; return global.testBgOff.cleanUp();'
+    # shellcheck disable=SC2086
+    python3 -I tests/shell/screenshots.py glass-even "$OUT_DIR" $rims || exit 1
     kill "$calculator"
     wait "$calculator" 2>/dev/null || :
     toggle DisableExtension 2

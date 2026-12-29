@@ -17,12 +17,26 @@ ext => {
     // than half its smaller side.
     state.layer = new St.Widget({x: 60, y: 40, width: 400, height: 220, style: "border-radius: 12px;"});
     state.backdrop.add_child(state.layer);
+    // Behind the smaller surface, from its left and top edge inward: a red
+    // stripe at 23 to 26 px and a blue one at 26 to 30.
+    const board = new St.Widget({x: 560, y: 0, width: 300, height: 220, style: "background-color: #000000;"});
+    for (const [color, start, size] of [["#0000ff", 26, 4], ["#ff0000", 23, 3]]) {
+        board.add_child(new St.Widget({x: 40 + start, y: 40 + start, width: 220 - start, height: size,
+            style: `background-color: ${color};`}));
+        board.add_child(new St.Widget({x: 40 + start, y: 40 + start, width: size, height: 140 - start,
+            style: `background-color: ${color};`}));
+    }
+    state.mirror = new St.Widget({x: 40, y: 40, width: 220, height: 140, style: "border-radius: 12px;"});
+    board.add_child(state.mirror);
+    state.backdrop.add_child(board);
     Main.layoutManager.uiGroup.add_child(state.backdrop);
     Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
         import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
         state.module = module;
         module.syncHighlightEffect(state.layer, {definition: effects.highlightEffect("liquid-glass"),
             options: {refractionWidth: 96, chromaticAberration: 0}}, {active: true});
+        module.syncHighlightEffect(state.mirror, {definition: effects.highlightEffect("liquid-glass"),
+            options: {chromaticAberration: 0}}, {active: true});
     }).catch(error => {
         state.error = String(error);
     });

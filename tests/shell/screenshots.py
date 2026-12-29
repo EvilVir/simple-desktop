@@ -36,22 +36,23 @@ def glass_close_rim(rim_path, plain_path, *close_box):
 
 
 def glass_chroma(*paths):
-    # The layer is at 140,126, 120 by 48: the top and bottom edges of its middle.
-    def split(path):
+    # The layer is at 140,126, 120 by 48: the top and bottom edges of its
+    # middle, over an even backdrop left of x = 210 and white lines right of it.
+    def split(path, columns):
         image = rgb(path)
-        rows = [*range(124, 136), *range(164, 176)]
-        return max(abs(image.getpixel((x, y))[0] - image.getpixel((x, y))[2]) for x in range(170, 230) for y in rows)
-    default, none = map(split, paths)
-    print(f'Rim red and blue apart by {default} at the default, {none} at 0')
-    if default < 60 or none > 4:
-        sys.exit(f'Chromatic aberration split the rim by {default} at the default and {none} at 0')
+        rows = [*range(124, 138), *range(162, 176)]
+        return max(abs(image.getpixel((x, y))[0] - image.getpixel((x, y))[2]) for x in columns for y in rows)
+    even, lined = ([split(path, columns) for path in paths] for columns in (range(156, 204), range(216, 244)))
+    print(f'Red and blue apart at the default and at 0: {lined} over lines, {even} over an even backdrop')
+    if lined[0] < 60 or max(lined[1], *even) > 4:
+        sys.exit(f'Glass split the colours by {lined} over lines and {even} over an even backdrop')
 
 
 def glass_band(bent_path, plain_path):
     # The layer is at 100,100, 400 by 220; its band is flat from 196 to 404.
     # Along a row of its middle, the stripe edges of both screenshots pair up
-    # in order from the middle outward (the bend keeps their order), so the
-    # pair nearest 48 px inside an edge gives how far the backdrop moved there.
+    # in order from the middle outward (the bend keeps their order up to the mirror image, in the outer half of the band), so the
+    # pair nearest 60 px inside an edge gives how far the backdrop moved there.
     bent, plain = rgb(bent_path), rgb(plain_path)
     row = 210
 
@@ -63,11 +64,52 @@ def glass_band(bent_path, plain_path):
         pairs = list(zip(edges(bent, columns), edges(plain, columns)))
         bent_x, plain_x = min(pairs, key=lambda pair: abs(pair[0] - inside))
         return abs(bent_x - plain_x)
-    left = moved(range(300, 110, -1), 148)
-    right = moved(range(300, 490), 452)
-    print(f'The backdrop moved {left} px at the left edge and {right} px at the right, 48 px inside')
+    left = moved(range(300, 110, -1), 160)
+    right = moved(range(300, 490), 440)
+    print(f'The backdrop moved {left} px at the left edge and {right} px at the right, 60 px inside')
     if min(left, right) < 5:
-        sys.exit(f'A 96 px Glass band bent the backdrop 48 px inside its edges by only {left} and {right} px')
+        sys.exit(f'A 96 px Glass band bent the backdrop 60 px inside its edges by only {left} and {right} px')
+
+
+def glass_mirror(bent_path, plain_path):
+    # The layer is at 640,100, 220 by 140. Without Glass a red stripe lies 23
+    # to 26 px inside its left and its top edge and a blue one behind it.
+    bent, plain = rgb(bent_path), rgb(plain_path)
+
+    def stripes(image, points):
+        seen = []
+        for red, _, blue in map(image.getpixel, points):
+            name = 'red' if red > 110 and red > blue + 50 else 'blue' if blue > 110 and blue > red + 50 else None
+            if name and seen[-1:] != [name]:
+                seen.append(name)
+        return seen
+    across = [(x, 190) for x in range(690, 640, -1)]
+    down = [(790, y) for y in range(150, 100, -1)]
+    shown = [stripes(image, points) for points in (across, down) for image in (plain, bent)]
+    middle = box_diff(bent, plain, (672, 132, 828, 208))
+    print(f'Stripes from the middle to the left and the top edge, without and with Glass: {shown}; middle off by {middle}')
+    if shown != [['blue', 'red'], ['blue', 'red', 'blue']] * 2 and shown != [['blue', 'red'], ['blue', 'red', 'red', 'blue']] * 2:
+        sys.exit(f'Glass did not mirror the stripes at its edge: {shown}')
+    if middle > 2:
+        sys.exit(f'Glass changed its middle by {middle}')
+
+
+def glass_even(folder, *elements):
+    """Each element is surface:name:x:y:width:height. The light its top edge
+    adds over the colour just inside it is the same on all, without colour."""
+    rims = {}
+    for element in elements:
+        surface, name, *box = element.split(':')
+        x, y, width, _ = map(int, box)
+        image = rgb(f'{folder}/glass-even-{surface}.png')
+        columns = range(x + width // 3, x + width - width // 3)
+        rows = [[statistics.median(image.getpixel((px, y + row))[channel] for px in columns) for channel in range(3)]
+                for row in range(5)]
+        rims[name] = [max(row[channel] for row in rows[:3]) - rows[4][channel] for channel in range(3)]
+    print(f'Light of the Glass rim by element: {rims}')
+    lights = [light for rim in rims.values() for light in rim]
+    if len(rims) < 6 or min(lights) < 20 or max(lights) - min(lights) > 8:
+        sys.exit(f'The Glass rim is not the same on every element: {rims}')
 
 
 def emboss(*paths):
@@ -774,6 +816,8 @@ CASES = {
     'glass-close-rim': glass_close_rim,
     'glass-chroma': glass_chroma,
     'glass-band': glass_band,
+    'glass-mirror': glass_mirror,
+    'glass-even': glass_even,
     'emboss': emboss,
     'acrylic-grain': acrylic_grain,
     'effect-sources': effect_sources,

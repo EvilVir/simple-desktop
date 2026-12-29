@@ -7956,6 +7956,10 @@ msgstr "Anchura de la refracción"
 msgid "Width of the band at the edge that bends what is behind"
 msgstr "Anchura de la franja del borde que curva lo que hay detrás"
 
+#: src/shared/highlightEffects/glass.js:155
+msgid "How strongly the edge bends what is behind"
+msgstr "Con qué fuerza el borde curva lo que hay detrás"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberración cromática"
@@ -7982,6 +7986,7 @@ msgid "Size of the pebbles in the frosted glass texture"
 msgstr "Tamaño de los granos de la textura de cristal esmerilado"
 
 #: src/shared/highlightEffects/frosted.js:114
+#: src/shared/highlightEffects/glass.js:154
 msgid "Distortion"
 msgstr "Distorsión"
 

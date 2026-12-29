@@ -21,7 +21,7 @@ import {
     useWallpaper,
     wallpaperTexture,
 } from './highlightEffectSources.js';
-import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
+import {hasCachingRedirect, holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 import {isOwnFrame, joinRepairs, leaveRepairs, repairAll} from './partialRedrawRepair.js';
 import {setUniforms} from './pipelineUniforms.js';
 import {framebufferView, redrawnParts, viewNames} from './redrawClip.js';
@@ -222,6 +222,7 @@ class HighlightEffect extends Clutter.Effect {
         this._timeline = null;
         this._clock = null;
         this._scale = 1;
+        this._unit = 1;
         // The margin the last paint volume Clutter asked for was grown by.
         this._volumeMargin = 0;
         // The backdrop copies by the stage view they were taken from ('' for
@@ -249,10 +250,13 @@ class HighlightEffect extends Clutter.Effect {
 
     // The child the rim is drawn with: one that shows something. A scroll
     // view (the Alt-Tab list) puts its scroll bars first, unallocated while
-    // they are not needed, so its rim went nowhere (fix list F32).
+    // they are not needed, so its rim went nowhere (fix list F32). A label
+    // paints into a buffer of its own size, which cut the rim of a folder
+    // popup off: it goes before the next child, if there is one.
     _contentActor(actor) {
+        const shown = actor.get_children().filter(child => child.visible && child.width > 0 && child.height > 0);
         const owner = this.content?.visible ? this.content
-            : actor.get_children().find(child => child.visible && child.width > 0 && child.height > 0) ?? null;
+            : shown.find(child => !hasCachingRedirect(child)) ?? shown[0];
         return owner?.get_effect(this.rimEffectName) ? owner : null;
     }
 
@@ -379,8 +383,8 @@ class HighlightEffect extends Clutter.Effect {
 
     // In framebuffer pixels, from the smaller side of the shape.
     _metrics(side) {
-        return this.definition.metrics?.({side, blurRadius: this._blurRadius, options: this.options}) ??
-            {margin: 0};
+        return this.definition.metrics?.({side, unit: this._unit, blurRadius: this._blurRadius,
+            options: this.options}) ?? {margin: 0};
     }
 
     // How far the copy reaches past the shape while the effect paints, in
@@ -602,6 +606,10 @@ class HighlightEffect extends Clutter.Effect {
             return;
         }
         this._scale = scale;
+        // Framebuffer pixels per logical pixel: the monitor scale, whatever
+        // the zoom of the layer.
+        this._unit = scale * width / (actor.get_transformed_size()[0] || width) *
+            St.ThemeContext.get_for_stage(global.stage).scale_factor;
         this.paints++;
         const {definition, needs} = this;
         const metrics = this._metrics(Math.min(width, height) * scale);
@@ -807,7 +815,8 @@ function removeMaterial(layer) {
 // state) and fades with fade. blurRadius is the blur of the style the layer
 // draws, 0 for none. content is the actor the rim of a layer with children
 // goes before, when it is not the first shown child. overFill draws it over
-// the gradient of the layer instead of under it.
+// the gradient of the layer instead of under it, unless the effect always
+// goes under (underFill).
 export function syncHighlightEffect(layer, chosen, {
     active = false, fade = false, blurRadius = 0, content = null, overFill = false,
 } = {}) {
@@ -824,7 +833,7 @@ export function syncHighlightEffect(layer, chosen, {
         material.effect.changed = () => syncShown(layer, material);
         materials.set(layer, material);
         addPainter(layer, `simple-taskbar-${definition.name}-material`, material.effect,
-            overFill ? PAINT_LEVEL.EFFECT_OVER_FILL : PAINT_LEVEL.EFFECT_UNDER_FILL);
+            overFill && !definition.underFill ? PAINT_LEVEL.EFFECT_OVER_FILL : PAINT_LEVEL.EFFECT_UNDER_FILL);
         layer.connectObject(
             'notify::mapped', () => syncShown(layer, material),
             'notify::opacity', () => syncShown(layer, material),

@@ -802,15 +802,16 @@ await wait(100);
     dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'liquid-glass');
     await wait(400);
     const glassRow = title => optionRows().find(option => option.title === title)?.get_adjustment();
-    const [refraction, chroma] = [glassRow('Refraction width'), glassRow('Chromatic aberration')];
-    if (optionRows().length !== 2 || !row.enable_expansion ||
+    const [refraction, distortion, chroma] = ['Refraction width', 'Distortion', 'Chromatic aberration'].map(glassRow);
+    if (optionRows().length !== 3 || !row.enable_expansion ||
         row.subtitle !== 'Glass bends what is behind the highlight at its edge' ||
         refraction?.get_lower() !== 4 || refraction.get_upper() !== 96 || refraction.get_value() !== 28 ||
+        distortion?.get_lower() !== 0 || distortion.get_upper() !== 100 || distortion.get_value() !== 50 ||
         chroma?.get_lower() !== 0 || chroma.get_upper() !== 100 || chroma.get_value() !== 50)
         throw new Error(`Glass shows ${optionRows().map(option => option.title)}`);
     refraction.set_value(40);
     await wait(400);
-    const saved = JSON.stringify({id: 'liquid-glass', options: {refractionWidth: 40, chromaticAberration: 50}});
+    const saved = JSON.stringify({id: 'liquid-glass', options: {refractionWidth: 40, distortion: 50, chromaticAberration: 50}});
     if (JSON.stringify(hoverStyle()?.highlightEffect) !== saved ||
         settings.get_string('icon-hover-idle-surface-effect') !== saved ||
         settings.get_string('icon-rest-idle-surface-effect') === saved)

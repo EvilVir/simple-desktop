@@ -7636,6 +7636,10 @@ msgstr ""
 msgid "Width of the band at the edge that bends what is behind"
 msgstr ""
 
+#: src/shared/highlightEffects/glass.js:155
+msgid "How strongly the edge bends what is behind"
+msgstr ""
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr ""
@@ -7661,6 +7665,7 @@ msgid "Size of the pebbles in the frosted glass texture"
 msgstr ""
 
 #: src/shared/highlightEffects/frosted.js:114
+#: src/shared/highlightEffects/glass.js:154
 msgid "Distortion"
 msgstr ""
 

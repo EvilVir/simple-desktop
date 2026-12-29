@@ -8005,6 +8005,10 @@ msgstr "Largeur de la réfraction"
 msgid "Width of the band at the edge that bends what is behind"
 msgstr "Largeur de la bande au bord qui déforme ce qui est derrière"
 
+#: src/shared/highlightEffects/glass.js:155
+msgid "How strongly the edge bends what is behind"
+msgstr "Force avec laquelle le bord déforme ce qui est derrière"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberration chromatique"
@@ -8032,6 +8036,7 @@ msgid "Size of the pebbles in the frosted glass texture"
 msgstr "Taille des grains de la texture du verre dépoli"
 
 #: src/shared/highlightEffects/frosted.js:114
+#: src/shared/highlightEffects/glass.js:154
 msgid "Distortion"
 msgstr "Distorsion"
 

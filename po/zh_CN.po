@@ -7652,6 +7652,10 @@ msgstr "折射宽度"
 msgid "Width of the band at the edge that bends what is behind"
 msgstr "边缘处折射后方内容的条带宽度"
 
+#: src/shared/highlightEffects/glass.js:155
+msgid "How strongly the edge bends what is behind"
+msgstr "边缘折射后方内容的强度"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "色差"
@@ -7677,6 +7681,7 @@ msgid "Size of the pebbles in the frosted glass texture"
 msgstr "磨砂玻璃纹理中颗粒的大小"
 
 #: src/shared/highlightEffects/frosted.js:114
+#: src/shared/highlightEffects/glass.js:154
 msgid "Distortion"
 msgstr "扭曲"
 

@@ -7942,6 +7942,10 @@ msgstr "Breite der Brechung"
 msgid "Width of the band at the edge that bends what is behind"
 msgstr "Breite des Streifens an der Kante, der den Inhalt dahinter bricht"
 
+#: src/shared/highlightEffects/glass.js:155
+msgid "How strongly the edge bends what is behind"
+msgstr "Wie stark die Kante den Inhalt dahinter bricht"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Chromatische Aberration"
@@ -7968,6 +7972,7 @@ msgid "Size of the pebbles in the frosted glass texture"
 msgstr "Größe der Körnung in der Milchglasstruktur"
 
 #: src/shared/highlightEffects/frosted.js:114
+#: src/shared/highlightEffects/glass.js:154
 msgid "Distortion"
 msgstr "Verzerrung"
 
