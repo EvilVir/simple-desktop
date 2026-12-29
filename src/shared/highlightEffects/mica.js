@@ -7,6 +7,8 @@
 // by Wallpaper blur; Mica softens its saturation toward its luminance and
 // blends it under the layer's own style tint with a subtle top-edge sheen.
 
+import {STRENGTH} from './strength.js';
+
 const N_ = text => text;
 
 // Default tint strength in percent and maximum opacity of the Mica
@@ -46,6 +48,7 @@ export default Object.freeze({
     title: N_('Mica'),
     description: N_('Mica tints the highlight with the blurred desktop wallpaper'),
     options: Object.freeze([
+        STRENGTH,
         Object.freeze({name: 'tintStrength', title: N_('Tint strength'),
             subtitle: N_('How strongly the desktop wallpaper tints the highlight'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_TINT_STRENGTH}),

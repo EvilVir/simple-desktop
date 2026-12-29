@@ -7894,6 +7894,10 @@ msgstr "A mögöttes tartalmat megtörő szélső sáv szélessége"
 msgid "How strongly the edge bends what is behind"
 msgstr "Milyen erősen töri meg a szél a mögöttes tartalmat"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "A teljes effektus átlátszatlansága"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Kromatikus aberráció"

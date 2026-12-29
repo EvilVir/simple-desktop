@@ -36,6 +36,7 @@ const BASE = `
     uniform float effect_strength;
     uniform float effect_paint_opacity;
     uniform float effect_scale;
+    uniform float effect_share;
 
     float effect_edge(vec2 position, vec2 half_size) {
         float radius = position.y < 0.0
@@ -124,6 +125,11 @@ const WALLPAPER = `
 
 // The texture layer of the wallpaper; layer 0 holds the backdrop copy.
 export const WALLPAPER_LAYER = 1;
+
+// Ends each pass: the Strength of the effect fades all it drew, premultiplied.
+export const EFFECT_SHARE = `
+    cogl_color_out *= effect_share;
+`;
 
 export function effectGlsl(needs) {
     return BASE +

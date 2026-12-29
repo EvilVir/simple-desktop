@@ -13,6 +13,8 @@
 // thin specular rim lit from the top left goes on top (before the content of
 // a layer with children).
 
+import {STRENGTH} from './strength.js';
+
 const N_ = text => text;
 
 const DEFAULT_REFRACTION_WIDTH = 28;
@@ -130,6 +132,7 @@ export default Object.freeze({
     title: N_('Glass'),
     description: N_('Glass bends what is behind the highlight at its edge'),
     options: Object.freeze([
+        STRENGTH,
         // The widest band at the edge that bends, in logical pixels.
         Object.freeze({name: 'refractionWidth', title: N_('Refraction width'),
             subtitle: N_('Width of the band at the edge that bends what is behind'),

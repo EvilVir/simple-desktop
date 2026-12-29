@@ -18,6 +18,7 @@ import {
     chosenHighlightEffect,
     effectDescription,
     highlightEffect,
+    normalizeHighlightEffect,
 } from '../shared/highlightEffects/index.js';
 import {appendSuffixes, colorChoiceRow, comboRow, selectChoice, sliderRow} from './styleEditorRows.js';
 import {wrapChoiceValue} from './wrappingLabels.js';
@@ -78,9 +79,10 @@ export function surfaceEffectRow(style, {connectSettings, queueSave, revert}) {
         if (!definition)
             return;
         for (const option of definition.options) {
-            const options = () => style.highlightEffect.options;
-            const control = optionControl(option, options()[option.name], changed => {
-                options()[option.name] = changed;
+            const valueOf = effect => effect.options[option.name] ?? option.default;
+            const control = optionControl(option, valueOf(style.highlightEffect), changed => {
+                const {options} = style.highlightEffect;
+                style.highlightEffect = normalizeHighlightEffect({id, options: {...options, [option.name]: changed}});
                 queueSave();
             }, connectSettings);
             if (option.subtitle)
@@ -89,9 +91,9 @@ export function surfaceEffectRow(style, {connectSettings, queueSave, revert}) {
             optionRows.push(control.row);
             // A style that had another effect compares with the defaults.
             const original = before => idOf(before.highlightEffect) === id
-                ? before.highlightEffect.options[option.name] : option.default;
+                ? valueOf(before.highlightEffect) : option.default;
             revert(control.row, before => idOf(style.highlightEffect) === id &&
-                original(before) !== options()[option.name],
+                original(before) !== valueOf(style.highlightEffect),
                 before => control.show(original(before)));
         }
     };

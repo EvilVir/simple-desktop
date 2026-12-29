@@ -1544,14 +1544,24 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
             problems.push(`lookup ${effect.id}`);
         if (effect.options.some(option => 'key' in option || 'dockKey' in option))
             problems.push(`${effect.id} declares keys`);
+        // The Strength of 100 % is left out, so an effect stored before it
+        // had one reads as a whole one.
         const normal = normalizeHighlightEffect({id: effect.id});
-        if (JSON.stringify(normal) !== JSON.stringify({id: effect.id, options: effectDefaults(effect)}))
+        const defaults = {...effectDefaults(effect)};
+        if (effect.options[0].name !== 'strength' || effect.id !== 'iridescent' && defaults.strength !== 100)
+            problems.push(`${effect.id} has no Strength of 100 % first`);
+        if (effect.id !== 'iridescent')
+            delete defaults.strength;
+        if (highlightEffectText({id: effect.id, options: {strength: 0}}) !== '' ||
+            normalizeHighlightEffect({id: effect.id, options: {strength: 50}}).options.strength !== 50)
+            problems.push(`${effect.id} at Strength 0 or 50`);
+        if (JSON.stringify(normal) !== JSON.stringify({id: effect.id, options: defaults}))
             problems.push(`${effect.id} defaults ${JSON.stringify(normal)}`);
         const outOfRange = Object.fromEntries(effect.options.filter(option => option.kind === 'int')
             .map(option => [option.name, option.upper + 1000]));
         const clamped = normalizeHighlightEffect({id: effect.id, options: {...outOfRange, noSuchOption: 1}});
         if ('noSuchOption' in clamped.options || effect.options.some(option =>
-            option.kind === 'int' && clamped.options[option.name] !== option.upper))
+            option.kind === 'int' && (clamped.options[option.name] ?? option.default) !== option.upper))
             problems.push(`${effect.id} clamps to ${JSON.stringify(clamped)}`);
         const read = readHighlightEffect(highlightEffectText(clamped));
         if (read?.definition !== effect || JSON.stringify(read.options) !== JSON.stringify(clamped.options))

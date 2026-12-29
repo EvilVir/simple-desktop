@@ -7983,6 +7983,10 @@ msgstr "Larghezza della fascia sul bordo che piega ciò che sta dietro"
 msgid "How strongly the edge bends what is behind"
 msgstr "Con quanta forza il bordo piega ciò che sta dietro"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "Opacità dell’intero effetto"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberrazione cromatica"

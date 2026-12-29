@@ -7885,6 +7885,10 @@ msgstr "Szerokość pasa przy krawędzi, który zagina to, co jest z tyłu"
 msgid "How strongly the edge bends what is behind"
 msgstr "Jak mocno krawędź zagina to, co jest z tyłu"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "Nieprzezroczystość całego efektu"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberracja chromatyczna"

@@ -8,6 +8,8 @@
 // what is behind, softened by a light blur and subtle micro-relief shading.
 // The layer's own look mixes on top.
 
+import {STRENGTH} from './strength.js';
+
 const N_ = text => text;
 
 const DEFAULT_RIPPLE_SIZE = 12;
@@ -108,6 +110,7 @@ export default Object.freeze({
     title: N_('Frosted'),
     description: N_('Frosted ripples and softly blurs what is behind the highlight'),
     options: Object.freeze([
+        STRENGTH,
         Object.freeze({name: 'rippleSize', title: N_('Ripple size'),
             subtitle: N_('Size of the pebbles in the frosted glass texture'),
             kind: 'int', lower: 4, upper: 32, unit: 'px', default: DEFAULT_RIPPLE_SIZE}),

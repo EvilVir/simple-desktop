@@ -7967,6 +7967,10 @@ msgstr "Anchura de la franja del borde que curva lo que hay detrás"
 msgid "How strongly the edge bends what is behind"
 msgstr "Con qué fuerza el borde curva lo que hay detrás"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "Opacidad de todo el efecto"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberración cromática"

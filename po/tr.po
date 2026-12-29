@@ -7853,6 +7853,10 @@ msgstr "Kenarda, arkadakini büken şeridin genişliği"
 msgid "How strongly the edge bends what is behind"
 msgstr "Kenarın arkadakini ne kadar güçlü bükeceği"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "Tüm efektin opaklığı"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Renk sapması"

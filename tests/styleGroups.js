@@ -803,7 +803,7 @@ await wait(100);
     await wait(400);
     const glassRow = title => optionRows().find(option => option.title === title)?.get_adjustment();
     const [refraction, distortion, chroma] = ['Refraction width', 'Distortion', 'Chromatic aberration'].map(glassRow);
-    if (optionRows().length !== 3 || !row.enable_expansion ||
+    if (optionRows().length !== 4 || optionRows()[0].title !== 'Strength' || !row.enable_expansion ||
         row.subtitle !== 'Glass bends what is behind the highlight at its edge' ||
         refraction?.get_lower() !== 4 || refraction.get_upper() !== 96 || refraction.get_value() !== 28 ||
         distortion?.get_lower() !== 0 || distortion.get_upper() !== 100 || distortion.get_value() !== 50 ||
@@ -829,7 +829,7 @@ await wait(100);
     await wait(400);
     const micaRow = title => optionRows().find(option => option.title === title)?.get_adjustment();
     const [micaTint, micaBlur] = [micaRow('Tint strength'), micaRow('Wallpaper blur')];
-    if (row.subtitle !== 'Mica tints the highlight with the blurred desktop wallpaper' || optionRows().length !== 2 ||
+    if (row.subtitle !== 'Mica tints the highlight with the blurred desktop wallpaper' || optionRows().length !== 3 ||
         micaTint?.get_lower() !== 0 || micaTint.get_upper() !== 100 || micaTint.get_value() !== 50 ||
         micaBlur?.get_lower() !== 0 || micaBlur.get_upper() !== 200 || micaBlur.get_value() !== 24)
         throw new Error(`Mica shows ${optionRows().map(option => option.title)}`);
@@ -840,7 +840,7 @@ await wait(100);
     await wait(400);
     const revealRows = optionRows().map(option => [option.title, option.get_adjustment().get_lower(),
         option.get_adjustment().get_upper(), option.get_adjustment().get_value()]);
-    if (JSON.stringify(revealRows) !== JSON.stringify([['Light strength', 0, 100, 50], ['Light size', 16, 96, 56],
+    if (JSON.stringify(revealRows) !== JSON.stringify([['Strength', 0, 100, 100], ['Light strength', 0, 100, 50], ['Light size', 16, 96, 56],
         ['Border glow', 0, 100, 60]]) ||
         row.subtitle !== 'A light follows the pointer inside the highlight and along its edge' ||
         hoverStyle()?.highlightEffect?.id !== 'reveal')
@@ -851,7 +851,7 @@ await wait(100);
     await wait(400);
     const auroraRows = optionRows().map(option => [option.title, option.get_adjustment().get_lower(),
         option.get_adjustment().get_upper(), option.get_adjustment().get_value()]);
-    if (JSON.stringify(auroraRows) !== JSON.stringify([['Speed', 0, 100, 30], ['Border width', 1, 8, 2],
+    if (JSON.stringify(auroraRows) !== JSON.stringify([['Strength', 0, 100, 100], ['Speed', 0, 100, 30], ['Border width', 1, 8, 2],
         ['Glow', 0, 100, 50]]) ||
         row.subtitle !== 'A rotating aurora gradient glows along the highlight border' ||
         hoverStyle()?.highlightEffect?.id !== 'aurora')

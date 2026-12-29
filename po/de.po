@@ -7953,6 +7953,10 @@ msgstr "Breite des Streifens an der Kante, der den Inhalt dahinter bricht"
 msgid "How strongly the edge bends what is behind"
 msgstr "Wie stark die Kante den Inhalt dahinter bricht"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "Deckkraft des gesamten Effekts"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Chromatische Aberration"

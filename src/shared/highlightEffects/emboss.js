@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {STRENGTH} from './strength.js';
+
 const N_ = text => text;
 
 const DECLARATIONS = `
@@ -34,6 +36,7 @@ export default Object.freeze({
     title: N_('Emboss'),
     description: N_('Emboss lights and shades the inside edges of the highlight'),
     options: Object.freeze([
+        STRENGTH,
         Object.freeze({name: 'depth', title: N_('Depth'),
             subtitle: N_('Strength of the light and shadow'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: 60}),

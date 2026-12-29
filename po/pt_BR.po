@@ -7930,6 +7930,10 @@ msgstr "Largura da faixa na borda que curva o que está atrás"
 msgid "How strongly the edge bends what is behind"
 msgstr "Com que força a borda curva o que está atrás"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "Opacidade do efeito inteiro"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberração cromática"

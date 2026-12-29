@@ -7866,6 +7866,10 @@ msgstr "Ширина полосы у края, преломляющей то, ч
 msgid "How strongly the edge bends what is behind"
 msgstr "Насколько сильно край преломляет то, что позади"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "Непрозрачность всего эффекта"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Хроматическая аберрация"

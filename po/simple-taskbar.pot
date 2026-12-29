@@ -7647,6 +7647,10 @@ msgstr ""
 msgid "How strongly the edge bends what is behind"
 msgstr ""
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr ""
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr ""

@@ -9,6 +9,8 @@
 // light spills onto the neighbours of a hovered item. Nothing draws away
 // from the pointer, and the base redraws only when the pointer moves.
 
+import {STRENGTH} from './strength.js';
+
 const N_ = text => text;
 
 // How far from a highlight at rest the pointer lights its edge, in logical
@@ -65,6 +67,7 @@ export default Object.freeze({
     title: N_('Reveal light'),
     description: N_('A light follows the pointer inside the highlight and along its edge'),
     options: Object.freeze([
+        STRENGTH,
         Object.freeze({name: 'lightStrength', title: N_('Light strength'),
             subtitle: N_('How bright the light inside the highlight is'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: 50}),

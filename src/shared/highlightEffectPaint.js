@@ -11,8 +11,8 @@ import St from 'gi://St';
 
 import {fragmentSnippet} from './fragmentSnippets.js';
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
-import {WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
-import {effectDefaults} from './highlightEffects/index.js';
+import {EFFECT_SHARE, WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
+import {effectDefaults, effectShare} from './highlightEffects/index.js';
 import {
     clearSources,
     followPointer,
@@ -75,7 +75,8 @@ function template(definition, pass) {
     if (needs.wallpaper)
         linearLayer(pipeline, WALLPAPER_LAYER);
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
-    pipeline.add_snippet(fragmentSnippet(effectGlsl(needs) + (definition.declarations ?? ''), definition[pass]));
+    pipeline.add_snippet(fragmentSnippet(effectGlsl(needs) + (definition.declarations ?? ''),
+        `${definition[pass]}${EFFECT_SHARE}`));
     templates.set(name, pipeline);
     return pipeline;
 }
@@ -640,6 +641,7 @@ class HighlightEffect extends Clutter.Effect {
             effect_opacity: [opacity * this.strength],
             effect_strength: [this.strength],
             effect_paint_opacity: [opacity * this._presence],
+            effect_share: [effectShare(definition, this.options)],
             effect_scale: [scale],
             ...definition.uniforms?.({metrics, scale, options: this.options, blurRadius: this._blurRadius}),
         };

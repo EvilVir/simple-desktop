@@ -11,6 +11,8 @@
 // and tints it, as the colour layer of Fluent does over the luminosity
 // layer.
 
+import {STRENGTH} from './strength.js';
+
 const N_ = text => text;
 
 // The blur radius at 100 %, in framebuffer pixels.
@@ -70,6 +72,7 @@ export default Object.freeze({
     title: N_('Acrylic'),
     description: N_('Acrylic blurs and calms what is behind the highlight and adds a fine grain'),
     options: Object.freeze([
+        STRENGTH,
         Object.freeze({name: 'blurStrength', title: N_('Blur strength'),
             subtitle: N_('How strongly what is behind is blurred'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_BLUR_STRENGTH}),

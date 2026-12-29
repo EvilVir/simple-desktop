@@ -7663,6 +7663,10 @@ msgstr "边缘处折射后方内容的条带宽度"
 msgid "How strongly the edge bends what is behind"
 msgstr "边缘折射后方内容的强度"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "整个效果的不透明度"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "色差"

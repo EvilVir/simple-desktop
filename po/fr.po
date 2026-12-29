@@ -8016,6 +8016,10 @@ msgstr "Largeur de la bande au bord qui déforme ce qui est derrière"
 msgid "How strongly the edge bends what is behind"
 msgstr "Force avec laquelle le bord déforme ce qui est derrière"
 
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "Opacité de l’effet entier"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberration chromatique"

@@ -25,8 +25,11 @@
 //             the subtitle of the choice while the effect is chosen (N_,
 //             sentence case)
 //   options   [{name, title, subtitle, kind ('int', 'bool', 'choice' with
-//             choices, 'color'), lower, upper, unit, default}]: name is the
-//             field of `options` the style stores and the paint gets
+//             choices, 'color'), lower, upper, unit, default, leftOut}]: name
+//             is the field of `options` the style stores and the paint gets;
+//             leftOut keeps the default out of the stored value. Every effect
+//             has an option strength, the opacity of all it draws: STRENGTH
+//             (strength.js), or one of its own with the same meaning
 //   needs     {backdrop, pointer, wallpaper, clock}: what the base provides
 //             (highlightEffectGlsl.js lists the uniforms and helpers each
 //             gives); pointer may be {reach} to paint also at rest while
@@ -59,6 +62,7 @@ import REVEAL from './reveal.js';
 import EMBOSS from './emboss.js';
 import AURORA from './aurora.js';
 import IRIDESCENT from './iridescent.js';
+import {STRENGTH} from './strength.js';
 
 const N_ = text => text;
 
@@ -119,7 +123,8 @@ function optionValue(option, value) {
 }
 
 // The effect of a style (its field highlightEffect) holding only valid
-// values: {id, options} with every option of the effect, or null for None
+// values: {id, options} with every option of the effect but those left out
+// at their default, or null for None
 // and for an id no effect has (one of a newer or older version).
 export function normalizeHighlightEffect(raw) {
     const effect = raw && typeof raw === 'object' ? highlightEffect(raw.id) : null;
@@ -128,9 +133,16 @@ export function normalizeHighlightEffect(raw) {
     const options = raw.options && typeof raw.options === 'object' ? raw.options : {};
     return {
         id: effect.id,
-        options: Object.fromEntries(effect.options.map(option =>
-            [option.name, optionValue(option, options[option.name])])),
+        options: Object.fromEntries(effect.options.map(option => [option, optionValue(option, options[option.name])])
+            .filter(([option, value]) => !option.leftOut || value !== option.default)
+            .map(([option, value]) => [option.name, value])),
     };
+}
+
+// How much of all an effect draws its Strength leaves, 0 to 1. An effect with
+// a Strength of its own applies it itself.
+export function effectShare(effect, options) {
+    return effect.options.includes(STRENGTH) ? (options.strength ?? STRENGTH.default) / 100 : 1;
 }
 
 // A new value of the field for the effect of an id, with its default
@@ -139,10 +151,11 @@ export function chosenHighlightEffect(id) {
     return normalizeHighlightEffect({id});
 }
 
-// The value of the style key of a place for the effect of its style.
+// The value of the style key of a place for the effect of its style. One of
+// Strength 0 draws nothing, so the place has none.
 export function highlightEffectText(value) {
     const effect = normalizeHighlightEffect(value);
-    return effect ? JSON.stringify(effect) : '';
+    return effect && effect.options.strength !== 0 ? JSON.stringify(effect) : '';
 }
 
 // The effect a style key holds, as highlightEffectPaint.js:syncHighlightEffect

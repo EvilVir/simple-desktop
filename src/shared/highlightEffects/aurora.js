@@ -8,6 +8,8 @@
 // over the layer's own look and before any child content. The base runs the clock only while an Aurora layer is
 // visible and stops it otherwise.
 
+import {STRENGTH} from './strength.js';
+
 const N_ = text => text;
 
 const DEFAULT_SPEED = 30;
@@ -100,6 +102,7 @@ export default Object.freeze({
     title: N_('Aurora'),
     description: N_('A rotating aurora gradient glows along the highlight border'),
     options: Object.freeze([
+        STRENGTH,
         Object.freeze({name: 'speed', title: N_('Speed'),
             subtitle: N_('How fast the gradient rotates around the border'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_SPEED}),

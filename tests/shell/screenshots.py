@@ -307,7 +307,7 @@ def mica_blur(*paths):
     # The layer is at 140,126, 240 by 100, over a wallpaper of black and white
     # stripes 32 px wide (white where x // 32 is odd): its middle row, clear
     # of the rounded corners.
-    sharp, soft, softer, default, none = map(rgb, paths)
+    sharp, soft, softer, default, none, half = map(rgb, paths)
     xs = range(160, 360)
 
     def row(image):
@@ -336,6 +336,13 @@ def mica_blur(*paths):
         sys.exit(f'Mica at blur 200 was not smoother than at 24: {measured}')
     if measured['default'][0] < 20 or measured['default'][2] < 20:
         sys.exit(f'The tint covered the wallpaper at the default options: {measured["default"]}')
+    # Strength 50 % is half of the effect and half of the cover, also on the
+    # smoothed edge of the rounded corners.
+    off = max(abs(half.getpixel(at)[c] - (none.getpixel(at)[c] + sharp.getpixel(at)[c]) / 2)
+              for at in ((x, y) for x in range(140, 380) for y in range(126, 226)) for c in range(3))
+    print(f'Mica at Strength 50 is off the middle of 0 and 100 by {off}')
+    if off > 2:
+        sys.exit(f'Mica at Strength 50 is not half of the effect: off by {off}')
 
 
 def aurora(*paths):
