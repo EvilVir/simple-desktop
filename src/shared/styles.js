@@ -1807,6 +1807,14 @@ export function addSet(library, set) {
     return {library: putSet(library, userSetRef(id), set), ref: userSetRef(id)};
 }
 
+// The set a migration makes for values the desktop stored while no set was
+// in use: always the same one, so a migration that was interrupted before
+// its places used the set goes on with it.
+export function migratedSet(library, id, name) {
+    const ref = userSetRef(id);
+    return {library: librarySet(library, ref) ? library : putSet(library, ref, {name}), ref};
+}
+
 export function duplicateSet(library, ref, name) {
     const set = librarySet(library, ref);
     return set ? addSet(library, {...set, name}) : null;

@@ -117,7 +117,7 @@ function clamp(value, lower, upper) {
 }
 
 export function parseColor(text) {
-    const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+([\d.]+)(%?))?\s*\)$/i
+    const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)(?:[\s,/]+(\d+\.?\d*|\.\d+)(%?))?\s*\)$/i
         .exec(text.trim());
     if (rgb) {
         const alpha = rgb[4] === undefined

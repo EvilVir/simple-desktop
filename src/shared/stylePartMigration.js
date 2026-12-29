@@ -10,10 +10,10 @@ import {SETTING_OVERRIDE_LOCKS, STYLE_PLACES} from './stylePlaces.js';
 import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
-    addSet,
     isEmptyStyle,
     librarySet,
     listSets,
+    migratedSet,
     parseLibrary,
     putSet,
     serializeLibrary,
@@ -197,7 +197,7 @@ export function migrateStyleParts(settings) {
         : {};
     if (Object.keys(liveStyles).length) {
         if (!librarySet(library, setRef)) {
-            const created = addSet(library, {name: 'My colors'});
+            const created = migratedSet(library, 'myColors', 'My colors');
             library = created.library;
             setRef = created.ref;
         }
