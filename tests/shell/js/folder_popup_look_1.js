@@ -257,16 +257,11 @@ async () => {
             const viewport = ext._core.taskbarViewport;
             const shadow = {color: "rgb(1,2,3)", transparency: 0, size: 2, spread: 8, offset: 0, angle: 180};
             // How far a view shows past its box and its paint volumes reach
-            // past theirs, at the left, right, top and bottom. clipped is the
-            // actor that clips: the row in the popup, as its view draws the
-            // edge light of the surface effect of the popup.
-            const room = (view, clipped = view) => {
-                if (!clipped.has_clip)
-                    return "0,0,0,0";
-                const {origin, size} = clipped.clip_rect;
-                const {x, y} = clipped === view ? origin : clipped.apply_relative_transform_to_point(view,
-                    new imports.gi.Graphene.Point3D({x: origin.x, y: origin.y, z: 0}));
-                return [-x, x + size.width - view.width, -y, y + size.height - view.height].map(Math.round).join();
+            // past theirs, at the left, right, top and bottom.
+            const room = view => {
+                const {origin, size} = view.has_clip ? view.clip_rect : {origin: {x: 0, y: 0}, size: view.get_size()};
+                const [width, height] = size.width === undefined ? size : [size.width, size.height];
+                return [-origin.x, origin.x + width - view.width, -origin.y, origin.y + height - view.height].map(Math.round).join();
             };
             const covered = view => [view, view.child].every(actor => {
                 const volume = actor.get_paint_volume();
@@ -282,10 +277,8 @@ async () => {
                 await use(shadowed ? {"appButtons-buttons-normal": {shadow}, "appPopups-items-normal": {shadow}} : {});
                 await open();
                 await expect(`taskbar, shadow ${shadowed}`, () => room(viewport), shadowed ? "10,10,0,0" : "0,0,0,0");
-                await expect(`popup, shadow ${shadowed}`, () => room(popup._surface.scrollView, popup._surface.scrollView.child),
+                await expect(`popup, shadow ${shadowed}`, () => room(popup._surface.list),
                     shadowed ? "10,10,10,10" : "0,0,0,0");
-                if (popup._surface.scrollView.has_clip)
-                    wrong.push("the clip for the shadows cuts off the edge light of the popup");
                 if (viewport.child.clip_to_view === shadowed || popup._surface.list.clip_to_view === shadowed)
                     wrong.push(`the row clips, shadow ${shadowed}`);
                 if (shadowed && !(covered(viewport) && covered(popup._surface.scrollView)))

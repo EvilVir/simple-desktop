@@ -62,8 +62,9 @@ const MATERIAL = `
     float edge = effect_edge(position, half_size);
     float aa = max(fwidth(edge) * 0.5, 0.5 / effect_scale);
     float inside = 1.0 - smoothstep(-aa, aa, edge);
-    float dist = max(-edge, 0.0);
-    float span = max(min(half_size.x, half_size.y) * 0.85, 8.0);
+    float middle = min(half_size.x, half_size.y);
+    float dist = max(effect_inside(position, half_size, edge, middle).z, 0.0);
+    float span = max(middle * 0.85, 8.0);
     float wash = exp(-dist / span) * 0.20 * aurora_glow;
     vec3 color = aurora_color(position, half_size);
     float alpha = inside * wash * effect_opacity;
@@ -82,7 +83,8 @@ const RIM = `
     float border = 1.0 - smoothstep(max(aurora_width - aa, 0.0), aurora_width + aa, dist);
     float glow_span = min(min(half_size.x, half_size.y) * 0.65,
         6.0 + aurora_width * 2.5 + 14.0 * aurora_glow);
-    float halo = exp(-max(dist - aurora_width * 0.5, 0.0) / max(glow_span * 0.45, 1.0)) *
+    float depth = max(effect_inside(position, half_size, edge, glow_span * 2.0).z, 0.0);
+    float halo = exp(-max(depth - aurora_width * 0.5, 0.0) / max(glow_span * 0.45, 1.0)) *
         0.42 * aurora_glow;
     float border_alpha = border * 0.92;
     float rim_alpha = border_alpha + halo * (1.0 - border_alpha);
