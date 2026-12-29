@@ -11,10 +11,11 @@ import {bundledIcon} from '../shared/startIcons.js';
 import {WINDOWS_XP_PANEL_HEIGHT} from '../shared/windowsXpTheme.js';
 
 export class ShowDesktopButtonController {
-    constructor(settings, onClicked, onReplaced) {
+    constructor(settings, onClicked, onReplaced, onHoverChanged) {
         this._settings = settings;
         this._onClicked = onClicked;
         this._onReplaced = onReplaced;
+        this._onHoverChanged = onHoverChanged;
         this._button = null;
         this._visual = null;
         this._panelCorner = null;
@@ -47,6 +48,7 @@ export class ShowDesktopButtonController {
     destroy() {
         this._settings.disconnectObject(this);
         this._destroyButton();
+        this._onHoverChanged = null;
         this._onReplaced = null;
         this._onClicked = null;
         this._settings = null;
@@ -145,6 +147,8 @@ export class ShowDesktopButtonController {
         this._button.connectObject(
             'clicked',
             () => this._onClicked(),
+            'notify::hover',
+            () => this._onHoverChanged(this._button.hover),
             this
         );
         this._syncIcon();
@@ -222,6 +226,7 @@ export class ShowDesktopButtonController {
     }
 
     _destroyButton() {
+        this._onHoverChanged(false);
         this._button.disconnectObject(this);
         this._button.child = null;
         this._visual.destroy();

@@ -513,6 +513,16 @@
       <summary>Cancel Show Desktop when a window is restored</summary>
       <description>Restoring any tracked window cancels Show Desktop instead of keeping the remaining hidden windows available to restore</description>
     </key>
+    <key name="show-desktop-peek" type="b">
+      <default>false</default>
+      <summary>Peek at the desktop from the Show Desktop button</summary>
+      <description>Move the windows aside while the pointer rests on the Show Desktop button and bring them back when it leaves</description>
+    </key>
+    <key name="show-desktop-peek-delay" type="i">
+      <range min="0" max="2000"/>
+      <default>500</default>
+      <summary>Delay in milliseconds before peeking at the desktop</summary>
+    </key>
     <key name="show-desktop-button-invisible" type="b">
       <default>false</default>
       <summary>Hide the Show Desktop button separator</summary>

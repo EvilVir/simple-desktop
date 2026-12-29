@@ -26,6 +26,7 @@ export class TaskbarWindowController {
         this._getTaskbar = getTaskbarController;
         this._getPreviews = getPreviewController;
         this._showDesktopButton = null;
+        this._showDesktopPeek = null;
         this._desktopStates = new Map();
         this._minimizedWindowSignals = new Map();
         this._cycleState = null;
@@ -45,6 +46,10 @@ export class TaskbarWindowController {
     setShowDesktopButton(button) {
         this._showDesktopButton = button;
         this._syncShowDesktopButton();
+    }
+
+    setShowDesktopPeek(peek) {
+        this._showDesktopPeek = peek;
     }
 
     getInterestingWindows(app) {
@@ -450,19 +455,33 @@ export class TaskbarWindowController {
             Main.overview.hide();
     }
 
+    isDesktopShown() {
+        return this._desktopStates.has(global.workspace_manager.get_active_workspace());
+    }
+
+    getShowDesktopWindows() {
+        return global.workspace_manager.get_active_workspace().list_windows().filter(window =>
+            !window.skip_taskbar && window.showing_on_its_workspace() &&
+            window.can_minimize()
+        );
+    }
+
     toggleDesktop() {
+        if (this._showDesktopPeek)
+            this._showDesktopPeek.toggleDesktop(() => this._toggleDesktop());
+        else
+            this._toggleDesktop();
+    }
+
+    _toggleDesktop() {
         const workspace = global.workspace_manager.get_active_workspace();
         if (this._desktopStates.has(workspace)) {
             this.restoreDesktop(workspace, true);
             return;
         }
 
-        const visibleWindows = workspace.list_windows().filter(window =>
-            !window.skip_taskbar && window.showing_on_its_workspace() &&
-            window.can_minimize()
-        );
         const windows =
-            global.display.sort_windows_by_stacking(visibleWindows);
+            global.display.sort_windows_by_stacking(this.getShowDesktopWindows());
         if (windows.length === 0) {
             this._syncShowDesktopButton();
             return;
@@ -565,9 +584,7 @@ export class TaskbarWindowController {
         if (!this._showDesktopButton)
             return;
 
-        this._showDesktopButton.checked = this._desktopStates.has(
-            global.workspace_manager.get_active_workspace()
-        );
+        this._showDesktopButton.checked = this.isDesktopShown();
     }
 
     destroy() {
@@ -577,6 +594,7 @@ export class TaskbarWindowController {
         this._workspaceSignalIds = [];
         this.restoreAllDesktops();
         this._showDesktopButton = null;
+        this._showDesktopPeek = null;
         this._getPreviews = null;
         this._getTaskbar = null;
         this._spreadAppWindows = null;

@@ -35,6 +35,9 @@ import {
     ShowDesktopButtonController,
 } from './src/panel/showDesktopButtonController.js';
 import {
+    ShowDesktopPeekController,
+} from './src/taskbar/showDesktopPeekController.js';
+import {
     SwitcherKeybindingRouter,
 } from './src/windowSwitching/switcherKeybindingRouter.js';
 import {
@@ -329,6 +332,8 @@ export default class SimpleTaskbarExtension extends Extension {
         this._overlayModel = null;
         this._showDesktopButtonController.destroy();
         this._showDesktopButtonController = null;
+        this._showDesktopPeekController.destroy();
+        this._showDesktopPeekController = null;
         this._overviewIntegration.destroy();
         this._overviewIntegration = null;
 
@@ -378,6 +383,14 @@ export default class SimpleTaskbarExtension extends Extension {
     }
 
     _createShowDesktopButton() {
+        this._showDesktopPeekController = new ShowDesktopPeekController(this._settings, {
+            getWindows: () => this._core.windowController.getShowDesktopWindows(),
+            isDesktopShown: () => this._core.windowController.isDesktopShown(),
+            isBlocked: () => this._core.isInteractionBlocked(false),
+            hidePreviews: () => this._core.windowPreviews.hide(),
+        });
+        this._showDesktopPeekController.enable();
+        this._core.windowController.setShowDesktopPeek(this._showDesktopPeekController);
         this._showDesktopButtonController =
             new ShowDesktopButtonController(
                 this._settings,
@@ -386,7 +399,8 @@ export default class SimpleTaskbarExtension extends Extension {
                     this._showDesktopButton = button;
                     this._core.windowController.setShowDesktopButton(button);
                     this._primaryPanelController.setShowDesktopButton(button);
-                }
+                },
+                hovered => this._showDesktopPeekController.setHovered(hovered)
             );
         this._showDesktopButtonController.enable();
         this._showDesktopButton = this._showDesktopButtonController.actor;

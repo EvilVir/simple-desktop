@@ -115,6 +115,23 @@ export function addShowDesktopOptionRows(rows, settings, connectSettings) {
         tooltip: _('The next click hides visible windows instead of restoring the others'),
         iconName: 'view-restore-symbolic',
     });
+    const peekSwitch = addCardSwitchExpander(rows, settings, {
+        key: 'show-desktop-peek',
+        title: _('Peek at the Desktop'),
+        tooltip: _('Move the windows aside while the pointer rests on the button'),
+        iconName: 'view-reveal-symbolic',
+    }, connectSettings);
+    const peekDelayRow = addSliderRow(expanderRows(peekSwitch), settings, {
+        key: 'show-desktop-peek-delay',
+        title: _('Time Before Peeking'),
+        unit: 'ms',
+        lower: 0,
+        upper: 2000,
+        curve: 2,
+        step: 25,
+    }, connectSettings);
+    peekDelayRow.tooltip_text = _('Delay in milliseconds before peeking');
+    addIcon(peekDelayRow, 'preferences-system-time-symbolic');
     const widthRow = addSliderRow(rows, settings, {
         key: 'show-desktop-button-width',
         title: _('Button Width'),
