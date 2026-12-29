@@ -25,9 +25,11 @@ import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
+    fadeOnlyColors,
     giveOption,
     giveStatesEffect,
     hideFolderHighlights,
+    layeredBackgrounds,
     librarySet,
     migrateAttentionValues,
     newStyle,
@@ -124,7 +126,12 @@ function migrateRetiredEffect(settings, done) {
     const effect = moved ? null
         : legacyHighlightEffect(key => keys.includes(key) ? settings.get_user_value(key).deepUnpack() : undefined, bars);
     if (effect)
-        editSetInUse(settings, styles => giveStatesEffect(styles, effect));
+        editSetInUse(settings, styles => {
+            // The set was converted without the effect (styles.js:normalizeSet).
+            const layered = layeredBackgrounds(styles);
+            giveStatesEffect(styles, effect);
+            fadeOnlyColors(styles, layered);
+        });
     for (const key of keys)
         settings.reset(key);
 }

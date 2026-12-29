@@ -752,12 +752,9 @@ export function withColorsFaded(background) {
     return {...faded(background), transparency: 0, gradient: untouched ? gradient : faded(gradient)};
 }
 
-// Brings the styles of a set stored before WHOLE_BACKGROUND_REVISION to the
-// Transparency of now: a Background drawn over a surface effect or a blur, by
-// its own state or by one that inherits it, keeps them unfaded. Without
-// either, both meanings draw the same, so the value stays. A Background
-// that is off draws nothing and keeps its value too.
-export function fadeOnlyColors(styles) {
+// The styles whose Background is drawn over a surface effect or a blur, by
+// their own state or by one that inherits it.
+export function layeredBackgrounds(styles) {
     const owners = new Set();
     for (const id of Object.keys(styles)) {
         const blurred = styles[fieldOwner(styles, id, 'blur')]?.blur?.enabled;
@@ -766,8 +763,19 @@ export function fadeOnlyColors(styles) {
             owners.add(fieldOwner(styles, id, 'background'));
     }
     owners.delete(null);
-    for (const id of owners)
-        styles[id] = {...styles[id], background: withColorsFaded(styles[id].background)};
+    return owners;
+}
+
+// Gives the layered Backgrounds of styles stored before
+// WHOLE_BACKGROUND_REVISION the Transparency of now, but those of except:
+// what is below them stays unfaded. Without an effect or a blur both
+// meanings draw the same, so the value stays. A Background that is off
+// draws nothing and keeps its value too.
+export function fadeOnlyColors(styles, except = new Set()) {
+    for (const id of layeredBackgrounds(styles)) {
+        if (!except.has(id))
+            styles[id] = {...styles[id], background: withColorsFaded(styles[id].background)};
+    }
 }
 
 // A hover card style stored before its text was drawn inherits the text,
