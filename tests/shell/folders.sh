@@ -173,7 +173,7 @@ folder_popup_look() {
     # by two layers, so half see-through showed as a quarter; a pressed item
     # showed no surface effect, since the enlarged copy that stands in for it
     # took only the effect it began with.
-    test "Check the padding, the transparency of Normal and the pressed surface effect of the folder popup"
+    test "Check the padding, the transparency of Normal, the pressed surface effect and the Open state of the folder popup"
     toggle EnableExtension 1
     check_async "$(js folder_popup_look_1)" 30
     check_async 'return await global.testFolderLook.paddings();' 60
@@ -192,6 +192,7 @@ folder_popup_look() {
         done
     done
     check_async 'return await global.testFolderLook.pressed();' 60
+    check_async 'return await global.testFolderLook.openState();' 90
     # A press on the enlarged icon started its application wherever the
     # pointer was let go.
     check_async 'return await global.testFolderLook.release();' 30

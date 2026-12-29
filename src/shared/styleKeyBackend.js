@@ -7,6 +7,7 @@ import GLib from 'gi://GLib';
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {newSettings} from './settingsRegistry.js';
 import {inheritedStyleRefs, isUntouchedStyle, libraryEffectiveStyle} from './styleInheritance.js';
+import {OPEN_STYLED_KEY} from './styleGroupData.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
 import {OPTION_KEYS, OPTION_PLACE_IDS, THEME_LOCKED_KEYS, placeOptionKeys} from './styleOptions.js';
 import {
@@ -187,6 +188,8 @@ export class StyleKeyBackend {
         const styleOf = id => libraryEffectiveStyle(library, assignments[id] ?? inherited[id]);
         const context = {accent: accentColor(this._interface?.get_string('accent-color'))};
         values.set(ACCENT_COLOR_KEY, context.accent);
+        values.set(OPEN_STYLED_KEY, Boolean(assignments.iconOpen) &&
+            !settings.get_boolean('windows-xp-theme-enabled'));
         for (const place of STYLE_PLACES) {
             const style = drawnPlaceStyle(place.id,
                 styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null));

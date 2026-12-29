@@ -13,6 +13,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
+import {OPEN_STYLED_KEY} from '../shared/styleGroupData.js';
 import {highlightCss} from '../shared/gradientPaint.js';
 import {StartMenuKeybindings} from './startMenuKeybindings.js';
 import {StartButtonMenuController} from './startButtonMenuController.js';
@@ -33,7 +34,7 @@ import {
     pointerState,
     syncButtonStateLayer,
 } from '../panel/panelButtonStateStyle.js';
-import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {connectElementStyles, elementBlur, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
 import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {syncStateEffect} from '../shared/highlightEffectPaint.js';
@@ -105,6 +106,10 @@ const START_BUTTON_ELEMENT_PLACES = [
     'startButtonOpenHover',
     'startButtonOpenPressed',
 ];
+
+// The place of the Open state, whose Background and Border the highlight of
+// the button draws (highlightStyleScopes.js) and the rest its layers.
+const OPEN_PLACE = 'iconOpen';
 
 const XP_START_BUTTON_WIDTH = 100;
 const XP_START_BUTTON_HEIGHT = 32;
@@ -417,9 +422,19 @@ export class StartButtonController {
             this.actor.has_style_pseudo_class('focus');
         const open = this.actor.checked || this._menuController?.contextMenu?.isOpen;
         const pressed = this.actor.pressed || this._pointerTracker?.isPressed(this.actor);
+        if (this._drawsOpenState())
+            return pressed ? 'highlightPressed' : OPEN_PLACE;
         if (open)
             return 'highlight';
         return pressed ? 'highlightPressed' : hovered ? 'highlightHover' : 'startButtonRest';
+    }
+
+    // Whether the menu is open and the Open state has a style of its own
+    // that draws in full. Until then the open button draws what it did
+    // before: the highlight of its Open or Hover style, with the effect of
+    // Hover and the corners of the highlight setting.
+    _drawsOpenState() {
+        return this.actor.checked && this._settings.get_boolean(OPEN_STYLED_KEY);
     }
 
     setPanelContentHeight(height, styled) {
@@ -776,7 +791,7 @@ export class StartButtonController {
                 this._settings.connectObject(`changed::${key}`, () => this._syncHighlight(), this);
         }
         // The closed highlights take their shadows from the application icons.
-        connectElementStyles(this._settings, [...START_BUTTON_ELEMENT_PLACES, 'highlightHover', 'highlightPressed'], () => {
+        connectElementStyles(this._settings, [...START_BUTTON_ELEMENT_PLACES, 'highlightHover', 'highlightPressed', OPEN_PLACE], () => {
             this._hasElementStyles = START_BUTTON_ELEMENT_PLACES.some(place => elementStyleAssigned(this._settings, place));
             this._syncHighlight();
         }, this);
@@ -955,12 +970,14 @@ export class StartButtonController {
             ? placeRadius(this._settings, place, highlightRadius)
             : styledRadius(this._settings, APP_BUTTON_RADIUS_KEY, highlightRadius)) * this._highlightRenderScale;
         const dominant = () => this._iconColors.getIconColor(this._icon?.gicon ?? null);
-        const surface = elementFade && place && !place.startsWith('highlight')
+        const surface = elementFade && place && place !== OPEN_PLACE && !place.startsWith('highlight')
             ? elementSurface(this._settings, place, {dominant}) : null;
         const fade = elementFade || highlightFades(highlightSettings, theme);
         const fadeStyle = panelButtonFadeStyle(elementFade);
         syncButtonStateLayer(this._elementLayer, this._highlightBlur, surface,
             `border-radius: ${radius}px;`, {fade, scale: this._highlightRenderScale});
+        this._highlightBlur?.setTargetOverride(this._hover,
+            place === OPEN_PLACE ? elementBlur(this._settings, OPEN_PLACE) : null);
         // The shadow and glow take the shape of the layer that draws the
         // state, and show also while it is faded out.
         const effects = place && !windowsXpTheme ? elementEffects(this._settings, place) : NO_EFFECTS;
@@ -995,8 +1012,8 @@ export class StartButtonController {
         setHighlightLayerOpacity(this._hover, active ? 255 : idleHighlightOpacity, fade);
         // The surface effect of the state shows below its look, on the
         // layer that draws it; the hover look of the theme only while the
-        // hover highlight is on. The open button draws the Hover state, as
-        // its look does (styleGroupData.js). The Windows XP theme draws none.
+        // hover highlight is on. The open button without a full Open style
+        // draws that of Hover. The Windows XP theme draws none.
         const effectPlace = place?.startsWith('startButtonOpen') ? 'highlightHover' : place;
         const effect = windowsXpTheme || !effectPlace ? null : stateSurfaceEffect(this._settings, effectPlace);
         const legacyShown = hoverEnabled || !(hovered || pressed);
@@ -1015,6 +1032,8 @@ export class StartButtonController {
         const open = this.actor.checked || this._menuController?.contextMenu?.isOpen;
         const openHovered = this._pointerTracker?.watchOpenHover(this.actor, enabled && open);
         const pressed = this.actor.pressed || this._pointerTracker?.isPressed(this.actor);
+        if (this._drawsOpenState())
+            return pressed ? 'highlightPressed' : OPEN_PLACE;
         if (open)
             return `startButtonOpen${pointerState(pressed, enabled ? openHovered : hovered)}`;
         return pressed ? 'highlightPressed' : hovered ? 'highlightHover' : 'startButtonRest';

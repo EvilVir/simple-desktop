@@ -96,6 +96,7 @@ class TaskbarItemContainer extends Dash.DashItemContainer {
         this._taskbarFolderLabel = undefined;
         this._taskbarFolderCellPressed = undefined;
         this._taskbarHighlightSuppressed = undefined;
+        this._taskbarFolderOpen = undefined;
         this._taskbarHoverHighlightHidden = undefined;
         this._taskbarFocusHighlightHidden = undefined;
         this._taskbarAppFolderPopupActor = undefined;

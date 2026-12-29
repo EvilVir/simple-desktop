@@ -5,17 +5,19 @@ Source: `tools/builtin-sets.js` (one function for the shapes of both Acrylic set
 ## Decisions
 - 2026-12-28 (user): four built-in sets only. Air, Signal, Outline and Horizon were removed ("they suck"): no invented style families.
 - 2026-12-28 (user): Dark Acrylic is the user's own look, value by value (`tools/builtin-sets.js:darkAcrylic`). Change a value only when the user does, also where it breaks a rule below.
+- 2026-12-29 (user): both Acrylic sets hold the user's own edited values of that day, one by one. New in Dark: the bar is 35 % transparent with 80 % luminosity, and Show desktop is a strip of 1 px that draws nothing in any state. New in Light: the folder popup is 25 % transparent.
+- 2026-12-29 (user): every shadow that is on, in both sets and on surfaces, icons and text (`tools/builtin-sets.js:SHADOW`), is black at 75 % transparency, size 0, spread 4, offset 0, 180°. This wins over the user's stored values and over the navy shadows Light Acrylic had. Glows, and which states inherit a shadow, stayed. `tests/builtinSets.js` checks it; `styles.js:REPLACED_VALUES` lets a stored copy follow.
 - 2026-12-28 (user): Light Acrylic is that set made for a light ground: same shapes, sizes, corners, spacing, effects and options, own colours. Not a negative: the mirrored Light Acrylic was rejected as ugly on 2026-12-26.
 
 ## Dark Acrylic
-- Smoked glass: black, a white hairline at 20 %, short soft shadows, no accent rim. The focused app is tinted with the colour of its icon, running dots take that colour, running apps have no tile.
+- Smoked glass: black, a white hairline at 20 %, one short soft shadow, no accent rim. The focused app is tinted with the colour of its icon, running dots take that colour, running apps have no tile.
 - Below 4.5:1 over a bright wallpaper, kept as the user's: the tooltip (a quarter opaque), a pressed row of the Start menu, the focused button of a white icon on the dock (`tests/builtinSets.js:USER_CHOICES`).
 - 2026-12-28 (user): every border that is drawn is white at 80 % transparency (`tools/builtin-sets.js:RIM`): no accent, icon or grey border. An element without a border gets none; the line of Show desktop stays hidden. The user's stored copy held two older borders and a grain as own changes: `styles.js:REPLACED_VALUES` lets them follow the set once.
 - No grain anywhere, in both sets (user, 2026-12-28; `tests/builtinSets.js`). The preview card of a window that asks for attention has only its border left.
 - Attention is told by movement and colour: the icon hops and a spark in its colour runs round the button; folder items also get a fill and the border of the set, which stays below the spark (user, 2026-12-28). With animations off a still frame in the colour of the running dot stands round the app button (`taskbarWindowAttention.js:_syncHighlight`).
 
 ## Light Acrylic
-- Milk glass, denser than the smoke, so ink text reads over a black wallpaper too. Shadows are navy, and there is no glow.
+- Milk glass, denser than the smoke, so ink text reads over a black wallpaper too. Its shadows are the black ones of Dark Acrylic (2026-12-29), and there is no glow.
 - Approved by the user on 2026-12-28: every border is the same white at 80 % as in Dark Acrylic, except on what asks for attention (`tests/builtinSets.js` checks both). It hardly shows on white, so a state is told by its fill: a tint of navy, or the colour of the icon for the focused app.
 - What asks for attention (app button, folder item, preview card) has an orange-red edge (`tools/builtin-sets.js:ALERT`), 3:1 on the glass: white and slate vanished there. On an app button it shows as the still frame with animations off; otherwise the spark in the icon's colour runs there.
 - An app button in a magnified row stands half on the wallpaper, so its hovered and pressed tiles are frosted glass of their own (`tools/builtin-sets.js:FROST`): a tint turned black there.

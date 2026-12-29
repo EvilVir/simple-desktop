@@ -21,6 +21,7 @@ import {
     accentColor,
 } from './stylePlaces.js';
 import {CORNER_RADIUS_KEYS} from './cornerRadius.js';
+import {OPEN_STYLED_KEY} from './styleGroupData.js';
 import {MARGIN_KEYS, PADDING_KEYS} from './stylePadding.js';
 import {ICON_SIZE_KEYS} from './styleIconSize.js';
 import {STYLE_EFFECT_KEYS} from './styleEffects.js';
@@ -56,6 +57,7 @@ function highlightStateDefaults() {
 // defaults are kept here, as the schema had them.
 export const STYLE_KEY_DEFAULTS = new Map([
     [ACCENT_COLOR_KEY, ['s', accentColor()]],
+    [OPEN_STYLED_KEY, ['b', false]],
     ['custom-panel-color-enabled', ['b', false]],
     ['custom-panel-color', ['s', '#18181b']],
     ['custom-panel-color-light', ['s', '#e0e5ee']],

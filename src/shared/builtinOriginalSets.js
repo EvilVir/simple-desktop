@@ -35,8 +35,9 @@
 // theme's text, and close buttons colour an icon, not text.
 // Every state with a parent inherits each field it does not set itself, as
 // the editor stores a new state, so a change of Normal reaches it. Kept own,
-// as inheriting would change the look: the Open radius of application
-// buttons and the border and margin of the Show desktop Hover.
+// as inheriting would change the look: the border and margin of the Show
+// desktop Hover. Open keeps the look it had before folders drew it until the
+// user edits it (styles.js:keepOpenLook).
 // The sets carry no settings, so applying one returns every carried setting
 // to its default. Each names its theme (styles.js:applySetTheme), so the
 // panel, the Dock and the Start menu are drawn in it whatever the system
@@ -167,7 +168,7 @@ const ORIGINAL_DARK_STYLES = {
             width: 1,
             transparency: 0,
         },
-        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
+        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-indicators-running': {
         background: {
@@ -709,7 +710,7 @@ const ORIGINAL_LIGHT_STYLES = {
             width: 1,
             transparency: 0,
         },
-        inherit: ['blur', 'text', 'font', 'textAlign', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
+        inherit: ['blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect'],
     },
     'appButtons-badges-normal': {
         background: {
