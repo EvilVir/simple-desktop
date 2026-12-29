@@ -87,6 +87,10 @@ export default Object.freeze({
     material: MATERIAL,
     rim: RIM,
 
+    coverage(options) {
+        return MAX_BODY * options.strength / 100;
+    },
+
     uniforms({options}) {
         const strength = options.strength / 100;
         return {

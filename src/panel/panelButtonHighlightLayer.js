@@ -30,7 +30,8 @@ import {connectElementStyles, elementEffects, elementStyleAssigned, elementSurfa
 import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {namedFont} from '../shared/fontStyle.js';
 import {EFFECT_FIELDS} from '../shared/styleEffects.js';
-import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {setLetterless, syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
+import {isNoTextColor} from '../shared/stylePlaces.js';
 import {taskbarHighlightCrossRect} from '../shared/panelSizing.js';
 import {setStyleClass, setStylePseudoClass} from '../shared/styleUtils.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -475,9 +476,10 @@ class PanelButtonHighlightLayer extends St.Widget {
             state.attributes = current?.copy();
 
         let attributes = state.attributes ?? null;
+        const shadowOnly = setLetterless(label, isNoTextColor(text?.color));
         if (text?.color) {
             attributes = attributes?.copy() ?? new Pango.AttrList();
-            const [red, green, blue, alpha] = text.color;
+            const [red, green, blue, alpha] = shadowOnly ? [0, 0, 0, 1] : text.color;
             const channels = [red, green, blue].map(channel => Math.min(channel, 255) * 257);
             attributes.change(Pango.attr_foreground_new(...channels));
             attributes.change(Pango.attr_foreground_alpha_new(pangoAlpha(alpha * 65535)));

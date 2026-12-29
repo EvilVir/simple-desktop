@@ -34,7 +34,14 @@ import {
     pointerState,
     syncButtonStateLayer,
 } from '../panel/panelButtonStateStyle.js';
-import {connectElementStyles, elementBlur, elementEffects, elementStyleAssigned, elementSurface, NO_EFFECTS} from '../shared/elementStyle.js';
+import {
+    connectElementStyles,
+    elementBlur,
+    elementEffects,
+    elementStyleAssigned,
+    elementSurface,
+    NO_EFFECTS,
+} from '../shared/elementStyle.js';
 import {connectChangesOnce} from '../shared/settingsUtils.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {syncStateEffect} from '../shared/highlightEffectPaint.js';
@@ -1005,7 +1012,8 @@ export class StartButtonController {
             this._hover,
             `border-radius: ${radius}px; border-width: ${this._highlightRenderScale}px;` +
             highlightCss(this._hover, highlightLook) + borderOverride + fadeStyle,
-            highlightLook.opaque
+            highlightLook.opaque,
+            Boolean(highlightLook.surface?.blur.unfilled)
         );
         const active = showLegacy && hoverEnabled && (hovered || pressed);
         const idleHighlightOpacity = !elementFade && !hovered && !pressed ? 255 : 0;

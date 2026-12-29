@@ -51,6 +51,12 @@ export class StyleChangedHook {
             this._queueTree(global.stage);
     }
 
+    // Applies the style of a widget again, while the hook runs.
+    queue(widget) {
+        if (this._hook)
+            this._queue(widget);
+    }
+
     _queueTree(actor) {
         if (this._accepts(actor))
             this._queue(actor);

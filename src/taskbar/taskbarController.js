@@ -89,7 +89,7 @@ import {HIGHLIGHT_STYLE_SCOPES} from '../shared/highlightStyleScopes.js';
 import {TaskbarDragHoverActivator} from './taskbarDragHoverActivator.js';
 import {TaskbarIconNormalization} from './taskbarIconNormalization.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
-import {INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
+import {INDICATOR_OPACITY_KEYS, INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
 import {ICON_STYLE_PLACES, iconStylePlace} from './taskbarIconStyles.js';
 import {REFLOW_ANIMATION_TIME} from './reflowAnimation.js';
 
@@ -1164,6 +1164,7 @@ export class TaskbarController {
             'focused-indicator-color',
             'unfocused-indicator-color',
             ...Object.values(INDICATOR_SOURCE_KEYS),
+            ...Object.values(INDICATOR_OPACITY_KEYS),
         ])) {
             this._settings.connectObject(`changed::${key}`, () => {
                 for (const item of this._appItems()) {

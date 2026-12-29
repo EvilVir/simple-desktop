@@ -51,6 +51,7 @@ export class AppGridEmptyClick {
         controls.connectObject(
             'button-press-event', (_actor, event) => this._onPress(event),
             'button-release-event', (_actor, event) => this._onRelease(event),
+            'motion-event', (_actor, event) => this._onMotion(event),
             'touch-event', (_actor, event) => this._onTouch(event),
             this
         );
@@ -74,10 +75,19 @@ export class AppGridEmptyClick {
         return Clutter.EVENT_PROPAGATE;
     }
 
+    _onMotion(event) {
+        if (this._press && this._movedFrom(this._press, event))
+            this._press = null;
+        return Clutter.EVENT_PROPAGATE;
+    }
+
     _onTouch(event) {
         const type = event.type();
         if (type === Clutter.EventType.TOUCH_BEGIN)
-            this._press = this._start(event);
+            // A second finger is not a tap.
+            this._press = this._press ? null : this._start(event);
+        else if (type === Clutter.EventType.TOUCH_UPDATE)
+            this._onMotion(event);
         else if (type === Clutter.EventType.TOUCH_END)
             this._finish(event);
         if (type === Clutter.EventType.TOUCH_END || type === Clutter.EventType.TOUCH_CANCEL)
@@ -96,10 +106,13 @@ export class AppGridEmptyClick {
         const press = this._press;
         if (!press || !this._appGridShown() || !this._isEmpty(global.stage.get_event_actor(event)))
             return;
+        if (!this._movedFrom(press, event))
+            Main.overview.hide();
+    }
+
+    _movedFrom(press, event) {
         const [x, y] = event.get_coords();
-        if (Math.hypot(x - press.x, y - press.y) > CLICK_DISTANCE)
-            return;
-        Main.overview.hide();
+        return Math.hypot(x - press.x, y - press.y) > CLICK_DISTANCE;
     }
 
     _appGridShown() {

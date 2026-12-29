@@ -39,7 +39,7 @@ import {connectPanelAppearanceSignals} from './panelSettingsSignals.js';
 import {taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {floatingPanelCornerRadius} from './panelGeometry.js';
 import {dynamicTransparencyStyle} from './dynamicTransparency.js';
-import {shellMenusUseLightTheme} from '../themeUtils.js';
+import {DARK_ON_LIGHT_CLASS, panelIsDarkOnLight, shellMenusUseLightTheme} from '../themeUtils.js';
 import {removePanelTouchedClasses} from '../shared/panelTouchedKeys.js';
 
 const BLUR_MY_SHELL_PANEL_KEYS = [
@@ -174,6 +174,7 @@ export class PrimaryPanelThemeController {
         Main.panel.add_style_class_name(
             light ? 'simple-taskbar-theme-light' : 'simple-taskbar-theme-dark'
         );
+        this._syncDarkOnLight(light);
         if (this._settings.get_boolean('windows-xp-theme-enabled'))
             Main.panel.add_style_class_name(XP_PANEL_CLASS);
         else
@@ -246,6 +247,7 @@ export class PrimaryPanelThemeController {
         Main.panel.remove_style_class_name('simple-taskbar-floating');
         Main.panel.remove_style_class_name('simple-taskbar-theme-light');
         Main.panel.remove_style_class_name('simple-taskbar-theme-dark');
+        Main.panel.remove_style_class_name(DARK_ON_LIGHT_CLASS);
         Main.panel.remove_style_class_name('simple-taskbar-panel-top');
         Main.panel.remove_style_class_name('simple-taskbar-panel-bottom');
         Main.panel.remove_style_class_name('simple-taskbar-panel-left');
@@ -296,6 +298,15 @@ export class PrimaryPanelThemeController {
         if (this._settings.get_boolean('panel-theme-follow-system') ||
             this._blurMyShellPanelStyle() !== null)
             this.applyTheme();
+        else
+            this._syncDarkOnLight(this._usesLightTheme());
+    }
+
+    _syncDarkOnLight(light) {
+        if (panelIsDarkOnLight(this._settings, light))
+            Main.panel.add_style_class_name(DARK_ON_LIGHT_CLASS);
+        else
+            Main.panel.remove_style_class_name(DARK_ON_LIGHT_CLASS);
     }
 
     _queueTransparencyRepair() {

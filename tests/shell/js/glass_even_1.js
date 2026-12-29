@@ -17,7 +17,8 @@ async ext => {
     const raw = Object.fromEntries(groups.GROUP_STYLES.map(({id}) => [id, {
         highlightEffect: {id: "liquid-glass"},
         border: {...black, transparency: 100, width: 1},
-        background: {...black, transparency: 50, gradient: {...black, enabled: true, angle: 180, midpoint: 20}},
+        background: {...black, color: "rgba(0,0,0,0.5)",
+            gradient: {...black, color: "rgba(0,0,0,0.5)", enabled: true, angle: 180, midpoint: 20}},
     }]));
     const set = styles.normalizeSet({name: "Even", partsRevision: styles.SET_PARTS_REVISION, styles: raw});
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {even: set}}));

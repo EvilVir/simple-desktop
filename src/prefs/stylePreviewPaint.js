@@ -7,7 +7,7 @@ import PangoCairo from 'gi://PangoCairo';
 
 import Cairo from 'cairo';
 
-import {COLOR_SOURCE} from '../shared/styles.js';
+import {COLOR_SOURCE, FADED_COLOR_SOURCES} from '../shared/styles.js';
 import {shadowOffset} from '../shared/styleEffects.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {alignFraction} from '../shared/textAlign.js';
@@ -40,8 +40,18 @@ function mix(first, second, amount) {
     return first.map((channel, index) => channel + (second[index] - channel) * amount);
 }
 
-function sourceColor(source, custom, themeColor, dominant) {
+const NOTHING = [0, 0, 0, 0];
+
+// The color of a part of a style ({source, color, colorTransparency}).
+function sourceColor(part, themeColor, dominant) {
+    const color = plainColor(part.source ?? COLOR_SOURCE.CUSTOM, part.color, themeColor, dominant);
+    return FADED_COLOR_SOURCES.includes(part.source) ? fade(color, part.colorTransparency ?? 0) : color;
+}
+
+function plainColor(source, custom, themeColor, dominant) {
     switch (source) {
+    case COLOR_SOURCE.NONE:
+        return NOTHING;
     case COLOR_SOURCE.CUSTOM:
         return cairoColor(custom, themeColor);
     case COLOR_SOURCE.ACCENT:
@@ -53,16 +63,40 @@ function sourceColor(source, custom, themeColor, dominant) {
     }
 }
 
+// The color of the spark of an attention mark, as the Shell draws it
+// (taskbarWindowAttention.js:_sparkColor); border is that of the mark, which a
+// Custom spark without a color takes. option reads an option of the state.
+export function sparkColor(option, keys, border, dominant) {
+    const color = option(keys.sparkColor);
+    return sourceColor({source: option(keys.sparkColorSource), color,
+        colorTransparency: option(keys.sparkColorTransparency)}, border, dominant ?? border);
+}
+
+// The color of the progress fill, as the Shell draws it
+// (taskbarOverlayController.js): that of the icon, of the indicators or its
+// own. theme stands in for the one of the stylesheet.
+export function progressFillColor(option, theme, dominant) {
+    if (option('fill-icon-color'))
+        return fade(dominant ?? theme, option('fill-color-transparency'));
+    return option('follow-indicator-colors') ? theme : cairoColor(option('color'), theme);
+}
+
 function effectColor(effect) {
     if (!effect)
         return null;
-    return fade(sourceColor(effect.source ?? COLOR_SOURCE.CUSTOM, effect.color, [0, 0, 0, 1]), effect.transparency);
+    return fade(sourceColor(effect, [0, 0, 0, 1]), effect.transparency);
+}
+
+// An end of a gradient: one of None takes the channels of the other, so the
+// gradient fades into nothing, not into black.
+export function gradientEnd(own, other) {
+    return own?.some(Boolean) ? own : [...(other ?? NOTHING).slice(0, 3), 0];
 }
 
 function resolveFill(background, theme, dominant) {
     const start = background.source === COLOR_SOURCE.THEME
         ? theme.fill?.start ?? theme.fill ?? null
-        : sourceColor(background.source, background.color, null, dominant);
+        : sourceColor(background, null, dominant);
     if (!background.gradient.enabled) {
         // The theme fill keeps its own gradient, as the stylesheet draws it.
         if (background.source === COLOR_SOURCE.THEME && theme.fill?.start)
@@ -71,10 +105,10 @@ function resolveFill(background, theme, dominant) {
         return fade(start, background.transparency);
     }
     const {gradient} = background;
-    const end = sourceColor(gradient.source, gradient.color, null, dominant);
+    const end = sourceColor(gradient, null, dominant);
     return {
-        start: fade(start ?? [0, 0, 0, 0], background.transparency),
-        end: fade(end ?? [0, 0, 0, 0], background.transparency),
+        start: fade(gradientEnd(start, end), background.transparency),
+        end: fade(gradientEnd(end, start), background.transparency),
         angle: gradient.angle,
         midpoint: gradient.midpoint,
     };
@@ -88,7 +122,7 @@ function resolveBorder(border, theme, dominant) {
         const width = border.width === 1 ? theme.border.width : border.width;
         return width ? {color: fade(theme.border.color, border.transparency), width} : null;
     }
-    const color = sourceColor(border.source, border.color, null, dominant);
+    const color = sourceColor(border, null, dominant);
     return border.width && color ? {color: fade(color, border.transparency), width: border.width} : null;
 }
 
@@ -108,7 +142,7 @@ export function resolveLook(style, theme, shape, dominant = null) {
         fill: resolveFill(style.background, theme, dominant),
         border: resolveBorder(style.border, theme, dominant),
         text: themeText ? theme.text :
-            fade(sourceColor(style.text.source, style.text.color, theme.text, dominant), style.text.transparency),
+            fade(sourceColor(style.text, theme.text, dominant), style.text.transparency),
         themeTextTransparency: themeText ? style.text.transparency : 0,
         font: style.font,
         textHalign: style.textHalign,

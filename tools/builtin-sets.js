@@ -9,7 +9,9 @@
 //
 // Styles are named "<group>-<part>-<state>" (src/shared/styleGroupData.js). A
 // state inherits every field it does not name; a Normal state leaves it to the
-// theme. Transparency is in percent.
+// theme. Transparency is in percent; that of a background is the transparency
+// of its colour alone, which the generator puts into the colour where an effect
+// or a blur draws below it (styles.js:takeWholeBackgrounds).
 
 const rgb = color => `rgb(${color.join(',')})`;
 // The system accent colour.
@@ -124,7 +126,7 @@ function acrylicStyles(look) {
         'appButtons-buttons-running': look.running,
         'appButtons-buttons-hover': {...state.hover, ...look.hoverBlur, shadow: SHADOW, highlightEffect: GLASS},
         'appButtons-buttons-pressed': {background: state.pressed},
-        'appButtons-buttons-active': {...state.focus, shadow: SHADOW, highlightEffect: GLASS},
+        'appButtons-buttons-active': {...state.focus, ...look.appFocus, shadow: SHADOW, highlightEffect: GLASS},
         'appButtons-buttons-attention': {...look.attention, options: {'app-attention-animation': 'hop', 'window-attention-spark-enabled': true,
             'window-attention-spark-trail': 100, 'window-attention-spark-color-source': 'dominant',
             'window-attention-spark-color': rgb(look.iconless), 'window-attention-border-width': 2}},
@@ -218,7 +220,10 @@ const darkAcrylic = acrylicStyles({
     hoverBlur: {blur: {enabled: false, radius: 30, mode: 'dynamic'}},
     running: {background: {source: 'theme', color: rgb(WHITE)}, border: {...RIM, source: 'theme'}},
     folderFocus: {},
-    trayFocus: {background: iconColor(WHITE, 75)},
+    // White text on the tint of a white icon reaches 4.5:1 over a bright
+    // wallpaper only with this little of it (the user's wish, 2026-12-29).
+    appFocus: {background: iconColor(WHITE, 83)},
+    trayFocus: {background: iconColor(WHITE, 90)},
     indicator: {running: iconColor(WHITE), focused: iconColor(WHITE)},
     progress: {'progress-bar-fill-border-color': '', 'progress-bar-track-color': '', 'progress-bar-corner-radius': -1},
     other: {

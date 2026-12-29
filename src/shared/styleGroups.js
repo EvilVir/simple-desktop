@@ -58,8 +58,7 @@ export function groupStyleFields(id) {
         if (placeOptions(placeId))
             fields.add('options');
         // A bar draws the Transparency of its Background through keys of its
-        // own (PANEL_TRANSPARENCY_KEYS), not its entries; without the row
-        // the opacity could only hide in the colour (fix list F24).
+        // own (PANEL_TRANSPARENCY_KEYS), not its entries.
         if (Object.values(PANEL_TRANSPARENCY_KEYS).some(keys => [keys.place, keys.touched].includes(placeId)))
             fields.add('transparency');
         // A setting a style overrides takes Icon Dominant only where it says

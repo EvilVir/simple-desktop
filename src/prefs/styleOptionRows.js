@@ -13,7 +13,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {addFolderIconChooser} from './folderIconChooser.js';
 import {folderIconPositionRow} from './folderIconPositionRow.js';
 import {barOption, barShows, optionKeys} from '../shared/styleOptions.js';
-import {colorButton, comboRow, defaultSliderRow, selectChoice, sliderRow, switchFoldRow} from './styleEditorRows.js';
+import {colorButton, colorChoiceRow, comboRow, defaultSliderRow, selectChoice, sliderRow, switchFoldRow} from './styleEditorRows.js';
 import {OPTION_ROW_KINDS as BAR_KINDS} from './styleOptionKinds/bars.js';
 import {OPTION_ROW_KINDS as COLOR_KINDS} from './styleOptionKinds/colors.js';
 import {OPTION_ROW_KINDS as POPUP_KINDS} from './styleOptionKinds/popups.js';
@@ -89,23 +89,17 @@ const BUILT_IN_KINDS = {
     color: (option, {title, shown, write}) => {
         const automatic = '';
         const row = switchFoldRow({title});
-        const button = colorButton(title, shown() || 'rgb(255,255,255)', color => write(color));
-        const colorRow = new Adw.ActionRow({title: _('Color')});
-        colorRow.add_suffix(button);
-        colorRow.activatable_widget = button;
-        row.add_row(colorRow);
+        const color = colorChoiceRow(_('Color'), shown(), write);
+        row.add_row(color.row);
         const show = value => {
-            if (value) {
-                const color = new Gdk.RGBA();
-                color.parse(value);
-                button.rgba = color;
-            }
+            if (value)
+                color.show(value);
             row.enable_expansion = value !== automatic;
         };
         row.enable_expansion = shown() !== automatic;
         row.connect('notify::enable-expansion',
-            () => write(row.enable_expansion ? button.rgba.to_string() : automatic));
-        return {row, show, parts: [[colorRow, [option.key]]]};
+            () => write(row.enable_expansion ? color.color() : automatic));
+        return {row, show, parts: [[color.row, [option.key]]]};
     },
     // A color row with a source: off is the automatic color (empty, source
     // Custom), on takes the color of the source the style picks, shown

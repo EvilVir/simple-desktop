@@ -335,7 +335,8 @@ class RunningIndicator extends St.Widget {
                 theme = this._colorSource.get_stage()
                     ? this._colorSource.get_theme_node().get_background_color()
                     : FALLBACK_COLOR;
-                if (!theme.alpha)
+                // The color set may be one that paints nothing (None).
+                if (!theme.alpha && !this._color)
                     theme = FALLBACK_COLOR;
             }
             return theme;

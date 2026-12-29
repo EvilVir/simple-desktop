@@ -89,6 +89,7 @@ const sparkKeys = prefix => ({
     spark: `${prefix}spark-enabled`,
     sparkColor: `${prefix}spark-color`,
     sparkColorSource: `${prefix}spark-color-source`,
+    sparkColorTransparency: `${prefix}spark-color-transparency`,
     sparkPath: `${prefix}spark-path`,
     sparkSize: `${prefix}spark-size`,
     sparkTrail: `${prefix}spark-trail`,
@@ -112,5 +113,5 @@ export const ATTENTION_PLACE_KEYS = Object.freeze({
 });
 
 // The keys of the spark of an icon.
-export const SPARK_FIELDS = Object.freeze(['spark', 'sparkColor', 'sparkColorSource', 'sparkPath', 'sparkSize',
-    'sparkTrail', 'sparkGlow', 'borderWidth']);
+export const SPARK_FIELDS = Object.freeze(['spark', 'sparkColor', 'sparkColorSource',
+    'sparkColorTransparency', 'sparkPath', 'sparkSize', 'sparkTrail', 'sparkGlow', 'borderWidth']);

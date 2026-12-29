@@ -66,9 +66,18 @@ import {textShadowCss} from '../shared/styleEffects.js';
 import {syncContentShadows, syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {syncStateEffect} from '../shared/highlightEffectPaint.js';
 import {stateSurfaceEffect} from '../shared/surfaceEffectPlaces.js';
-import {ATTENTION_PLACE, INDICATOR_SOURCE_KEYS, SETTING_OVERRIDE_LOCKS} from '../shared/stylePlaces.js';
+import {ATTENTION_PLACE, INDICATOR_OPACITY_KEYS, INDICATOR_SOURCE_KEYS, SETTING_OVERRIDE_LOCKS} from '../shared/stylePlaces.js';
 import {PADDING_KEYS, readPadding} from '../shared/stylePadding.js';
-import {cssRgba, customPanelColorLight, parseColor, settingsColor, surfaceTextCss, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
+import {
+    cssRgba,
+    customPanelColorLight,
+    parseColor,
+    settingsColor,
+    surfaceTextCss,
+    themeTextTransparencyCss,
+    withAlpha,
+} from '../shared/surfaceStyle.js';
+import {NEUTRAL_ICON_COLOR} from '../shared/iconColor.js';
 import {taskbarLabelText} from './taskbarItemWindows.js';
 
 const APP_LABEL_SPACING = 8;
@@ -794,7 +803,7 @@ export class TaskbarAppearanceController {
     indicatorColor(item) {
         const source = this._indicatorSource(item);
         if (source === 'dominant')
-            return this._iconColors.getColor(this._colorSourceApp(item)) || null;
+            return this._iconIndicatorColor(this._colorSourceApp(item), item);
         if (source === 'theme')
             return null;
 
@@ -805,6 +814,17 @@ export class TaskbarAppearanceController {
                 : 'unfocused-indicator-color',
             this._indicatorLight(item)
         )) || null;
+    }
+
+    // The color of an icon as an indicator, with the Color transparency and
+    // the Transparency of the style of its state. An app without an icon to
+    // read takes the theme's (null), or a neutral one to fade.
+    _iconIndicatorColor(app, item) {
+        const color = this._iconColors.getColor(app) || null;
+        const opacity = this._settings.get_int(
+            item._taskbarFocused ? INDICATOR_OPACITY_KEYS.focused : INDICATOR_OPACITY_KEYS.running);
+        return opacity < 100
+            ? cssRgba(withAlpha(color ? parseColor(color) : NEUTRAL_ICON_COLOR, opacity / 100)) : color;
     }
 
     // The color the running indicator of the item is drawn in, as
@@ -821,7 +841,7 @@ export class TaskbarAppearanceController {
         const windows = new Set(this._getInterestingWindows(app));
         const colors = [];
         for (const member of app.getMemberApps()) {
-            const color = this._iconColors.getColor(member);
+            const color = this._iconIndicatorColor(member, item);
             for (const window of member.get_windows()) {
                 if (windows.delete(window))
                     colors.push(color);

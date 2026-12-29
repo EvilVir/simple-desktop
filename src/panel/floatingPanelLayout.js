@@ -53,10 +53,16 @@ export class FloatingPanelLayout {
             this
         );
         for (const box of this._boxes) {
-            box.connectObject('queue-relayout', () => {
-                if (!this._panelLayoutUpdater.isUpdating)
-                    this._panelLayoutUpdater.queue();
-            }, this);
+            box.connectObject(
+                'queue-relayout', () => {
+                    if (!this._panelLayoutUpdater.isUpdating)
+                        this._panelLayoutUpdater.queue();
+                },
+                // Shell shutdown destroys the bar while the extension stays
+                // enabled, so a queued layout must not reach its boxes.
+                'destroy', () => this._panelLayoutUpdater.destroy(),
+                this
+            );
         }
     }
 

@@ -71,7 +71,8 @@
       <mirror of="notification-badge-font"><summary>Notification badge font</summary></mirror>
       <mirror of="notification-badge-custom-font-size-enabled"><summary>Use a custom notification badge font size</summary></mirror>
       <mirror of="notification-badge-font-size"><summary>Notification badge font size</summary></mirror>
-      show-progress-bars progress-bar-follow-indicator-colors progress-bar-fill-icon-color progress-bar-color progress-bar-gradient-enabled
+      show-progress-bars progress-bar-follow-indicator-colors progress-bar-fill-icon-color progress-bar-fill-color-transparency
+      progress-bar-color progress-bar-gradient-enabled
       progress-bar-gradient-color progress-bar-gradient-midpoint progress-bar-track-color
       progress-bar-track-border-color
       <mirror of="progress-bar-track-border-width"><summary>Progress bar track border width</summary></mirror>

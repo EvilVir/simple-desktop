@@ -196,7 +196,7 @@ async () => {
             const side = value => ({top: value, right: value, bottom: value, left: value});
             const pointed = {"appButtons-buttons-hover": inherit({background: custom("rgb(200,0,0)"), radius: 3}),
                 "appButtons-buttons-focusedHover": inherit({background: custom("rgb(0,0,200)")})};
-            const opened = {...pointed, "appButtons-buttons-open": inherit({background: custom("rgb(0,200,0)", {transparency: 40}),
+            const opened = {...pointed, "appButtons-buttons-open": inherit({background: custom("rgba(0,200,0,0.6)", {transparency: 40}),
                 radius: 9, padding: side(7), shadow, blur: {enabled: true, radius: 17, mode: "dynamic"},
                 highlightEffect: {id: HIGHLIGHT_EFFECTS[0].id, options: {}}})};
             const look = (layer, host, blur, metrics) => {
@@ -246,6 +246,51 @@ async () => {
             }
             settings.reset("windows-start-menu-enabled");
             settings.reset("animate-appicon-hover-animation-type");
+            return wrong.length ? wrong.join("; ") : true;
+        },
+        // The shadow of the first and last item shows past the scroll view of
+        // the taskbar and of the popup, and a redraw of only that part finds
+        // the items. An end the row scrolls past stays cut, and so does
+        // everything without a shadow.
+        async outerShadows() {
+            const wrong = [];
+            const viewport = ext._core.taskbarViewport;
+            const shadow = {color: "rgb(1,2,3)", transparency: 0, size: 2, spread: 8, offset: 0, angle: 180};
+            // How far a view shows past its box and its paint volumes reach
+            // past theirs, at the left, right, top and bottom.
+            const room = view => {
+                const {origin, size} = view.has_clip ? view.clip_rect : {origin: {x: 0, y: 0}, size: view.get_size()};
+                const [width, height] = size.width === undefined ? size : [size.width, size.height];
+                return [-origin.x, origin.x + width - view.width, -origin.y, origin.y + height - view.height].map(Math.round).join();
+            };
+            const covered = view => [view, view.child].every(actor => {
+                const volume = actor.get_paint_volume();
+                const {x} = volume.get_origin();
+                return x <= -10 && x + volume.get_width() >= actor.width + 10;
+            });
+            const expect = async (what, read, wanted) => {
+                if (!await until(() => read() === wanted))
+                    wrong.push(`${what}: ${read()}, not ${wanted}`);
+            };
+            await close();
+            for (const shadowed of [true, false]) {
+                await use(shadowed ? {"appButtons-buttons-normal": {shadow}, "appPopups-items-normal": {shadow}} : {});
+                await open();
+                await expect(`taskbar, shadow ${shadowed}`, () => room(viewport), shadowed ? "10,10,0,0" : "0,0,0,0");
+                await expect(`popup, shadow ${shadowed}`, () => room(popup._surface.scrollView),
+                    shadowed ? "10,10,10,10" : "0,0,0,0");
+                if (viewport.child.clip_to_view === shadowed || popup._surface.list.clip_to_view === shadowed)
+                    wrong.push(`the row clips, shadow ${shadowed}`);
+                if (shadowed && !(covered(viewport) && covered(popup._surface.scrollView)))
+                    wrong.push("a redraw of the shadows alone misses the items");
+                if (shadowed) {
+                    const {hadjustment} = viewport;
+                    hadjustment.upper += 20;
+                    await expect("taskbar that scrolls on at its end", () => room(viewport), "10,0,0,0");
+                    hadjustment.upper -= 20;
+                }
+                await close();
+            }
             return wrong.length ? wrong.join("; ") : true;
         },
         // A press on the enlarged icon of an item, beyond its cell, starts the

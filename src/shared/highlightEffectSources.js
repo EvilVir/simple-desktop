@@ -89,6 +89,16 @@ const wallpaperUsers = new Set();
 // The largest standard deviation, in texels, the blur passes take; a wider
 // blur halves the texture first, as often as it needs.
 const MAX_PASS_SIGMA = 3;
+// How much smaller than the monitor the blurred texture may stay: at 8 times
+// smaller the linear reads of a paint draw it smoothly, past that their
+// facets show, so a wider blur is drawn larger again, along cubic B-splines.
+const MAX_SHRINK = 8;
+// The variance, in texels, those splines add to the blur.
+const SPLINE_VARIANCE = 1 / 3;
+// How many textures of a monitor stay that no effect drew last: those of an
+// effect that paints at two scales (a clone, a zoom) take turns, while each
+// step of a dragged Wallpaper blur leaves one no effect asks for again.
+const SPARE_TEXTURES = 2;
 // How many wallpaper textures were drawn (for tests).
 let wallpaperDraws = 0;
 
@@ -114,6 +124,30 @@ const BLUR_PASS_BODY = `
     cogl_color_out = sum / weight;
 `;
 
+const ENLARGE_PASS = `
+    uniform vec2 wallpaper_size;
+`;
+
+// Layer 0 read along cubic B-splines, with four linear reads.
+const ENLARGE_PASS_BODY = `
+    vec2 texel = cogl_tex_coord0_in.st * wallpaper_size - 0.5;
+    vec2 f = fract(texel);
+    texel -= f;
+    vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0;
+    vec2 w1 = 2.0 / 3.0 - 0.5 * f * f * (2.0 - f);
+    vec2 w3 = f * f * f / 6.0;
+    vec2 w2 = 1.0 - w0 - w1 - w3;
+    vec2 low_weight = w0 + w1;
+    vec2 high_weight = w2 + w3;
+    vec2 low = (texel - 0.5 + w1 / low_weight) / wallpaper_size;
+    vec2 high = (texel + 1.5 + w3 / high_weight) / wallpaper_size;
+    cogl_color_out =
+        (texture2D(cogl_sampler0, low) * low_weight.x +
+            texture2D(cogl_sampler0, vec2(high.x, low.y)) * high_weight.x) * low_weight.y +
+        (texture2D(cogl_sampler0, vec2(low.x, high.y)) * low_weight.x +
+            texture2D(cogl_sampler0, high) * high_weight.x) * high_weight.y;
+`;
+
 function cogl() {
     return (global.stage.context?.get_backend() ?? global.backend).get_cogl_context();
 }
@@ -127,8 +161,9 @@ function newTarget(width, height) {
 }
 
 // A pass that draws texture over the whole of target, with a Gaussian
-// blur of sigma texels along step (uv) when sigma is given.
-function addPass(node, target, texture, blur = null) {
+// blur of sigma texels along step (uv) when blur is given, or smoothly
+// larger from its size enlarge.
+function addPass(node, target, texture, {blur = null, enlarge = null} = {}) {
     const pipeline = Cogl.Pipeline.new(cogl());
     pipeline.set_layer_texture(0, texture);
     pipeline.set_layer_filters(0, Cogl.PipelineFilter.LINEAR, Cogl.PipelineFilter.LINEAR);
@@ -137,6 +172,9 @@ function addPass(node, target, texture, blur = null) {
     if (blur) {
         pipeline.add_snippet(fragmentSnippet(BLUR_PASS, BLUR_PASS_BODY));
         setUniforms(pipeline, {wallpaper_step: blur.step, wallpaper_sigma: [blur.sigma]});
+    } else if (enlarge) {
+        pipeline.add_snippet(fragmentSnippet(ENLARGE_PASS, ENLARGE_PASS_BODY));
+        setUniforms(pipeline, {wallpaper_size: enlarge});
     }
     const layer = Clutter.LayerNode.new_to_framebuffer(target.framebuffer, layerPipeline());
     const pass = Clutter.PipelineNode.new(pipeline);
@@ -159,6 +197,15 @@ function shellBackground(monitor) {
     return Main.layoutManager._bgManagers?.[monitor]?.backgroundActor?.content?.background ?? null;
 }
 
+// Lets go of the textures of a monitor no effect drew last, but the few drawn
+// latest. The textures are in the order of their last use.
+function dropSpareTextures({textures, lastKeys}) {
+    const wanted = new Set(lastKeys.values());
+    const spare = [...textures.keys()].filter(key => !wanted.has(key));
+    for (const key of spare.slice(0, Math.max(0, spare.length - SPARE_TEXTURES)))
+        textures.delete(key);
+}
+
 // Drops the textures of a monitor and redraws the effects that use them.
 function wallpaperChanged(entry) {
     entry.textures.clear();
@@ -178,7 +225,8 @@ function wallpaperEntry(monitor) {
             meta_display: global.display, monitor, content, opacity: 0, reactive: false,
         });
         Main.layoutManager.uiGroup.insert_child_below(actor, null);
-        entry = {actor, textures: new Map(), geometry: null, manager: null};
+        // lastKeys: the texture each effect drew last.
+        entry = {actor, textures: new Map(), lastKeys: new Map(), geometry: null, manager: null};
         wallpapers.set(monitor, entry);
         // Shell shutdown destroys the UI group with it.
         actor.connect('destroy', () => {
@@ -228,17 +276,29 @@ function drawWallpaper(node, entry, scale, blur) {
     let sigma = blur / 2;
     if (sigma < 0.5)
         return target.texture;
+    let shrink = 1;
+    let enlarged = null;
     while (sigma > MAX_PASS_SIGMA && Math.min(target.width, target.height) > 1) {
         const half = newTarget(Math.ceil(target.width / 2), Math.ceil(target.height / 2));
         addPass(node, half, target.texture);
         target = half;
         sigma /= 2;
+        shrink *= 2;
+        if (shrink === MAX_SHRINK)
+            enlarged = {width: half.width, height: half.height};
     }
+    const enlarge = shrink > MAX_SHRINK;
+    if (enlarge)
+        sigma = Math.sqrt(sigma * sigma - SPLINE_VARIANCE);
     const across = newTarget(target.width, target.height);
-    addPass(node, across, target.texture, {step: [1 / target.width, 0], sigma});
+    addPass(node, across, target.texture, {blur: {step: [1 / target.width, 0], sigma}});
     const down = newTarget(target.width, target.height);
-    addPass(node, down, across.texture, {step: [0, 1 / target.height], sigma});
-    return down.texture;
+    addPass(node, down, across.texture, {blur: {step: [0, 1 / target.height], sigma}});
+    if (!enlarge)
+        return down.texture;
+    const large = newTarget(enlarged.width, enlarged.height);
+    addPass(node, large, down.texture, {enlarge: [down.width, down.height]});
+    return large.texture;
 }
 
 // A background actor has no allocation until the next layout and draws
@@ -263,8 +323,14 @@ export function useWallpaper(user, used) {
         return;
     }
     wallpaperUsers.delete(user);
-    if (wallpaperUsers.size === 0)
+    if (wallpaperUsers.size === 0) {
         clearWallpapers();
+        return;
+    }
+    for (const entry of wallpapers.values()) {
+        if (entry.lastKeys.delete(user))
+            dropSpareTextures(entry);
+    }
 }
 
 function clearWallpapers() {
@@ -287,12 +353,18 @@ export function wallpaperDrawCount() {
     return wallpaperDraws;
 }
 
+// How many wallpaper textures are kept (for tests).
+export function wallpaperTextureCount() {
+    return [...wallpapers.values()].reduce((sum, {textures}) => sum + textures.size, 0);
+}
+
 // The desktop background of the monitor under a stage rectangle (left, top,
 // width, height), blurred by blur texels, in a texture of scale texels per
 // stage pixel: {texture, geometry: [x, y, width, height] of the monitor in
 // stage pixels}, or null when there is none. A texture not drawn yet is
-// drawn by nodes added to node, which paint before what follows them.
-export function wallpaperTexture(node, rect, scale, blur) {
+// drawn by nodes added to node, which paint before what follows them. user is
+// the effect that draws it.
+export function wallpaperTexture(node, rect, scale, blur, user) {
     const [left, top, width, height] = rect;
     const monitor = global.display.get_monitor_index_for_rect(new Mtk.Rectangle({
         x: Math.floor(left), y: Math.floor(top), width: Math.max(Math.ceil(width), 1),
@@ -305,10 +377,12 @@ export function wallpaperTexture(node, rect, scale, blur) {
         return null;
     }
     const key = `${Math.round(scale * 100) / 100}:${blur}`;
-    let texture = entry.textures.get(key);
-    if (!texture) {
-        texture = drawWallpaper(node, entry, Math.round(scale * 100) / 100, blur);
-        entry.textures.set(key, texture);
+    const texture = entry.textures.get(key) ?? drawWallpaper(node, entry, Math.round(scale * 100) / 100, blur);
+    entry.textures.delete(key);
+    entry.textures.set(key, texture);
+    if (entry.lastKeys.get(user) !== key) {
+        entry.lastKeys.set(user, key);
+        dropSpareTextures(entry);
     }
     return {texture, geometry: entry.geometry};
 }

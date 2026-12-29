@@ -126,8 +126,10 @@ export class MprisPlayer {
         this._listeners?.delete(owner);
     }
 
+    // PlayPause has to fail for a player that cannot pause, also while it is
+    // paused, so each state asks for the one it needs.
     playPause() {
-        this._invoke('PlayPause');
+        this._invoke(this.playing ? 'Pause' : 'Play');
     }
 
     next() {

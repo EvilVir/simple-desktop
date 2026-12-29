@@ -20,7 +20,7 @@ import {
     shadowOffset,
     textShadowCss,
 } from './styleEffects.js';
-import {STYLE_PLACES} from './stylePlaces.js';
+import {NO_TEXT_COLOR, STYLE_PLACES} from './stylePlaces.js';
 import {PAINT_LEVEL, addPainter} from './surfacePainters.js';
 
 // Paints the shadow and the glow of a style (see styleEffects.js) around and
@@ -384,7 +384,7 @@ export function syncContentShadows(actor, {iconShadow = null, textShadow = null}
         touch(actor);
         actor.add_style_class_name(className);
         shadowClasses.set(actor, className);
-        if (iconShadow?.size > 0 || textShadow?.size > 0)
+        if (iconShadow?.size > 0 || textShadow?.size > 0 || textShadow?.outlined)
             outlineHook?.start();
     } else {
         shadowClasses.delete(actor);
@@ -404,6 +404,7 @@ const CONTENT_DECLARATIONS = `
     uniform float shadow_blur;
     uniform vec4 shadow_color;
     uniform float actor_opacity;
+    uniform float letters;
 
     vec4 sample_tex(vec2 uv) {
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0)
@@ -436,9 +437,10 @@ const CONTENT_SHADOW = `
     float sa = alpha * shadow_color.a;
     vec4 sh = vec4(shadow_color.rgb * sa, sa);
 `;
-// The offscreen copy of a label with its shadow below it.
+// The offscreen copy of a label with its shadow below it; letters is 0 for
+// a text of the color None, of which only the shadow draws.
 const CONTENT_FRAGMENT = `${CONTENT_SHADOW}
-    vec4 fg = sample_tex(uv);
+    vec4 fg = sample_tex(uv) * letters;
     cogl_color_out = (fg + sh * (1.0 - fg.a)) * actor_opacity;
 `;
 // The shadow alone, below an icon that paints itself.
@@ -506,7 +508,8 @@ class ContentShadowEffect extends Clutter.OffscreenEffect {
         GObject.registerClass(this);
     }
 
-    sync(shadow) {
+    sync(shadow, letters = true) {
+        this._letters = letters;
         this.syncOutline(shadowOutline(shadow));
     }
 
@@ -551,6 +554,7 @@ class ContentShadowEffect extends Clutter.OffscreenEffect {
             shadow_size: [outline.size * scaleX],
             shadow_blur: [outline.blur * scaleX],
             shadow_color: outline.color,
+            letters: [this._letters === false ? 0 : 1],
             actor_opacity: [this.get_actor().get_paint_opacity() / 255],
         }, contentTemplate);
         node.add_child(shadowRectangle(pipeline, x, y, width, height, outlineReach(outline)));
@@ -681,7 +685,7 @@ function resolveTextShadowOutline(widget) {
         const node = actor.get_theme_node();
         const [hasOutline, outline] = node.lookup_shadow(TEXT_SHADOW_OUTLINE_PROPERTY, false);
         if (hasOutline)
-            return outline && outline.spread > 0 ? outline : null;
+            return outline ?? null;
         const [hasPlain] = node.lookup_shadow('text-shadow', false);
         if (hasPlain)
             return null;
@@ -694,15 +698,33 @@ function resolveIconShadowOutline(widget) {
     return hasOutline && outline && outline.spread > 0 ? outline : null;
 }
 
+// The letters of a text of the color None, for the copy its shadow is drawn
+// from.
+const SHADOW_LETTERS = 'rgb(0,0,0)';
+
+// Labels of the color None that get it from outside their theme node
+// (setLetterless).
+const letterless = new WeakSet();
+
+function drawsNoLetters(widget) {
+    const [, none] = Cogl.Color.from_string(NO_TEXT_COLOR);
+    return widget.get_theme_node().get_foreground_color().equal(none);
+}
+
 // Draws the Weight of icon and text shadows (the outline St cannot) on the
-// labels, entries and icons whose style asks for it, while some style does.
+// labels, entries and icons whose style asks for it, while some style does,
+// and the shadow of a text of the color None: its letters are transparent and
+// would give none, so the copy the shadow is drawn from has opaque ones.
 class ContentOutlineHook extends StyleChangedHook {
     constructor(settings) {
         super(settings, {walkStage: true});
     }
 
     _isActive() {
-        return OUTLINE_KEYS.some(key => (readEffect(this._settings.get_string(key))?.size ?? 0) > 0);
+        return OUTLINE_KEYS.some(key => {
+            const effect = readEffect(this._settings.get_string(key));
+            return effect && (effect.size > 0 || effect.outlined);
+        });
     }
 
     _accepts(widget) {
@@ -722,11 +744,15 @@ class ContentOutlineHook extends StyleChangedHook {
 
         if (!state)
             this._track(widget, {target, heldRedirect: holdCachingRedirect(widget)});
+        const transparent = !isIcon && drawsNoLetters(widget);
+        const letters = !transparent && !letterless.has(widget);
+        if (transparent)
+            target.set_color(Cogl.Color.from_string(SHADOW_LETTERS)[1]);
         const existing = target.get_effect(CONTENT_OUTLINE_EFFECT);
         const painter = existing ?? (isIcon && ICON_TEXTURES ? new IconShadowEffect() : new ContentShadowEffect());
         if (!existing)
             target.add_effect_with_name(CONTENT_OUTLINE_EFFECT, painter);
-        painter.sync(shadow);
+        painter.sync(shadow, letters);
     }
 
     _restore(widget, {target, heldRedirect}) {
@@ -735,9 +761,27 @@ class ContentOutlineHook extends StyleChangedHook {
             effect._pipeline = null;
             target.remove_effect(effect);
         }
+        if (target !== widget && widget.get_stage() && drawsNoLetters(widget))
+            target.set_color(widget.get_theme_node().get_foreground_color());
         if (heldRedirect)
             releaseCachingRedirect(widget);
     }
+}
+
+// Tells whether a label takes the color None as an attribute of its text
+// (panelButtonHighlightLayer.js), which its theme node does not know. Returns
+// whether its shadow is drawn all the same: then its letters have to be opaque
+// for the shadow, and are left out.
+export function setLetterless(label, on) {
+    if (on !== letterless.has(label)) {
+        if (on)
+            letterless.add(label);
+        else
+            letterless.delete(label);
+        if (label.get_stage())
+            outlineHook?.queue(label);
+    }
+    return on && Boolean(outlineHook && label.get_stage() && resolveTextShadowOutline(label));
 }
 
 export function watchContentShadowOutlines(settings) {

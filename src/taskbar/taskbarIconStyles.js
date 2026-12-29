@@ -3,7 +3,7 @@
 
 import {APP_RUN_STATES, POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {elementStyleAssigned} from '../shared/elementStyle.js';
-import {highlightPlaceIds, highlightStatePlaceId} from '../shared/stylePlaces.js';
+import {ATTENTION_PLACE, highlightPlaceIds, highlightStatePlaceId} from '../shared/stylePlaces.js';
 import {OPEN_STYLED_KEY} from '../shared/styleGroupData.js';
 import {cssRgba, surfaceCss} from '../shared/surfaceStyle.js';
 
@@ -21,11 +21,21 @@ const TOP_PANEL = iconStyleFamily('topPanelIcon', 'defaultPanelHighlight', {open
 const FOLDER = iconStyleFamily('folderItem', 'folderPopupHighlight', {attention: FOLDER_ITEM_ATTENTION});
 
 export const ICON_STYLE_PLACES = Object.freeze([TASKBAR, TOP_PANEL, FOLDER]
-    .flatMap(({statePlaces, highlight, attention, open}) =>
-        [...statePlaces, ...highlightPlaceIds(highlight), ...[attention, open].filter(Boolean)]));
+    .flatMap(familyPlaces));
 
 // The places a folder member draws other than its attention mark.
 export const FOLDER_ITEM_PLACES = Object.freeze([...FOLDER.statePlaces, ...highlightPlaceIds(FOLDER.highlight)]);
+
+function familyPlaces({statePlaces, highlight, attention, open}) {
+    return [...statePlaces, ...highlightPlaceIds(highlight), ...[attention, open].filter(Boolean)];
+}
+
+// Every place the items of a bar, or the members of a folder popup, draw.
+export function taskbarItemPlaces(settings) {
+    return [...familyPlaces(settings.isDefaultPanelWindows ? TOP_PANEL : TASKBAR), ATTENTION_PLACE];
+}
+
+export const FOLDER_POPUP_PLACES = Object.freeze([...familyPlaces(FOLDER), ATTENTION_PLACE]);
 
 function itemStyleFamily(item, settings) {
     if (item._taskbarAppFolderId)

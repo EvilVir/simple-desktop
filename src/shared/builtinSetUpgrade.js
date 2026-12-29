@@ -285,7 +285,8 @@ export function withBuiltinChanges(set) {
 // Whether a changed removed set, converted to Acrylic, is the set that
 // replaced it, as any version shipped it: then it holds nothing of the
 // user's. The fields every built-in set has off, inherits or holds and the
-// options it has on do not count.
+// options it has on do not count. The set comes with the Transparency of a
+// background as it was stored, which the history knows too.
 function sameAsReplacement(set, replacementId) {
     const switched = withBuiltinOffFields(set);
     const styles = Object.fromEntries(Object.entries(switched.styles)
@@ -344,9 +345,8 @@ export function migrateRemovedBuiltinSets(settings) {
 
     let library = parseLibrary(text);
     for (const [id, value] of changed) {
-        const set = normalizeSet(value);
-        if (!sameAsReplacement(set, REMOVED_BUILTIN_SETS[id]))
-            ({library} = addSet(library, set));
+        if (!sameAsReplacement(normalizeSet(value, {wholeBackgrounds: false}), REMOVED_BUILTIN_SETS[id]))
+            ({library} = addSet(library, normalizeSet(value)));
     }
     if (changed.length)
         settings.set_string(STYLE_LIBRARY_KEY, serializeLibrary(library));

@@ -40,7 +40,7 @@ import {PanelButtonHighlightLayer} from '../panel/panelButtonHighlightLayer.js';
 import {constrainTaskbarSize, fitTaskbarToAvailableLength} from '../panel/panelLayout.js';
 import {panelNativeBlurEnabled} from '../panel/panelNativeBlurController.js';
 import {connectPanelAppearanceSignals} from '../panel/panelSettingsSignals.js';
-import {panelUsesLightTheme} from '../themeUtils.js';
+import {DARK_ON_LIGHT_CLASS, panelIsDarkOnLight, panelUsesLightTheme} from '../themeUtils.js';
 import {dynamicTransparencyStyle} from '../panel/dynamicTransparency.js';
 import {BAR_MARGIN_KEY, BAR_PADDING_KEY, paddingKeysOf} from '../shared/stylePadding.js';
 
@@ -53,6 +53,7 @@ const HOVER_INSET_CLASS_PREFIX =
 const PANEL_APPEARANCE_CLASSES = new Set([
     'simple-taskbar-theme-light',
     'simple-taskbar-theme-dark',
+    DARK_ON_LIGHT_CLASS,
     'simple-taskbar-border-disabled',
 ]);
 
@@ -311,6 +312,7 @@ export class DockController {
             extraClasses: [
                 ...dockFloating ? ['simple-taskbar-dock-floating'] : [],
                 light ? 'simple-taskbar-theme-light' : 'simple-taskbar-theme-dark',
+                ...panelIsDarkOnLight(this._settings, light) ? [DARK_ON_LIGHT_CLASS] : [],
                 ...borderEnabled ? [] : ['simple-taskbar-border-disabled'],
             ],
         });
@@ -326,7 +328,7 @@ export class DockController {
             syncSurfaceGradient(this._actor, null);
             syncDynamicPanelSurface(this._actor, this._settings, dynamicTransparencyStyle(this._settings,
                 this._settings.get_boolean('transparency-on-unmaximized'), this._monitor,
-                () => this.getGeometry()).touched);
+                () => this.getGeometry()).touched, false);
             const borderStyle = panelBorderStyle(
                 this._settings,
                 light,

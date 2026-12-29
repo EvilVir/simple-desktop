@@ -303,6 +303,68 @@
     background-color: #242427;
 }
 
+/* A dark panel under a light Shell theme takes the button colors of the dark
+ * Shell theme (themeUtils.js:DARK_ON_LIGHT_CLASS). */
+#panel.simple-taskbar-theme-dark-on-light .panel-button {
+    color: #ffffff;
+}
+
+#panel.simple-taskbar-theme-dark-on-light .simple-taskbar-start {
+    color: #f3f3f3;
+}
+
+#panel.simple-taskbar-theme-dark-on-light .panel-button#panelActivities .workspace-dot {
+    background-color: #ffffff;
+}
+
+#panel.simple-taskbar-theme-dark-on-light .panel-button:focus,
+#panel.simple-taskbar-theme-dark-on-light .panel-button:hover {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.17);
+}
+
+#panel.simple-taskbar-theme-dark-on-light .panel-button:active,
+#panel.simple-taskbar-theme-dark-on-light .panel-button:checked {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.28);
+}
+
+#panel.simple-taskbar-theme-dark-on-light .panel-button:active:hover,
+#panel.simple-taskbar-theme-dark-on-light .panel-button:checked:hover {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.32);
+}
+
+#panel.simple-taskbar-theme-dark-on-light .panel-button.clock-display:focus .clock,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.clock-display:hover .clock {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.17);
+}
+
+#panel.simple-taskbar-theme-dark-on-light .panel-button.clock-display:active .clock,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.clock-display:checked .clock {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.28);
+}
+
+#panel.simple-taskbar-theme-dark-on-light .panel-button.clock-display:active .clock:hover,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.clock-display:checked .clock:hover {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.32);
+}
+
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-recording-indicator:focus,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-recording-indicator:hover,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-recording-indicator:active,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-recording-indicator:checked,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-recording-indicator:active:hover,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-recording-indicator:checked:hover {
+    box-shadow: inset 0 0 0 100px #aa1923;
+}
+
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-sharing-indicator:focus,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-sharing-indicator:hover,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-sharing-indicator:active,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-sharing-indicator:checked,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-sharing-indicator:active:hover,
+#panel.simple-taskbar-theme-dark-on-light .panel-button.screen-sharing-indicator:checked:hover {
+    box-shadow: inset 0 0 0 100px #cd5600;
+}
+
 #panel.simple-taskbar-panel.simple-taskbar-theme-light .simple-taskbar-start:focus,
 #panel.simple-taskbar-panel.simple-taskbar-theme-light .simple-taskbar-start:hover,
 #panel.simple-taskbar-panel.simple-taskbar-theme-light .simple-taskbar-start:active,

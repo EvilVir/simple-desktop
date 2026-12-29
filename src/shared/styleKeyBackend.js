@@ -7,7 +7,8 @@ import GLib from 'gi://GLib';
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {newSettings} from './settingsRegistry.js';
 import {inheritedStyleRefs, isUntouchedStyle, libraryEffectiveStyle} from './styleInheritance.js';
-import {OPEN_STYLED_KEY} from './styleGroupData.js';
+import {outlinedEffectText} from './styleEffects.js';
+import {GROUP_STYLES, OPEN_STYLED_KEY} from './styleGroupData.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
 import {OPTION_KEYS, OPTION_PLACE_IDS, THEME_LOCKED_KEYS, placeOptionKeys} from './styleOptions.js';
 import {
@@ -23,6 +24,7 @@ import {
     PANEL_TRANSPARENCY_KEYS,
     SETTING_OVERRIDE_LOCKS,
     INDICATOR_THEME_COLOR,
+    NO_TEXT_COLOR,
     STYLE_PLACES,
     accentColor,
     drawnPlaceStyle,
@@ -51,6 +53,26 @@ const OVERRIDABLE_KEYS = new Set([
     ...OPTION_KEYS.flatMap(overriddenKeys),
     ...Object.values(PANEL_TRANSPARENCY_KEYS).flatMap(keys => overriddenKeys(keys.dynamic)),
 ]);
+
+// The keys of the text colors and of the text shadows of each style group.
+// A text takes the shadow of its own style or of the popup or card it is in,
+// all of one group.
+const GROUP_TEXT_KEYS = (() => {
+    const groups = new Map();
+    for (const {group, places} of GROUP_STYLES) {
+        const keys = groups.get(group.id) ?? {colors: new Set(), shadows: new Set()};
+        groups.set(group.id, keys);
+        for (const place of STYLE_PLACES.filter(({id}) => places.includes(id))) {
+            for (const [key, field] of place.entries) {
+                if (/^(element:)?text$/.test(field))
+                    keys.colors.add(key);
+                else if (/^(element:)?textShadow$/.test(field))
+                    keys.shadows.add(key);
+            }
+        }
+    }
+    return [...groups.values()];
+})();
 
 // A bar follows the windows that touch it while its Window touching state
 // has a style of its own; one it only inherits draws the same as Normal.
@@ -210,6 +232,13 @@ export class StyleKeyBackend {
                 keys.lockedOpaqueThemes.some(key => settings.get_boolean(key)));
             for (const [key, value] of Object.entries(transparency))
                 values.set(key, value);
+        }
+        // The shadow of a text of the color None still draws.
+        for (const {colors, shadows} of GROUP_TEXT_KEYS) {
+            if (![...colors].some(key => values.get(key) === NO_TEXT_COLOR))
+                continue;
+            for (const key of shadows)
+                values.set(key, outlinedEffectText(values.get(key)));
         }
         return [values, this._resolveOverrides(styleOf, context, assignments)];
     }

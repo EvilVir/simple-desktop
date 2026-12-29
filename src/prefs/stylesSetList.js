@@ -39,6 +39,7 @@ import {
     restoreOriginalSet,
 } from '../shared/styleSetState.js';
 import {GROUP_STYLES, STYLE_GROUPS, groupShown} from '../shared/styleGroups.js';
+import {moveSetColors} from '../shared/stylePartMigration.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {readLibrary, setName} from './styleNames.js';
 import {delayedSave, iconButton, separateList} from './styleSectionRows.js';
@@ -491,7 +492,7 @@ export function createSetsGroup(window, settings, connectSettings) {
                 toast(window, _('This file is not a style set'));
                 return;
             }
-            writeLibrary(settings, result.library);
+            writeLibrary(settings, moveSetColors(result.library, settings));
             toast(window, _('Style set imported'));
         });
     }, ['flat']));

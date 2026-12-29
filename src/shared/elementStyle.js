@@ -52,9 +52,10 @@ function color(text) {
 }
 
 // The colour of a field whose source may be Icon Dominant; dominant gives
-// the colour of the element's icon, or null.
+// the colour of the element's icon, or null. The key then holds the alpha
+// the icon's colour is drawn with (stylePlaces.js:partColor).
 function fieldColor(source, value, dominant) {
-    return source === 'dominant' ? dominant() ?? NEUTRAL_ICON_COLOR : color(value);
+    return source === 'dominant' ? withAlpha(dominant() ?? NEUTRAL_ICON_COLOR, color(value)[3]) : color(value);
 }
 
 // The blur of the style of a place, whatever else the style draws.
@@ -63,6 +64,8 @@ export function elementBlur(settings, placeId) {
         enabled: field(settings, placeId, 'blurEnabled'),
         mode: field(settings, placeId, 'blurMode'),
         radius: field(settings, placeId, 'blurRadius'),
+        opacity: field(settings, placeId, 'blurOpacity') / 100,
+        unfilled: field(settings, placeId, 'bgSource') === 'none',
     };
 }
 
@@ -121,10 +124,14 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
         translucent,
         // A place whose renderer draws no blur has no blur keys.
         blur: placeDrawsField(placeId, 'blurEnabled') ? {
-            enabled: get('blurEnabled') && translucent,
+            enabled: get('blurEnabled') && translucent && get('blurOpacity') > 0,
             mode: get('blurMode'),
             radius: get('blurRadius'),
-        } : {enabled: false, mode: 'static', radius: 0},
+            opacity: get('blurOpacity') / 100,
+            // Drawn below a colour of None too, which paints nothing
+            // (highlightBlur.js).
+            unfilled: get('bgSource') === 'none',
+        } : {enabled: false, mode: 'static', radius: 0, opacity: 1},
         text: elementText(settings, placeId, dominantColor),
     };
 }

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {DEFAULT_BLUR_OPACITY, blurOpacityKey} from './blurOpacity.js';
 import {DEFAULT_GRADIENT_ANGLE, DEFAULT_GRADIENT_MIDPOINT, gradientGeometryKey} from './gradientAngle.js';
 import {
     HIGHLIGHT_STATES,
@@ -16,6 +17,7 @@ import {
     APP_HIGHLIGHT_ELEMENT_PLACES,
     ATTENTION_PLACE,
     GRID_ALT_TAB_THEME_BORDER_KEY,
+    INDICATOR_OPACITY_KEYS,
     INDICATOR_SOURCE_KEYS,
     STYLE_PLACES,
     accentColor,
@@ -44,6 +46,7 @@ const HIGHLIGHT_STATE_DEFAULTS = Object.freeze({
     'theme-border': ['b', true],
     'color-source': ['s', 'theme'],
     'gradient-color-source': ['s', 'custom'],
+    'border-color-source': ['s', 'theme'],
 });
 
 function highlightStateDefaults() {
@@ -688,6 +691,8 @@ export const STYLE_KEY_DEFAULTS = new Map([
     ...Object.values(STYLE_EFFECT_KEYS).flatMap(keys => Object.values(keys)).map(key => [key, ['s', '']]),
     ...ALL_SURFACE_EFFECT_KEYS.map(key => [key, ['s', '']]),
     ...Object.values(INDICATOR_SOURCE_KEYS).map(key => [key, ['s', '']]),
+    ...Object.values(INDICATOR_OPACITY_KEYS).map(key => [key, ['i', 100]]),
+    [blurOpacityKey('notification-badge-blur-radius'), ['i', DEFAULT_BLUR_OPACITY]],
     // Where the colors of a highlight come from.
     ...[
         'highlight-',
@@ -702,6 +707,8 @@ export const STYLE_KEY_DEFAULTS = new Map([
 ]);
 
 for (const key of [...STYLE_KEY_DEFAULTS.keys()]) {
+    if (key.endsWith('-blur-radius'))
+        STYLE_KEY_DEFAULTS.set(blurOpacityKey(key), ['i', DEFAULT_BLUR_OPACITY]);
     if (!/-gradient-direction(?:-light)?$/.test(key))
         continue;
 

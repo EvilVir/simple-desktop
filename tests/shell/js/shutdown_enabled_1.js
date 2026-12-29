@@ -13,6 +13,8 @@ async ext => {
     const ref = styles.builtinSetRef("darkAcrylic");
     const library = styles.parseLibrary(ext._settings.get_string("style-library"));
     styles.applySet(ext._settings, ref, styles.librarySet(library, ref));
+    // The Dock has a layout queue of its own beside that of the panel.
+    ext._settings.set_boolean("dock-mode", true);
     Main.overview.hide();
     for (let wait = 0; wait < 40 && Main.overview.visible; wait++)
         await sleep(50);

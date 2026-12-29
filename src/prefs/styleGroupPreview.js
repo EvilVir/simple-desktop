@@ -47,7 +47,10 @@ import {
     paintElement,
     paintIconShadow,
     paintLabel,
+    gradientEnd,
+    progressFillColor,
     resolveLook,
+    sparkColor,
 } from './stylePreviewPaint.js';
 import {newSettings} from '../shared/settingsRegistry.js';
 
@@ -238,7 +241,8 @@ const SCENES = {
             badgeY + badgeOption('offset-y') * offsetScale,
             17, 17));
         const hover = rects[2];
-        const progress = element('progress', 'progress', 'normal', box(hover.x + 4, hover.y + hover.height - 9, hover.width - 8, 5));
+        const progress = element('progress', 'progress', 'normal', box(hover.x + 4, hover.y + hover.height - 9, hover.width - 8, 5),
+            {app: APPS[2]});
         progress.hit = grow(progress.rect, 3);
         return [desktop(width, height), bar, ...buttons, folder, attentionBase, attention, ...indicators, badge, progress];
     },
@@ -958,7 +962,7 @@ const PAINTERS = {
             cr.restore();
         });
     },
-    attention(cr, {rect, app}, look, {preview}) {
+    attention(cr, {rect, app}, look, {preview, image}) {
         const keys = ATTENTION_PLACE_KEYS.attention;
         const option = key => preview._option('appButtons', 'buttons', 'attention', key);
         if (!option(keys.spark)) {
@@ -985,11 +989,13 @@ const PAINTERS = {
         }
         const spark = option(keys.sparkSize);
         const glow = option(keys.sparkGlow) / 100;
-        const sparkColor = option(keys.sparkColorSource) === 'accent' ? accentColor() : color;
-        cr.setSourceRGBA(...sparkColor.slice(0, 3), 0.35 * glow);
+        const [red, green, blue, opacity] = sparkColor(option, keys, color, image ? sampleIconColor(image) : null);
+        if (opacity <= 0)
+            return;
+        cr.setSourceRGBA(red, green, blue, 0.35 * glow * opacity);
         cr.arc(x, y, spark * 1.6, 0, 2 * Math.PI);
         cr.fill();
-        cr.setSourceRGBA(1, 1, 1, 0.95);
+        cr.setSourceRGBA(1, 1, 1, 0.95 * opacity);
         cr.arc(x, y, spark / 2, 0, 2 * Math.PI);
         cr.fill();
     },
@@ -1019,7 +1025,7 @@ const PAINTERS = {
         paintElement(cr, rect, {...look, border, radius: look.radius ?? rect.height / 2});
         paintLabel(cr, '3', rect, look, {size: 7, bold: true});
     },
-    progress(cr, {rect}, look, {preview}) {
+    progress(cr, {rect}, look, {preview, image}) {
         const option = key => preview._option('appButtons', 'progress', 'normal', `progress-bar-${key}`);
         const corner = option('corner-radius');
         const border = (part, area, fallback = null) => {
@@ -1042,11 +1048,13 @@ const PAINTERS = {
         paintElement(cr, track, {...look, radius, border: trackLook,
             fill: cairoColor(option('track-color'), [...look.text.slice(0, 3), 0.25])});
         const fill = box(track.x + inset, track.y + inset, (track.width - inset * 2) * 0.6, track.height - inset * 2);
-        // Icon Dominant fills with the color of the indicators, which the
-        // theme look stands in for; a gradient runs along the fill.
-        const start = option('follow-indicator-colors') ? look.fill : cairoColor(option('color'), look.fill);
+        // The theme look stands in for the color of the indicators; a gradient
+        // runs along the fill.
+        const start = progressFillColor(option, look.fill, image ? sampleIconColor(image) : null);
+        const end = cairoColor(option('gradient-color'), start);
         const fillPaint = option('gradient-enabled')
-            ? {start, end: cairoColor(option('gradient-color'), start), angle: 90, midpoint: option('gradient-midpoint')}
+            ? {start: gradientEnd(start, end), end: gradientEnd(end, start), angle: 90,
+                midpoint: option('gradient-midpoint')}
             : start;
         paintElement(cr, fill, {...look, fill: fillPaint, radius: Math.max(0, radius - inset),
             shadow: null, glow: null, border: border('fill', fill)});

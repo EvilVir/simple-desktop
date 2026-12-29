@@ -10,6 +10,7 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {NO_COLOR} from '../shared/stylePlaces.js';
 import {createSliderRow} from './sliderRow.js';
 import {WrappingToggleGroup} from './wrappingChoices.js';
 import {wrapChoiceValue} from './wrappingLabels.js';
@@ -79,6 +80,40 @@ export function colorButton(title, value, onChanged) {
     });
     button.connect('notify::rgba', () => onChanged(button.rgba.to_string()));
     return button;
+}
+
+const COLOR_CHOICES = [['custom', N_('Custom')], ['none', N_('None')]];
+
+// A colour of an option: Custom with its button beside the list, or None,
+// stored as a colour that paints nothing. first is what the button starts
+// from while the option holds no colour. Returns {row, show(value),
+// color()}, the value the row stands on.
+export function colorChoiceRow(title, value, onChanged, first = 'rgb(255,255,255)') {
+    let syncing = false;
+    const choice = color => color === NO_COLOR ? 'none' : 'custom';
+    const own = color => choice(color) === 'custom' && color ? color : null;
+    const button = colorButton(title, own(value) ?? first, color => {
+        if (!syncing)
+            onChanged(color);
+    });
+    const row = comboRow(title, COLOR_CHOICES, choice(value), picked => {
+        button.visible = picked === 'custom';
+        if (!syncing)
+            onChanged(picked === 'none' ? NO_COLOR : button.rgba.to_string());
+    });
+    button.visible = choice(value) === 'custom';
+    row.add_suffix(button);
+    const show = shown => {
+        syncing = true;
+        const color = new Gdk.RGBA();
+        if (own(shown) && color.parse(shown))
+            button.rgba = color;
+        selectChoice(row, COLOR_CHOICES, choice(shown));
+        button.visible = choice(shown) === 'custom';
+        syncing = false;
+    };
+    const color = () => COLOR_CHOICES[row.selected][0] === 'none' ? NO_COLOR : button.rgba.to_string();
+    return {row, show, color};
 }
 
 export function sliderRow(title, value, onChanged, connectSettings, {lower = 0, upper = 100, unit = '%', step = 1} = {}) {

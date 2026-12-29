@@ -24,12 +24,14 @@ import {
     FOLDER_HIGHLIGHT_KEY,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
-    addSet,
+    fadeOnlyColors,
     giveOption,
     giveStatesEffect,
     hideFolderHighlights,
+    layeredBackgrounds,
     librarySet,
     migrateAttentionValues,
+    migratedSet,
     newStyle,
     parseLibrary,
     putSet,
@@ -93,7 +95,7 @@ function editSetInUse(settings, change) {
     let library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
     let setRef = setInUse(settings);
     if (!librarySet(library, setRef)) {
-        const created = addSet(library, {name: 'My look'});
+        const created = migratedSet(library, 'myLook', 'My look');
         library = created.library;
         setRef = created.ref;
     }
@@ -124,7 +126,12 @@ function migrateRetiredEffect(settings, done) {
     const effect = moved ? null
         : legacyHighlightEffect(key => keys.includes(key) ? settings.get_user_value(key).deepUnpack() : undefined, bars);
     if (effect)
-        editSetInUse(settings, styles => giveStatesEffect(styles, effect));
+        editSetInUse(settings, styles => {
+            // The set was converted without the effect (styles.js:normalizeSet).
+            const layered = layeredBackgrounds(styles);
+            giveStatesEffect(styles, effect);
+            fadeOnlyColors(styles, layered);
+        });
     for (const key of keys)
         settings.reset(key);
 }

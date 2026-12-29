@@ -59,26 +59,34 @@ function playerMatchesApp(player, app, windows, appSystem) {
     return identity !== '' && identity === app.get_name()?.toLowerCase();
 }
 
-function windowForPlayer(player, windows) {
-    if (windows.length === 1)
-        return windows[0];
-
-    const owners = windows.filter(window =>
-        player.pid && window.get_pid() === player.pid);
-    return owners.length === 1 ? owners[0] : null;
+// The windows a player can belong to: those of its process, or all without one.
+function ownerWindows(player, windows) {
+    const owners = windows.filter(window => player.pid && window.get_pid() === player.pid);
+    return owners.length > 0 ? owners : windows;
 }
 
-// Each entry pairs a player with the window it belongs to, or null when it can
-// only be attributed to the application as a whole.
+// The players of the application that belong to one of the shown windows. Each
+// entry pairs a player with its window, or with null when several windows of
+// the application could own it. The owner is looked for among all windows: a
+// player of a window that is not shown here (another button, workspace or
+// monitor) has no controls here.
 export function mediaEntriesForApp(players, app, windows) {
     if (!app || windows.length === 0)
         return [];
 
     const appSystem = Shell.AppSystem.get_default();
+    const appWindows = app.get_windows().filter(window => !window.skip_taskbar);
     return players
-        .filter(player => playerMatchesApp(player, app, windows, appSystem))
+        .filter(player => playerMatchesApp(player, app, appWindows, appSystem))
+        .map(player => ({player, owners: ownerWindows(player, appWindows)}))
+        .filter(({owners}) => owners.some(window => windows.includes(window)))
         .slice(0, MAX_PLAYERS_PER_APP)
-        .map(player => ({player, window: windowForPlayer(player, windows)}));
+        .map(({player, owners}) => ({player, window: owners.length === 1 ? owners[0] : null}));
+}
+
+// What the previews show of the entries: other players change nothing there.
+export function mediaEntriesKey(entries) {
+    return entries.map(({player, window}) => `${player.busName}:${window?.get_id() ?? ''}`).join();
 }
 
 export function isInsideMediaStrip(actor) {

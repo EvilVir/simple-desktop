@@ -63,6 +63,13 @@ const N_ = text => text;
 
 export const NO_HIGHLIGHT_EFFECT = 'none';
 
+// How much of an effect the Transparency of its background leaves: over what
+// is behind the background, and alphas of the color over the effect at both
+// ends of its gradient, with the angle and midpoint of one whose ends differ.
+// The effect draws below that color at layerFade.js:fadedLayerOpacity. This
+// is one no Transparency fades (highlightEffectText).
+export const WHOLE_EFFECT = Object.freeze({over: 1, alphas: Object.freeze([0, 0])});
+
 export const HIGHLIGHT_EFFECTS = Object.freeze([
     GLASS,
     FROSTED,
@@ -138,14 +145,27 @@ export function chosenHighlightEffect(id) {
     return normalizeHighlightEffect({id});
 }
 
-// The value of the style key of a place for the effect of its style.
-export function highlightEffectText(value) {
+// How much of what is below it the effect of a style covers (0 to 1), for
+// the fade of a blur under it. An effect that draws what is behind it (a
+// needs.backdrop) covers it whole but shows the blur in its own copy, so it
+// counts as none, and so does a wash or a light that is not even.
+export function effectCoverage(value) {
     const effect = normalizeHighlightEffect(value);
-    return effect ? JSON.stringify(effect) : '';
+    return effect ? highlightEffect(effect.id).coverage?.(effect.options) ?? 0 : 0;
+}
+
+// The value of the style key of a place for the effect of its style. opacity
+// is what the Transparency of the background leaves of it
+// (stylePlaces.js:backgroundOpacity).
+export function highlightEffectText(value, opacity = null) {
+    const effect = normalizeHighlightEffect(value);
+    if (!effect || opacity?.over === 0)
+        return '';
+    return JSON.stringify(opacity?.over < 1 ? {...effect, opacity} : effect);
 }
 
 // The effect a style key holds, as highlightEffectPaint.js:syncHighlightEffect
-// takes it ({definition, options}), or null.
+// takes it ({definition, options, opacity}), or null.
 export function readHighlightEffect(text) {
     if (!text)
         return null;
@@ -156,5 +176,9 @@ export function readHighlightEffect(text) {
         return null;
     }
     const value = normalizeHighlightEffect(raw);
-    return value ? {definition: highlightEffect(value.id), options: value.options} : null;
+    return value ? {
+        definition: highlightEffect(value.id),
+        options: value.options,
+        opacity: raw.opacity ?? WHOLE_EFFECT,
+    } : null;
 }

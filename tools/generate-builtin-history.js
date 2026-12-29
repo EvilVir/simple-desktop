@@ -58,19 +58,26 @@ async function importFrom(dir, path) {
     return file.query_exists(null) ? import(file.get_uri()) : {};
 }
 
+// A set as this code reads it, with the Transparency of its backgrounds
+// converted and as stored (styles.js:ownCopyChanges compares the latter).
+function readings(id, raw) {
+    return [true, false].map(wholeBackgrounds =>
+        [id, normalizeSet(JSON.parse(JSON.stringify(raw)), {wholeBackgrounds})]);
+}
+
 // The sets of one version, normalized by this code: {id: set}.
 async function versionSets(commit, dir) {
     const found = [];
     const [{BUILTIN_SETS: generated = {}}, {ORIGINAL_SETS: original = {}}] = await Promise.all(
         DATA_FILES.map(path => importFrom(dir, path)));
     for (const [id, raw] of Object.entries({...generated, ...original}))
-        found.push([id, normalizeSet(JSON.parse(JSON.stringify(raw)))]);
+        found.push(...readings(id, raw));
     try {
         // The sets as that version gave them, stored in a copy.
         const old = await importFrom(dir, 'src/shared/styles.js');
         for (const entry of old.listSets?.({sets: {}, builtinSets: {}}) ?? []) {
             if (entry.builtin)
-                found.push([entry.ref.slice(entry.ref.indexOf(':') + 1), normalizeSet(JSON.parse(JSON.stringify(entry.set)))]);
+                found.push(...readings(entry.ref.slice(entry.ref.indexOf(':') + 1), entry.set));
         }
     } catch (error) {
         printerr(`${commit.slice(0, 8)}: its own styles.js did not load (${error.message}); its data alone counts`);

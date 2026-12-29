@@ -4,7 +4,7 @@
 // folder items after the other a larger font, presses the icon of a member in
 // that state and names what went wrong: the popup moved or left its place
 // beside the bar, the press was lost, the state's font was not drawn, the
-// name changed its font over and over, or the click did not launch once.
+// name changed its font over and over or was cut, or the click did not launch once.
 async () => {
     const {Clutter, GLib, St} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
@@ -112,7 +112,8 @@ async () => {
             await sleep(300);
             const wrong = `${box(wrapper).join() === place ? "" : ` moved ${place} to ${box(wrapper)}`}${offPlace()}${
                 pressed() ? "" : " press lost"}${changes > 2 ? ` ${changes} changes` : ""}${
-                state === "pressed" && !drawn() ? " not drawn" : ""}`;
+                state === "pressed" && !drawn() ? " not drawn" : ""}${
+                item._taskbarFolderLabel.clutter_text.get_layout().is_ellipsized() ? " name cut" : ""}`;
             if (wrong)
                 problems.push(`${name}:${wrong}`);
             // A font that grows while the button is held: the popup takes

@@ -11,7 +11,8 @@ import {CHOSEN_SIZE_KEYS, shownSizeRecord, writeSizeRecord} from './chosenSizes.
 import {newSettings, releaseSettings} from './settingsRegistry.js';
 import {writeChanges} from './settingsUtils.js';
 import {
-    GROUP_STYLES, OPEN_HIGHLIGHT_PLACE, OPEN_STYLE_ID, RENAMED_PARTS, SPLIT_PARTS, parentStyleId,
+    GROUP_STYLES, OPEN_HIGHLIGHT_PLACE, OPEN_STYLE_ID, RENAMED_PARTS, SPLIT_PARTS, UNSTYLED, UNTOUCHED, isUntouchedStyle,
+    parentStyleId, unstyledFields,
 } from './styleGroupData.js';
 import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
 import {
@@ -34,7 +35,8 @@ import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {normalizeHighlightEffect} from './highlightEffects/index.js';
 import {LEGACY_EFFECT_SETTING_KEYS, LEGACY_EFFECT_STATES, legacyHighlightEffect} from './legacyHighlightEffect.js';
 import {
-    SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, isOptionsOnlyStyle, isShapeOnlyStyle, withTransparency,
+    SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, drawnPlaceStyle, isOptionsOnlyStyle, isShapeOnlyStyle,
+    withDrawnTransparency, withTransparency,
 } from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {TEXT_HALIGNS, TEXT_VALIGNS} from './textAlign.js';
@@ -73,10 +75,15 @@ export const COLOR_SOURCE = Object.freeze({
     CUSTOM: 'custom',
     DOMINANT: 'dominant',
     ACCENT: 'accent',
+    // Paints nothing: only the color, not the section it belongs to.
+    NONE: 'none',
 });
 
 const COLOR_SOURCES = Object.values(COLOR_SOURCE);
-const GRADIENT_SOURCES = [COLOR_SOURCE.CUSTOM, COLOR_SOURCE.DOMINANT, COLOR_SOURCE.ACCENT];
+const GRADIENT_SOURCES = COLOR_SOURCES.filter(source => source !== COLOR_SOURCE.THEME);
+// The sources without a color dialog, whose transparency is the
+// colorTransparency beside them. A custom color holds its own alpha.
+export const FADED_COLOR_SOURCES = Object.freeze([COLOR_SOURCE.DOMINANT, COLOR_SOURCE.ACCENT]);
 const BLUR_MODES = ['static', 'dynamic'];
 
 // The ends of the Look sliders of the style editor (styleSectionRows.js) and of
@@ -286,6 +293,13 @@ function object(value) {
     return value && typeof value === 'object' ? value : {};
 }
 
+// The transparency of a color of FADED_COLOR_SOURCES, left out while there is
+// none, so a style stored before it reads and compares as it did.
+function colorTransparency(raw) {
+    const value = integer(raw.colorTransparency, 0, 100, 0);
+    return value ? {colorTransparency: value} : {};
+}
+
 // A copy holding only known fields with valid values.
 export function normalizeStyle(raw) {
     raw = object(raw);
@@ -300,11 +314,13 @@ export function normalizeStyle(raw) {
     style.background = {
         source: choice(background.source, COLOR_SOURCES, base.background.source),
         color: color(background.color, base.background.color),
+        ...colorTransparency(background),
         transparency: integer(background.transparency, 0, 100, 0),
         gradient: {
             enabled: gradient.enabled === true,
             source: choice(gradient.source, GRADIENT_SOURCES, COLOR_SOURCE.CUSTOM),
             color: color(gradient.color, base.background.gradient.color),
+            ...colorTransparency(gradient),
             // Styles saved before the angle had a vertical or horizontal
             // direction.
             angle: Number.isFinite(gradient.angle)
@@ -321,12 +337,14 @@ export function normalizeStyle(raw) {
     style.border = {
         source: choice(border.source, COLOR_SOURCES, COLOR_SOURCE.THEME),
         color: color(border.color, base.border.color),
+        ...colorTransparency(border),
         width: integer(border.width, 0, MAX_BORDER_WIDTH, 1),
         transparency: integer(border.transparency, 0, 100, 0),
     };
     style.text = {
         source: choice(text.source, COLOR_SOURCES, COLOR_SOURCE.THEME),
         color: color(text.color, base.text.color),
+        ...colorTransparency(text),
         transparency: integer(text.transparency, 0, 100, 0),
     };
     style.radius = Number.isInteger(raw.radius) && raw.radius >= 0 && raw.radius <= MAX_CORNER_RADIUS
@@ -610,11 +628,74 @@ function moveLegacyEffect(raw, styles) {
         giveStatesEffect(styles, effect);
 }
 
+// The fields of the look, which a style of only options leaves to the theme.
+const LOOK_FIELDS = Object.freeze(['background', 'border', 'text', 'font', 'textAlign', 'blur', 'radius', 'padding',
+    'margin', 'shadow', 'glow', 'iconShadow', 'textShadow']);
+
+// The Background and Border of a new style: one that holds anything else
+// there, a colour parked below a switch that is off included, keeps its
+// state styled, and draws nothing there.
+const FRESH_STYLE = newStyle('');
+const KEPT_FIELDS = Object.freeze(['background', 'border']);
+
+// A style is untouched when it switches nothing on and its Background and
+// Border hold what those of a new style hold, inheriting from no state
+// that is styled (fix list F3, narrowed by the coordinator 2026-12-24
+// after the user rule of 2026-12-21: "if background is turned off then it
+// should be transparent"). Every field of its look is then the theme's,
+// as if the state had no style; a Text, Font, Blur or other value parked
+// below its switch does not make it styled. Its options still count.
+function untouched(style) {
+    if (INHERIT_FIELDS.some(field => fieldOn(style, field)))
+        return style;
+    if (KEPT_FIELDS.some(field => !sameValue(inheritableValue(style, field), inheritableValue(FRESH_STYLE, field))))
+        return style;
+    return {...style, [UNSTYLED]: new Set([...LOOK_FIELDS, 'iconSize']), [UNTOUCHED]: true};
+}
+
+// The style a state of a set draws, from the normalized styles of the set:
+// its own fields over the style of the state it inherits from, whose root
+// takes the fields of a new style. A state without a style draws that of
+// the nearest state it inherits from; null where none has one.
+export function effectiveStyle(styles, styleId) {
+    const own = styles[styleId] ?? null;
+    if (own && !own.inherit)
+        return untouched(own);
+    const parentId = parentStyleId(styleId);
+    const parent = parentId ? effectiveStyle(styles, parentId) : null;
+    if (!own)
+        return parent;
+    const style = {...own, options: {...own.options}};
+    delete style.inherit;
+    const base = parent ?? newStyle('');
+    for (const field of own.inherit)
+        setInheritableValue(style, field, inheritableValue(base, field));
+    // A parent whose style only holds options leaves its look untouched.
+    const keepsLook = parent && isOptionsOnlyStyle(parent);
+    const unstyled = own.inherit.filter(field => !parent || unstyledFields(parent).has(field) ||
+        (keepsLook && LOOK_FIELDS.includes(field)));
+    if (unstyled.length)
+        style[UNSTYLED] = new Set(unstyled);
+    return parent && !isUntouchedStyle(parent) ? style : untouched(style);
+}
+
 // Until this revision the Open state of the application buttons drew only
 // the Background and Border of the Start button, and the editor showed only
 // those; an open folder drew Hover or, focused, Focused hover.
 const OPEN_STATE_REVISION = 13;
 const OPEN_STATE_FIELDS = Object.freeze(['background', 'border']);
+
+// What the Open style of a set gave the highlight of the Start button: its
+// 'own' Background, none ('empty'), or without one the look of 'hover' or of
+// the 'theme' (stylePlaces.js:drawnPlaceStyle).
+function openLook(styles) {
+    const style = effectiveStyle(styles, OPEN_STYLE_ID);
+    if (style.background.source !== COLOR_SOURCE.THEME)
+        return 'own';
+    if (isOptionsOnlyStyle(style))
+        return 'hover';
+    return unstyledFields(style).has('background') ? 'theme' : 'empty';
+}
 
 // Keeps what an Open style of before drew: its other fields, which never
 // showed, follow Hover, and with startOnly the style stays on the highlight
@@ -625,23 +706,24 @@ function keepOpenLook(styles) {
     const style = styles[OPEN_STYLE_ID];
     if (!style)
         return;
+    const before = openLook(styles);
     const kept = normalizeStyle({
         name: style.name,
         background: style.background,
         border: style.border,
         inherit: INHERIT_FIELDS.filter(field => !OPEN_STATE_FIELDS.includes(field) || style.inherit?.includes(field)),
     });
-    // With both off, a style that switched on any other field of its look
-    // drew no highlight, where one that holds nothing else takes the look of
-    // the theme (stylePlaces.js:drawnPlaceStyle).
-    const switchedOn = field => !style.inherit?.includes(field) && fieldOn(style, field);
-    if (OPEN_STATE_FIELDS.every(field => !kept.inherit.includes(field) && !fieldOn(kept, field)) &&
-        INHERIT_FIELDS.some(switchedOn) && !isOptionsOnlyStyle(style))
+    styles[OPEN_STYLE_ID] = kept;
+    // The fields that never showed still told a style that draws nothing
+    // from one that leaves the button the look of Hover.
+    if (before === 'empty' && openLook(styles) !== 'empty') {
         Object.assign(kept.background, {source: COLOR_SOURCE.CUSTOM, transparency: 100});
-    if (drawsNothing(kept))
+        kept.inherit = kept.inherit.filter(field => field !== 'background');
+    }
+    if (before === 'hover' || drawsNothing(kept))
         delete styles[OPEN_STYLE_ID];
     else
-        styles[OPEN_STYLE_ID] = {...kept, startOnly: true};
+        kept.startOnly = true;
 }
 
 // The same for the stored changes of a built-in set.
@@ -696,9 +778,126 @@ const REPLACED_VALUES = {
     ],
 };
 
+// Until this revision the Transparency of a Background faded only its color.
+// It fades the surface effect and the blur too now (fadeOnlyColors). (14 was
+// never used.)
+const WHOLE_BACKGROUND_REVISION = 15;
+const BADGE_STYLE = 'appButtons-badges-normal';
+
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
     CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, OPEN_STATE_REVISION, ONE_SHADOW_REVISION,
-    ...SPLIT_PARTS.map(split => split.revision));
+    WHOLE_BACKGROUND_REVISION, ...SPLIT_PARTS.map(split => split.revision));
+
+// The style of a set a state takes a field from: its own, or that of the
+// nearest state it inherits from; null where none has the field.
+function fieldOwner(styles, styleId, field) {
+    for (let id = styleId; id; id = parentStyleId(id)) {
+        if (styles[id] && !styles[id].inherit?.includes(field))
+            return id;
+    }
+    return null;
+}
+
+// A Background whose Transparency goes into its colors, which draws the same
+// color: into the alpha of the colors, and into the colorTransparency of
+// those without a dialog. The colors parked behind another source or a
+// gradient that is off take it too, so choosing them later shows what it
+// did before; a second color never chosen stays that of a new style.
+export function withColorsFaded(background) {
+    const {transparency} = background;
+    if (background.source === COLOR_SOURCE.THEME || !transparency)
+        return background;
+    const faded = end => ({
+        ...end,
+        color: withDrawnTransparency(end.color, transparency),
+        ...FADED_COLOR_SOURCES.includes(end.source) ? {colorTransparency: transparency} : {},
+    });
+    const {gradient} = background;
+    const fresh = newStyle('').background.gradient;
+    const untouched = !gradient.enabled && gradient.source === fresh.source && gradient.color === fresh.color;
+    return {...faded(background), transparency: 0, gradient: untouched ? gradient : faded(gradient)};
+}
+
+// The styles whose Background is drawn over a surface effect or a blur, by
+// their own state or by one that inherits it.
+export function layeredBackgrounds(styles) {
+    const owners = new Set();
+    for (const id of Object.keys(styles)) {
+        const blurred = styles[fieldOwner(styles, id, 'blur')]?.blur?.enabled;
+        const effect = styles[fieldOwner(styles, id, 'highlightEffect')]?.highlightEffect;
+        if (blurred || effect)
+            owners.add(fieldOwner(styles, id, 'background'));
+    }
+    owners.delete(null);
+    return owners;
+}
+
+// Gives the layered Backgrounds of styles stored before
+// WHOLE_BACKGROUND_REVISION the Transparency of now, but those of except:
+// what is below them stays unfaded. Without an effect or a blur both
+// meanings draw the same, so the value stays. A Background that is off
+// draws nothing and keeps its value too.
+export function fadeOnlyColors(styles, except = new Set()) {
+    for (const id of layeredBackgrounds(styles)) {
+        if (!except.has(id))
+            styles[id] = {...styles[id], background: withColorsFaded(styles[id].background)};
+    }
+}
+
+// Before WHOLE_BACKGROUND_REVISION a bar that follows the windows touching it
+// drew no border while its Normal Background was fully transparent or off. Its
+// border shows there now, so one that did not is switched off, its color parked,
+// and Window touching keeps its own.
+function hideUntouchedBorders(styles) {
+    for (const [bar, place] of [['taskbar-bar', 'taskbar'], ['dock-bar', 'dock']]) {
+        const [normalId, touchedId] = [`${bar}-normal`, `${bar}-touched`];
+        const [normal, touched] = [styles[normalId], styles[touchedId]];
+        const clear = () => drawnPlaceStyle(place, effectiveStyle(styles, normalId)).background.transparency === 100;
+        if (!normal || !touched || normal.border.source === COLOR_SOURCE.THEME || !clear() ||
+            isUntouchedStyle(effectiveStyle(styles, touchedId)))
+            continue;
+        if (touched.inherit?.includes('border')) {
+            const own = {...touched, border: {...normal.border}, inherit: touched.inherit.filter(field => field !== 'border')};
+            if (!own.inherit.length)
+                delete own.inherit;
+            styles[touchedId] = own;
+        }
+        styles[normalId] = {...normal, border: {...normal.border, source: COLOR_SOURCE.THEME}};
+        // A style with nothing else left would take the look of the theme.
+        if (!clear())
+            styles[normalId] = {...normal, border: {...normal.border, source: COLOR_SOURCE.NONE}};
+    }
+}
+
+// Before WHOLE_BACKGROUND_REVISION a badge drew its blur only with a
+// Transparency, not for a color with an alpha of its own.
+function dropHiddenBadgeBlur(styles) {
+    const badge = styles[BADGE_STYLE];
+    if (badge?.blur?.enabled && !badge.background.transparency)
+        styles[BADGE_STYLE] = {...badge, blur: {...badge.blur, enabled: false}};
+}
+
+// Before WHOLE_BACKGROUND_REVISION a text and a running indicator in the color
+// of the icon ignored their Transparency. They take it now, so a stored one
+// goes; the states that inherit the color follow.
+function dropIgnoredTransparency(styles) {
+    for (const [id, style] of Object.entries(styles)) {
+        const fields = id.startsWith('appButtons-indicators-') ? ['text', 'background'] : ['text'];
+        for (const field of fields) {
+            if (style[field]?.source === COLOR_SOURCE.DOMINANT && style[field].transparency)
+                styles[id] = {...styles[id], [field]: {...style[field], transparency: 0}};
+        }
+    }
+}
+
+// Brings the styles of a set stored before WHOLE_BACKGROUND_REVISION to what
+// they mean now, drawn the same.
+export function takeWholeBackgrounds(styles) {
+    dropIgnoredTransparency(styles);
+    hideUntouchedBorders(styles);
+    dropHiddenBadgeBlur(styles);
+    fadeOnlyColors(styles);
+}
 
 // A hover card style stored before its text was drawn inherits the text,
 // font and alignment it leaves empty, so the hovered card follows Normal.
@@ -1006,7 +1205,7 @@ function moveRetiredIconSize(raw, styles) {
     styles[ICON_SIZE_NORMAL_STYLE] = {...styles[ICON_SIZE_NORMAL_STYLE] ?? newStyle(''), iconSize: retiredIconSize(value)};
 }
 
-export function normalizeSet(raw, {groups = true} = {}) {
+export function normalizeSet(raw, {groups = true, wholeBackgrounds = true} = {}) {
     raw = object(raw);
     const styles = {};
     for (const [id, value] of Object.entries(object(raw.styles))) {
@@ -1069,6 +1268,9 @@ export function normalizeSet(raw, {groups = true} = {}) {
     const grouped = withSettingOptions(toGroupSet(set), raw.settings);
     if (revision < OPEN_STATE_REVISION)
         keepOpenLook(grouped.styles);
+    // Last: the steps before it write the Transparency of before.
+    if (wholeBackgrounds && revision < WHOLE_BACKGROUND_REVISION)
+        takeWholeBackgrounds(grouped.styles);
     return toGroupSet(grouped);
 }
 
@@ -1183,7 +1385,14 @@ function ownCopyChanges(id, value) {
     if (!copyChanges.has(key)) {
         if (copyChanges.size >= 8)
             copyChanges.delete(copyChanges.keys().next().value);
-        copyChanges.set(key, ownChanges(id, normalizeSet({...object(value), name: BUILTIN_SETS[id].name})));
+        // The values of a copy are compared as it stored them: whether a
+        // Background is converted depends on the effect and the blur of the
+        // copy, which the user may have changed. What is the user's converts
+        // over the set as it ships now (layBuiltinChanges).
+        const older = !(object(value).partsRevision >= WHOLE_BACKGROUND_REVISION);
+        const changes = ownChanges(id, normalizeSet({...object(value), name: BUILTIN_SETS[id].name},
+            {wholeBackgrounds: false}));
+        copyChanges.set(key, changes && older ? {...changes, partsRevision: WHOLE_BACKGROUND_REVISION - 1} : changes);
     }
     return copyChanges.get(key);
 }
@@ -1453,6 +1662,10 @@ function layBuiltinChanges(original, raw) {
         else
             styles[styleId] = withStyleChanges(styles[styleId] ?? emptyStyle(styleId), object(changes));
     }
+    // The changes hold the Transparency of the version that stored them; the
+    // original is that of now, which this leaves as it is.
+    if (!(raw.partsRevision >= WHOLE_BACKGROUND_REVISION))
+        takeWholeBackgrounds(styles);
     const settings = {...original.settings};
     for (const [key, value] of Object.entries(object(raw.settings))) {
         if (typeof value === 'string')
@@ -1606,6 +1819,14 @@ export function putSet(library, ref, set) {
 export function addSet(library, set) {
     const id = newId();
     return {library: putSet(library, userSetRef(id), set), ref: userSetRef(id)};
+}
+
+// The set a migration makes for values the desktop stored while no set was
+// in use: always the same one, so a migration that was interrupted before
+// its places used the set goes on with it.
+export function migratedSet(library, id, name) {
+    const ref = userSetRef(id);
+    return {library: librarySet(library, ref) ? library : putSet(library, ref, {name}), ref};
 }
 
 export function duplicateSet(library, ref, name) {

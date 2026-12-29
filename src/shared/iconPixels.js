@@ -45,12 +45,13 @@ export function loadBytesPixbuf(gicon, size) {
     }
 }
 
-// The image of an icon at `size` pixels (its longer side), or null when it
-// has none, without blocking: the theme lookup is in memory, the reading and
-// decoding run in GIO's worker threads. An image already in memory (a
-// pixbuf, a pixmap) is used at its own size. Rejects when loading fails or
-// is cancelled.
-export function loadIconPixbufAsync(theme, gicon, size, cancellable) {
+// The image of an icon at `size` logical pixels (its longer side) and the
+// scale of the screen, as St.Icon looks it up: a theme can hold different
+// images for the same number of pixels. Null when it has none. Does not
+// block: the theme lookup is in memory, the reading and decoding run in GIO's
+// worker threads. An image already in memory (a pixbuf, a pixmap) is used at
+// its own size. Rejects when loading fails or is cancelled.
+export function loadIconPixbufAsync(theme, gicon, size, scale, cancellable) {
     if (gicon instanceof Gio.EmblemedIcon)
         gicon = gicon.get_icon();
     return new Promise((resolve, reject) => {
@@ -76,13 +77,14 @@ export function loadIconPixbufAsync(theme, gicon, size, cancellable) {
                 Gio.MemoryOutputStream.new_resizable(),
                 (_source, result) => settle(() => Shell.Screenshot.composite_to_stream_finish(result)));
         } else if (gicon instanceof Gio.ThemedIcon || gicon instanceof Gio.FileIcon) {
-            const info = theme.lookup_by_gicon_for_scale(gicon, size, 1, St.IconLookupFlags.FORCE_SIZE);
+            const info = theme.lookup_by_gicon_for_scale(gicon, size, scale, St.IconLookupFlags.FORCE_SIZE);
             if (!info)
                 resolve(null);
             else
                 info.load_icon_async(cancellable, (_info, result) => settle(() => info.load_icon_finish(result)));
         } else if (gicon instanceof Gio.LoadableIcon) {
-            gicon.load_async(size, cancellable, (_icon, loaded) => {
+            const pixels = size * scale;
+            gicon.load_async(pixels, cancellable, (_icon, loaded) => {
                 let stream;
                 try {
                     [stream] = gicon.load_finish(loaded);
@@ -90,7 +92,7 @@ export function loadIconPixbufAsync(theme, gicon, size, cancellable) {
                     reject(error);
                     return;
                 }
-                GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(stream, size, size, true, cancellable,
+                GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(stream, pixels, pixels, true, cancellable,
                     (_stream, decoded) => settle(() => GdkPixbuf.Pixbuf.new_from_stream_finish(decoded)));
             });
         } else {

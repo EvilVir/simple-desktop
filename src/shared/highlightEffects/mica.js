@@ -51,7 +51,7 @@ export default Object.freeze({
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_TINT_STRENGTH}),
         Object.freeze({name: 'wallpaperBlur', title: N_('Wallpaper blur'),
             subtitle: N_('How softly the desktop wallpaper is blurred'),
-            kind: 'int', lower: 0, upper: 48, unit: 'px', default: DEFAULT_WALLPAPER_BLUR}),
+            kind: 'int', lower: 0, upper: 200, unit: 'px', default: DEFAULT_WALLPAPER_BLUR}),
     ]),
     needs: Object.freeze({wallpaper: true}),
     declarations: DECLARATIONS,
@@ -65,9 +65,15 @@ export default Object.freeze({
         };
     },
 
+    // How much of what is below it an even material covers, 0 to 1
+    // (index.js:effectCoverage).
+    coverage(options) {
+        return options.tintStrength / 100 * MAX_TINT_ALPHA;
+    },
+
     uniforms({options}) {
         return {
-            mica_tint: [options.tintStrength / 100 * MAX_TINT_ALPHA],
+            mica_tint: [this.coverage(options)],
         };
     },
 });

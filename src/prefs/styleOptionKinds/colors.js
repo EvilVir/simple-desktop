@@ -3,18 +3,19 @@
 
 // Option rows of colours (see ../styleOptionRows.js:CUSTOM_KINDS).
 
-import Adw from 'gi://Adw';
 import Gdk from 'gi://Gdk';
 
-import {colorButton, comboRow, selectChoice} from '../styleEditorRows.js';
+import {NO_COLOR} from '../../shared/stylePlaces.js';
+import {colorButton, colorChoiceRow, comboRow, selectChoice} from '../styleEditorRows.js';
 
 const N_ = text => text;
 
 // The sources of a colour with followKey: on, the colour of the running
 // indicators of each icon; off, the colour of the key. With iconKey on,
 // the colour of each icon itself (fix list F9: the choice that drew the
-// indicators' colour was named Icon Dominant).
-const SOURCES = [['indicators', N_('Running indicators')], ['custom', N_('Custom')]];
+// indicators' colour was named Icon Dominant). None is a colour of the key
+// that paints nothing.
+const SOURCES = [['indicators', N_('Running indicators')], ['custom', N_('Custom')], ['none', N_('None')]];
 const ICON_SOURCES = [['dominant', N_('Icon Dominant')], ...SOURCES];
 
 function showColor(button, value) {
@@ -27,19 +28,23 @@ export const OPTION_ROW_KINDS = {
     'source-color'(option, {title, shown, shownOf, writeAll}) {
         const sources = option.iconKey ? ICON_SOURCES : SOURCES;
         const source = () => option.iconKey && shownOf(option.iconKey) ? 'dominant'
-            : shownOf(option.followKey) ? 'indicators' : 'custom';
-        const button = colorButton(title, shown(), color => writeAll({[option.key]: color}));
+            : shownOf(option.followKey) ? 'indicators'
+                : shown() === NO_COLOR ? 'none' : 'custom';
+        const button = colorButton(title, shown() === NO_COLOR ? option.first : shown(), color => writeAll({[option.key]: color}));
         const row = comboRow(title, sources, source(), value => {
             button.visible = value === 'custom';
             writeAll({
                 [option.followKey]: value === 'indicators',
+                ...value === 'none' ? {[option.key]: NO_COLOR} : {},
+                ...value === 'custom' ? {[option.key]: button.rgba.to_string()} : {},
                 ...option.iconKey ? {[option.iconKey]: value === 'dominant'} : {},
             });
         });
         button.visible = source() === 'custom';
         row.add_suffix(button);
         return {row, show: value => {
-            showColor(button, value);
+            if (value !== NO_COLOR)
+                showColor(button, value);
             selectChoice(row, sources, source());
             button.visible = source() === 'custom';
         }};
@@ -47,10 +52,6 @@ export const OPTION_ROW_KINDS = {
 
     // A colour of its own, with no automatic value.
     'plain-color'(option, {title, shown, write}) {
-        const row = new Adw.ActionRow({title});
-        const button = colorButton(title, shown(), write);
-        row.add_suffix(button);
-        row.activatable_widget = button;
-        return {row, show: value => showColor(button, value)};
+        return colorChoiceRow(title, shown(), write, option.first);
     },
 };

@@ -286,6 +286,7 @@ preview_volume() {
     # Opens the preview of the editor, its volume bubble, and presses on the slider.
     volume_press() {
         check_async "$(js preview_volume_1)"
+        [[ ${1:-} == beyond ]] || check_async "$(js preview_media_owner_1)"
         check 'const {GLib} = imports.gi;
             const state = global.testVolume;
             const item = state.member ?? ext._core.taskbarController.getOrderedApplicationItems()
@@ -361,11 +362,7 @@ preview_volume() {
             return (open && Math.abs(value - state.before) > 0.2) ||
                 JSON.stringify({open, value, before: state.before});'
         sleep 0.3  # settle
-        check 'const state = global.testVolume;
-            const open = state.popover.visible;
-            ext._core.windowPreviews.hide();
-            delete state.popover;
-            return open || "the volume bubble closed after the release";'
+        check_async "$(js preview_volume_drag_1)"
     }
 
     volume_reset() {
@@ -790,6 +787,7 @@ undrawn_windows() {
         window.get_wm_class() === "org.gnome.Calculator" &&
         window.get_compositor_private()?.get_size().every(size => size > 0));'
     check_async "$(js peek_hand_over_1)" 30
+    check "$(js peek_windows_xp_1)"
     kill "$calculator"
     wait "$calculator" 2>/dev/null || :
     check 'const state = global.testUndrawn;

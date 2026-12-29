@@ -5,7 +5,9 @@
 // inside it, and the shadows of its icons and text. Each is null or
 // {color, transparency, size, spread, offset, angle}, kept in a style key as JSON
 // (an empty string for none). One that takes the accent color of GNOME also has
-// source: 'accent', and keeps its own color for when it is Custom again. The
+// source: 'accent', and one of no color source: 'none'; both keep their own
+// color for when they are Custom again. The accent color has a
+// colorTransparency of its own besides, where it is not opaque. The
 // size is the width of a solid outline along the edge, the spread the width of
 // the blur that fades it out. The shadow and the glow are painted by an effect
 // on the actor that draws the element, from the corners of its theme node, so
@@ -71,8 +73,12 @@ export const STYLE_EFFECT_KEYS = Object.freeze({
 
 // The source of the color of an effect; without one it is its own color.
 const ACCENT_SOURCE = 'accent';
+const NONE_SOURCE = 'none';
+const NO_COLOR = 'rgba(0,0,0,0)';
 
-const COLOR_PATTERN = /^rgba?\([\d\s.,]+\)$/;
+// Three channels and at most an alpha, all numbers, as surfaceStyle.js:parseColor
+// reads them.
+const COLOR_PATTERN = /^rgba?\(\s*\d+[\s,]+\d+[\s,]+\d+(?:[\s,]+(?:\d+\.?\d*|\.\d+))?\s*\)$/;
 
 function integer(value, lower, upper, fallback) {
     return Number.isInteger(value) ? Math.min(Math.max(value, lower), upper) : fallback;
@@ -93,7 +99,8 @@ export function normalizeEffect(raw) {
         spread: integer(legacy ? raw.size : raw.spread, 0, MAX_SHADOW_SPREAD, 8),
         offset: integer(raw.offset, -MAX_SHADOW_OFFSET, MAX_SHADOW_OFFSET, 0),
         angle: integer(raw.angle, 0, 359, DEFAULT_SHADOW_ANGLE),
-        ...raw.source === ACCENT_SOURCE ? {source: ACCENT_SOURCE} : {},
+        ...[ACCENT_SOURCE, NONE_SOURCE].includes(raw.source) ? {source: raw.source} : {},
+        ...integer(raw.colorTransparency, 0, 100, 0) ? {colorTransparency: integer(raw.colorTransparency, 0, 100, 0)} : {},
     };
 }
 
@@ -102,8 +109,21 @@ export function normalizeEffect(raw) {
 export function effectText(effect, accent) {
     if (!effect)
         return '';
-    const {source, ...own} = effect;
-    return JSON.stringify(source === ACCENT_SOURCE ? {...own, color: accent} : own);
+    const {source, colorTransparency = 0, ...own} = effect;
+    if (source === NONE_SOURCE)
+        return JSON.stringify({...own, color: NO_COLOR});
+    if (source !== ACCENT_SOURCE)
+        return JSON.stringify(own);
+    const [red, green, blue] = accent.match(/[\d.]+/g);
+    const color = colorTransparency ? `rgba(${red},${green},${blue},${(100 - colorTransparency) / 100})` : accent;
+    return JSON.stringify({...own, color});
+}
+
+// The value of a text shadow key for a shadow whose letters paint nothing
+// (the color None): the theme engine draws a shadow from its letters, so the
+// extension draws it, at size 0 too (styleEffectPaint.js).
+export function outlinedEffectText(text) {
+    return text ? JSON.stringify({...JSON.parse(text), outlined: true}) : text;
 }
 
 // The effect a style key holds, with its color as [red, green, blue, alpha]
@@ -126,6 +146,7 @@ export function readEffect(text) {
         spread: effect.spread,
         offset: effect.offset,
         angle: effect.angle,
+        ...raw.outlined === true ? {outlined: true} : {},
     };
 }
 
@@ -149,7 +170,7 @@ function shadowCss(property, outlineProperty, effect) {
         return '';
     const [x, y] = shadowOffset(effect);
     const horizontal = x === 0 ? '0' : `${x}px`;
-    if (effect.size > 0) {
+    if (effect.size > 0 || effect.outlined) {
         return `${property}: none; ` +
             `${outlineProperty}: ${horizontal} ${y}px ${effect.spread}px ${effect.size}px ${rgbaCss(effect.color)}; `;
     }

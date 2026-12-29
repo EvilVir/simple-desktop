@@ -14,7 +14,9 @@ import {DEFAULT_ICON_SIZE, ICON_SIZE_KEYS} from './styleIconSize.js';
 import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
-import {highlightEffectText} from './highlightEffects/index.js';
+import {WHOLE_EFFECT, effectCoverage, highlightEffectText} from './highlightEffects/index.js';
+import {fadedLayerOpacity} from './layerFade.js';
+import {BLUR_OPACITY_FIELD, blurOpacityKey} from './blurOpacity.js';
 import {SURFACE_EFFECT_KEYS, SURFACE_PLACES} from './surfaceEffectPlaces.js';
 import {isUntouchedStyle, unstyledFields} from './styleGroupData.js';
 
@@ -133,6 +135,7 @@ function highlightStateEntries(prefix, state) {
         [key('theme-border'), 'themeBorder'],
         [key('color-source'), 'bgSource'],
         [key('gradient-color-source'), 'gradientSource'],
+        [key('border-color-source'), 'borderSource'],
     ];
 }
 
@@ -263,6 +266,12 @@ export const INDICATOR_SOURCE_KEYS = Object.freeze({
     focused: 'focused-indicator-color-source',
 });
 
+// How opaque the Icon Dominant color of each indicator state is, in percent.
+export const INDICATOR_OPACITY_KEYS = Object.freeze({
+    running: 'unfocused-indicator-dominant-opacity',
+    focused: 'focused-indicator-dominant-opacity',
+});
+
 // What a place shows while it uses no style of its own.
 const PLACE_DEFAULT = Object.freeze({
     THEME: 'theme',
@@ -293,9 +302,9 @@ function place(id, title, entries,
         entries = [...entries, [SURFACE_EFFECT_KEYS[id], 'highlightEffect']];
     entries = entries.flatMap(entry => {
         const [key, field] = entry;
-        return field === 'direction'
-            ? [entry, ...['angle', 'midpoint'].map(field => [gradientGeometryKey(key, field), field])]
-            : [entry];
+        if (field === 'direction')
+            return [entry, ...['angle', 'midpoint'].map(field => [gradientGeometryKey(key, field), field])];
+        return field === 'blurRadius' ? [entry, [blurOpacityKey(key), BLUR_OPACITY_FIELD]] : [entry];
     });
     return Object.freeze({id, title, entries, inherits, fallback, overrides, locked});
 }
@@ -461,12 +470,15 @@ export const STYLE_PLACES = Object.freeze([
     // indicator of a state without a style keeps the theme colour
     // (INDICATOR_THEME_COLOR), though both share the switch of the custom
     // colours.
-    place('indicatorRunning', N_('Running indicators'), [[INDICATOR_SOURCE_KEYS.running, 'bgSource']],
+    place('indicatorRunning', N_('Running indicators'),
+        [[INDICATOR_SOURCE_KEYS.running, 'bgSource'], [INDICATOR_OPACITY_KEYS.running, 'dominantOpacity']],
         {overrides: indicatorOverrides('unfocused-indicator-color'), locked: true}),
-    place('indicatorFocused', N_('Focused running indicators'), [[INDICATOR_SOURCE_KEYS.focused, 'bgSource']],
+    place('indicatorFocused', N_('Focused running indicators'),
+        [[INDICATOR_SOURCE_KEYS.focused, 'bgSource'], [INDICATOR_OPACITY_KEYS.focused, 'dominantOpacity']],
         {overrides: indicatorOverrides('focused-indicator-color'), locked: true}),
     place('notificationBadges', N_('Notification badges'), [
         ['notification-badge-theme-text-transparency', 'themeTextTransparency'],
+        [blurOpacityKey('notification-badge-blur-radius'), BLUR_OPACITY_FIELD],
     ], {overrides: badgeOverrides()}),
     // The progress bars draw only their options (styleOptionPages/appButtons.js).
     place('progressBars', N_('Progress bars'), []),
@@ -564,10 +576,103 @@ export function accentColor(name) {
     return ACCENT_COLORS[name] ?? ACCENT_COLORS.blue;
 }
 
-// The color of a source. The color of an icon is not known to a setting,
-// so a style that takes it uses its own color there.
-function sourceColor(source, value, accent) {
-    return source === 'accent' ? accent : value;
+// The color None gives a text: transparent, and told apart from a
+// transparent color of the user, as the shadow of the text still draws
+// (styleEffectPaint.js).
+export const NO_TEXT_COLOR = 'rgba(1,1,1,0)';
+
+// Whether a parsed color ([red, green, blue, alpha]) is that of a text of
+// None.
+export function isNoTextColor(color) {
+    return color?.join() === '1,1,1,0';
+}
+
+export const NO_COLOR = 'rgba(0,0,0,0)';
+
+// The color of a part of a style ({source, color, colorTransparency}) as its
+// keys hold it. A custom color has its own alpha. The color of an icon is
+// not known to a setting: its key holds the color of the style, for a place
+// that cannot take the icon's, with the alpha the icon's is drawn with.
+function partColor({source, color, colorTransparency = 0}, accent) {
+    switch (source) {
+    case 'none':
+        return NO_COLOR;
+    case 'accent':
+        return colorTransparency ? withDrawnTransparency(accent, colorTransparency) : accent;
+    case 'dominant':
+        return fadedColor(color, 1 - colorTransparency / 100);
+    default:
+        return color;
+    }
+}
+
+// A style of before folders drew the Open state is only on the highlight of the
+// Start button (styles.js:keepOpenLook), which drew the stored color of a
+// border of Icon Dominant with its alpha.
+function keepsBorderColor({startOnly, border}) {
+    return startOnly && border.source === 'dominant';
+}
+
+// The channels of a color with an alpha in place of its own.
+function fadedColor(text, alpha) {
+    const color = parseColor(text);
+    if (!color)
+        return text;
+    return alpha === 1 ? `rgb(${color[0]},${color[1]},${color[2]})`
+        : `rgba(${color[0]},${color[1]},${color[2]},${Math.round(alpha * 1000) / 1000})`;
+}
+
+// The two ends of the background of a style, each {source, color}. A blur
+// under a background of None alone still draws (highlightBlur.js), so its
+// source stays. The renderers mix the plain channels of the ends, so an end of
+// None holds the color of the other one, fully transparent: the gradient fades
+// into nothing instead of into black.
+function backgroundEnds({source, color, colorTransparency, gradient}, accent) {
+    const end = part => ({source: part.source, color: partColor(part, accent)});
+    const start = end({source, color, colorTransparency});
+    const stop = end(gradient);
+    if (!gradient.enabled || (source === 'none') === (gradient.source === 'none'))
+        return [start, stop];
+    const vanish = other => ({source: other.source, color: fadedColor(other.color, 0)});
+    return source === 'none' ? [vanish(stop), stop] : [start, vanish(start)];
+}
+
+// What the Transparency of a style leaves of its background, as the surface
+// effect takes it (highlightEffects/index.js:WHOLE_EFFECT): over, and the
+// alphas of the color it is drawn under. Transparency fades the whole
+// background as one piece (layerFade.js). A Background left to the theme or
+// switched off (NO_FILL) fades nothing.
+function backgroundOpacity(style, accent) {
+    const {background} = style;
+    if (background.source === 'theme' || !background.transparency || style[NO_FILL] ||
+        unstyledFields(style).has('background'))
+        return WHOLE_EFFECT;
+    const over = 1 - background.transparency / 100;
+    const [start, end] = backgroundEnds(background, accent).map(({color}) => parseColor(color)?.[3] ?? 1);
+    const {enabled, angle, midpoint} = background.gradient;
+    return enabled && start !== end ? {over, alphas: [start, end], angle, midpoint} : {over, alphas: [start, start]};
+}
+
+// How much of the blur of a style shows, below its surface effect and its
+// color. A blur has one strength, so a gradient counts with its mean alpha.
+function blurOpacity(style, accent) {
+    const {over, alphas: [start, end]} = backgroundOpacity(style, accent);
+    return fadedLayerOpacity(over, 1 - (1 - (start + end) / 2) * (1 - effectCoverage(style.highlightEffect)));
+}
+
+// A color with a transparency on top of its alpha, given as an alpha that
+// draws as the two did. The theme engine and the keys hold 8 bits of alpha,
+// some rounded and some cut, so the alpha is the smallest of three decimals
+// that reads back as the drawn one either way. The theme engine rounds, a half
+// (at 10, 30, 50, 70 and 90 percent) down below 128 and up from there.
+export function withDrawnTransparency(text, transparency) {
+    const color = parseColor(text);
+    if (!color)
+        return text;
+    const stored = Math.trunc(Math.min(color[3], 1) * 255 + 1e-6) / 255;
+    const exact = Number((stored * (1 - transparency / 100)).toFixed(3)) * 255;
+    const drawn = exact < 127 ? Math.ceil(exact - 0.5) : Math.round(exact);
+    return `rgba(${color[0]},${color[1]},${color[2]},${Math.ceil(drawn / 255 * 1000 - 1e-6) / 1000})`;
 }
 
 export function withTransparency(text, transparency) {
@@ -622,6 +727,9 @@ const THEME_SURFACE_PLACES = /Title(?:Hover|Pressed|Attention)?$|^(preview|altTa
 // Marks a drawn style that keeps the theme's Background but draws a look of
 // its own (drawnPlaceStyle).
 const OWN_LOOK = Symbol('own look');
+// Marks a drawn style whose Background is switched off: it draws no fill, and
+// its surface effect and blur stay whole.
+const NO_FILL = Symbol('no fill');
 
 // The style a place draws. In a state the user styled, Background off draws
 // no background rather than the theme's, so the theme look shows only in a
@@ -647,6 +755,7 @@ export function drawnPlaceStyle(placeId, style) {
     }
     return {
         ...style,
+        [NO_FILL]: true,
         background: {...style.background, source: 'custom', color: 'rgb(0,0,0)', transparency: 100,
             gradient: {...style.background.gradient, enabled: false}},
     };
@@ -692,11 +801,11 @@ const NOTHING_DRAWN = Object.freeze({transparency: 100, borderWidth: 0});
 // from states without a style takes its default, as without a style.
 const FIELD_OWNERS = Object.freeze(Object.fromEntries([
     ['background', ['hasBg', 'customSource', 'dominantSource', 'bgSource', 'gradientSource', 'angle', 'midpoint',
-        'bg', 'bgAlpha', 'hasGradient', 'gradient', 'direction', 'transparency', 'opacity']],
+        'bg', 'bgAlpha', 'hasGradient', 'gradient', 'direction', 'transparency', 'opacity', 'dominantOpacity']],
     ['border', ['hasBorder', 'hasBorderColor', 'borderSource', 'border', 'borderTransparency', 'borderAlpha',
         'borderWidth']],
     ['text', ['hasText', 'textSource', 'themeTextTransparency', 'text']],
-    ['blur', ['blurEnabled', 'blurRadius', 'blurMode']],
+    ['blur', ['blurEnabled', 'blurRadius', 'blurMode', BLUR_OPACITY_FIELD]],
     ['iconSize', ['iconSize']],
 ].flatMap(([owner, fields]) => fields.map(field => [field, owner]))));
 
@@ -720,8 +829,9 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     const hasText = text.source !== 'theme';
     const gradientOn = hasBackground && background.gradient.enabled;
     const swapped = axis && gradientOn && gradientAxis(background.gradient.angle).reversed;
-    const firstColor = () => sourceColor(background.source, background.color, accent);
-    const secondColor = () => sourceColor(background.gradient.source, background.gradient.color, accent);
+    const ends = backgroundEnds(background, accent);
+    if (swapped)
+        ends.reverse();
     switch (field) {
     case 'assigned':
         return !isShapeOnlyStyle(style) && !isUntouchedStyle(style);
@@ -732,28 +842,25 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'dominantSource':
         return hasBackground && background.source === 'dominant';
     case 'bgSource':
-        return swapped ? background.gradient.source : background.source;
+        return ends[0].source;
     case 'gradientSource':
-        return swapped ? background.source : background.gradient.source;
+        return ends[1].source;
     case 'angle':
         return background.gradient.angle;
     case 'midpoint':
         return background.gradient.midpoint;
     case 'bg':
-        if (!hasBackground)
-            return fallback;
-        return swapped ? secondColor() : firstColor();
+        return hasBackground ? ends[0].color : fallback;
     case 'bgAlpha':
         return hasBackground
-            ? withTransparency(sourceColor(background.source, background.color, accent),
-                background.transparency)
+            ? withTransparency(partColor(background, accent), background.transparency)
             : fallback;
+    case 'dominantOpacity':
+        return Math.round((100 - (background.colorTransparency ?? 0)) * (1 - background.transparency / 100));
     case 'hasGradient':
         return gradientOn;
     case 'gradient':
-        if (!gradientOn)
-            return fallback;
-        return swapped ? firstColor() : secondColor();
+        return gradientOn ? ends[1].color : fallback;
     case 'direction':
         return gradientOn ? gradientAxis(background.gradient.angle).direction : fallback;
     case 'transparency':
@@ -767,27 +874,29 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'themeBorder':
         return unstyledFields(style).has('border');
     case 'borderSource':
-        return border.source;
+        return border.source === 'none' || keepsBorderColor(style) ? 'custom' : border.source;
     case 'border':
-        return hasBorder ? sourceColor(border.source, border.color, accent) : fallback;
+        return !hasBorder ? fallback : keepsBorderColor(style) ? border.color : partColor(border, accent);
     case 'borderTransparency':
         return hasBorder ? border.transparency : fallback;
     case 'borderAlpha':
         return hasBorder
-            ? withTransparency(sourceColor(border.source, border.color, accent), border.transparency)
+            ? withTransparency(partColor(border, accent), border.transparency)
             : fallback;
     case 'borderWidth':
         return border.source === 'theme' ? fallback : border.width;
     case 'hasText':
         return hasText;
     case 'textSource':
-        return text.source;
+        return text.source === 'none' ? 'custom' : text.source;
     case 'themeTextTransparency':
         return hasText ? 0 : text.transparency;
     case 'text':
-        return hasText
-            ? withTransparency(sourceColor(text.source, text.color, accent), text.transparency)
-            : fallback;
+        if (!hasText)
+            return fallback;
+        if (text.source === 'none')
+            return NO_TEXT_COLOR;
+        return withTransparency(partColor(text, accent), text.transparency);
     case 'font':
         return fontDescription(style.font) || fallback;
     case 'textAlign':
@@ -806,6 +915,8 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return style.blur.radius;
     case 'blurMode':
         return style.blur.mode;
+    case BLUR_OPACITY_FIELD:
+        return Math.round(blurOpacity(style, accent) * 100);
     case 'radius':
         return style.radius ?? fallback;
     case 'barPadding':
@@ -822,7 +933,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'textShadow':
         return style[field] ? effectText(style[field], accent) : fallback;
     case 'highlightEffect':
-        return highlightEffectText(style.highlightEffect);
+        return highlightEffectText(style.highlightEffect, backgroundOpacity(style, accent));
     default:
         return fallback;
     }
