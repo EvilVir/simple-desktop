@@ -2024,7 +2024,8 @@ export class WindowPreviewController {
         const blurSettings = new PreviewHighlightBlurSettings(this._settings, getLight);
         // The hovered card blurs in the Blur Mode of its style.
         const itemBlur = new HighlightBlur({settings: blurSettings, targets: [preview],
-            keys: {...HIGHLIGHT_BLUR_SETTINGS, mode: 'window-preview-highlight-blur-mode'}});
+            keys: {...HIGHLIGHT_BLUR_SETTINGS, mode: 'window-preview-highlight-blur-mode',
+                source: 'window-preview-highlight-color-source'}});
         itemBlur.enable();
         new HighlightBlur({
             settings: blurSettings,

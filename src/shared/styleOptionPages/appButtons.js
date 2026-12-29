@@ -288,6 +288,7 @@ export const PAGES = {
             {title: N_('Fill'), options: [
                 {key: 'progress-bar-color', followKey: 'progress-bar-follow-indicator-colors',
                     iconKey: 'progress-bar-fill-icon-color', title: N_('Fill color'), kind: 'source-color',
+                    first: '#3584e4',
                     // An indicator without a Background keeps the colour of
                     // the theme, which the fill does not take
                     // (taskbarAppearanceController.js:indicatorColor).
@@ -295,6 +296,8 @@ export const PAGES = {
                         !value('progress-bar-fill-icon-color')
                         ? N_('Background of the Indicators, or blue while it is off') : '',
                     relatedKeys: [{key: 'progress-bar-fill-icon-color', valid: value => typeof value === 'boolean'}]},
+                {key: 'progress-bar-fill-color-transparency', title: N_('Color transparency'), kind: 'int',
+                    lower: 0, upper: 100, unit: '%', visible: value => value('progress-bar-fill-icon-color')},
                 {key: 'progress-bar-gradient-enabled', title: N_('Gradient'), kind: 'switch', children: [
                     {key: 'progress-bar-gradient-color', title: N_('Second color'), kind: 'plain-color'},
                     sliderOption({key: 'progress-bar-gradient-midpoint', title: N_('Mid point'),

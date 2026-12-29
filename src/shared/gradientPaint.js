@@ -12,7 +12,7 @@ import {setUniforms} from './pipelineUniforms.js';
 import {PAINT_LEVEL, addPainter} from './surfacePainters.js';
 import {needsGradientPaint, surfaceCss, withAlpha} from './surfaceStyle.js';
 
-const EFFECT_NAME = 'simple-taskbar-gradient';
+export const GRADIENT_EFFECT = 'simple-taskbar-gradient';
 const copies = new WeakMap();
 const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT];
 const DECLARATIONS = `
@@ -230,7 +230,7 @@ class GradientEffect extends Clutter.Effect {
 export function syncSurfaceGradient(actor, surface, scale = 1) {
     for (const copy of copies.get(actor) ?? [])
         syncSurfaceGradient(copy, surface, scale);
-    const effect = actor.get_effect(EFFECT_NAME);
+    const effect = actor.get_effect(GRADIENT_EFFECT);
     if (!needsGradientPaint(surface)) {
         if (effect)
             actor.remove_effect(effect);
@@ -239,7 +239,7 @@ export function syncSurfaceGradient(actor, surface, scale = 1) {
 
     const painter = effect ?? new GradientEffect();
     if (!effect)
-        addPainter(actor, EFFECT_NAME, painter, PAINT_LEVEL.FILL);
+        addPainter(actor, GRADIENT_EFFECT, painter, PAINT_LEVEL.FILL);
     painter.sync(surface, scale);
     return true;
 }
@@ -266,7 +266,7 @@ export function mirrorSurfaceGradient(actor, copy) {
     if (!copies.has(actor))
         copies.set(actor, new Set());
     copies.get(actor).add(copy);
-    const effect = actor.get_effect(EFFECT_NAME);
+    const effect = actor.get_effect(GRADIENT_EFFECT);
     syncSurfaceGradient(copy, effect?.surface, effect?.scale);
     return () => copies.get(actor).delete(copy);
 }

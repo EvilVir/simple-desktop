@@ -9,7 +9,7 @@ import St from 'gi://St';
 import {gradientAxis} from '../shared/gradientAngle.js';
 import {namedFont} from '../shared/fontStyle.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
-import {cssRgba, parseColor, themeTextTransparencyCss} from '../shared/surfaceStyle.js';
+import {cssRgba, parseColor, themeTextTransparencyCss, withAlpha} from '../shared/surfaceStyle.js';
 import {NEUTRAL_ICON_COLOR} from '../shared/iconColor.js';
 import {gradientBackgroundStyle, paintedBackgroundStyle} from '../shared/gradientStyle.js';
 import {
@@ -402,7 +402,8 @@ export class TaskbarOverlayController {
         // F9), a neutral one where it has none; Running indicators with
         // that of its running indicators.
         const color = this._settings.get_boolean(keys.fillIconColor)
-            ? cssRgba(this._appearanceController.dominantColor(item) ?? NEUTRAL_ICON_COLOR)
+            ? cssRgba(withAlpha(this._appearanceController.dominantColor(item) ?? NEUTRAL_ICON_COLOR,
+                1 - this._settings.get_int(keys.fillColorTransparency) / 100))
             : this._settings.get_boolean(keys.followIndicatorColors)
                 ? this._appearanceController.indicatorColor(item)
                 : this._settings.get_string(keys.color);
@@ -462,8 +463,12 @@ export class TaskbarOverlayController {
         }
 
         const start = overlayColor(color) || overlayColor(PROGRESS_BAR_STYLESHEET_FILL);
+        // The painter mixes the plain channels, so an end of None takes those
+        // of the other and the fill fades into nothing, not into black.
+        const ends = [start, end].map(parseColor);
+        const fading = (own, other) => own[3] === 0 ? withAlpha(other, 0) : own;
         const painted = syncSurfaceGradient(fill, {
-            start: parseColor(start), end: parseColor(end),
+            start: fading(...ends), end: fading(ends[1], ends[0]),
             gradient: {angle: 90, midpoint: this._settings.get_int(keys.gradientMidpoint)},
         });
         return painted ? 'background-color: transparent; background-gradient-direction: none;'

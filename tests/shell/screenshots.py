@@ -254,18 +254,18 @@ def mica_blur(*paths):
         return round(max(lum) - min(lum), 1), round(steps, 1), round(white - black, 1)
 
     measured = {name: measure(image) for name, image in
-                (('blur 0', sharp), ('blur 24', soft), ('blur 48', softer), ('default', default), ('none', none))}
+                (('blur 0', sharp), ('blur 24', soft), ('blur 200', softer), ('default', default), ('none', none))}
     print('Mica over stripes (range, largest step, white - black):', measured)
-    (range0, step0, follow0), (range24, step24, follow24), (range48, step48, follow48) = (
-        measured['blur 0'], measured['blur 24'], measured['blur 48'])
+    (range0, step0, follow0), (range24, step24, follow24), (range200, step200, follow200) = (
+        measured['blur 0'], measured['blur 24'], measured['blur 200'])
     if measured['none'][0] > 2:
         sys.exit(f'The cover without Mica was not flat: {measured["none"]}')
     if range0 < 150 or step0 < 100 or follow0 < 150:
         sys.exit(f'Mica at blur 0 did not show the sharp wallpaper: {measured["blur 0"]}')
     if not (range24 >= 40 and follow24 >= 40 and step24 <= 12):
         sys.exit(f'Mica at blur 24 did not show the wallpaper smoothly blurred: {measured["blur 24"]}')
-    if not (range48 < range24 - 20 and step48 <= step24 and follow48 >= 0):
-        sys.exit(f'Mica at blur 48 was not smoother than at 24: {measured}')
+    if not (range200 < range24 - 20 and step200 <= step24 and follow200 >= 0):
+        sys.exit(f'Mica at blur 200 was not smoother than at 24: {measured}')
     if measured['default'][0] < 20 or measured['default'][2] < 20:
         sys.exit(f'The tint covered the wallpaper at the default options: {measured["default"]}')
 

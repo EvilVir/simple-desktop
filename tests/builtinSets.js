@@ -18,7 +18,8 @@ import {createRoutedSettings} from '../src/shared/routedSettings.js';
 import {GROUP_STYLES, parentStyleId} from '../src/shared/styleGroupData.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {effectiveStyle} from '../src/shared/styleInheritance.js';
-import {accentColor} from '../src/shared/stylePlaces.js';
+import {highlightEffectText} from '../src/shared/highlightEffects/index.js';
+import {accentColor, styleFieldValue} from '../src/shared/stylePlaces.js';
 import {
     COLOR_SOURCE,
     INHERIT_FIELDS,
@@ -38,6 +39,7 @@ import {
     sameValue,
 } from '../src/shared/styles.js';
 import {parseColor} from '../src/shared/surfaceStyle.js';
+import {DESIGNS} from '../tools/builtin-sets.js';
 import {generatedSource} from '../tools/generate-builtin-sets.js';
 import {assertNoFolderTile} from './folderIconTile.js';
 
@@ -84,6 +86,55 @@ for (const [id, set] of Object.entries(SETS)) {
         assert(style.border.source !== COLOR_SOURCE.THEME || sameValue(style.border, fresh.border),
             `${id} ${styleId} kept border fields while the border is off`);
     }
+}
+
+// 2a. A set stored while the Transparency of a Background faded only its
+// colors draws the same after its one conversion, in every state, whatever
+// it inherits: the ends of the fill, the blur and the surface effect. The
+// designs are written in that meaning; a state with a blur of its own over
+// an inherited Background is added.
+{
+    const old = {partsRevision: SET_PARTS_REVISION - 1};
+    const oldSets = {
+        ...Object.fromEntries(Object.entries(DESIGNS).map(([id, {styles}]) => [id, {...old, styles:
+            Object.fromEntries(Object.entries(styles).map(([styleId, style]) => [styleId, parentStyleId(styleId)
+                ? {...style, inherit: INHERIT_FIELDS.filter(field => !(field in style))} : style]))}])),
+        ...Object.fromEntries(Object.entries(ORIGINAL_SETS).map(([id, set]) => [id, {...set, ...old}])),
+        inherited: {...old, styles: {
+            'otherButtons-buttons-normal': {background: {source: 'accent', transparency: 60,
+                gradient: {enabled: true, color: 'rgba(9,8,7,0.5)'}}},
+            'otherButtons-buttons-hover': {blur: {enabled: true, radius: 20},
+                inherit: INHERIT_FIELDS.filter(field => field !== 'blur')},
+        }},
+    };
+    const fields = ['bg', 'gradient'];
+    // Colors are drawn with 8 bits of alpha, those of a key cut to them, and
+    // the theme engine rounds a half down below 128. The alpha of a color of
+    // an icon is not cut.
+    const rounded = alpha => alpha < 127 ? Math.ceil(alpha - 0.5) : Math.round(alpha);
+    const drawnAlpha = (color, transparency, icon) => icon ? Math.round((color[3] ?? 1) * (100 - transparency))
+        : rounded(Number((Math.trunc((color[3] ?? 1) * 255 + 1e-6) / 255 * (1 - transparency / 100)).toFixed(3)) * 255);
+    const fill = style => style.background.source === COLOR_SOURCE.THEME ? 'theme'
+        : fields.slice(0, style.background.gradient.enabled ? 2 : 1).map(field => {
+            const color = parseColor(styleFieldValue(style, field, ''));
+            const {source} = field === 'bg' ? style.background : style.background.gradient;
+            return [...color.slice(0, 3), drawnAlpha(color, style.background.transparency, source === 'dominant')].join();
+        }).join(' ');
+    let faded = 0;
+    for (const [id, raw] of Object.entries(oldSets)) {
+        const before = normalizeSet(raw, {wholeBackgrounds: false});
+        const after = normalizeSet(raw);
+        assert(sameValue(normalizeSet(after), after), `${id} was converted twice`);
+        for (const styleId of Object.keys(before.styles)) {
+            const [was, is] = [before, after].map(set => effectiveStyle(set.styles, styleId));
+            assert(fill(was) === fill(is), `${id} ${styleId} drew ${fill(was)} and draws ${fill(is)}`);
+            assert(!is.blur.enabled || styleFieldValue(is, 'blurOpacity') === 100, `${id} ${styleId} fades its blur`);
+            assert(styleFieldValue(is, 'highlightEffect') === highlightEffectText(was.highlightEffect),
+                `${id} ${styleId} fades its surface effect`);
+            faded += Number(was.background.transparency !== is.background.transparency);
+        }
+    }
+    assert(faded > 0, 'No Background was converted');
 }
 
 // 3. Rules of every set (user decisions 2026-12-21 to 2026-12-28). The
@@ -195,9 +246,10 @@ const ratio = (a, b) => {
 };
 const over = (top, below, alpha) => top.map((c, i) => c * alpha + below[i] * (1 - alpha));
 const painted = (field, {accent, icon}) => {
+    const faded = ([r, g, b]) => [r, g, b, 1 - (field.colorTransparency ?? 0) / 100];
     if (field.source === COLOR_SOURCE.ACCENT)
-        return parseColor(accent);
-    return field.source === COLOR_SOURCE.DOMINANT ? icon : parseColor(field.color);
+        return faded(parseColor(accent));
+    return field.source === COLOR_SOURCE.DOMINANT ? faded(icon) : parseColor(field.color);
 };
 
 // The colours a style shows over the ones below it. Text stands in the

@@ -10,9 +10,10 @@ import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 
 import {fragmentSnippet} from './fragmentSnippets.js';
+import {GRADIENT_EFFECT} from './gradientPaint.js';
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
 import {WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
-import {effectDefaults} from './highlightEffects/index.js';
+import {WHOLE_EFFECT, effectDefaults} from './highlightEffects/index.js';
 import {
     clearSources,
     followPointer,
@@ -101,7 +102,7 @@ function passNode(effect, pass, values, box, textures) {
 
 // A point of the actor in the pixels of the framebuffer it paints into,
 // from the top left, also inside an offscreen buffer or through a clone.
-function framebufferPoint(framebuffer, x, y) {
+export function framebufferPoint(framebuffer, x, y) {
     let point = new Graphene.Vec4();
     point.init(x, y, 0, 1);
     point = framebuffer.get_modelview_matrix().transform_vec4(point);
@@ -118,7 +119,7 @@ function framebufferPoint(framebuffer, x, y) {
 // nothing with it.
 let layerPipeline = null;
 
-function framebufferPipeline() {
+export function framebufferPipeline() {
     layerPipeline ??= Cogl.Pipeline.new(cogl());
     return layerPipeline;
 }
@@ -142,7 +143,7 @@ export function backdropTextureCount() {
     return backdropTextures;
 }
 
-function backdropOffscreen(current, width, height) {
+export function backdropOffscreen(current, width, height) {
     if (current && current.width >= width && current.height >= height)
         return current;
     const size = (needed, kept = 0) =>
@@ -209,6 +210,7 @@ class HighlightEffect extends Clutter.Effect {
         // The values of the effect's options, by name.
         this.options = effectDefaults(definition);
         this._blurRadius = 0;
+        this._opacity = WHOLE_EFFECT;
         // How much of the effect shows: 1 while the highlight is in a
         // hover, pressed or focused state, fading to 0 when it leaves it.
         this.strength = 0;
@@ -269,6 +271,15 @@ class HighlightEffect extends Clutter.Effect {
             return;
         this.options = {...options};
         this._syncPaintVolume();
+        this.queue_repaint();
+    }
+
+    // How much the Transparency of the background leaves of the effect, below
+    // and above the color drawn over it (stylePlaces.js:backgroundOpacity).
+    setOpacity(opacity) {
+        if (opacity.under === this._opacity.under && opacity.over === this._opacity.over)
+            return;
+        this._opacity = opacity;
         this.queue_repaint();
     }
 
@@ -589,6 +600,13 @@ class HighlightEffect extends Clutter.Effect {
         return wallpaper.texture;
     }
 
+    // A material over the gradient of its layer is the top of the background,
+    // not below its color.
+    _materialOpacity(actor) {
+        const top = this.paintLevel === PAINT_LEVEL.EFFECT_OVER_FILL && actor.get_effect(GRADIENT_EFFECT);
+        return top ? this._opacity.over : this._opacity.under;
+    }
+
     vfunc_paint_node(node, paintContext, flags) {
         const actor = this.get_actor();
         const [width, height] = actor.get_size();
@@ -611,7 +629,7 @@ class HighlightEffect extends Clutter.Effect {
         const values = {
             effect_size: [width, height],
             effect_radii: CORNERS.map(corner => Math.min(theme.get_border_radius(corner), width / 2, height / 2)),
-            effect_opacity: [opacity * this.strength],
+            effect_opacity: [opacity * this.strength * this._materialOpacity(actor)],
             effect_strength: [this.strength],
             effect_paint_opacity: [opacity],
             effect_scale: [scale],
@@ -634,6 +652,12 @@ class HighlightEffect extends Clutter.Effect {
             }
         }
 
+        const rimValues = {
+            ...values,
+            effect_opacity: [opacity * this.strength * this._opacity.over],
+            effect_paint_opacity: [opacity * this._opacity.over],
+        };
+
         const box = new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height});
         node.add_child(passNode(this, 'material', values, box, textures));
 
@@ -642,7 +666,7 @@ class HighlightEffect extends Clutter.Effect {
         if (actor.get_n_children() > 0) {
             const content = definition.rim ? this._contentActor(actor) : null;
             // The children paint after this returns, when the nodes do.
-            this._pendingRim = content ? {layer: actor, owner: content, values, textures: rimTextures} : null;
+            this._pendingRim = content ? {layer: actor, owner: content, values: rimValues, textures: rimTextures} : null;
             this.rimOwner = null;
             super.vfunc_paint_node(node, paintContext, flags);
             return;
@@ -652,7 +676,7 @@ class HighlightEffect extends Clutter.Effect {
         if (!definition.rim)
             return;
         this.rimOwner = actor;
-        node.add_child(passNode(this, 'rim', values, box, rimTextures));
+        node.add_child(passNode(this, 'rim', rimValues, box, rimTextures));
     }
 
     vfunc_set_actor(actor) {
@@ -745,7 +769,7 @@ const layerCopies = new WeakMap();
 function syncCopies(layer) {
     const effect = materials.get(layer)?.effect;
     for (const copy of layerCopies.get(layer) ?? []) {
-        syncHighlightEffect(copy, effect ? {definition: effect.definition, options: effect.options} : null, {
+        syncHighlightEffect(copy, effect ? {definition: effect.definition, options: effect.options, opacity: effect._opacity} : null, {
             active: effect?._target === 1,
             blurRadius: effect?._blurRadius ?? 0,
             overFill: effect?.paintLevel === PAINT_LEVEL.EFFECT_OVER_FILL,
@@ -800,9 +824,9 @@ function removeMaterial(layer) {
 }
 
 // Gives a highlight layer a surface effect, or takes it away at once with
-// chosen null. chosen is {definition, options}: a module of
-// highlightEffects/index.js and the values of its options by name
-// (surfaceEffectPlaces.js:placeSurfaceEffect reads them). The effect
+// chosen null. chosen is {definition, options, opacity}: a module of
+// highlightEffects/index.js, the values of its options by name and how much
+// of it shows (surfaceEffectPlaces.js:placeSurfaceEffect reads them). The effect
 // shows while active (the highlight is in a hover, pressed, focused or open
 // state) and fades with fade. blurRadius is the blur of the style the layer
 // draws, 0 for none. content is the actor the rim of a layer with children
@@ -842,6 +866,7 @@ export function syncHighlightEffect(layer, chosen, {
     syncRims(layer, material);
     material.effect.setBlur(blurRadius);
     material.effect.setOptions(options);
+    material.effect.setOpacity(chosen.opacity ?? WHOLE_EFFECT);
     material.effect.setActive(active, fade);
     syncShown(layer, material);
     syncCopies(layer);

@@ -6,6 +6,7 @@ import {directionAngle} from './gradientAngle.js';
 export const PROGRESS_BAR_SETTINGS = Object.freeze({
     followIndicatorColors: 'progress-bar-follow-indicator-colors',
     fillIconColor: 'progress-bar-fill-icon-color',
+    fillColorTransparency: 'progress-bar-fill-color-transparency',
     color: 'progress-bar-color',
     gradientEnabled: 'progress-bar-gradient-enabled',
     gradientColor: 'progress-bar-gradient-color',

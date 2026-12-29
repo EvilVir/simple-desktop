@@ -70,6 +70,7 @@ const HIGHLIGHT_APPEARANCE_SETTINGS = Object.freeze({
 export const HIGHLIGHT_BLUR_SETTINGS = Object.freeze({
     enabled: 'highlight-blur-enabled',
     radius: 'highlight-blur-radius',
+    opacity: 'highlight-blur-opacity',
 });
 
 export const HIGHLIGHT_THEME = Object.freeze({
@@ -135,6 +136,10 @@ const HIGHLIGHT_BORDER_LEVEL = 0.75;
 // look has an alpha of 0.1.
 const TINT_OPACITY = 0.4;
 
+function keyAlpha(settings, key) {
+    return parseCssColor(settings.get_string(key))?.[3] ?? 1;
+}
+
 // The custom highlight color, resolved like a popup background: the picked
 // color times 1 - transparency. Null while the highlight keeps the stock look
 // of the stylesheet.
@@ -146,6 +151,8 @@ function resolveHighlightSurface(settings, keys, prefix, light, dominant) {
     const startDominant = settings.get_string(`${prefix}color-source`) === 'dominant';
     const endDominant = surface.direction &&
         settings.get_string(`${prefix}gradient-color-source`) === 'dominant';
+    if (settings.get_string(`${prefix}color-source`) === 'none')
+        surface.blur.unfilled = true;
     if (!startDominant && !endDominant)
         return surface;
 
@@ -154,9 +161,11 @@ function resolveHighlightSurface(settings, keys, prefix, light, dominant) {
     // a function, called only here, where a source is Icon Dominant: the
     // icon is not read for the other sources.
     const iconColor = typeof dominant === 'function' ? dominant() : dominant;
-    const color = withAlpha(iconColor ?? NEUTRAL_ICON_COLOR, settingsOpacity(settings, themedKey(keys.transparency, light)));
-    const start = startDominant ? color : surface.start;
-    const end = endDominant ? color : surface.direction ? surface.end : start;
+    // Each key holds the alpha the colour of the icon is drawn with.
+    const opacity = settingsOpacity(settings, themedKey(keys.transparency, light));
+    const color = key => withAlpha(iconColor ?? NEUTRAL_ICON_COLOR, opacity * keyAlpha(settings, themedKey(key, light)));
+    const start = startDominant ? color(keys.color) : surface.start;
+    const end = endDominant ? color(keys.gradientColor) : surface.direction ? surface.end : start;
     return {...surface, start, end, translucent: Math.min(start[3], end[3]) < 1, dominant: true};
 }
 
@@ -170,7 +179,8 @@ export function cardHoverSurface(settings, placeId, keys, prefix, light, dominan
         return surface;
 
     const iconColor = typeof dominant === 'function' ? dominant() : dominant;
-    const opacity = settingsOpacity(settings, themedKey(keys.borderTransparency, light));
+    const opacity = settingsOpacity(settings, themedKey(keys.borderTransparency, light)) *
+        keyAlpha(settings, themedKey(keys.borderColor, light));
     return {...surface, border: withAlpha(iconColor ?? NEUTRAL_ICON_COLOR, opacity)};
 }
 

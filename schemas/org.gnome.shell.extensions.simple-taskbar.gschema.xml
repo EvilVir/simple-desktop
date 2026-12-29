@@ -512,6 +512,12 @@
       <summary>Progress bars take the color of their icon</summary>
       <description>Fill each progress bar with the dominant color of its application icon</description>
     </key>
+    <key name="progress-bar-fill-color-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Transparency of the icon color of progress bars</summary>
+      <description>How transparent the dominant color of the application icon fills a progress bar</description>
+    </key>
     <key name="progress-bar-color" type="s">
       <default>'#3584e4'</default>
       <summary>Progress bar color</summary>
@@ -643,10 +649,17 @@
         <choice value="custom"/>
         <choice value="dominant"/>
         <choice value="accent"/>
+        <choice value="none"/>
       </choices>
       <default>'custom'</default>
       <summary>Attention spark color source</summary>
-      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon; accent uses the accent color of GNOME</description>
+      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon; accent uses the accent color of GNOME; none paints no spark</description>
+    </key>
+    <key name="window-attention-spark-color-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Transparency of the icon or accent color of the attention spark</summary>
+      <description>How transparent the spark is in the dominant color of the application icon or the accent color</description>
     </key>
     <key name="window-attention-spark-path" type="s">
       <choices>
@@ -788,10 +801,17 @@
         <choice value="custom"/>
         <choice value="dominant"/>
         <choice value="accent"/>
+        <choice value="none"/>
       </choices>
       <default>'custom'</default>
       <summary>Attention spark color of folder popup applications source</summary>
-      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon; accent uses the accent color of GNOME</description>
+      <description>Custom uses the spark color above, or the border color while it is empty; dominant uses the dominant color of the application icon; accent uses the accent color of GNOME; none paints no spark</description>
+    </key>
+    <key name="folder-item-attention-spark-color-transparency" type="i">
+      <range min="0" max="100"/>
+      <default>0</default>
+      <summary>Transparency of the icon or accent color of the attention spark of folder popup applications</summary>
+      <description>How transparent the spark is in the dominant color of the application icon or the accent color</description>
     </key>
     <key name="folder-item-attention-spark-path" type="s">
       <choices>

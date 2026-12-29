@@ -43,6 +43,7 @@ const PANEL_BACKGROUND_KEYS = withThemedSiblings([
     'native-blur-enabled',
     'native-blur-mode',
     'native-blur-radius',
+    'native-blur-opacity',
     'custom-panel-color-enabled',
     'custom-panel-color',
     'custom-panel-gradient-enabled',

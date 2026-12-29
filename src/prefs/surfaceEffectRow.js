@@ -8,7 +8,6 @@
 // (surfaceEffectPlaces.js).
 
 import Adw from 'gi://Adw';
-import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -20,7 +19,7 @@ import {
     effectDescription,
     highlightEffect,
 } from '../shared/highlightEffects/index.js';
-import {appendSuffixes, colorButton, comboRow, selectChoice, sliderRow} from './styleEditorRows.js';
+import {appendSuffixes, colorChoiceRow, comboRow, selectChoice, sliderRow} from './styleEditorRows.js';
 import {wrapChoiceValue} from './wrappingLabels.js';
 
 const idOf = value => value?.id ?? NO_HIGHLIGHT_EFFECT;
@@ -43,17 +42,8 @@ function optionControl(option, value, onChanged, connectSettings) {
         const row = comboRow(_(option.title), option.choices, value, onChanged);
         return {row, show: choice => selectChoice(row, option.choices, choice)};
     }
-    default: {
-        const row = new Adw.ActionRow({title: _(option.title)});
-        const button = colorButton(_(option.title), value, onChanged);
-        row.add_suffix(button);
-        row.activatable_widget = button;
-        return {row, show: text => {
-            const color = new Gdk.RGBA();
-            color.parse(text);
-            button.rgba = color;
-        }};
-    }
+    default:
+        return colorChoiceRow(_(option.title), value, onChanged);
     }
 }
 

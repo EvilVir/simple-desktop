@@ -59,6 +59,9 @@ const N_ = text => text;
 
 export const NO_HIGHLIGHT_EFFECT = 'none';
 
+// An effect no Transparency of its background fades (highlightEffectText).
+export const WHOLE_EFFECT = Object.freeze({under: 1, over: 1});
+
 export const HIGHLIGHT_EFFECTS = Object.freeze([
     GLASS,
     FROSTED,
@@ -134,14 +137,19 @@ export function chosenHighlightEffect(id) {
     return normalizeHighlightEffect({id});
 }
 
-// The value of the style key of a place for the effect of its style.
-export function highlightEffectText(value) {
+// The value of the style key of a place for the effect of its style. opacity
+// is how much of it shows under and over the color of the background
+// (stylePlaces.js:backgroundOpacity).
+export function highlightEffectText(value, opacity = null) {
     const effect = normalizeHighlightEffect(value);
-    return effect ? JSON.stringify(effect) : '';
+    if (!effect || opacity?.over === 0)
+        return '';
+    const faded = opacity && (opacity.under < 1 || opacity.over < 1);
+    return JSON.stringify(faded ? {...effect, opacity} : effect);
 }
 
 // The effect a style key holds, as highlightEffectPaint.js:syncHighlightEffect
-// takes it ({definition, options}), or null.
+// takes it ({definition, options, opacity}), or null.
 export function readHighlightEffect(text) {
     if (!text)
         return null;
@@ -152,5 +160,9 @@ export function readHighlightEffect(text) {
         return null;
     }
     const value = normalizeHighlightEffect(raw);
-    return value ? {definition: highlightEffect(value.id), options: value.options} : null;
+    return value ? {
+        definition: highlightEffect(value.id),
+        options: value.options,
+        opacity: raw.opacity ?? WHOLE_EFFECT,
+    } : null;
 }

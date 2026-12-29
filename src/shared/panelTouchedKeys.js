@@ -41,6 +41,7 @@ export const PANEL_LOOK_KEYS = Object.freeze([
     'native-blur-enabled',
     'native-blur-mode',
     'native-blur-radius',
+    'native-blur-opacity',
 ]);
 
 export const TOUCHED_PREFIX = 'touched-';

@@ -87,7 +87,7 @@ check(rowIn(bars, 'Show Progress Bars') && JSON.stringify(titlesIn(track)) === '
     `Progress bars and Track hold ${titlesIn(bars)} and ${titlesIn(track)}`);
 const fill = rowIn(page, 'Fill');
 const borderRows = ['Track border color', 'Track border width', 'Track border transparency', 'Corner radius'];
-const fillRows = ['Fill color', 'Gradient', 'Second color', 'Mid point', 'Fill border color', 'Fill border width',
+const fillRows = ['Fill color', 'Color transparency', 'Gradient', 'Second color', 'Mid point', 'Fill border color', 'Fill border width',
     'Fill border transparency'];
 check(JSON.stringify(titlesIn(border)) === JSON.stringify(borderRows), `Border holds ${titlesIn(border)}`);
 check(JSON.stringify(titlesIn(fill)) === JSON.stringify(fillRows), `Fill holds ${titlesIn(fill)}`);
@@ -96,8 +96,8 @@ check(JSON.stringify(titlesIn(fill)) === JSON.stringify(fillRows), `Fill holds $
 // (the stored default; fix list F9: this choice was named Icon Dominant) or
 // a color of its own.
 const fillColor = rowIn(fill, 'Fill color');
-const choices = [0, 1, 2].map(index => fillColor.model.get_string(index));
-check(JSON.stringify(choices) === '["Icon Dominant","Running indicators","Custom"]' && fillColor.selected === 1,
+const choices = [0, 1, 2, 3].map(index => fillColor.model.get_string(index));
+check(JSON.stringify(choices) === '["Icon Dominant","Running indicators","Custom","None"]' && fillColor.selected === 1,
     `Fill color offers ${choices}, shows ${fillColor.selected}`);
 const button = row => find(row, widget => widget instanceof Gtk.ColorDialogButton);
 const rgba = text => {
@@ -131,4 +131,12 @@ check(button(fillColor).visible && JSON.stringify(fillOptions) === JSON.stringif
     'follow-indicator-colors': false, 'fill-icon-color': false, 'color': 'rgb(255,0,0)', 'gradient-enabled': true,
     'gradient-color': 'rgb(0,0,255)', 'gradient-midpoint': 25,
 }), `The Fill rows wrote ${JSON.stringify(fillOptions)}`);
+// None is a color that paints nothing; Custom brings the last one back.
+fillColor.selected = 3;
+await wait(400);
+check(options()['progress-bar-color'] === 'rgba(0,0,0,0)' && !button(fillColor).visible,
+    `None wrote ${options()['progress-bar-color']}`);
+fillColor.selected = 2;
+await wait(400);
+check(options()['progress-bar-color'] === 'rgb(255,0,0)', `Custom after None wrote ${options()['progress-bar-color']}`);
 window.destroy();

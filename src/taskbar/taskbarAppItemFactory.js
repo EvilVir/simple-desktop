@@ -7,6 +7,7 @@ import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {HighlightBlur} from '../panel/highlightBlur.js';
+import {blurOpacityKey} from '../shared/blurOpacity.js';
 import {highlightTheme} from '../shared/highlightSettings.js';
 import {NOTIFICATION_BADGE_SETTINGS} from '../shared/iconOverlaySettings.js';
 import {AttentionBorder, AttentionMark} from './attentionBorder.js';
@@ -202,6 +203,7 @@ export class TaskbarAppItemFactory {
             keys: {
                 enabled: NOTIFICATION_BADGE_SETTINGS.blurEnabled,
                 radius: NOTIFICATION_BADGE_SETTINGS.blurRadius,
+                opacity: blurOpacityKey(NOTIFICATION_BADGE_SETTINGS.blurRadius),
             },
             transparencyKey: NOTIFICATION_BADGE_SETTINGS.transparency,
         }).enable();

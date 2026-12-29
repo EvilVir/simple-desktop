@@ -94,6 +94,7 @@ export class HighlightScopeSettings extends RemappedSettings {
 const PREVIEW_BLUR_KEYS = new Map([
     ['highlight-blur-enabled', 'window-preview-highlight-blur-enabled'],
     ['highlight-blur-radius', 'window-preview-highlight-blur-radius'],
+    ['highlight-blur-opacity', 'window-preview-highlight-blur-opacity'],
 ]);
 const PREVIEW_CUSTOM_KEY = 'window-preview-highlight-custom-enabled';
 

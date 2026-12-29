@@ -1143,7 +1143,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     const kept = migrate(edited, userAssignments);
     const copy = kept.sets[0];
     if (kept.sets.length !== 1 || copy.name !== 'Midnight Glass' || kept.changed.length ||
-        copy.styles['taskbar-bar-normal'].background.color !== 'rgb(10,20,30)' ||
+        !/^rgba?\(10,20,30\b/.test(copy.styles['taskbar-bar-normal'].background.color) ||
         copy.styles['altTab-cards-hover'].highlightEffect?.id !== 'liquid-glass' ||
         !inUse('builtin:darkAcrylic', kept.assignments))
         throw new Error(`A changed Midnight Glass gave ${JSON.stringify([kept.sets.length, copy?.name, kept.changed])}`);

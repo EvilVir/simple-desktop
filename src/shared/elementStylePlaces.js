@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import {BLUR_OPACITY_FIELD, DEFAULT_BLUR_OPACITY} from './blurOpacity.js';
 import {DEFAULT_GRADIENT_ANGLE, DEFAULT_GRADIENT_MIDPOINT} from './gradientAngle.js';
 import {closeButtonPlaces, windowPartPlaces} from './styleGroupData.js';
 
@@ -42,6 +43,7 @@ export const ELEMENT_STYLE_FIELDS = Object.freeze({
     blurEnabled: ['b', false],
     blurRadius: ['i', 30],
     blurMode: ['s', 'static'],
+    [BLUR_OPACITY_FIELD]: ['i', DEFAULT_BLUR_OPACITY],
     // The shadows of styleEffects.js, as JSON.
     shadow: ['s', ''],
     glow: ['s', ''],
@@ -161,7 +163,7 @@ const MINIATURE_UNDRAWN = Object.keys(ELEMENT_STYLE_FIELDS)
         'hasBorder', 'border', 'borderSource', 'borderTransparency', 'borderWidth'].includes(field));
 // A close button draws its background, its border and the colour of its
 // icon (the text colour); it has no text, blur or shadows.
-const CLOSE_BUTTON_UNDRAWN = ['font', 'textAlign', 'blurEnabled', 'blurRadius', 'blurMode',
+const CLOSE_BUTTON_UNDRAWN = ['font', 'textAlign', 'blurEnabled', 'blurRadius', 'blurMode', BLUR_OPACITY_FIELD,
     'shadow', 'glow', 'iconShadow', 'textShadow'];
 const UNDRAWN_FIELDS = Object.freeze({
     showDesktopRest: SHOW_DESKTOP_UNDRAWN,
@@ -193,7 +195,7 @@ const UNBLURRED_PREFIXES = Object.freeze([
     'spotlightResult', 'startMenuSearch', 'startMenuHeading', 'trayItem',
     'folderPopupTitle', 'previewTitle', 'altTabTitle', 'showDesktop',
 ]);
-const BLUR_FIELDS = Object.freeze(['blurEnabled', 'blurMode', 'blurRadius']);
+const BLUR_FIELDS = Object.freeze(['blurEnabled', 'blurMode', 'blurRadius', BLUR_OPACITY_FIELD]);
 
 // Whether a place has a renderer for an element field.
 export function placeDrawsField(placeId, field) {

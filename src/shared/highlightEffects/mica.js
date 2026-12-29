@@ -51,7 +51,7 @@ export default Object.freeze({
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_TINT_STRENGTH}),
         Object.freeze({name: 'wallpaperBlur', title: N_('Wallpaper blur'),
             subtitle: N_('How softly the desktop wallpaper is blurred'),
-            kind: 'int', lower: 0, upper: 48, unit: 'px', default: DEFAULT_WALLPAPER_BLUR}),
+            kind: 'int', lower: 0, upper: 200, unit: 'px', default: DEFAULT_WALLPAPER_BLUR}),
     ]),
     needs: Object.freeze({wallpaper: true}),
     declarations: DECLARATIONS,

@@ -47,6 +47,7 @@ import {
     paintElement,
     paintIconShadow,
     paintLabel,
+    gradientEnd,
     resolveLook,
 } from './stylePreviewPaint.js';
 import {newSettings} from '../shared/settingsRegistry.js';
@@ -985,11 +986,15 @@ const PAINTERS = {
         }
         const spark = option(keys.sparkSize);
         const glow = option(keys.sparkGlow) / 100;
-        const sparkColor = option(keys.sparkColorSource) === 'accent' ? accentColor() : color;
-        cr.setSourceRGBA(...sparkColor.slice(0, 3), 0.35 * glow);
+        const source = option(keys.sparkColorSource);
+        if (source === 'none')
+            return;
+        const sparkColor = source === 'accent' ? accentColor() : color;
+        const opacity = ['accent', 'dominant'].includes(source) ? 1 - option(keys.sparkColorTransparency) / 100 : 1;
+        cr.setSourceRGBA(...sparkColor.slice(0, 3), 0.35 * glow * opacity);
         cr.arc(x, y, spark * 1.6, 0, 2 * Math.PI);
         cr.fill();
-        cr.setSourceRGBA(1, 1, 1, 0.95);
+        cr.setSourceRGBA(1, 1, 1, 0.95 * opacity);
         cr.arc(x, y, spark / 2, 0, 2 * Math.PI);
         cr.fill();
     },
@@ -1045,8 +1050,10 @@ const PAINTERS = {
         // Icon Dominant fills with the color of the indicators, which the
         // theme look stands in for; a gradient runs along the fill.
         const start = option('follow-indicator-colors') ? look.fill : cairoColor(option('color'), look.fill);
+        const end = cairoColor(option('gradient-color'), start);
         const fillPaint = option('gradient-enabled')
-            ? {start, end: cairoColor(option('gradient-color'), start), angle: 90, midpoint: option('gradient-midpoint')}
+            ? {start: gradientEnd(start, end), end: gradientEnd(end, start), angle: 90,
+                midpoint: option('gradient-midpoint')}
             : start;
         paintElement(cr, fill, {...look, fill: fillPaint, radius: Math.max(0, radius - inset),
             shadow: null, glow: null, border: border('fill', fill)});

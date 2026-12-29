@@ -77,6 +77,7 @@ export const DEFAULT_PANEL_WINDOW_SETTING_KEYS = Object.freeze([
     'show-progress-bars',
     'progress-bar-follow-indicator-colors',
     'progress-bar-fill-icon-color',
+    'progress-bar-fill-color-transparency',
     'progress-bar-color',
     'progress-bar-gradient-enabled',
     'progress-bar-gradient-color',

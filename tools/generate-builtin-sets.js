@@ -14,7 +14,7 @@ import System from 'system';
 import {EFFECT_FIELDS} from '../src/shared/styleEffects.js';
 import {GROUP_STYLES, parentStyleId} from '../src/shared/styleGroupData.js';
 import {
-    INHERIT_FIELDS, SET_PARTS_REVISION, isCarriedKey, newStyle, normalizeSet, sameValue,
+    INHERIT_FIELDS, SET_PARTS_REVISION, fadeOnlyColors, isCarriedKey, newStyle, normalizeSet, sameValue,
 } from '../src/shared/styles.js';
 import {optionStyleId} from '../src/shared/styleOptions.js';
 import {DESIGNS} from './builtin-sets.js';
@@ -91,6 +91,9 @@ export function generateSets() {
         });
         for (const [styleId, style] of Object.entries(design.styles).filter(([, given]) => Object.keys(given).length))
             checkKept(`${id} ${styleId}`, style, set.styles[styleId]);
+        // The transparency a design gives a background is that of its colour,
+        // also over an effect or a blur.
+        fadeOnlyColors(set.styles);
         return [id, set];
     }));
 }

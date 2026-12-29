@@ -16,6 +16,9 @@ import {HighlightScopeSettings} from '../src/shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STATE_PREFIXES, HIGHLIGHT_STYLE_SCOPES, highlightStateKeys} from '../src/shared/highlightStyleScopes.js';
 import {GROUP_STYLES, STYLE_STATES} from '../src/shared/styleGroupData.js';
 import {parentStyleId} from '../src/shared/styleInheritance.js';
+import {readHighlightEffect} from '../src/shared/highlightEffects/index.js';
+import {readEffect} from '../src/shared/styleEffects.js';
+import {SURFACE_KEYS, parseColor, resolveSurface} from '../src/shared/surfaceStyle.js';
 import {STYLE_PLACES} from '../src/shared/stylePlaces.js';
 import {SURFACE_EFFECT_KEYS} from '../src/shared/surfaceEffectPlaces.js';
 import {
@@ -153,6 +156,30 @@ for (const key of HIGHLIGHT_STATE_PREFIXES.flatMap(highlightStateKeys)) {
         throw new Error(`The state key ${key} cannot be read: ${error.message}`);
     }
 }
+
+// 5. The color None paints nothing and leaves the rest of the element: a
+// border, a blur and a surface effect still draw, and a gradient with one
+// end None fades into nothing in the color of the other. A text of None has
+// no letters, and its shadow is drawn by the extension.
+const none = {source: 'none'};
+const mica = {id: 'mica', options: {}};
+apply({
+    'taskbar-bar-normal': {background: none, highlightEffect: mica, blur: {enabled: true, radius: 20},
+        border: {source: 'custom', color: 'rgb(1,2,3)'}},
+    'otherButtons-buttons-normal': {background: {source: 'custom', color: 'rgb(10,20,30)',
+        gradient: {enabled: true, ...none}}, text: none, border: none, textShadow: {color: 'rgb(0,0,0)', size: 0}},
+});
+const key = name => settings.get_value(name).recursiveUnpack();
+const bar = resolveSurface(settings, SURFACE_KEYS.taskbar, {fallback: null});
+const {places: [clock]} = GROUP_STYLES.find(({id}) => id === 'otherButtons-buttons-normal');
+const text = Object.fromEntries(STYLE_PLACES.find(({id}) => id === clock).entries
+    .map(([name, field]) => [field.replace('element:', ''), key(name)]));
+assert(bar.start[3] === 0 && bar.blur.enabled && bar.blur.opacity === 1 &&
+    readHighlightEffect(key(SURFACE_EFFECT_KEYS.taskbar))?.definition.id === 'mica',
+    `A bar of the color None draws ${JSON.stringify(bar)}`);
+assert(parseColor(text.gradient).join() === '10,20,30,0' && parseColor(text.border)[3] === 0 &&
+    parseColor(text.text)[3] === 0 && readEffect(text.textShadow)?.outlined === true,
+    `A clock of None colors holds ${JSON.stringify(text)}`);
 
 settings.destroy();
 globalThis.print('PASS stateStyles');

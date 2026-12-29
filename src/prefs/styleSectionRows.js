@@ -17,6 +17,7 @@ import {
 
 import {
     COLOR_SOURCE,
+    FADED_COLOR_SOURCES,
     FONT_WEIGHTS,
     MAX_BLUR_RADIUS,
     MAX_BORDER_WIDTH,
@@ -47,11 +48,12 @@ const COLOR_SOURCES = [
     [COLOR_SOURCE.CUSTOM, N_('Custom')],
     [COLOR_SOURCE.DOMINANT, N_('Icon Dominant')],
     [COLOR_SOURCE.ACCENT, N_('Accent')],
+    [COLOR_SOURCE.NONE, N_('None')],
 ];
 
 // The sources of the color of a shadow.
 const EFFECT_COLOR_SOURCES = COLOR_SOURCES.filter(([source]) =>
-    source === COLOR_SOURCE.CUSTOM || source === COLOR_SOURCE.ACCENT);
+    [COLOR_SOURCE.CUSTOM, COLOR_SOURCE.ACCENT, COLOR_SOURCE.NONE].includes(source));
 
 const WEIGHT_NAMES = {
     100: N_('Thin'),
@@ -76,50 +78,31 @@ export function iconButton(iconName, tooltip, onClicked) {
     return button;
 }
 
-// The alpha of a colour, 1 for a colour without one.
-function colorAlpha(text) {
-    const color = new Gdk.RGBA();
-    return color.parse(text) ? color.alpha : 1;
-}
-
-// A colour with another alpha.
-function withColorAlpha(text, alpha) {
-    const color = new Gdk.RGBA();
-    if (!color.parse(text))
-        return text;
-    color.alpha = Math.min(Math.max(alpha, 0), 1);
-    return color.to_string();
-}
-
 // A colour source with the custom colour beside it, shown while custom.
-// The button shows the colour without its alpha, which the Transparency
-// row beside it shows (drawnTransparencyRow); an opacity picked in the
-// dialog scales the alpha the colour has (fix list F24). A colour of alpha
-// 0 takes the picked opacity as it is, so it can be seen again.
+// The button shows and stores the colour as it was picked, with its alpha.
+// Icon Dominant and Accent have no dialog, so a Color transparency row
+// below the list, shown for them alone, gives them theirs.
 // Icon Dominant is offered while dominant.offered(), checked again by
 // dominant.watch(callback); a style that holds it keeps showing it until
 // another source is picked, and opening the page writes nothing.
-function colorSourceRows(group, title, sources, field, colorTitle, update, dominant) {
+function colorSourceRows(group, title, sources, field, colorTitle, update, dominant, connectSettings) {
     let restoring = false;
     let syncing = false;
     let picked = field.source;
     const offers = source => source !== COLOR_SOURCE.DOMINANT || picked === source || dominant.offered();
     const choices = sources.filter(([source]) => offers(source));
-    const button = colorButton(colorTitle, withColorAlpha(field.color, 1), color => {
+    const button = colorButton(colorTitle, field.color, color => {
         if (restoring)
             return;
         update(target => {
-            const stored = colorAlpha(target.color);
-            target.color = withColorAlpha(color, colorAlpha(color) * (stored > 0 ? stored : 1));
+            target.color = color;
         });
-        restoring = true;
-        button.rgba = (() => {
-            const opaque = new Gdk.RGBA();
-            opaque.parse(withColorAlpha(color, 1));
-            return opaque;
-        })();
-        restoring = false;
     });
+    const transparency = colorTransparencyRow(field, update, connectSettings);
+    const show = source => {
+        button.visible = source === COLOR_SOURCE.CUSTOM;
+        transparency.visible = FADED_COLOR_SOURCES.includes(source);
+    };
     const row = comboRow(title, choices, field.source, source => {
         if (syncing)
             return;
@@ -127,11 +110,12 @@ function colorSourceRows(group, title, sources, field, colorTitle, update, domin
         update(target => {
             target.source = source;
         });
-        button.visible = source === COLOR_SOURCE.CUSTOM;
+        show(source);
     });
-    button.visible = field.source === COLOR_SOURCE.CUSTOM;
+    show(field.source);
     row.add_suffix(button);
     group.add(row);
+    group.add(transparency);
     const syncDominant = () => {
         const at = choices.findIndex(([source]) => source === COLOR_SOURCE.DOMINANT);
         const shown = offers(COLOR_SOURCE.DOMINANT);
@@ -151,7 +135,7 @@ function colorSourceRows(group, title, sources, field, colorTitle, update, domin
     dominant.watch(syncDominant);
     const restore = original => {
         const color = new Gdk.RGBA();
-        color.parse(withColorAlpha(original.color, 1));
+        color.parse(original.color);
         restoring = true;
         button.rgba = color;
         restoring = false;
@@ -166,66 +150,42 @@ function colorSourceRows(group, title, sources, field, colorTitle, update, domin
         }
         selectChoice(row, choices, original.source);
     };
-    return {row, restore};
+    return {row, restore, transparency};
 }
 
-// A Transparency row that shows what is drawn: the transparency of the
-// style with the alpha of its own colours, the more opaque end of a
-// gradient (fix list F24: the Original sets keep the stock alpha in their
-// colours, and the row said 0 %). Showing it writes nothing. Moving it
-// puts the alpha into the transparency: the colours keep their RGB, the
-// more opaque one becomes opaque and the other keeps its ratio to it.
-// Colours that all have alpha 0 draw nothing at any transparency, so moving
-// the row makes them opaque and they draw at the value shown.
-// ends gives the colour fields of a style (with source and color), get and
-// set its transparency.
-function drawnTransparencyRow(title, style, {ends, get, set}, {connectSettings, queueSave, revert}) {
-    const own = target => ends(target).filter(end => end.source === COLOR_SOURCE.CUSTOM);
-    const opacity = target => {
-        const alphas = ends(target).map(end => end.source === COLOR_SOURCE.CUSTOM ? colorAlpha(end.color) : 1);
-        return alphas.length ? Math.max(...alphas) : 1;
-    };
-    const shown = target => Math.round(100 - opacity(target) * (100 - get(target)));
-    let syncing = false;
-    const row = sliderRow(title, shown(style), value => {
-        if (syncing)
-            return;
-        const alpha = opacity(style);
-        for (const end of own(style))
-            end.color = withColorAlpha(end.color, alpha > 0 ? colorAlpha(end.color) / alpha : 1);
-        set(style, value);
+// The transparency of a colour without a dialog, which a style holds only
+// while there is one (styles.js:colorTransparency).
+function colorTransparencyRow(field, update, connectSettings) {
+    return sliderRow(_('Color transparency'), colorTransparencyOf(field), value => update(target => {
+        if (value)
+            target.colorTransparency = value;
+        else
+            delete target.colorTransparency;
+    }), connectSettings);
+}
+
+function colorTransparencyOf(field) {
+    return field.colorTransparency ?? 0;
+}
+
+// The Transparency of a part of a style: of a whole background, or of a
+// border or a text on top of the alpha of its colour. pick gives the part.
+// setStored sets it from outside (the switch of the colour).
+function transparencyRow(title, style, pick, {connectSettings, queueSave, revert}) {
+    const row = revertSlider(revert, sliderRow(title, pick(style).transparency, value => {
+        pick(style).transparency = value;
         queueSave();
-    }, connectSettings);
-    const sync = () => {
-        syncing = true;
-        row.set_value(shown(style));
-        syncing = false;
-    };
-    revert(row, before => shown(style) !== shown(before), before => {
-        set(style, get(before));
-        const previous = ends(before);
-        ends(style).forEach((end, index) => {
-            if (previous[index])
-                end.color = previous[index].color;
-        });
-        sync();
-        queueSave();
-    });
-    // Sets the stored transparency itself (the switch of the colour).
-    const setStored = value => {
-        set(style, value);
-        sync();
-    };
-    return {row, sync, setStored, stored: () => get(style)};
+    }, connectSettings), () => pick(style).transparency, before => pick(before).transparency);
+    return {row, setStored: value => row.set_value(value), stored: () => pick(style).transparency};
 }
 
 // A colour the theme draws until the switch of its unfolding row is on:
 // off is the Theme source, on one of the others, picked in colorRow. pick
-// gives the colour of a style. The caller adds colorRow and the rows that
+// gives the colour of a style. The caller adds colorRows and the rows that
 // tune the colour to the group of row; off() and on() run after the switch
 // turns.
 function colorSwitchRow(title, colorTitle, style, pick, update,
-    {sources, dominant, revert, queueSave, off = () => {}, on = () => {}}) {
+    {sources, dominant, revert, queueSave, connectSettings, off = () => {}, on = () => {}}) {
     const THEME = COLOR_SOURCE.THEME;
     const field = () => pick(style);
     const own = sources.filter(([source]) => source !== THEME);
@@ -235,7 +195,7 @@ function colorSwitchRow(title, colorTitle, style, pick, update,
         change => update(target => {
             change(target);
             lastSource = target.source;
-        }), dominant);
+        }), dominant, connectSettings);
     row.connect('notify::enable-expansion', () => {
         update(target => {
             target.source = row.enable_expansion ? lastSource : THEME;
@@ -248,12 +208,15 @@ function colorSwitchRow(title, colorTitle, style, pick, update,
         if (before.source !== THEME) {
             lastSource = before.source;
             color.restore(before);
+            color.transparency.set_value(colorTransparencyOf(before));
         }
         row.enable_expansion = before.source !== THEME;
     });
     revert(color.row, original => field().source !== THEME && pick(original).source !== THEME &&
         colorSourceChanged(field(), pick(original)), original => color.restore(pick(original)));
-    return {row, colorRow: color.row};
+    revertSlider(revert, color.transparency, () => colorTransparencyOf(field()),
+        original => colorTransparencyOf(pick(original)));
+    return {row, colorRows: [color.row, color.transparency]};
 }
 
 function sameColor(a, b) {
@@ -358,6 +321,16 @@ function getCompatibleClipboard(fieldNames) {
     return _styleClipboard;
 }
 
+// A pasted colour brings its Color transparency, or none.
+function mergeColorTransparency(target, value) {
+    if (!('source' in value))
+        return;
+    if (value.colorTransparency)
+        target.colorTransparency = value.colorTransparency;
+    else
+        delete target.colorTransparency;
+}
+
 // Merges clipboard fields into the style in-place, only for sub-fields
 // that are present in the pasted value.
 function mergeStyleField(style, field, value) {
@@ -385,10 +358,12 @@ function mergeStyleField(style, field, value) {
                     for (const [gk, gv] of Object.entries(val)) {
                         if (gk in style.background.gradient) style.background.gradient[gk] = gv;
                     }
+                    mergeColorTransparency(style.background.gradient, val);
                 } else {
                     style[field][key] = val;
                 }
             }
+            mergeColorTransparency(style[field], value);
         }
     } else if (['shadow', 'glow', 'iconShadow', 'textShadow'].includes(field)) {
         style[field] = value;
@@ -554,7 +529,7 @@ function createStyleEditing(sink, {connectSettings, style, original, fields, onC
         // For tests.
         row._styleInherit = {field, inherited: () => inheritance.inherits(field), reset};
     };
-    const colorOptions = {sources, dominant, revert, queueSave};
+    const colorOptions = {sources, dominant, revert, queueSave, connectSettings};
     const addGroup = (title, options) => sink.group(title, options);
     return {connectSettings, style, fields, sources, dominant, flush, queueSave, revert, edit, forcePaste, markInherit,
         colorOptions, addGroup};
@@ -598,36 +573,28 @@ function addSurfaceEffectSection({connectSettings, style, queueSave, revert, for
 
 function addBackgroundSection({connectSettings, style, fields, sources, dominant, queueSave, revert, edit, forcePaste,
     markInherit, colorOptions, addGroup}) {
-    const drawn = draws(fields, 'transparency', 'opacity', 'bgAlpha')
-        ? drawnTransparencyRow(_('Transparency'), style, {
-            ends: target => [target.background,
-                ...target.background.gradient.enabled ? [target.background.gradient] : []],
-            get: target => target.background.transparency,
-            set: (target, value) => {
-                target.background.transparency = value;
-            },
-        }, {connectSettings, queueSave, revert})
+    // The whole background fades: its colours, gradient, blur and surface
+    // effect.
+    const fade = draws(fields, 'transparency', 'opacity', 'bgAlpha')
+        ? transparencyRow(_('Transparency'), style, target => target.background,
+            {connectSettings, queueSave, revert})
         : null;
-    const transparency = drawn?.row ?? null;
-    const editBackground = change => {
-        edit(target => target.background)(change);
-        drawn?.sync();
-    };
+    const transparency = fade?.row ?? null;
     let background;
     if (draws(fields, 'bg', 'hasBg', 'bgAlpha', 'bgSource')) {
         // The theme background is drawn as the theme has it, so its
         // transparency goes with the rows of an own colour.
         let kept = style.background.transparency;
         const fold = colorSwitchRow(_('Background'), _('Background Color'), style, target => target.background,
-            editBackground, {...colorOptions,
+            edit(target => target.background), {...colorOptions,
                 off: () => {
-                    kept = drawn?.stored() ?? kept;
-                    drawn?.setStored(0);
+                    kept = fade?.stored() ?? kept;
+                    fade?.setStored(0);
                 },
-                on: () => drawn?.setStored(kept),
+                on: () => fade?.setStored(kept),
             });
         background = addGroup(null, {row: fold.row});
-        background.add(fold.colorRow);
+        fold.colorRows.forEach(row => background.add(row));
         markInherit(fold.row, 'background');
         if (forcePaste) {
             withCopyPaste(fold.row,
@@ -645,33 +612,16 @@ function addBackgroundSection({connectSettings, style, fields, sources, dominant
     if (transparency)
         background.add(transparency);
     if (draws(fields, 'hasGradient')) {
-        background.add(gradientRow(style, {connectSettings, queueSave, revert, sources, dominant,
-            edit: part => change => {
-                edit(part)(change);
-                drawn?.sync();
-            },
-            onToggle: () => drawn?.sync()}));
+        background.add(gradientRow(style, {connectSettings, queueSave, revert, sources, dominant, edit}));
     }
 }
 
 function addBorderSection({connectSettings, style, fields, queueSave, revert, edit, forcePaste, markInherit,
     colorOptions, addGroup}) {
-    const drawn = draws(fields, 'borderTransparency', 'borderAlpha')
-        ? drawnTransparencyRow(_('Border Transparency'), style, {
-            ends: target => [target.border],
-            get: target => target.border.transparency,
-            set: (target, value) => {
-                target.border.transparency = value;
-            },
-        }, {connectSettings, queueSave, revert})
-        : null;
     const fold = colorSwitchRow(_('Border'), _('Border Color'), style, target => target.border,
-        change => {
-            edit(target => target.border)(change);
-            drawn?.sync();
-        }, colorOptions);
+        edit(target => target.border), colorOptions);
     const border = addGroup(null, {row: fold.row});
-    border.add(fold.colorRow);
+    fold.colorRows.forEach(row => border.add(row));
     markInherit(fold.row, 'border');
     if (draws(fields, 'borderWidth')) {
         border.add(revertSlider(revert, sliderRow(_('Border Width'), style.border.width, value => {
@@ -680,8 +630,10 @@ function addBorderSection({connectSettings, style, fields, queueSave, revert, ed
         }, connectSettings, {lower: 0, upper: MAX_BORDER_WIDTH, unit: 'px'}),
         () => style.border.width, before => before.border.width));
     }
-    if (drawn)
-        border.add(drawn.row);
+    if (draws(fields, 'borderTransparency', 'borderAlpha')) {
+        border.add(transparencyRow(_('Border Transparency'), style, target => target.border,
+            {connectSettings, queueSave, revert}).row);
+    }
     if (forcePaste) {
         withCopyPaste(fold.row,
             () => ({border: JSON.parse(JSON.stringify(style.border))}),
@@ -772,13 +724,11 @@ function addTextSection({connectSettings, style, fields, queueSave, revert, edit
     const text = addGroup(null);
     if (draws(fields, 'text', 'hasText')) {
         const textTitle = lookTitles.textColor ? _(lookTitles.textColor) : _('Text Color');
-        let drawnText = null;
         const fold = colorSwitchRow(textTitle, _('Color'), style, target => target.text,
-            change => {
-                edit(target => target.text)(change);
-                drawnText?.sync();
-            }, textDominant ? {...colorOptions, dominant: textDominant} : colorOptions);
-        addGroup(null, {row: fold.row}).add(fold.colorRow);
+            edit(target => target.text),
+            textDominant ? {...colorOptions, dominant: textDominant} : colorOptions);
+        const color = addGroup(null, {row: fold.row});
+        fold.colorRows.forEach(row => color.add(row));
         markInherit(fold.row, 'text');
         if (forcePaste) {
             withCopyPaste(fold.row,
@@ -791,14 +741,8 @@ function addTextSection({connectSettings, style, fields, queueSave, revert, edit
         // Text drawn in the theme colour fades too.
         const transparencyTitle = lookTitles.textTransparency
             ? _(lookTitles.textTransparency) : _('Text Transparency');
-        drawnText = drawnTransparencyRow(transparencyTitle, style, {
-            ends: target => [target.text],
-            get: target => target.text.transparency,
-            set: (target, value) => {
-                target.text.transparency = value;
-            },
-        }, {connectSettings, queueSave, revert});
-        text.add(drawnText.row);
+        text.add(transparencyRow(transparencyTitle, style, target => target.text,
+            {connectSettings, queueSave, revert}).row);
     }
     if (draws(fields, 'font', 'fontFace', 'fontSize')) {
         const font = new Adw.ExpanderRow({
@@ -876,14 +820,13 @@ export function addStyleSections(sink, {connectSettings, style, original, fields
     return {flush};
 }
 
-function gradientRow(style, {connectSettings, queueSave, revert, edit, sources, dominant, onToggle = () => {}}) {
+function gradientRow(style, {connectSettings, queueSave, revert, edit, sources, dominant}) {
     const gradient = switchFoldRow({
         title: _('Gradient'),
         enable_expansion: style.background.gradient.enabled,
     });
     gradient.connect('notify::enable-expansion', () => {
         style.background.gradient.enabled = gradient.enable_expansion;
-        onToggle();
         queueSave();
     });
     revert(gradient, before => style.background.gradient.enabled !== before.background.gradient.enabled,
@@ -891,9 +834,11 @@ function gradientRow(style, {connectSettings, queueSave, revert, edit, sources, 
             gradient.enable_expansion = before.background.gradient.enabled;
         });
     const color = colorSourceRows(rowsOf(gradient), _('Second Color'), sources.slice(1),
-        style.background.gradient, _('Second Color'), edit(target => target.background.gradient), dominant);
+        style.background.gradient, _('Second Color'), edit(target => target.background.gradient), dominant, connectSettings);
     revert(color.row, before => colorSourceChanged(style.background.gradient, before.background.gradient),
         before => color.restore(before.background.gradient));
+    revertSlider(revert, color.transparency, () => colorTransparencyOf(style.background.gradient),
+        before => colorTransparencyOf(before.background.gradient));
     // A CSS angle: 180° runs from the top down, 90° from the left.
     gradient.add_row(revertSlider(revert, sliderRow(_('Angle'), style.background.gradient.angle, value => {
         style.background.gradient.angle = value;
@@ -979,12 +924,22 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
             delete value.source;
         else
             value.source = source;
-        button.visible = source === COLOR_SOURCE.CUSTOM;
+        show(source);
         write();
     });
-    button.visible = sourceOf(value) === COLOR_SOURCE.CUSTOM;
+    const transparency = colorTransparencyRow(value, update => {
+        update(value);
+        write();
+    }, connectSettings);
+    const show = source => {
+        button.visible = source === COLOR_SOURCE.CUSTOM;
+        transparency.visible = FADED_COLOR_SOURCES.includes(source);
+    };
+    show(sourceOf(value));
     colorRow.add_suffix(button);
     row.add_row(colorRow);
+    row.add_row(revertSlider(revert, transparency, () => colorTransparencyOf(value),
+        before => colorTransparencyOf(originalValue(before))));
     // A hidden custom color is not a change.
     revert(colorRow, before => sourceOf(originalValue(before)) !== sourceOf(value) ||
         (sourceOf(value) === COLOR_SOURCE.CUSTOM && originalValue(before).color !== value.color), before => {

@@ -31,7 +31,7 @@ import {
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {normalizeHighlightEffect} from './highlightEffects/index.js';
 import {LEGACY_EFFECT_SETTING_KEYS, LEGACY_EFFECT_STATES, legacyHighlightEffect} from './legacyHighlightEffect.js';
-import {SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, isShapeOnlyStyle, withTransparency} from './stylePlaces.js';
+import {SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, isShapeOnlyStyle, withDrawnTransparency, withTransparency} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {TEXT_HALIGNS, TEXT_VALIGNS} from './textAlign.js';
 import {ATTENTION_PLACE_KEYS, RETIRED_ANIMATION_MOTIONS, RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
@@ -69,10 +69,15 @@ export const COLOR_SOURCE = Object.freeze({
     CUSTOM: 'custom',
     DOMINANT: 'dominant',
     ACCENT: 'accent',
+    // Paints nothing: only the color, not the section it belongs to.
+    NONE: 'none',
 });
 
 const COLOR_SOURCES = Object.values(COLOR_SOURCE);
-const GRADIENT_SOURCES = [COLOR_SOURCE.CUSTOM, COLOR_SOURCE.DOMINANT, COLOR_SOURCE.ACCENT];
+const GRADIENT_SOURCES = COLOR_SOURCES.filter(source => source !== COLOR_SOURCE.THEME);
+// The sources without a color dialog, whose transparency is the
+// colorTransparency beside them. A custom color holds its own alpha.
+export const FADED_COLOR_SOURCES = Object.freeze([COLOR_SOURCE.DOMINANT, COLOR_SOURCE.ACCENT]);
 const BLUR_MODES = ['static', 'dynamic'];
 
 // The ends of the Look sliders of the style editor (styleSectionRows.js) and of
@@ -259,6 +264,13 @@ function object(value) {
     return value && typeof value === 'object' ? value : {};
 }
 
+// The transparency of a color of FADED_COLOR_SOURCES, left out while there is
+// none, so a style stored before it reads and compares as it did.
+function colorTransparency(raw) {
+    const value = integer(raw.colorTransparency, 0, 100, 0);
+    return value ? {colorTransparency: value} : {};
+}
+
 // A copy holding only known fields with valid values.
 export function normalizeStyle(raw) {
     raw = object(raw);
@@ -273,11 +285,13 @@ export function normalizeStyle(raw) {
     style.background = {
         source: choice(background.source, COLOR_SOURCES, base.background.source),
         color: color(background.color, base.background.color),
+        ...colorTransparency(background),
         transparency: integer(background.transparency, 0, 100, 0),
         gradient: {
             enabled: gradient.enabled === true,
             source: choice(gradient.source, GRADIENT_SOURCES, COLOR_SOURCE.CUSTOM),
             color: color(gradient.color, base.background.gradient.color),
+            ...colorTransparency(gradient),
             // Styles saved before the angle had a vertical or horizontal
             // direction.
             angle: Number.isFinite(gradient.angle)
@@ -294,12 +308,14 @@ export function normalizeStyle(raw) {
     style.border = {
         source: choice(border.source, COLOR_SOURCES, COLOR_SOURCE.THEME),
         color: color(border.color, base.border.color),
+        ...colorTransparency(border),
         width: integer(border.width, 0, MAX_BORDER_WIDTH, 1),
         transparency: integer(border.transparency, 0, 100, 0),
     };
     style.text = {
         source: choice(text.source, COLOR_SOURCES, COLOR_SOURCE.THEME),
         color: color(text.color, base.text.color),
+        ...colorTransparency(text),
         transparency: integer(text.transparency, 0, 100, 0),
     };
     style.radius = Number.isInteger(raw.radius) && raw.radius >= 0 && raw.radius <= MAX_CORNER_RADIUS
@@ -598,8 +614,62 @@ const REPLACED_VALUES = {
     ],
 };
 
+// Until this revision the Transparency of a Background faded only its color.
+// It fades the surface effect and the blur too now (fadeOnlyColors). (13 and
+// 14 were never used.)
+const WHOLE_BACKGROUND_REVISION = 15;
+
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
-    CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, ...SPLIT_PARTS.map(split => split.revision));
+    CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, WHOLE_BACKGROUND_REVISION,
+    ...SPLIT_PARTS.map(split => split.revision));
+
+// The style of a set a state takes a field from: its own, or that of the
+// nearest state it inherits from; null where none has the field.
+function fieldOwner(styles, styleId, field) {
+    for (let id = styleId; id; id = parentStyleId(id)) {
+        if (styles[id] && !styles[id].inherit?.includes(field))
+            return id;
+    }
+    return null;
+}
+
+// A Background whose Transparency goes into its colors, which draws the same
+// color: into the alpha of the colors, and into the colorTransparency of
+// those without a dialog. The colors parked behind another source or a
+// gradient that is off take it too, so choosing them later shows what it
+// did before; a second color never chosen stays that of a new style.
+export function withColorsFaded(background) {
+    const {transparency} = background;
+    if (background.source === COLOR_SOURCE.THEME || !transparency)
+        return background;
+    const faded = end => ({
+        ...end,
+        color: withDrawnTransparency(end.color, transparency),
+        ...FADED_COLOR_SOURCES.includes(end.source) ? {colorTransparency: transparency} : {},
+    });
+    const {gradient} = background;
+    const fresh = newStyle('').background.gradient;
+    const untouched = !gradient.enabled && gradient.source === fresh.source && gradient.color === fresh.color;
+    return {...faded(background), transparency: 0, gradient: untouched ? gradient : faded(gradient)};
+}
+
+// Brings the styles of a set stored before WHOLE_BACKGROUND_REVISION to the
+// Transparency of now: a Background drawn over a surface effect or a blur, by
+// its own state or by one that inherits it, keeps them unfaded. Without
+// either, both meanings draw the same, so the value stays. A Background
+// that is off draws nothing and keeps its value too.
+export function fadeOnlyColors(styles) {
+    const owners = new Set();
+    for (const id of Object.keys(styles)) {
+        const blurred = styles[fieldOwner(styles, id, 'blur')]?.blur?.enabled;
+        const effect = styles[fieldOwner(styles, id, 'highlightEffect')]?.highlightEffect;
+        if (blurred || effect)
+            owners.add(fieldOwner(styles, id, 'background'));
+    }
+    owners.delete(null);
+    for (const id of owners)
+        styles[id] = {...styles[id], background: withColorsFaded(styles[id].background)};
+}
 
 // A hover card style stored before its text was drawn inherits the text,
 // font and alignment it leaves empty, so the hovered card follows Normal.
@@ -907,7 +977,7 @@ function moveRetiredIconSize(raw, styles) {
     styles[ICON_SIZE_NORMAL_STYLE] = {...styles[ICON_SIZE_NORMAL_STYLE] ?? newStyle(''), iconSize: retiredIconSize(value)};
 }
 
-export function normalizeSet(raw, {groups = true} = {}) {
+export function normalizeSet(raw, {groups = true, wholeBackgrounds = true} = {}) {
     raw = object(raw);
     const styles = {};
     for (const [id, value] of Object.entries(object(raw.styles))) {
@@ -947,6 +1017,8 @@ export function normalizeSet(raw, {groups = true} = {}) {
         if (style.inherit && !parentStyleId(id))
             delete style.inherit;
     }
+    if (groups && wholeBackgrounds && revision < WHOLE_BACKGROUND_REVISION)
+        fadeOnlyColors(styles);
     const order = Object.keys(styles);
     const requestedOrder = Array.isArray(raw.order) ? raw.order.filter(id => id in styles) : [];
     const elements = {};
@@ -1339,6 +1411,10 @@ function layBuiltinChanges(original, raw) {
         else
             styles[styleId] = withStyleChanges(styles[styleId] ?? emptyStyle(styleId), object(changes));
     }
+    // The changes hold the Transparency of the version that stored them; the
+    // original is that of now, which this leaves as it is.
+    if (!(raw.partsRevision >= WHOLE_BACKGROUND_REVISION))
+        fadeOnlyColors(styles);
     const settings = {...original.settings};
     for (const [key, value] of Object.entries(object(raw.settings))) {
         if (typeof value === 'string')

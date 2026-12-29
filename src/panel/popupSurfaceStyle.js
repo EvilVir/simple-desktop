@@ -93,7 +93,7 @@ function popupStyle(surface, important, {actor, borderWidth = false, shape = ''}
     return {
         style,
         blur: surface.blur.enabled
-            ? {mode: surface.blur.mode, radius: surface.blur.radius}
+            ? {mode: surface.blur.mode, radius: surface.blur.radius, opacity: surface.blur.opacity}
             : null,
         translucent: surface.translucent,
         surface,

@@ -11,6 +11,7 @@ import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
+    fadeOnlyColors,
     isEmptyStyle,
     librarySet,
     listSets,
@@ -110,6 +111,8 @@ function partStyles(value, stored, light) {
                 badge('custom-font-size-enabled') ? badge('font-size') : null),
         };
     }
+    // The stored Transparency of a badge fades only its colour.
+    fadeOnlyColors(styles);
     return styles;
 }
 

@@ -24,7 +24,7 @@ import {
     TASKBAR_HIGHLIGHT_SETTING_KEYS,
 } from '../shared/highlightSettings.js';
 import {placeRadius} from '../shared/cornerRadius.js';
-import {ACCENT_COLOR_KEY, ATTENTION_PLACE, INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
+import {ACCENT_COLOR_KEY, ATTENTION_PLACE, INDICATOR_OPACITY_KEYS, INDICATOR_SOURCE_KEYS} from '../shared/stylePlaces.js';
 import {parseColor} from '../shared/surfaceStyle.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
@@ -170,6 +170,7 @@ export class TaskbarWindowAttentionController {
             'focused-indicator-color',
             'unfocused-indicator-color',
             ...Object.values(INDICATOR_SOURCE_KEYS),
+            ...Object.values(INDICATOR_OPACITY_KEYS),
             ACCENT_COLOR_KEY,
         ])) {
             this._settings.connectObject(
@@ -472,9 +473,10 @@ export class TaskbarWindowAttentionController {
         const theme = highlightTheme(item);
         const fade = iconStateStylesAssigned(item, this._settings);
         // The spark takes the color of the border of the style or, without
-        // one, the color of the running indicator of the icon.
-        const [red, green, blue] = surface?.border ??
-            this._appearanceController.resolvedIndicatorColor(item);
+        // one or with the color None, that of the running indicator of the
+        // icon.
+        const [red, green, blue] = surface?.border?.some(Boolean) ? surface.border
+            : this._appearanceController.resolvedIndicatorColor(item);
         const renderScale = hoverRenderScale(this._settings);
         const box = this._appearanceController.highlightRect(item);
         const radius = placeRadius(this._settings, place,
@@ -617,14 +619,18 @@ export class TaskbarWindowAttentionController {
     }
 
     // The color of the spark: the dominant color of the icon, the accent
-    // color, or the color the style sets (none: the color of the border).
+    // color, each with its Color transparency, or the color the style sets
+    // (null: the color of the border). None paints no spark.
     _sparkColor(item, keys) {
         const source = this._settings.get_string(keys.sparkColorSource);
-        if (source === 'accent')
-            return parseColor(this._settings.get_string(ACCENT_COLOR_KEY));
-        const dominant = source === 'dominant'
-            ? this._appearanceController.dominantColor(item) : null;
-        return dominant ?? parseColor(this._settings.get_string(keys.sparkColor));
+        if (source === 'none')
+            return [0, 0, 0, 0];
+        const color = source === 'accent' ? parseColor(this._settings.get_string(ACCENT_COLOR_KEY))
+            : source === 'dominant' ? this._appearanceController.dominantColor(item) : null;
+        if (!color)
+            return parseColor(this._settings.get_string(keys.sparkColor));
+        const [red, green, blue, alpha = 1] = color;
+        return [red, green, blue, alpha * (1 - this._settings.get_int(keys.sparkColorTransparency) / 100)];
     }
 
     _startMotion(item, state) {

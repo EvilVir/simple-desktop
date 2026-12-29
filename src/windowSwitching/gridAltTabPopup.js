@@ -108,12 +108,14 @@ const HOVER_EFFECT_KEYS = STYLE_EFFECT_KEYS.gridAltTabHighlight;
 const HOVER_BLUR_KEYS = {
     enabled: 'grid-alt-tab-highlight-blur-enabled',
     radius: 'grid-alt-tab-highlight-blur-radius',
+    opacity: 'grid-alt-tab-highlight-blur-opacity',
     mode: 'grid-alt-tab-highlight-blur-mode',
 };
 const HOVER_SURFACE_KEYS = {
     ...SURFACE_KEYS.gridAltTabHighlight,
     blurEnabled: HOVER_BLUR_KEYS.enabled,
     blurRadius: HOVER_BLUR_KEYS.radius,
+    blurOpacity: HOVER_BLUR_KEYS.opacity,
     blurMode: HOVER_BLUR_KEYS.mode,
 };
 const HOVER_COLOR_SOURCE_KEY = 'grid-alt-tab-highlight-color-source';

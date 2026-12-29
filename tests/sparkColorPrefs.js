@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// The Spark color (Custom, Icon Dominant or Accent) and the Spark path (Button edge or
+// The Spark color (Custom, Icon Dominant, Accent or None) and the Spark path (Button edge or
 // Icon edge) of the Attention styles, kept per place.
 import Adw from 'gi://Adw';
 import Gio from 'gi://Gio';
@@ -72,7 +72,7 @@ for (const place of places) {
     const source = findAll(sparkColor, widget => widget instanceof Adw.ComboRow)[0];
     check(source?.title === 'Source', `${place.prefix}: no Source row`);
     const choices = Array.from({length: source.model.get_n_items()}, (_, index) => source.model.get_string(index));
-    check(JSON.stringify(choices) === JSON.stringify(['Custom', 'Icon Dominant', 'Accent']),
+    check(JSON.stringify(choices) === JSON.stringify(['Custom', 'Icon Dominant', 'Accent', 'None']),
         `${place.prefix}: the Spark color offers ${choices}`);
     sparkColor.enable_expansion = true;
     await wait(100);
