@@ -196,7 +196,7 @@ async () => {
             const side = value => ({top: value, right: value, bottom: value, left: value});
             const pointed = {"appButtons-buttons-hover": inherit({background: custom("rgb(200,0,0)"), radius: 3}),
                 "appButtons-buttons-focusedHover": inherit({background: custom("rgb(0,0,200)")})};
-            const opened = {...pointed, "appButtons-buttons-open": inherit({background: custom("rgb(0,200,0)", {transparency: 40}),
+            const opened = {...pointed, "appButtons-buttons-open": inherit({background: custom("rgba(0,200,0,0.6)", {transparency: 40}),
                 radius: 9, padding: side(7), shadow, blur: {enabled: true, radius: 17, mode: "dynamic"},
                 highlightEffect: {id: HIGHLIGHT_EFFECTS[0].id, options: {}}})};
             const look = (layer, host, blur, metrics) => {

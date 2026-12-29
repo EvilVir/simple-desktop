@@ -426,7 +426,7 @@ const reverted = barStyle();
 if (JSON.stringify(reverted?.margin ?? null) !== marginBefore || reverted?.shadow?.angle === 90 ||
     [top, angle, barThickness].some(row => revertOf(row).is_visible()))
     throw new Error(`A row revert did not put its value back: ${JSON.stringify(reverted)}`);
-// The color of a shadow is Custom or Accent; Accent keeps the custom color,
+// The color of a shadow is Custom, Accent or None; Accent keeps the custom color,
 // which is hidden meanwhile, and Custom holds no source, as a style saved
 // before there was one.
 const effectColor = find(find(section('Effects'), widget => widget instanceof Adw.ExpanderRow &&
@@ -435,7 +435,7 @@ const effectSources = Array.from({length: effectColor?.model.get_n_items() ?? 0}
     (_, index) => effectColor.model.get_string(index));
 const effectButton = effectColor && find(effectColor, widget => widget instanceof Gtk.ColorDialogButton);
 const customShadow = JSON.stringify(barStyle()?.shadow);
-if (JSON.stringify(effectSources) !== JSON.stringify(['Custom', 'Accent']) || effectColor.selected !== 0 ||
+if (JSON.stringify(effectSources) !== JSON.stringify(['Custom', 'Accent', 'None']) || effectColor.selected !== 0 ||
     !effectButton.visible || 'source' in barStyle().shadow)
     throw new Error(`The shadow color offers ${effectSources} for ${customShadow}`);
 effectColor.selected = 1;
@@ -455,7 +455,7 @@ await wait(100);
 const borderColors = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
     widget.title === 'Border Color').model;
 const borderChoices = Array.from({length: borderColors.get_n_items()}, (_, index) => borderColors.get_string(index));
-if (JSON.stringify(borderChoices) !== JSON.stringify(['Custom', 'Accent']))
+if (JSON.stringify(borderChoices) !== JSON.stringify(['Custom', 'Accent', 'None']))
     throw new Error(`The bar offers the border colours ${borderChoices}`);
 // The dock is a group of its own, shown in the dock mode: its preview
 // draws the dock and its options keep the dock's values in its own style.
@@ -823,14 +823,14 @@ await wait(100);
         hoverStyle()?.highlightEffect?.id !== 'frosted')
         throw new Error(`Frosted shows ${optionRows().map(option => option.title)}`);
     // Mica: a tint strength of 0 to 100 %, 50 by default, and a wallpaper
-    // blur of 0 to 48 px, 24 by default.
+    // blur of 0 to 200 px, 24 by default.
     dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'mica');
     await wait(400);
     const micaRow = title => optionRows().find(option => option.title === title)?.get_adjustment();
     const [micaTint, micaBlur] = [micaRow('Tint strength'), micaRow('Wallpaper blur')];
     if (row.subtitle !== 'Mica tints the highlight with the blurred desktop wallpaper' || optionRows().length !== 2 ||
         micaTint?.get_lower() !== 0 || micaTint.get_upper() !== 100 || micaTint.get_value() !== 50 ||
-        micaBlur?.get_lower() !== 0 || micaBlur.get_upper() !== 48 || micaBlur.get_value() !== 24)
+        micaBlur?.get_lower() !== 0 || micaBlur.get_upper() !== 200 || micaBlur.get_value() !== 24)
         throw new Error(`Mica shows ${optionRows().map(option => option.title)}`);
     // Reveal light: a light strength of 0 to 100 %, 50 by default, a light
     // size of 16 to 96 px, 56 by default, and a border glow of 0 to 100 %,
