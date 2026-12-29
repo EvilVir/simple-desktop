@@ -206,6 +206,7 @@ export class TaskbarAppFolderPopupController {
             heldPress: null,
             blur: null,
             scrollView: null,
+            gridCellWidth: 0,
             members: [],
             name: folderApp.get_name(),
             dragging: false,
