@@ -19,7 +19,6 @@ import {
     STYLE_PREVIEW_KEY,
     addSet,
     builtinSetRef,
-    fadeOnlyColors,
     holdsOwnChanges,
     inheritableValue,
     librarySet,
@@ -286,16 +285,13 @@ export function withBuiltinChanges(set) {
 // Whether a changed removed set, converted to Acrylic, is the set that
 // replaced it, as any version shipped it: then it holds nothing of the
 // user's. The fields every built-in set has off, inherits or holds and the
-// options it has on do not count. The changes were made while the
-// Transparency of a background was that of its colour, so the set comes with it
-// as stored and takes the meaning of now last.
+// options it has on do not count. The set comes with the Transparency of a
+// background as it was stored, which the history knows too.
 function sameAsReplacement(set, replacementId) {
     const switched = withBuiltinOffFields(set);
     const styles = Object.fromEntries(Object.entries(switched.styles)
         .map(([id, style]) => [id, resetOffFields(style)]));
-    const built = normalizeSet(withBuiltinChanges({...set, styles}));
-    fadeOnlyColors(built.styles);
-    return !holdsOwnChanges(replacementId, built);
+    return !holdsOwnChanges(replacementId, normalizeSet(withBuiltinChanges({...set, styles})));
 }
 
 function replacementRef(setRef) {

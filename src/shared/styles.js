@@ -1256,7 +1256,14 @@ function ownCopyChanges(id, value) {
     if (!copyChanges.has(key)) {
         if (copyChanges.size >= 8)
             copyChanges.delete(copyChanges.keys().next().value);
-        copyChanges.set(key, ownChanges(id, normalizeSet({...object(value), name: BUILTIN_SETS[id].name})));
+        // The values of a copy are compared as it stored them: whether a
+        // Background is converted depends on the effect and the blur of the
+        // copy, which the user may have changed. What is the user's converts
+        // over the set as it ships now (layBuiltinChanges).
+        const older = !(object(value).partsRevision >= WHOLE_BACKGROUND_REVISION);
+        const changes = ownChanges(id, normalizeSet({...object(value), name: BUILTIN_SETS[id].name},
+            {wholeBackgrounds: false}));
+        copyChanges.set(key, changes && older ? {...changes, partsRevision: WHOLE_BACKGROUND_REVISION - 1} : changes);
     }
     return copyChanges.get(key);
 }
