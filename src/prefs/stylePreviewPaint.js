@@ -63,6 +63,24 @@ function plainColor(source, custom, themeColor, dominant) {
     }
 }
 
+// The color of the spark of an attention mark, as the Shell draws it
+// (taskbarWindowAttention.js:_sparkColor); border is that of the mark, which a
+// Custom spark without a color takes. option reads an option of the state.
+export function sparkColor(option, keys, border, dominant) {
+    const color = option(keys.sparkColor);
+    return sourceColor({source: option(keys.sparkColorSource), color,
+        colorTransparency: option(keys.sparkColorTransparency)}, border, dominant ?? border);
+}
+
+// The color of the progress fill, as the Shell draws it
+// (taskbarOverlayController.js): that of the icon, of the indicators or its
+// own. theme stands in for the one of the stylesheet.
+export function progressFillColor(option, theme, dominant) {
+    if (option('fill-icon-color'))
+        return fade(dominant ?? theme, option('fill-color-transparency'));
+    return option('follow-indicator-colors') ? theme : cairoColor(option('color'), theme);
+}
+
 function effectColor(effect) {
     if (!effect)
         return null;
