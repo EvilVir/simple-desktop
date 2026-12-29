@@ -294,9 +294,11 @@ tray_drag() {
     check 'global.trayDrag.press(); return true;'
     wait_until 'return Boolean(ext._trayOverflowController._press);'
     check 'global.trayDrag.to(global.trayDrag.launcher()); return true;'
-    # The arrow, hidden with no icon behind it, comes up with the drag.
+    # The arrow, hidden with no icon behind it, comes up with the drag. Its
+    # first layout is lower than the bar, with its centre somewhere else.
     wait_until 'const button = ext._trayOverflowController._button;
-        return Boolean(ext._trayOverflowController._drag) && button.mapped && button.width > 0;'
+        return Boolean(ext._trayOverflowController._drag) && button.mapped && button.width > 0 &&
+            button.height === global.trayDrag.indicator.height;'
     check 'global.trayDrag.to(ext._trayOverflowController._button); return true;'
     wait_until 'return global.trayDrag.at(ext._trayOverflowController._button);'
     check 'global.trayDrag.release(); return true;'
