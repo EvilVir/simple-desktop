@@ -2297,6 +2297,18 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     if (shaded(75) || !shaded(74))
         throw new Error('The replaced shadow of Light Acrylic does not follow the set, or a chosen one went');
 
+    // Tray menu sizes the user had changed to what the Acrylic sets ship now
+    // (2026-12-29) leave no change; other sizes stay.
+    const traySized = spacing => {
+        const sides = side => ({top: side, right: side, bottom: side, left: side});
+        const text = JSON.stringify({version: 2, sets: {}, builtinSets: {darkAcrylic: changes({
+            'trayPopups-popups-normal': {own: {padding: sides(8), 'tray-overflow-menu-spacing': spacing}},
+            'trayPopups-trayItems-normal': {own: {padding: sides(6)}}})}});
+        return isBuiltinSetChanged(parseLibrary(text), builtinSetRef('darkAcrylic'));
+    };
+    if (traySized(12) || !traySized(11))
+        throw new Error('A tray menu size equal to the shipped one stays a change, or another one went');
+
     // An Open style stored while only the Start button drew it, and only its
     // Background and Border, keeps those and stays on the Start button, so an
     // open folder keeps its Hover or Focused hover; an edit gives it to both.

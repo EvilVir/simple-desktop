@@ -7,6 +7,7 @@ Source: `tools/builtin-sets.js` (one function for the shapes of both Acrylic set
 - 2026-12-28 (user): Dark Acrylic is the user's own look, value by value (`tools/builtin-sets.js:darkAcrylic`). Change a value only when the user does, also where it breaks a rule below.
 - 2026-12-29 (user): both Acrylic sets hold the user's own edited values of that day, one by one. New in Dark: the bar is 35 % transparent with 80 % luminosity, and Show desktop is a strip of 1 px that draws nothing in any state. New in Light: the folder popup is 25 % transparent.
 - 2026-12-29 (user): every shadow that is on, in both sets and on surfaces, icons and text (`tools/builtin-sets.js:SHADOW`), is black at 75 % transparency, size 0, spread 4, offset 0, 180°. This wins over the user's stored values and over the navy shadows Light Acrylic had. Glows, and which states inherit a shadow, stayed. `tests/builtinSets.js` checks it; `styles.js:REPLACED_VALUES` lets a stored copy follow.
+- 2026-12-29 (user): tray menu sizes in both Acrylic sets: the popup padded by 8 with 12 px between items, an item padded by 6 (was 2 and 12). `tests/builtinSets.js` checks them.
 - 2026-12-28 (user): Light Acrylic is that set made for a light ground: same shapes, sizes, corners, spacing, effects and options, own colours. Not a negative: the mirrored Light Acrylic was rejected as ugly on 2026-12-26.
 
 ## Dark Acrylic
