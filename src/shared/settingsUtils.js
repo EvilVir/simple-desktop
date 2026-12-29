@@ -5,6 +5,10 @@ import GLib from 'gi://GLib';
 
 import {newSettings, releaseSettings} from './settingsRegistry.js';
 
+// The cache of settings objects is part of the registry, which also disposes
+// them.
+export {cachedSettings, clearSettingsCache, systemSettings} from './settingsRegistry.js';
+
 // GNOME keeps an uninstalled extension in the enabled list, so the list alone
 // is not enough.
 function extensionInstalled(uuid) {

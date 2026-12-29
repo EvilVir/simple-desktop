@@ -25,12 +25,7 @@ import {
     syncPanelBlurCornerRadius,
     syncPanelBlurSuppression,
 } from '../integration/blurMyShellRuntime.js';
-import {
-    BLUR_MY_SHELL_ACTIVE_CLASS,
-    BLUR_TINTED_CLASS,
-    BLUR_TRANSPARENT_CLASS,
-    LIGHT_BLUR_OVERLAY_CLASS,
-} from './panelStyleClasses.js';
+import {PANEL_BLUR_CLASSES, PANEL_EDGE_CLASSES} from './panelStyleClasses.js';
 import {panelPosition} from '../shared/panelPositionUtils.js';
 import {syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {panelSurfaceStyle} from './panelBackgroundStyle.js';
@@ -39,8 +34,9 @@ import {connectPanelAppearanceSignals} from './panelSettingsSignals.js';
 import {taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
 import {floatingPanelCornerRadius} from './panelGeometry.js';
 import {dynamicTransparencyStyle} from './dynamicTransparency.js';
+import {removeStyleClasses} from '../shared/styleUtils.js';
 import {DARK_ON_LIGHT_CLASS, panelIsDarkOnLight, shellMenusUseLightTheme} from '../themeUtils.js';
-import {removePanelTouchedClasses} from '../shared/panelTouchedKeys.js';
+import {PANEL_TOUCHED_CLASS, PANEL_UNTOUCHED_CLASS} from '../shared/panelTouchedKeys.js';
 
 const BLUR_MY_SHELL_PANEL_KEYS = [
     'blur',
@@ -61,6 +57,21 @@ const WINDOWS_10_PANEL_CLASS =
     'simple-taskbar-windows-10-theme';
 const SUBTLE_SCREEN_INDICATORS_CLASS =
     'simple-taskbar-subtle-screen-indicators';
+const PANEL_CLASSES = [
+    'simple-taskbar-panel',
+    'simple-taskbar-floating',
+    'simple-taskbar-theme-light',
+    'simple-taskbar-theme-dark',
+    DARK_ON_LIGHT_CLASS,
+    PANEL_TOUCHED_CLASS,
+    PANEL_UNTOUCHED_CLASS,
+    ...PANEL_EDGE_CLASSES,
+    ...PANEL_BLUR_CLASSES,
+    BORDER_DISABLED_CLASS,
+    XP_PANEL_CLASS,
+    WINDOWS_10_PANEL_CLASS,
+    SUBTLE_SCREEN_INDICATORS_CLASS,
+];
 
 export class PrimaryPanelThemeController {
     constructor(settings, oldPanelStyle, getPanelGeometry, getPanelEdgeGap) {
@@ -241,26 +252,9 @@ export class PrimaryPanelThemeController {
     restore() {
         syncSurfaceGradient(Main.panel, null);
         syncPanelBlurSuppression(Main.panel, false);
-        Main.panel.remove_style_class_name('simple-taskbar-panel');
         if (Main.panel.has_style_class_name('simple-taskbar-floating'))
             syncPanelBlurCornerRadius(Main.panel, 0);
-        Main.panel.remove_style_class_name('simple-taskbar-floating');
-        Main.panel.remove_style_class_name('simple-taskbar-theme-light');
-        Main.panel.remove_style_class_name('simple-taskbar-theme-dark');
-        Main.panel.remove_style_class_name(DARK_ON_LIGHT_CLASS);
-        Main.panel.remove_style_class_name('simple-taskbar-panel-top');
-        Main.panel.remove_style_class_name('simple-taskbar-panel-bottom');
-        Main.panel.remove_style_class_name('simple-taskbar-panel-left');
-        Main.panel.remove_style_class_name('simple-taskbar-panel-right');
-        Main.panel.remove_style_class_name(LIGHT_BLUR_OVERLAY_CLASS);
-        Main.panel.remove_style_class_name(BORDER_DISABLED_CLASS);
-        removePanelTouchedClasses(Main.panel);
-        Main.panel.remove_style_class_name(BLUR_MY_SHELL_ACTIVE_CLASS);
-        Main.panel.remove_style_class_name(BLUR_TRANSPARENT_CLASS);
-        Main.panel.remove_style_class_name(BLUR_TINTED_CLASS);
-        Main.panel.remove_style_class_name(XP_PANEL_CLASS);
-        Main.panel.remove_style_class_name(WINDOWS_10_PANEL_CLASS);
-        Main.panel.remove_style_class_name(SUBTLE_SCREEN_INDICATORS_CLASS);
+        removeStyleClasses(Main.panel, PANEL_CLASSES);
         Main.panel.set_style(this._oldPanelStyle);
     }
 

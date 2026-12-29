@@ -30,7 +30,7 @@ function dispose(settings) {
 export class SettingsRegistry {
     constructor() {
         this._owned = new Set();
-        this._shared = new Map();
+        this._cached = new Map();
         this._children = new Map();
         current = this;
     }
@@ -60,13 +60,13 @@ export class SettingsRegistry {
             dispose(settings);
     }
 
-    shared(key, properties) {
-        let settings = this._shared.get(key);
+    cached(key, createSettings) {
+        let settings = this._cached.get(key);
         if (!settings) {
-            settings = this.add(settingsFor(properties()));
+            settings = this.add(createSettings());
             // A schema that is missing now may be installed later.
             if (settings)
-                this._shared.set(key, settings);
+                this._cached.set(key, settings);
         }
         return settings;
     }
@@ -85,14 +85,13 @@ export class SettingsRegistry {
         return settings;
     }
 
-    // Runs last in disable, once nothing uses the settings any more.
     destroy() {
         if (current === this)
             current = null;
         for (const settings of this._owned)
             dispose(settings);
         this._owned.clear();
-        this._shared.clear();
+        this._cached.clear();
         this._children.clear();
     }
 }
@@ -103,15 +102,22 @@ export function newSettings(properties) {
     return current ? current.add(settings) : settings;
 }
 
-function settingsFor(properties) {
-    return properties ? new Gio.Settings(properties) : null;
+// One settings object per key while the extension stays enabled, also over a
+// rebuild, so code that asks for it often does not make one each time.
+// createSettings may answer null: no settings. All users share the object:
+// each disconnects its own handlers, and nobody releases it.
+export function cachedSettings(key, createSettings) {
+    return current ? current.cached(key, createSettings) : createSettings();
 }
 
-// One settings object per key while the extension stays enabled, so code
-// that asks for it often does not make one each time. properties (by
-// default the schema of that id) may answer null: no settings.
-export function sharedSettings(key, properties = () => ({schema_id: key})) {
-    return current ? current.shared(key, properties) : settingsFor(properties());
+export function systemSettings(schemaId) {
+    return cachedSettings(schemaId, () => new Gio.Settings({schema_id: schemaId}));
+}
+
+// Disposes every settings object, cached or not. Runs last in disable, once
+// nothing uses the settings any more.
+export function clearSettingsCache() {
+    current?.destroy();
 }
 
 // A settings object that Shell's own API made for the extension, such as

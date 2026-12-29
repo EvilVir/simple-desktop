@@ -77,8 +77,3 @@ export function syncPanelTouchedClass(actor, touched) {
     actor.remove_style_class_name(removed);
     actor.add_style_class_name(added);
 }
-
-export function removePanelTouchedClasses(actor) {
-    actor.remove_style_class_name(PANEL_TOUCHED_CLASS);
-    actor.remove_style_class_name(PANEL_UNTOUCHED_CLASS);
-}

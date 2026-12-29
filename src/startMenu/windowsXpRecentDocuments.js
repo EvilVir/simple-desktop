@@ -3,7 +3,8 @@
 
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import {sharedSettings} from '../shared/settingsRegistry.js';
+
+import {systemSettings} from '../shared/settingsUtils.js';
 
 const MAXIMUM_DOCUMENTS = 15;
 const MAXIMUM_CANDIDATES = 40;
@@ -22,7 +23,7 @@ function parseRecentUris(contents) {
 
 export class WindowsXpRecentDocuments {
     constructor() {
-        this._privacySettings = sharedSettings('org.gnome.desktop.privacy');
+        this._privacySettings = systemSettings('org.gnome.desktop.privacy');
         this._cancellable = null;
         this._documents = [];
     }

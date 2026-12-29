@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Check that disabling the extension disposes every settings object it made
 ext => {
-    const {Gio} = imports.gi;
+    const {Gio, GObject} = imports.gi;
     const proto = Gio.Settings.prototype;
-    const {made, saved, appDisplay, savedRedisplay} = global.testSettingsMade;
+    const {made, saved, appDisplay, savedRedisplay, connect} = global.testSettingsMade;
+    GObject.Object.prototype.connect = connect;
     delete global.testSettingsMade;
     for (const [object, name, descriptor] of [...saved.map(([name, descriptor]) => [proto, name, descriptor]),
         [appDisplay, "_redisplay", savedRedisplay]]) {

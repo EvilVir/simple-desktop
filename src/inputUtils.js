@@ -4,7 +4,8 @@
 import Clutter from 'gi://Clutter';
 
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
-import {sharedSettings} from './shared/settingsRegistry.js';
+
+import {systemSettings} from './shared/settingsUtils.js';
 
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 
@@ -65,8 +66,8 @@ export class PanelScrollDirection {
         this._settings = settings;
         this._peripheralSettings = SHELL_VERSION < 49
             ? {
-                touchpad: sharedSettings('org.gnome.desktop.peripherals.touchpad'),
-                mouse: sharedSettings('org.gnome.desktop.peripherals.mouse'),
+                touchpad: systemSettings('org.gnome.desktop.peripherals.touchpad'),
+                mouse: systemSettings('org.gnome.desktop.peripherals.mouse'),
             }
             : null;
     }

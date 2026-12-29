@@ -20,7 +20,7 @@ import * as Keyboard from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 import * as Volume from 'resource:///org/gnome/shell/ui/status/volume.js';
 
 import {controlKey, nowSeconds} from '../shared/systemMenuControls/api.js';
-import {newSettings} from '../shared/settingsRegistry.js';
+import {newSettings, releaseSettings} from '../shared/settingsRegistry.js';
 import {commandArgv, parseFirstNumber, runCommand} from './systemMenuCommands.js';
 import {
     addedSystemMenuItems,
@@ -700,6 +700,8 @@ class SystemMenuControlsModel extends Signals.EventEmitter {
         for (const {model} of this._customs.values())
             model.destroy();
         this._customs.clear();
+        for (const settings of this._schemaSettings.values())
+            releaseSettings(settings);
         this._schemaSettings.clear();
         this.added = new Map();
         this._settings = null;

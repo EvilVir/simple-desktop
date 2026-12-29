@@ -1574,7 +1574,7 @@ export class TrayOverflowController {
         indicator.connectObject(
             'notify::style',
             () => {
-                if (!this._usesXpDrawer())
+                if (!this._xpDrawer.actor.contains(indicator))
                     this._applyTrayIndicatorStyle(entry);
             },
             this

@@ -9,7 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {startMenuAvailable} from '../shared/startButtonLocation.js';
 import {isSuperOverlayKey, normalizeAccelerator} from '../shared/keybindingUtils.js';
-import {sharedSettings} from '../shared/settingsRegistry.js';
+import {systemSettings} from '../shared/settingsUtils.js';
 
 const SUPER_KEY_SETTING = 'start-menu-super-key';
 const SUPER_TAB_KEYBINDING = 'start-menu-super-tab-hotkey';
@@ -22,6 +22,7 @@ const OVERLAY_KEY = 'overlay-key';
 const SPOTLIGHT_SETTING = 'spotlight-enabled';
 const SPOTLIGHT_KEYBINDING = 'spotlight-hotkey';
 const DISPLACED_INPUT_SOURCE_KEYS = 'spotlight-displaced-input-source-keys';
+const MUTTER_SCHEMA = 'org.gnome.mutter';
 const WM_KEYBINDINGS_SCHEMA = 'org.gnome.desktop.wm.keybindings';
 const INPUT_SOURCE_KEYBINDING = 'switch-input-source';
 const ACTION_MODES = Shell.ActionMode.NORMAL |
@@ -33,7 +34,7 @@ const DEFAULT_OVERLAY_ACTION_MODES = Shell.ActionMode.NORMAL |
 export function restoreOverlayKey(settings) {
     const [overlayKey] = settings.get_strv(DISPLACED_OVERLAY_KEY);
     if (overlayKey !== undefined) {
-        const mutterSettings = sharedSettings('org.gnome.mutter');
+        const mutterSettings = systemSettings(MUTTER_SCHEMA);
         if (isSuperOverlayKey(
             mutterSettings.get_string('overlay-key')
         )) {
@@ -66,7 +67,7 @@ function syncInputSourceShortcut(settings, wmKeybindingSettings, accelerators) {
 export function restoreInputSourceShortcut(settings) {
     syncInputSourceShortcut(
         settings,
-        sharedSettings(WM_KEYBINDINGS_SCHEMA),
+        systemSettings(WM_KEYBINDINGS_SCHEMA),
         []
     );
 }
@@ -86,8 +87,8 @@ export class StartMenuKeybindings {
         this._openFileManager = openFileManager;
         this._toggleSpotlight = toggleSpotlight;
         this._switcherKeybindings = switcherKeybindings;
-        this._mutterSettings = sharedSettings('org.gnome.mutter');
-        this._wmKeybindingSettings = sharedSettings(WM_KEYBINDINGS_SCHEMA);
+        this._mutterSettings = systemSettings(MUTTER_SCHEMA);
+        this._wmKeybindingSettings = systemSettings(WM_KEYBINDINGS_SCHEMA);
         this._superTabMode = null;
         this._superTabAction = Meta.KeyBindingAction.NONE;
         this._customBindings = new Set();

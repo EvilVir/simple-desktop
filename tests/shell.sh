@@ -25,6 +25,7 @@ UNITS=(
     "8 style_subscriptions bar_padding popup_dismissal"
     "1 tray_teardown"
     "2 tray_hit_areas"
+    "3 tray_windows_xp"
     "31 tray_item_sizes"
     "3 tray_item_border"
     "3 tray_drag"

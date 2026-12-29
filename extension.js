@@ -12,8 +12,9 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {cachedPanelApplicationSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {panelApplicationsEnabled} from './src/shared/panelApplicationVisibility.js';
 import {taskbarPanelHeight} from './src/shared/panelSizing.js';
-import {createRoutedSettings} from './src/shared/routedSettings.js';
-import {SettingsRegistry, adoptSettings} from './src/shared/settingsRegistry.js';
+import {createRoutedSettings, migrateRoutedSettings} from './src/shared/routedSettings.js';
+import {clearSettingsCache} from './src/shared/settingsUtils.js';
+import {SettingsRegistry, adoptSettings, releaseSettings} from './src/shared/settingsRegistry.js';
 import {ThemeTextOpacity} from './src/shared/themeTextOpacity.js';
 import {LabelTextAlign} from './src/shared/labelTextAlign.js';
 
@@ -93,24 +94,52 @@ export default class SimpleTaskbarExtension extends Extension {
         this._resource = Gio.Resource.load(`${this.path}/simple-taskbar.gresource`);
         Gio.resources_register(this._resource);
         this._rebuildId = 0;
-        this._appSystem = Shell.AppSystem.get_default();
-        this._tracker = Shell.WindowTracker.get_default();
-        this._favorites = AppFavorites.getAppFavorites();
         // First, so every settings object the extension makes is in it.
         this._settingsRegistry = new SettingsRegistry();
         this._settings = createRoutedSettings(adoptSettings(this.getSettings()),
             adoptSettings(this.getSettings(`${this.metadata['settings-schema']}.legacy`)));
-        watchContentShadowOutlines(this._settings);
         const syncFadeDuration = () =>
             setHighlightFadeDuration(this._settings.get_int(HIGHLIGHT_FADE_DURATION_KEY));
         syncFadeDuration();
         this._fadeDurationId = this._settings.connect(`changed::${HIGHLIGHT_FADE_DURATION_KEY}`,
             syncFadeDuration);
+        this._build();
+    }
+
+    disable() {
+        if (this._rebuildId) {
+            GLib.Source.remove(this._rebuildId);
+            this._rebuildId = 0;
+        }
+        this._teardown();
+        this._settings.disconnect(this._fadeDurationId);
+        this._fadeDurationId = 0;
+        this._settings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
+        // A rebuild keeps the snippets, so the shaders are not compiled again
+        // while the extension stays enabled, and the measured icons, so the
+        // rebuilt icons do not draw small first.
+        clearFragmentSnippets();
+        releaseIconMeasures();
+        this._settings.destroy();
+        this._settings = null;
+        // Last, once nothing uses the settings any more.
+        clearSettingsCache();
+        this._settingsRegistry = null;
+        Gio.resources_unregister(this._resource);
+        this._resource = null;
+    }
+
+    _build() {
+        this._appSystem = Shell.AppSystem.get_default();
+        this._tracker = Shell.WindowTracker.get_default();
+        this._favorites = AppFavorites.getAppFavorites();
+        watchContentShadowOutlines(this._settings);
         // A preview the preferences left behind when they were killed.
-        const styleSettings = adoptSettings(this.getSettings());
         if (this._findPrefsWindow()?.title !== this.metadata.name) {
+            const styleSettings = adoptSettings(this.getSettings());
             endPreview(styleSettings);
             styleSettings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
+            releaseSettings(styleSettings);
         }
         // The routed settings: a set carries the Dock and default panel
         // settings of the child schemas too, and applySet resets each one
@@ -369,14 +398,12 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appGridHorizontalScroll.enable();
     }
 
-    disable(rebuilding = false) {
+    // A rebuild (a changed setting) tears down and builds again while the
+    // extension stays enabled: the settings, their registry and the resource
+    // stay, so everything made in _build disconnects its own handlers.
+    _teardown({rebuilding = false} = {}) {
         this._styleSetCapture.destroy();
         this._styleSetCapture = null;
-        this._settings.disconnect(this._fadeDurationId);
-        if (this._rebuildId) {
-            GLib.Source.remove(this._rebuildId);
-            this._rebuildId = 0;
-        }
         if (this._closingPrefsWindow) {
             this._closingPrefsWindow.disconnectObject(this);
             this._closingPrefsWindow = null;
@@ -467,26 +494,10 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appSystem = null;
         this._applicationSettings.destroy();
         this._applicationSettings = null;
-        if (!rebuilding)
-            this._settings.reset(STYLE_APP_BUTTON_SAMPLE_KEY);
         clearStyleEffects();
         clearHighlightEffects();
         clearGradientPaint();
-        // A rebuild (a changed setting) keeps the snippets, so the shaders
-        // are not compiled again while the extension stays enabled, and the
-        // measured icons, so the rebuilt icons do not draw small first.
-        if (!rebuilding) {
-            clearFragmentSnippets();
-            releaseIconMeasures();
-        }
-        this._settings.destroy();
-        this._settings = null;
         this._panelHeight = null;
-        // Last, once nothing uses the settings any more.
-        this._settingsRegistry.destroy();
-        this._settingsRegistry = null;
-        Gio.resources_unregister(this._resource);
-        this._resource = null;
     }
 
     _queueRebuild() {
@@ -495,8 +506,9 @@ export default class SimpleTaskbarExtension extends Extension {
 
         this._rebuildId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
             this._rebuildId = 0;
-            this.disable(true);
-            this.enable();
+            this._teardown({rebuilding: true});
+            migrateRoutedSettings(this._settings);
+            this._build();
             resetPanelBlur();
             return GLib.SOURCE_REMOVE;
         });

@@ -40,6 +40,14 @@ export function createRoutedSettings(mainSettings, legacySettings) {
     const routedSettings = new RoutedSettings(mainSettings, routes, styleKeys);
     styleKeys.attach(routedSettings);
     moveLegacyValues(legacySettings, routedSettings);
+    migrateRoutedSettings(routedSettings);
+    return routedSettings;
+}
+
+// Runs when the settings are made and again on each rebuild of the
+// extension: a mode or an imported profile can bring back values that belong
+// into the set in use.
+export function migrateRoutedSettings(routedSettings) {
     keepRetiredBuiltinSets(routedSettings);
     migrateRemovedBuiltinSets(routedSettings);
     migrateBuiltinCopies(routedSettings);
@@ -48,7 +56,6 @@ export function createRoutedSettings(mainSettings, legacySettings) {
     migrateStyleGroups(routedSettings);
     migrateStyleParts(routedSettings);
     migrateStyleOptions(routedSettings);
-    return routedSettings;
 }
 
 class RoutedSettings {

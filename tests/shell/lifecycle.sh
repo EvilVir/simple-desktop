@@ -133,7 +133,8 @@ settings_disposal() {
     # backend lock under the GJS toggle queue lock; the dconf worker takes them
     # in the other order, and Shell hung for good. Disabling the extension now
     # disposes every settings object it made, on the main thread, so none is
-    # left to the collector with its watch on the backend.
+    # left to the collector with its watch on the backend. A rebuild keeps the
+    # settings, so it must leave no handler and no settings object behind.
     test "Check that disabling the extension disposes every settings object it made"
     check "$(js settings_disposal_1)"
     toggle EnableExtension 1
@@ -151,11 +152,11 @@ mode_change_parts() {
     # writes from a process of its own, as the preferences do.
     test "Check that a change of the bar in parts rebuilds the bars once"
     toggle EnableExtension 1
-    check 'global.modeRebuilds = {full: 0, panels: 0, disable: ext.disable, rebuild: null};
-        ext.disable = function (...args) {
-            if (args[0])
+    check 'global.modeRebuilds = {full: 0, panels: 0, teardown: ext._teardown, rebuild: null};
+        ext._teardown = function (...args) {
+            if (args[0]?.rebuilding)
                 global.modeRebuilds.full++;
-            return global.modeRebuilds.disable.apply(this, args);
+            return global.modeRebuilds.teardown.apply(this, args);
         };
         const base = Object.getPrototypeOf(Object.getPrototypeOf(ext._dockPanelManager));
         global.modeRebuilds.base = base;
@@ -177,7 +178,7 @@ mode_change_parts() {
             return full === 1 && panels === 0 || `'"$change"': ${full} rebuilds, ${panels} of a panel manager`;'
     done
     check 'const {base, rebuild} = global.modeRebuilds;
-        delete ext.disable;
+        delete ext._teardown;
         base._rebuild = rebuild;
         delete global.modeRebuilds;
         return ext._settings.get_string("active-panel-mode") === "taskbar" &&

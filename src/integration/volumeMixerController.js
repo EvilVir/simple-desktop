@@ -19,7 +19,8 @@ import {
     getMixerControl,
 } from 'resource:///org/gnome/shell/ui/status/volume.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
-import {sharedSettings} from '../shared/settingsRegistry.js';
+
+import {systemSettings} from '../shared/settingsUtils.js';
 
 function normalizeAppIdentifier(value) {
     return value
@@ -362,7 +363,7 @@ class VolumeMixerToggle extends QuickMenuToggle {
         this.menu.addMenuItem(this._streamSection);
 
         this.connect('clicked', openSoundSettings);
-        this._soundSettings = sharedSettings('org.gnome.desktop.sound');
+        this._soundSettings = systemSettings('org.gnome.desktop.sound');
         this._soundSettings.connectObject(
             `changed::${ALLOW_AMPLIFIED_VOLUME_KEY}`,
             this._syncMaximumLevel.bind(this),

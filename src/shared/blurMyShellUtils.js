@@ -4,7 +4,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {childSettings, sharedSettings} from './settingsRegistry.js';
+import {newSettings} from './settingsRegistry.js';
+import {cachedSettings} from './settingsUtils.js';
 
 export const BLUR_MY_SHELL_UUID = 'blur-my-shell@aunetx';
 export const BLUR_MY_SHELL_PANEL_STYLES = [
@@ -35,11 +36,11 @@ export const BLUR_MY_SHELL_DOCK_STYLES = [
 ];
 
 export function getBlurMyShellSettings() {
-    return sharedSettings(BLUR_MY_SHELL_SCHEMA, findBlurMyShellSchema);
+    return cachedSettings(BLUR_MY_SHELL_SCHEMA, createBlurMyShellSettings);
 }
 
-// The settings properties of the installed Blur My Shell, if any.
-function findBlurMyShellSchema() {
+// The settings of the installed Blur My Shell, if any.
+function createBlurMyShellSettings() {
     const defaultSource = Gio.SettingsSchemaSource.get_default();
     const dataDirectories = [
         GLib.get_user_data_dir(),
@@ -78,11 +79,11 @@ function findBlurMyShellSchema() {
         }
         const schema = schemaSource.lookup(BLUR_MY_SHELL_SCHEMA, false);
         if (schema)
-            return {settings_schema: schema};
+            return newSettings({settings_schema: schema});
     }
 
     const schema = defaultSource.lookup(BLUR_MY_SHELL_SCHEMA, true);
-    return schema ? {settings_schema: schema} : null;
+    return schema ? newSettings({settings_schema: schema}) : null;
 }
 
 export function getBlurMyShellChildSettings(settings, childName) {
@@ -93,7 +94,7 @@ export function getBlurMyShellChildSettings(settings, childName) {
     if (!children.includes(childName))
         return null;
 
-    return childSettings(settings, childName);
+    return cachedSettings(`${BLUR_MY_SHELL_SCHEMA}.${childName}`, () => settings.get_child(childName));
 }
 
 function blurMyShellBoolean(settings, key) {

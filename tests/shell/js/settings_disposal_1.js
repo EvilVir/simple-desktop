@@ -2,7 +2,7 @@
 /* global Main */
 // Check that disabling the extension disposes every settings object it made
 ext => {
-    const {Gio} = imports.gi;
+    const {Gio, GObject} = imports.gi;
     const proto = Gio.Settings.prototype;
     const EXTENSION = "/extensions/simple-taskbar@sultech/";
     // Shell redisplays its Apps grid on its own: deferred work, a change of
@@ -61,6 +61,16 @@ ext => {
             made.push(this.backend);
         return result;
     };
-    global.testSettingsMade = {made, saved, appDisplay, savedRedisplay};
+    // The settings outlive a rebuild, so each handler has to be disconnected
+    // by its owner. connectObject too connects through this prototype.
+    const handlers = [];
+    const {connect} = GObject.Object.prototype;
+    GObject.Object.prototype.connect = function (signal, ...args) {
+        const id = connect.call(this, signal, ...args);
+        if (this instanceof Gio.Settings && fromExtension())
+            handlers.push({settings: this, id, signal, stack: new Error().stack});
+        return id;
+    };
+    global.testSettingsMade = {made, saved, appDisplay, savedRedisplay, handlers, connect};
     return true;
 };

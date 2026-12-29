@@ -44,7 +44,7 @@ export const BLUR_MY_SHELL_PANEL_CLASSES = new Set(BLUR_MY_SHELL_PANEL_STYLES);
 
 const BLUR_MY_SHELL_PANEL_CLASS_PREFIX = 'bms-panel-';
 const OWN_BLUR_CLASSES = new Set(PANEL_BLUR_CLASSES);
-const PANEL_EDGE_CLASSES = new Set([
+export const PANEL_EDGE_CLASSES = new Set([
     'simple-taskbar-panel-top',
     'simple-taskbar-panel-bottom',
     'simple-taskbar-panel-left',

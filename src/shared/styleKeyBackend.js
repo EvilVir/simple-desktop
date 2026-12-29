@@ -5,7 +5,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
-import {newSettings} from './settingsRegistry.js';
+import {newSettings, releaseSettings} from './settingsRegistry.js';
 import {inheritedStyleRefs, isUntouchedStyle, libraryEffectiveStyle} from './styleInheritance.js';
 import {outlinedEffectText} from './styleEffects.js';
 import {GROUP_STYLES, OPEN_STYLED_KEY} from './styleGroupData.js';
@@ -169,6 +169,7 @@ export class StyleKeyBackend {
         if (this._interfaceId)
             this._interface.disconnect(this._interfaceId);
         this._interfaceId = 0;
+        releaseSettings(this._interface);
         this._interface = null;
         this._handlers.clear();
         this._bySignal.clear();

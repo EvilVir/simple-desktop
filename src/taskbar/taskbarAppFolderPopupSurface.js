@@ -14,7 +14,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
 import {folderPopupShows, knownFolderLayout} from '../shared/pinnedItemFormat.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
-import {sharedSettings} from '../shared/settingsRegistry.js';
+import {systemSettings} from '../shared/settingsUtils.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {popupSurfaceStyle} from '../panel/menuPopupStyler.js';
@@ -302,7 +302,7 @@ export function reserveNames(controller, surface) {
 function gridCellWidth(controller, surface) {
     let cellWidth = surface.gridCellWidth;
     // Text sizes in px grow with the text size of the desktop too.
-    const standardSize = NAME_FONT_SIZE / sharedSettings('org.gnome.desktop.interface')
+    const standardSize = NAME_FONT_SIZE / systemSettings('org.gnome.desktop.interface')
         .get_double('text-scaling-factor');
     for (const {item, cell} of surface.members) {
         const label = item._taskbarFolderLabel;

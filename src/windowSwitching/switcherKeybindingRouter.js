@@ -8,7 +8,8 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-import {newSettings, sharedSettings} from '../shared/settingsRegistry.js';
+import {newSettings, releaseSettings} from '../shared/settingsRegistry.js';
+import {systemSettings} from '../shared/settingsUtils.js';
 
 const SWITCHER_BINDINGS = [
     'switch-applications',
@@ -72,7 +73,8 @@ export class SwitcherKeybindingRouter {
         this._handlerModes = Shell.ActionMode.NONE;
         this._runtimeHandler = this._handleBinding.bind(this);
         this._defaultHandler = Main.wm._startSwitcher.bind(Main.wm);
-        this._wmKeybindingSettings = sharedSettings('org.gnome.desktop.wm.keybindings');
+        this._wmKeybindingSettings = systemSettings('org.gnome.desktop.wm.keybindings');
+        this._subsets = [];
     }
 
     setGridHandler(handler) {
@@ -128,6 +130,7 @@ export class SwitcherKeybindingRouter {
             path: settings.path,
             backend: Gio.memory_settings_backend_new(),
         });
+        this._subsets.push(subset);
         subset.set_strv(name, accelerators);
         return Main.wm.addKeybinding(name, subset, flags, modes, handler);
     }
@@ -149,6 +152,11 @@ export class SwitcherKeybindingRouter {
         this._runtimeHandler = null;
         this._defaultHandler = null;
         this._wmKeybindingSettings = null;
+        // The settings outlive a rebuild; the keybindings read from these
+        // are removed by now.
+        for (const subset of this._subsets)
+            releaseSettings(subset);
+        this._subsets = null;
     }
 
     _systemCombos(backward = null) {

@@ -164,6 +164,37 @@ tray_hit_areas() {
     toggle DisableExtension 2
 }
 
+tray_windows_xp() {
+    # On the way out of Windows XP the icon is still in the XP drawer when the
+    # mode is off already: the bar padding and the tray restyled it in turn
+    # without end, and Shell froze.
+    test "Check that leaving Windows XP mode with an icon in the tray drawer keeps Shell running"
+    toggle EnableExtension 1
+    check 'const {St} = imports.gi;
+        const tray = ext._trayOverflowController;
+        ext._settings.set_int("panel-button-padding", 18);
+        ext._settings.set_boolean("tray-overflow-enabled", true);
+        const indicator = global.testXpTray = global.testStatusIcon(tray._button.constructor, "Test tray indicator", true);
+        indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
+        Main.panel.addToStatusArea("appindicator-xp-test", indicator);
+        return true;'
+    local round
+    for round in 1 2; do
+        check 'ext._settings.set_boolean("windows-xp-theme-enabled", true); return true;'
+        wait_until 'return !ext._rebuildId && ext._trayOverflowController._xpDrawer.row.contains(global.testXpTray);'
+        check 'ext._settings.set_boolean("windows-xp-theme-enabled", false); return true;'
+        wait_until 'return !ext._rebuildId && ext._trayOverflowController._grid.contains(global.testXpTray) &&
+            !Main.panel.has_style_class_name("simple-taskbar-windows-xp-theme");'
+    done
+    check 'global.testXpTray.destroy();
+        delete global.testXpTray;
+        ext._settings.reset("panel-button-padding");
+        ext._settings.reset("tray-overflow-enabled");
+        return true;'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
+
 tray_item_sizes() {
     # Normal has no border, each other state one of its own width: the menu,
     # its rows, cells and icons keep their allocations in every state.

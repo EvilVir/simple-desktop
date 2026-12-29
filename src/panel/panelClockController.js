@@ -13,7 +13,7 @@ import {fontDescriptionStyle, namedFont} from '../shared/fontStyle.js';
 import {PANEL_TOUCHED_CLASS, touchedKey} from '../shared/panelTouchedKeys.js';
 import {clockPatternHasSeconds} from '../shared/clockFormat.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
-import {sharedSettings} from '../shared/settingsRegistry.js';
+import {systemSettings} from '../shared/settingsUtils.js';
 import {MENU_BUTTON_ELEMENT_PLACES} from './panelButtonStateStyle.js';
 import {
     clockLayoutCandidates,
@@ -85,7 +85,7 @@ export class PanelClockController {
         this._settings = settings;
         this._dateMenu = dateMenu;
         this._getPanelThickness = getPanelThickness;
-        this._desktopSettings = sharedSettings('org.gnome.desktop.interface');
+        this._desktopSettings = systemSettings('org.gnome.desktop.interface');
         this._originalUseMarkup = null;
         this._originalLabelXExpand = null;
         this._originalTextXAlign = null;

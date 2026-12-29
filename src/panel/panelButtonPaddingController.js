@@ -7,7 +7,7 @@ import St from 'gi://St';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {MINIMUM_HOVER_INSET, panelButtonHoverInset, taskbarHeightFollowsIcons} from '../shared/panelSizing.js';
-import {appendStyle} from '../shared/styleUtils.js';
+import {appendStyle, removeStyleClasses} from '../shared/styleUtils.js';
 import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {barPadding, barSides} from '../shared/barShape.js';
 import {
@@ -209,15 +209,8 @@ export class PanelButtonPaddingController {
             setBarCrossPadding(box, 0, 0);
         }
 
-        this._panelActor.remove_style_class_name(
-            DEFAULT_BUTTON_PADDING_CLASS
-        );
-        if (this._hoverInsetClass) {
-            this._panelActor.remove_style_class_name(
-                this._hoverInsetClass
-            );
-            this._hoverInsetClass = null;
-        }
+        removeStyleClasses(this._panelActor, [DEFAULT_BUTTON_PADDING_CLASS, this._hoverInsetClass]);
+        this._hoverInsetClass = null;
         this._cornerRadiusController.destroy();
         this._cornerRadiusController = null;
         this._highlightLayer.destroy();
