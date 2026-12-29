@@ -140,7 +140,7 @@ export function panelBackgroundStyle(settings, light, borderEnabled,
     const borderStyle = panelBorderStyle(
         settings,
         light,
-        borderEnabled && dynamicOpacity !== 0,
+        borderEnabled,
         fullBorder,
         false,
         borderWidth

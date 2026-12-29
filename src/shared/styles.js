@@ -35,8 +35,8 @@ import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {normalizeHighlightEffect} from './highlightEffects/index.js';
 import {LEGACY_EFFECT_SETTING_KEYS, LEGACY_EFFECT_STATES, legacyHighlightEffect} from './legacyHighlightEffect.js';
 import {
-    SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, isOptionsOnlyStyle, isShapeOnlyStyle, withDrawnTransparency,
-    withTransparency,
+    SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, drawnPlaceStyle, isOptionsOnlyStyle, isShapeOnlyStyle,
+    withDrawnTransparency, withTransparency,
 } from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {TEXT_HALIGNS, TEXT_VALIGNS} from './textAlign.js';
@@ -844,6 +844,31 @@ export function fadeOnlyColors(styles, except = new Set()) {
     }
 }
 
+// Before WHOLE_BACKGROUND_REVISION a bar that follows the windows touching it
+// drew no border while its Normal Background was fully transparent or off. Its
+// border shows there now, so one that did not is switched off, its color parked,
+// and Window touching keeps its own.
+function hideUntouchedBorders(styles) {
+    for (const [bar, place] of [['taskbar-bar', 'taskbar'], ['dock-bar', 'dock']]) {
+        const [normalId, touchedId] = [`${bar}-normal`, `${bar}-touched`];
+        const [normal, touched] = [styles[normalId], styles[touchedId]];
+        const clear = () => drawnPlaceStyle(place, effectiveStyle(styles, normalId)).background.transparency === 100;
+        if (!normal || !touched || normal.border.source === COLOR_SOURCE.THEME || !clear() ||
+            isUntouchedStyle(effectiveStyle(styles, touchedId)))
+            continue;
+        if (touched.inherit?.includes('border')) {
+            const own = {...touched, border: {...normal.border}, inherit: touched.inherit.filter(field => field !== 'border')};
+            if (!own.inherit.length)
+                delete own.inherit;
+            styles[touchedId] = own;
+        }
+        styles[normalId] = {...normal, border: {...normal.border, source: COLOR_SOURCE.THEME}};
+        // A style with nothing else left would take the look of the theme.
+        if (!clear())
+            styles[normalId] = {...normal, border: {...normal.border, source: COLOR_SOURCE.NONE}};
+    }
+}
+
 // Before WHOLE_BACKGROUND_REVISION a badge drew its blur only with a
 // Transparency, not for a color with an alpha of its own.
 function dropHiddenBadgeBlur(styles) {
@@ -855,6 +880,7 @@ function dropHiddenBadgeBlur(styles) {
 // Brings the styles of a set stored before WHOLE_BACKGROUND_REVISION to what
 // they mean now, drawn the same.
 export function takeWholeBackgrounds(styles) {
+    hideUntouchedBorders(styles);
     dropHiddenBadgeBlur(styles);
     fadeOnlyColors(styles);
 }

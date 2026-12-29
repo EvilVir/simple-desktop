@@ -2344,6 +2344,106 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     main.reset('style-assignments');
 }
 
+// What the Transparency of a Background meant before parts revision 15 is
+// converted once, however the value was stored (review of 2026-12-29).
+{
+    const {SET_PARTS_REVISION, builtinSetChanges, builtinSetRef,
+        importSet, librarySet, normalizeSet, parseLibrary} = await import('../src/shared/styles.js');
+    const {STYLE_OPTIONS_MIGRATED_KEY} = await import('../src/shared/styleOptions.js');
+    const {drawnPlaceStyle} = await import('../src/shared/stylePlaces.js');
+    const {moveSetColors, setInUse} = await import('../src/shared/stylePartMigration.js');
+    const {DESIGNS} = await import('../tools/builtin-sets.js');
+    const problems = [];
+    const expect = (what, actual, wanted) => {
+        if (!sameJson(actual, wanted))
+            problems.push(`${what}: ${JSON.stringify(actual)}, not ${JSON.stringify(wanted)}`);
+    };
+    const custom = (color, more = {}) => ({source: 'custom', color, transparency: 0, ...more});
+    const reset = () => ['style-library', 'style-assignments', STYLE_OPTIONS_MIGRATED_KEY].forEach(key => main.reset(key));
+    // The set in use after an upgrade of the desktop.
+    const upgraded = () => {
+        const routed = createRoutedSettings(main, legacy);
+        const set = librarySet(parseLibrary(main.get_string('style-library')), setInUse(routed));
+        routed.destroy();
+        return set;
+    };
+
+    // A full copy of a built-in set without the effect of the bar, as one version
+    // had it, and with a radius of its own: its Background is the shipped one
+    // of its version, and no edit.
+    const bar = 'taskbar-bar-normal';
+    const shipped = normalizeSet({...BUILTIN_SETS.darkAcrylic, partsRevision: SET_PARTS_REVISION - 1, styles:
+        {...BUILTIN_SETS.darkAcrylic.styles, [bar]: DESIGNS.darkAcrylic.styles[bar]}}, {wholeBackgrounds: false});
+    Object.assign(shipped.styles[bar], {highlightEffect: null, radius: 77});
+    const copied = parseLibrary(JSON.stringify({version: 2, sets: {}, builtinSets:
+        {darkAcrylic: {...shipped, partsRevision: SET_PARTS_REVISION - 1}}}));
+    expect('The edits of a full copy', Object.fromEntries(Object.entries(builtinSetChanges('darkAcrylic',
+        librarySet(copied, builtinSetRef('darkAcrylic')))?.styles ?? {}).map(([id, {own}]) => [id, Object.keys(own)])),
+    {[bar]: ['radius']});
+
+    // An effect of before that the desktop still stores beside the set.
+    reset();
+    const hover = 'appButtons-buttons-hover';
+    const hovered = normalizeSet({name: 'Hover', partsRevision: 8,
+        styles: {[hover]: {background: custom('rgb(220,20,20)', {transparency: 75})}}}, {wholeBackgrounds: false});
+    main.set_string('style-library', JSON.stringify({version: 2, sets: {hovered: {...hovered, partsRevision: 8}}, builtinSets: {}}));
+    main.set_value('style-assignments', new GLib.Variant('a{ss}', setAssignments('user:hovered', hovered)));
+    main.set_string('taskbar-highlight-style', 'mica');
+    const {background: micaFill, highlightEffect: mica} = upgraded().styles[hover];
+    expect('Under a stored effect', [micaFill.color, micaFill.transparency, mica?.id], ['rgba(220,20,20,0.251)', 0, 'mica']);
+
+    // The colors of a badge keep their own alpha, and its border its width
+    // and transparency; also where only the GNOME panel stored them, or a set
+    // file does.
+    reset();
+    const badge = 'appButtons-badges-normal';
+    const stored = {'notification-badge-color': "'rgba(255,0,0,0.5)'", 'notification-badge-gradient-enabled': 'true',
+        'notification-badge-gradient-color': "'rgba(0,0,255,0.2)'", 'notification-badge-transparency': '40',
+        'notification-badge-blur-enabled': 'true', 'notification-badge-border-enabled': 'true',
+        'notification-badge-border-width': '3', 'notification-badge-border-transparency': '80'};
+    const badgeLook = set => {
+        const {background, border, blur} = set?.styles[badge] ?? normalizeSet({styles: {x: {}}}).styles.x;
+        return [background.color, background.gradient.color, background.transparency, border.width, border.transparency, blur.enabled]
+            .map(value => typeof value === 'string' ? Number(value.match(/([\d.]+)\)$/)[1]).toFixed(2) : value);
+    };
+    const wantedBadge = ['0.30', '0.12', 0, 3, 80, true];
+    for (const [key, value] of Object.entries(stored))
+        main.set_value(key, GLib.Variant.parse(null, value, null, null));
+    expect('The badge of the desktop', badgeLook(upgraded()), wantedBadge);
+    reset();
+    new Gio.Settings({schema_id: `${main.schema_id}.default-panel`})
+        .set_string('default-panel-window-notification-badge-color', 'rgb(33,22,11)');
+    expect('A badge of the GNOME panel alone', upgraded()?.styles[badge]?.background.color, 'rgb(33,22,11)');
+    reset();
+    const imported = importSet(parseLibrary(''), {format: 'simple-taskbar-style-set', version: 2, name: 'File',
+        partsRevision: 4, settings: stored});
+    expect('The badge of a set file', badgeLook(librarySet(moveSetColors(imported.library, main), imported.ref)), wantedBadge);
+
+    // An Open style drew nothing, or left the Start button the look of Hover,
+    // because of fields that did not show; it still does.
+    const open = 'appButtons-buttons-open';
+    const opened = (hoverStyle, openStyle) => {
+        const {styles} = normalizeSet({partsRevision: 12, styles: {[hover]: hoverStyle, [open]: openStyle}});
+        const drawn = open in styles && drawnPlaceStyle('startButtonHighlightOpen', effectiveStyle(styles, open));
+        return drawn && [drawn.background.color, drawn.background.transparency];
+    };
+    const allBut = (...own) => INHERIT_FIELDS.filter(field => !own.includes(field));
+    expect('Open that drew nothing', opened({background: custom('rgb(11,22,33)'), highlightEffect: {id: 'mica'}},
+        {inherit: ['border']}), ['rgba(0,0,0,0)', 0]);
+    expect('Open that drew Hover', opened({background: custom('rgb(11,22,33)')},
+        {highlightEffect: {id: 'mica'}, inherit: allBut('background', 'border', 'highlightEffect')}), false);
+
+    // The border a bar without a touching window hid at 100 %.
+    const {styles: bars} = normalizeSet({partsRevision: 12, styles: {
+        [bar]: {background: custom('rgb(1,2,3)', {transparency: 100}), border: custom('rgb(255,255,255)'), highlightEffect: {id: 'mica'}},
+        'taskbar-bar-touched': {background: custom('rgb(9,9,9)'), inherit: allBut('background')}}});
+    expect('The borders of a dynamic bar', [bars[bar], bars['taskbar-bar-touched']].map(({border}) => [border.source, border.color]),
+        [['theme', 'rgb(255,255,255)'], ['custom', 'rgb(255,255,255)']]);
+    reset();
+    if (problems.length)
+        throw new Error(`Converting the Transparency of before: ${problems.join('; ')}`);
+}
+
 function sameJson(a, b) {
     return JSON.stringify(a) === JSON.stringify(b);
 }
