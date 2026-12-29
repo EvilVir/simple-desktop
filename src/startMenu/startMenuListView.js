@@ -62,6 +62,8 @@ export class StartMenuListViewBuilder {
         syncSpacing();
         for (const key of Object.values(START_MENU_GRID_SPACING))
             settings.connectObject(`changed::${key}`, syncSpacing, grid);
+        // The routed settings do not follow the destruction of an owner.
+        grid.connect('destroy', () => settings.disconnectObject(grid));
         return grid;
     }
 

@@ -105,8 +105,11 @@ export class StartMenuPinnedViewBuilder {
                 row.set_style(style);
         };
         syncSpacing();
+        const settings = this._settings;
         for (const key of Object.values(START_MENU_GRID_SPACING))
-            this._settings.connectObject(`changed::${key}`, syncSpacing, grid);
+            settings.connectObject(`changed::${key}`, syncSpacing, grid);
+        // The routed settings do not follow the destruction of an owner.
+        grid.connect('destroy', () => settings.disconnectObject(grid));
         return grid;
     }
 
