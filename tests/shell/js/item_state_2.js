@@ -110,10 +110,45 @@ async () => {
         await move(Math.round(bx + bw / 2), Math.round(by + bh / 2));
         await sleep(300);
         const onPreview = countDrawers();
+        // The icon beside it stays above the box and is lifted again whenever
+        // the box moves onto it or the popups are stacked anew. A launch zooms
+        // a picture of the icon, and a dragged copy gives the icon back.
+        const previews = ext._core.windowPreviews;
+        const neighbour = surface.members.find(entry => entry.item !== member.item).item;
+        const lifted = () => {
+            const copy = menu.iconNeighbours?.get(neighbour);
+            const ui = Main.uiGroup.get_children();
+            return Boolean(copy?.mapped) && ui.indexOf(copy) > ui.indexOf(menu.actor);
+        };
+        menu.actor.translation_y = -200;
+        await sleep(300);
+        const beside = [lifted()];
+        menu.actor.translation_y = 0;
+        await sleep(300);
+        beside.push(lifted());
+        Main.uiGroup.set_child_above_sibling(surface.wrapper, null);
+        previews.raiseOverlays();
+        beside.push(lifted());
+        const {animatePinnedLaunch} = await import(Main.extensionManager.lookup("simple-taskbar@sultech")
+            .dir.get_child("src/taskbar/taskbarItemLifecycle.js").get_uri());
+        const face = member.item._taskbarIconFace;
+        // Without animations the picture is gone again at once.
+        let launched = null;
+        const addedId = Main.uiGroup.connect("child-added", (_group, actor) => (launched = actor.source));
+        animatePinnedLaunch(member.item);
+        Main.uiGroup.disconnect(addedId);
+        beside.push(launched === face);
+        const {isDragging} = previews._itemCopy;
+        previews._itemCopy.isDragging = () => true;
+        previews.hide();
+        previews._itemCopy.isDragging = isDragging;
+        beside.push(face.opacity === 255 && member.item._taskbarNotificationBadge.get_opacity_override() !== 0);
+        previews.copyDragEnded([...previews._draggedCopies][0]);
         const expected = {raisedBelow: true, slotHidden: true, icons: 1, iconAbove: true, badgeAbove: true};
         const ok = JSON.stringify(onMember) === JSON.stringify(expected) &&
-            JSON.stringify(onPreview) === JSON.stringify(expected);
-        return ok || JSON.stringify({onMember, onPreview});
+            JSON.stringify(onPreview) === JSON.stringify(expected) &&
+            beside.join() === "false,true,true,true,true";
+        return ok || JSON.stringify({onMember, onPreview, beside});
     } finally {
         ext._core.windowPreviews.hide();
         ext._overlayModel._removeLauncherSender("member-preview");

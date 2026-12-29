@@ -10,6 +10,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {extentsRect} from '../popupMenuUtils.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
 
+// The copy that draws each icon face, and what gives the icon back to its slot.
 // A popup and its replacement can both be on stage while the first fades.
 const tops = new WeakMap();
 
@@ -19,18 +20,24 @@ export function createIconTop(item, reactive) {
     const source = item._taskbarIconFace;
     const top = new St.Widget({layout_manager: new Clutter.FixedLayout(), reactive});
     const clone = new Clutter.Clone({source, reactive: false});
-    Shell.util_set_hidden_from_pick(clone, true);
     top.add_child(clone);
     Main.uiGroup.add_child(top);
 
     // Clutter.Clone paints its source even at zero opacity. Hide that face
     // inside all lower copies, including a clone of the icon container.
-    tops.get(source)?.hide();
-    tops.set(source, top);
+    const previous = tops.get(source);
+    if (previous) {
+        previous.release();
+        previous.top.hide();
+    }
     source.opacity = 0;
     const highlight = new TaskbarCloneHighlight({
         clone, container: top, source, badge: item._taskbarNotificationBadge, abovePopup: true,
     });
+    // The item is looked up from the topmost actor under the pointer, reactive
+    // or not: only a copy that handles input may be found there, as a whole.
+    for (const actor of reactive ? top.get_children() : [top])
+        Shell.util_set_hidden_from_pick(actor, true);
     let released = false;
     const release = () => {
         if (released)
@@ -38,21 +45,29 @@ export function createIconTop(item, reactive) {
         released = true;
         source.disconnectObject(top);
         highlight.destroy();
-        if (tops.get(source) === top) {
-            tops.delete(source);
-            source.opacity = 255;
-        }
+        tops.delete(source);
+        source.opacity = 255;
     };
+    tops.set(source, {top, release});
     source.connectObject('destroy', release, top);
     top.connect('destroy', release);
     return top;
+}
+
+const drawsIcon = top => tops.get(top.get_first_child()?.source)?.top === top;
+
+// A copy that lives on hidden, as while it is dragged, gives the icon back.
+export function releaseIconTop(top) {
+    if (drawsIcon(top))
+        tops.get(top.get_first_child().source).release();
+    top.hide();
 }
 
 // Set the clone size explicitly. A bind constraint only sizes the allocation,
 // and placing the badge can invalidate it before the label is positioned.
 export function positionIconTop(top, {x1, y1, x2, y2}) {
     const clone = top.get_first_child();
-    if (!clone.source?.mapped || tops.get(clone.source) !== top ||
+    if (!clone.source?.mapped || !drawsIcon(top) ||
         ![x1, y1, x2, y2].every(Number.isFinite)) {
         top.hide();
         return;
@@ -98,18 +113,28 @@ function outsideScrollView(item) {
     return false;
 }
 
+// The copies go right above the popup, those of the neighbours below the
+// hovered one.
+export function stackIconTop(owner, top, popup) {
+    Main.uiGroup.set_child_above_sibling(top, popup);
+    for (const copy of owner.iconNeighbours?.values() ?? [])
+        Main.uiGroup.set_child_below_sibling(copy, top);
+}
+
 // A wide preview can cut through neighbouring icons too. Keep their copies
 // below the hovered one and leave input with the original buttons.
 export function syncNeighbours(owner, top, popup, items, iconRect) {
-    if (!popup.mapped || !top.visible)
+    if (!popup.mapped || !top.visible) {
+        destroyNeighbours(owner);
         return;
+    }
 
     const box = extentsRect(popup);
     const neighbours = owner.iconNeighbours ??= new Map();
     const stale = new Set(neighbours.keys());
     for (const item of items) {
         const face = item._taskbarIconFace;
-        if (!face?.mapped || (tops.has(face) && tops.get(face) !== neighbours.get(item)))
+        if (!face?.mapped || (tops.has(face) && tops.get(face).top !== neighbours.get(item)))
             continue;
         const rect = iconRect(item);
         if (!overlaps(item, rect, box) || outsideScrollView(item))

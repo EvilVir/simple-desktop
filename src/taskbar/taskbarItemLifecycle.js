@@ -30,7 +30,8 @@ export function animateTaskbarItemOutAndDestroy(item, duration = null) {
 }
 
 export function animatePinnedLaunch(item) {
-    const icon = item._taskbarIconContainer;
+    // The face, as the container is empty while a copy above a popup draws it.
+    const icon = item._taskbarIconFace;
     if (icon.get_stage() && icon.has_allocation())
         IconGrid.zoomOutActor(icon);
 }

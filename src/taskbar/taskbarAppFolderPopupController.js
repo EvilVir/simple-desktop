@@ -35,7 +35,7 @@ import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
-import {createIconTop, destroyNeighbours, positionIconTop, syncNeighbours} from './taskbarIconTop.js';
+import {createIconTop, destroyNeighbours, positionIconTop, stackIconTop, syncNeighbours} from './taskbarIconTop.js';
 import {FOLDER_ITEM_PLACES} from './taskbarIconStyles.js';
 import {connectPanelThemeChanged, disconnectPanelThemeChanged} from '../themeUtils.js';
 import {POPUP_SPACING_KEYS} from '../shared/popupSpacing.js';
@@ -876,8 +876,9 @@ export class TaskbarAppFolderPopupController {
                 extentsRect(target._taskbarIconContainer);
             positionIconTop(top, iconRect(item));
             const children = Main.uiGroup.get_children();
-            if (children.indexOf(top) < children.indexOf(surface.wrapper))
-                Main.uiGroup.set_child_above_sibling(top, surface.wrapper);
+            const wrapperIndex = children.indexOf(surface.wrapper);
+            if ([top, ...surface.iconNeighbours?.values() ?? []].some(copy => children.indexOf(copy) < wrapperIndex))
+                stackIconTop(surface, top, surface.wrapper);
             syncNeighbours(surface, top, surface.wrapper,
                 this._taskbarController.getOrderedApplicationItems(), iconRect);
         };
