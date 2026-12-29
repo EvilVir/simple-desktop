@@ -208,6 +208,21 @@ function sameOpacity(first, second) {
         first.midpoint === second.midpoint && first.alphas.join() === second.alphas.join();
 }
 
+// The opacity on the way from one to another. A flat color has no angle: the
+// fade takes that of the gradient at its other end.
+function mixOpacity(from, to, progress) {
+    if (from === to)
+        return to;
+    const mix = (start, end) => start + (end - start) * progress;
+    const {angle = 0, midpoint = 50} = to.angle === undefined ? from : to;
+    return {
+        over: mix(from.over, to.over),
+        alphas: from.alphas.map((alpha, index) => mix(alpha, to.alphas[index])),
+        angle,
+        midpoint,
+    };
+}
+
 class HighlightEffect extends Clutter.Effect {
     static {
         GObject.registerClass(this);
@@ -220,10 +235,15 @@ class HighlightEffect extends Clutter.Effect {
         // The values of the effect's options, by name.
         this.options = effectDefaults(definition);
         this._blurRadius = 0;
+        // What the Transparency of the background leaves of the effect
+        // (highlightEffects/index.js:WHOLE_EFFECT), fading to that of the
+        // next state with its color.
         this._opacity = WHOLE_EFFECT;
         // How much of the effect shows: 1 while the highlight is in a
         // hover, pressed or focused state, fading to 0 when it leaves it.
         this.strength = 0;
+        // What the last sync asked for, which a fade is on its way to.
+        this.target = {strength: 0, opacity: WHOLE_EFFECT};
         // Whether the pointer is within the reach of an effect that paints
         // at rest near it (needs.pointer.reach).
         this.near = false;
@@ -284,42 +304,41 @@ class HighlightEffect extends Clutter.Effect {
         this.queue_repaint();
     }
 
-    // How much the Transparency of the background leaves of the effect
-    // (highlightEffects/index.js:WHOLE_EFFECT).
-    setOpacity(opacity) {
-        if (sameOpacity(opacity, this._opacity))
+    // Shows the effect while active, with what the Transparency of the
+    // background leaves of it, at once or fading there. An effect that shows
+    // nothing yet takes its opacity at once.
+    setActive(active, opacity, fade) {
+        const target = {strength: active ? 1 : 0, opacity};
+        if (this.target.strength === target.strength && sameOpacity(this.target.opacity, opacity))
             return;
-        this._opacity = opacity;
-        this.queue_repaint();
-    }
-
-    setActive(active, fade) {
-        const target = active ? 1 : 0;
-        if (this._target === target)
-            return;
-        this._target = target;
+        this.target = target;
         this._timeline?.stop();
         this._timeline = null;
         const actor = this.get_actor();
-        if (!fade || !actor?.mapped || !St.Settings.get().enable_animations || !HIGHLIGHT_FADE_DURATION) {
-            this.strength = target;
+        const shown = this.strength > 0 || active || this.near;
+        if (!fade || !shown || !actor?.mapped || !St.Settings.get().enable_animations || !HIGHLIGHT_FADE_DURATION) {
+            this.strength = target.strength;
+            this._opacity = opacity;
             this._syncPaintVolume();
             this.queue_repaint();
             this.changed?.();
             return;
         }
-        const from = this.strength;
+        const from = {strength: this.strength, opacity: this.strength > 0 || this.near ? this._opacity : opacity};
+        this._opacity = from.opacity;
         const timeline = new Clutter.Timeline({actor, duration: HIGHLIGHT_FADE_DURATION});
         timeline.connect('new-frame', () => {
             const progress = timeline.get_progress();
-            this.strength = from + (target - from) * progress;
+            this.strength = from.strength + (target.strength - from.strength) * progress;
+            this._opacity = mixOpacity(from.opacity, opacity, progress);
             this.queue_repaint();
         });
         timeline.connect('completed', () => {
             if (this._timeline !== timeline)
                 return;
             this._timeline = null;
-            this.strength = target;
+            this.strength = target.strength;
+            this._opacity = opacity;
             this._syncPaintVolume();
             this.queue_repaint();
             this.changed?.();
@@ -794,8 +813,10 @@ const layerCopies = new WeakMap();
 function syncCopies(layer) {
     const effect = materials.get(layer)?.effect;
     for (const copy of layerCopies.get(layer) ?? []) {
-        syncHighlightEffect(copy, effect ? {definition: effect.definition, options: effect.options, opacity: effect._opacity} : null, {
-            active: effect?._target === 1,
+        syncHighlightEffect(copy, effect ? {
+            definition: effect.definition, options: effect.options, opacity: effect.target.opacity,
+        } : null, {
+            active: effect?.target.strength === 1,
             blurRadius: effect?._blurRadius ?? 0,
             overFill: effect?.paintLevel === PAINT_LEVEL.EFFECT_OVER_FILL,
         });
@@ -891,8 +912,7 @@ export function syncHighlightEffect(layer, chosen, {
     syncRims(layer, material);
     material.effect.setBlur(blurRadius);
     material.effect.setOptions(options);
-    material.effect.setOpacity(chosen.opacity ?? WHOLE_EFFECT);
-    material.effect.setActive(active, fade);
+    material.effect.setActive(active, chosen.opacity ?? WHOLE_EFFECT, fade);
     syncShown(layer, material);
     syncCopies(layer);
 }
@@ -912,7 +932,7 @@ export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, co
     if (!material)
         return;
     material.release = true;
-    material.effect.setActive(false, fade);
+    material.effect.setActive(false, material.effect.target.opacity, fade);
     syncShown(layer, material);
     syncCopies(layer);
 }
