@@ -7942,6 +7942,22 @@ msgstr "Aberração cromática"
 msgid "How far the colors split at the edge"
 msgstr "Quanto as cores se separam na borda"
 
+#: src/shared/highlightEffects/followPointer.js:14
+msgid "Follow the pointer"
+msgstr "Seguir o ponteiro"
+
+#: src/shared/highlightEffects/glass.js:246
+msgid "The glass gives way under the pointer, as if you pressed it"
+msgstr "O vidro cede sob o ponteiro, como se você o pressionasse"
+
+#: src/shared/highlightEffects/glass.js:247
+msgid "Press depth"
+msgstr "Profundidade da pressão"
+
+#: src/shared/highlightEffects/glass.js:248
+msgid "How deep the pointer presses into the glass"
+msgstr "Até que profundidade o ponteiro pressiona o vidro"
+
 #: src/shared/highlightEffects/frosted.js:108
 msgid "Frosted"
 msgstr "Fosco"
@@ -8034,9 +8050,9 @@ msgstr "Intensidade do ruído fino sobre o material"
 msgid "Reveal light"
 msgstr "Luz do ponteiro"
 
-#: src/shared/highlightEffects/reveal.js:66
-msgid "A light follows the pointer inside the highlight and along its edge"
-msgstr "Uma luz segue o ponteiro dentro do destaque e ao longo da borda"
+#: src/shared/highlightEffects/reveal.js:95
+msgid "A soft light inside the highlight and along its edge"
+msgstr "Uma luz suave dentro do destaque e ao longo da borda"
 
 #: src/shared/highlightEffects/reveal.js:68
 msgid "Light strength"
@@ -8058,11 +8074,13 @@ msgstr "Raio da luz em volta do ponteiro"
 msgid "Border glow"
 msgstr "Brilho da borda"
 
-#: src/shared/highlightEffects/reveal.js:75
-msgid ""
-"How bright the edges near the pointer light up, also on neighboring items"
-msgstr ""
-"Quanto as bordas perto do ponteiro se iluminam, também em itens vizinhos"
+#: src/shared/highlightEffects/reveal.js:105
+msgid "How bright the light along the edge is"
+msgstr "Quanto brilha a luz ao longo da borda"
+
+#: src/shared/highlightEffects/reveal.js:107
+msgid "The light moves with the pointer and reaches neighboring items"
+msgstr "A luz se move com o ponteiro e alcança itens vizinhos"
 
 #: src/shared/highlightEffects/emboss.js:33
 msgid "Emboss"
@@ -8128,11 +8146,13 @@ msgstr "Intensidade do brilho colorido suave dentro da borda"
 msgid "Iridescent"
 msgstr "Iridescente"
 
-#: src/shared/highlightEffects/iridescent.js:76
-msgid "A rainbow sheen like a soap bubble shifts its colours with the pointer"
-msgstr ""
-"Um brilho de arco-íris como o de uma bolha de sabão muda de cor com o "
-"ponteiro"
+#: src/shared/highlightEffects/iridescent.js:78
+msgid "A rainbow sheen like a soap bubble"
+msgstr "Um brilho de arco-íris como o de uma bolha de sabão"
+
+#: src/shared/highlightEffects/iridescent.js:86
+msgid "The colors shift as the pointer moves"
+msgstr "As cores mudam quando o ponteiro se move"
 
 #: src/shared/highlightEffects/iridescent.js:78
 msgid "Strength"

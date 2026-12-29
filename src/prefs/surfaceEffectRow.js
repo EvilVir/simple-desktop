@@ -20,14 +20,15 @@ import {
     highlightEffect,
     normalizeHighlightEffect,
 } from '../shared/highlightEffects/index.js';
-import {appendSuffixes, colorChoiceRow, comboRow, selectChoice, sliderRow} from './styleEditorRows.js';
+import {appendSuffixes, colorChoiceRow, comboRow, selectChoice, sliderRow, switchFoldRow} from './styleEditorRows.js';
 import {wrapChoiceValue} from './wrappingLabels.js';
 
 const idOf = value => value?.id ?? NO_HIGHLIGHT_EFFECT;
 
 // A row for one option of an effect, calling onChanged with each new
-// value. Returns {row, show(value)}.
-function optionControl(option, value, onChanged, connectSettings) {
+// value. A switch with options under it (option.under) folds them. Returns
+// {row, show(value)}.
+function optionControl(option, value, onChanged, connectSettings, folds) {
     switch (option.kind) {
     case 'int': {
         const row = sliderRow(_(option.title), value, onChanged, connectSettings,
@@ -35,6 +36,11 @@ function optionControl(option, value, onChanged, connectSettings) {
         return {row, show: number => row.set_value(number)};
     }
     case 'bool': {
+        if (folds) {
+            const row = switchFoldRow({title: _(option.title), enable_expansion: value});
+            row.connect('notify::enable-expansion', () => onChanged(row.enable_expansion));
+            return {row, show: active => (row.enable_expansion = active)};
+        }
         const row = new Adw.SwitchRow({title: _(option.title), active: value});
         row.connect('notify::active', () => onChanged(row.active));
         return {row, show: active => (row.active = active)};
@@ -61,7 +67,9 @@ export function surfaceEffectRow(style, {connectSettings, queueSave, revert}) {
     dropDown.update_property([Gtk.AccessibleProperty.LABEL], [title]);
     wrapChoiceValue(dropDown);
     appendSuffixes(row, dropDown);
+    // The rows of the options, and those of them right in this row.
     let optionRows = [];
+    let topRows = [];
     let syncing = false;
     const select = id => {
         syncing = true;
@@ -70,7 +78,8 @@ export function surfaceEffectRow(style, {connectSettings, queueSave, revert}) {
     };
     // The option rows of the chosen effect; None folds nothing.
     const build = () => {
-        optionRows.forEach(option => row.remove(option));
+        topRows.forEach(option => row.remove(option));
+        topRows = [];
         optionRows = [];
         const id = idOf(style.highlightEffect);
         const definition = highlightEffect(id);
@@ -78,16 +87,22 @@ export function surfaceEffectRow(style, {connectSettings, queueSave, revert}) {
         row.enable_expansion = Boolean(definition);
         if (!definition)
             return;
-        for (const option of definition.options) {
+        const {options: all} = definition;
+        const folds = new Map();
+        // A switch goes before the options it folds.
+        for (const option of [...all.filter(({under}) => !under), ...all.filter(({under}) => under)]) {
             const valueOf = effect => effect.options[option.name] ?? option.default;
             const control = optionControl(option, valueOf(style.highlightEffect), changed => {
                 const {options} = style.highlightEffect;
                 style.highlightEffect = normalizeHighlightEffect({id, options: {...options, [option.name]: changed}});
                 queueSave();
-            }, connectSettings);
+            }, connectSettings, all.some(({under}) => under === option.name));
             if (option.subtitle)
                 control.row.subtitle = _(option.subtitle);
-            row.add_row(control.row);
+            (folds.get(option.under) ?? row).add_row(control.row);
+            if (!option.under)
+                topRows.push(control.row);
+            folds.set(option.name, control.row);
             optionRows.push(control.row);
             // A style that had another effect compares with the defaults.
             const original = before => idOf(before.highlightEffect) === id

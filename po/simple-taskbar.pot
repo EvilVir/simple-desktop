@@ -7659,6 +7659,22 @@ msgstr ""
 msgid "How far the colors split at the edge"
 msgstr ""
 
+#: src/shared/highlightEffects/followPointer.js:14
+msgid "Follow the pointer"
+msgstr ""
+
+#: src/shared/highlightEffects/glass.js:246
+msgid "The glass gives way under the pointer, as if you pressed it"
+msgstr ""
+
+#: src/shared/highlightEffects/glass.js:247
+msgid "Press depth"
+msgstr ""
+
+#: src/shared/highlightEffects/glass.js:248
+msgid "How deep the pointer presses into the glass"
+msgstr ""
+
 #: src/shared/highlightEffects/frosted.js:108
 msgid "Frosted"
 msgstr ""
@@ -7749,8 +7765,8 @@ msgstr ""
 msgid "Reveal light"
 msgstr ""
 
-#: src/shared/highlightEffects/reveal.js:66
-msgid "A light follows the pointer inside the highlight and along its edge"
+#: src/shared/highlightEffects/reveal.js:95
+msgid "A soft light inside the highlight and along its edge"
 msgstr ""
 
 #: src/shared/highlightEffects/reveal.js:68
@@ -7773,9 +7789,12 @@ msgstr ""
 msgid "Border glow"
 msgstr ""
 
-#: src/shared/highlightEffects/reveal.js:75
-msgid ""
-"How bright the edges near the pointer light up, also on neighboring items"
+#: src/shared/highlightEffects/reveal.js:105
+msgid "How bright the light along the edge is"
+msgstr ""
+
+#: src/shared/highlightEffects/reveal.js:107
+msgid "The light moves with the pointer and reaches neighboring items"
 msgstr ""
 
 #: src/shared/highlightEffects/emboss.js:33
@@ -7842,8 +7861,12 @@ msgstr ""
 msgid "Iridescent"
 msgstr ""
 
-#: src/shared/highlightEffects/iridescent.js:76
-msgid "A rainbow sheen like a soap bubble shifts its colours with the pointer"
+#: src/shared/highlightEffects/iridescent.js:78
+msgid "A rainbow sheen like a soap bubble"
+msgstr ""
+
+#: src/shared/highlightEffects/iridescent.js:86
+msgid "The colors shift as the pointer moves"
 msgstr ""
 
 #: src/shared/highlightEffects/iridescent.js:78

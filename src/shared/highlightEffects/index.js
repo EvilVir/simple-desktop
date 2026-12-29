@@ -25,15 +25,21 @@
 //             the subtitle of the choice while the effect is chosen (N_,
 //             sentence case)
 //   options   [{name, title, subtitle, kind ('int', 'bool', 'choice' with
-//             choices, 'color'), lower, upper, unit, default, leftOut}]: name
+//             choices, 'color'), lower, upper, unit, default, leftOut,
+//             under}]: name
 //             is the field of `options` the style stores and the paint gets;
-//             leftOut keeps the default out of the stored value. Every effect
+//             leftOut keeps the default out of the stored value; under names
+//             the switch ('bool') whose row holds this one, for an option
+//             that means nothing while that is off. Every effect
 //             has an option strength, the opacity of all it draws: STRENGTH
 //             (strength.js), or one of its own with the same meaning
 //   needs     {backdrop, pointer, wallpaper, clock}: what the base provides
 //             (highlightEffectGlsl.js lists the uniforms and helpers each
-//             gives); pointer may be {reach} to paint also at rest while
-//             the pointer is within reach logical pixels of the layer
+//             gives); pointer is {reach} to paint also at rest while
+//             the pointer is within reach logical pixels of the layer, or
+//             {held: true} for a pointer held on the layer, with touch: true
+//             if only one over the layer counts. An effect with the option
+//             of followPointer.js has a pointer only while that is on
 //   overFill  whether it is a light (Reveal light, Emboss, Aurora,
 //             Iridescent), which draws over the Background, also over an
 //             opaque one; a material (the others) draws under it, and the
@@ -62,6 +68,7 @@ import REVEAL from './reveal.js';
 import EMBOSS from './emboss.js';
 import AURORA from './aurora.js';
 import IRIDESCENT from './iridescent.js';
+import {followsPointer} from './followPointer.js';
 import {STRENGTH} from './strength.js';
 
 const N_ = text => text;
@@ -78,6 +85,8 @@ export const HIGHLIGHT_EFFECTS = Object.freeze([
     AURORA,
     IRIDESCENT,
 ]);
+
+const NO_NEEDS = Object.freeze({});
 
 const BY_ID = new Map(HIGHLIGHT_EFFECTS.map(effect => [effect.id, effect]));
 
@@ -137,6 +146,13 @@ export function normalizeHighlightEffect(raw) {
             .filter(([option, value]) => !option.leftOut || value !== option.default)
             .map(([option, value]) => [option.name, value])),
     };
+}
+
+// What the base provides to an effect with these options: its needs, without
+// the pointer while it does not follow it.
+export function effectNeeds(effect, options) {
+    const needs = effect.needs ?? NO_NEEDS;
+    return needs.pointer && !followsPointer(effect, options) ? {...needs, pointer: null} : needs;
 }
 
 // How much of all an effect draws its Strength leaves, 0 to 1. An effect with

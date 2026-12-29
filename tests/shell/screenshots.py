@@ -98,6 +98,29 @@ def glass_mirror(bent_path, plain_path):
         sys.exit(f'Glass changed its middle by {middle}')
 
 
+def glass_press(off_path, on_path, left_path):
+    # The layer is at 100,100, 400 by 220, over white lines every 20 px; the
+    # pointer at 300,210 has its cursor below and right of it, so the row above
+    # it is free of it. The dent reaches 111 px.
+    off, on, left = map(rgb, (off_path, on_path, left_path))
+    row = 200
+
+    def lines(image):
+        lit = [image.getpixel((x, row))[1] > 120 for x in range(150, 451)]
+        starts = [150 + i for i in range(1, 301) if lit[i] and not lit[i - 1]]
+        ends = [150 + i for i in range(1, 301) if lit[i - 1] and not lit[i]]
+        return [(a + b) / 2 for a, b in zip(starts, ends)]
+    still, bent = lines(off), lines(on)
+    moved = [(b - a) * (1 if a < 300 else -1) for a, b in zip(still, bent)]
+    slope = [move for a, move in zip(still, moved) if 25 < abs(a - 300) < 60]
+    past = max(box_diff(off, on, (100, 100, 188, 320)), box_diff(off, on, (412, 100, 500, 320)))
+    print(f'Glass drew the lines toward the pointer by {moved}; past the dent {past}, once left {box_diff(off, left, (80, 80, 520, 340))}')
+    if len(still) != len(bent) or min(moved) < -0.5 or len(slope) < 2 or min(slope) < 5:
+        sys.exit(f'The dent did not draw the lines toward the pointer: {still} became {bent}')
+    if past or box_diff(off, left, (80, 80, 520, 340)):
+        sys.exit('The dent shows past its reach or once the pointer left')
+
+
 def glass_even(folder, *elements):
     """Each element is surface:name:x:y:width:height. The light its top edge
     adds over the colour just inside it is the same on all, without colour."""
@@ -188,7 +211,7 @@ def effect_sources(*paths):
 
 
 def reveal(*paths):
-    left, right = (Image.open(path).convert('L') for path in paths)
+    left, right, calm = (Image.open(path).convert('L') for path in paths)
     def brightest(image, pointer):
         px, py = pointer
         return max(((image.getpixel((x, y)), x, y) for x in range(100, 300) for y in range(100, 160)
@@ -204,6 +227,14 @@ def reveal(*paths):
                 if spot[0] < 70 or abs(spot[1] - pointer[0]) > 24 or abs(spot[2] - pointer[1]) > 32]
     if near < 55 or far > 42:
         problems.append(f'edge within reach {near}, out of reach {far}')
+    # Without the pointer (its cursor at 280,130): lit from the middle and
+    # evenly along the edge, and dark on the neighbours.
+    sides = [calm.getpixel((x, 100)) for x in (130, 200, 270)]
+    inner = [calm.getpixel((x, 120)) for x in (110, 200, 264)]
+    rest = max(edge(calm, 310, 120), edge(calm, 600, 120))
+    print(f'Calm: edge {sides}, inside {inner}, neighbours {rest}')
+    if min(sides) < 70 or max(sides) - min(sides) > 12 or not inner[1] > inner[0] > 45 or inner[1] <= inner[2] or rest > 42:
+        problems.append(f'calm edge {sides}, inside {inner}, neighbours {rest}')
     if problems:
         sys.exit('Reveal light: ' + '; '.join(problems))
 
@@ -220,7 +251,7 @@ def reveal_panel(none_path, reveal_path, *rect):
 
 
 def iridescent(*paths):
-    left, right = map(rgb, paths)
+    left, right, middle, still = map(rgb, paths)
     def hsv(pixel):
         return colorsys.rgb_to_hsv(*(channel / 255 for channel in pixel))
     def cursor(x, y):
@@ -240,6 +271,10 @@ def iridescent(*paths):
     print(f'Iridescent hues {hues} ({buckets}), fixed pixels turn by {[round(s) for s in shifts]} degrees')
     if len(hues) < 3 or min(shifts) < 30:
         sys.exit(f'Iridescent showed hues {hues} and turned the fixed pixels by {shifts}')
+    # Left of the cursors at 220,130 and 320,130.
+    off = box_diff(middle, still, (100, 100, 218, 160))
+    if off > 1:
+        sys.exit(f'Iridescent that does not follow the pointer is off by {off} from one with it in the middle')
 
 
 def effect_none(before_path, after_path, *rect):
@@ -850,6 +885,7 @@ CASES = {
     'glass-chroma': glass_chroma,
     'glass-band': glass_band,
     'glass-mirror': glass_mirror,
+    'glass-press': glass_press,
     'glass-even': glass_even,
     'acrylic-even': acrylic_even,
     'emboss': emboss,

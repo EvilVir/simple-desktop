@@ -393,6 +393,56 @@ surface_effects() {
     test "Check that Glass mirrors what is behind it at its edge and leaves the middle clear"
     python3 -I tests/shell/screenshots.py glass-mirror "$OUT_DIR/glass-band-bent.png" "$OUT_DIR/glass-band-plain.png" || exit 1
 
+    # With Follow the pointer the glass gives way under the pointer: what is
+    # behind is drawn toward it, on both sides, and past the reach of the dent
+    # nothing changes. It draws like Glass without the option while the pointer
+    # is elsewhere, and redraws only as the pointer moves on it.
+    test "Check that Glass gives way under the pointer and draws the same without it"
+    check "$(js glass_press_1)"
+    sleep 0.5  # settle
+    check 'const state = global.testGlassPress;
+        state.count?.(state.effect);
+        state.move(300, 210);
+        return (!state.error && state.effect.strength === 1 && !state.sources.pointerFollowed()) || String(state.error);'
+    sleep 0.4  # settle
+    check 'const state = global.testGlassPress;
+        const paints = state.effect.asked;
+        state.move(700, 360);
+        return paints === 0 || String(paints);'
+    sleep 0.4  # frames
+    screenshot glass-press-off >/dev/null
+    check 'const state = global.testGlassPress;
+        state.show({followPointer: true});
+        state.move(300, 210);
+        return state.sources.pointerFollowed();'
+    sleep 0.6  # frames
+    screenshot glass-press-on >/dev/null
+    check 'const state = global.testGlassPress;
+        state.paints = state.effect.paints;
+        return state.effect.touch === 1 || String(state.effect.touch);'
+    sleep 1  # settle
+    check 'const state = global.testGlassPress;
+        const paints = state.effect.paints - state.paints;
+        state.move(700, 360);
+        return paints === 0 || String(paints);'
+    sleep 0.6  # frames
+    screenshot glass-press-left >/dev/null
+    check 'const state = global.testGlassPress;
+        state.paints = state.effect.paints;
+        state.move(650, 330);
+        return state.effect.touch === 0 || String(state.effect.touch);'
+    sleep 0.4  # settle
+    check 'const state = global.testGlassPress;
+        const paints = state.effect.paints - state.paints;
+        state.show(null);
+        state.backdrop.destroy();
+        new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
+            .set_boolean("enable-hot-corners", state.hotCorners);
+        const followed = state.sources.pointerFollowed();
+        delete global.testGlassPress;
+        return (paints === 0 && !followed) || JSON.stringify([paints, followed]);'
+    python3 -I tests/shell/screenshots.py glass-press "$OUT_DIR"/glass-press-{off,on,left}.png || exit 1
+
     # A flat, opaque surface makes the inner bevel and its reversal measurable.
     test "Check that Emboss reverses its inner lighting for the pressed look"
     check "$(js surface_effects_4)"
@@ -566,6 +616,19 @@ surface_effects() {
     sleep 1  # settle
     check 'const state = global.testReveal;
         const paints = state.effects.map((effect, index) => effect.paints - state.paints[index]);
+        state.show({followPointer: false});
+        return JSON.stringify(paints) === "[0,0,0]" || JSON.stringify(paints);'
+    # Without following the pointer nothing asks for it and a move redraws
+    # nothing: an even light on the shown layer only.
+    sleep 0.5  # frames
+    screenshot reveal-calm >/dev/null
+    check 'const state = global.testReveal;
+        state.effects.forEach(state.count);
+        state.move(290, 130);
+        return !state.sources.pointerFollowed();'
+    sleep 0.3  # settle
+    check 'const state = global.testReveal;
+        const paints = state.effects.map(effect => effect.asked);
         state.layers.forEach(layer => state.paint.syncHighlightEffect(layer, null));
         state.cover.destroy();
         state.move(700, 360);
@@ -577,7 +640,7 @@ surface_effects() {
     # (within reach of the pointer at 280,130) and one at 600 (out of reach),
     # on rgb(40,40,40). The cursor sprite below and right of the pointer is
     # left out.
-    python3 -I tests/shell/screenshots.py reveal "$OUT_DIR/reveal-left.png" "$OUT_DIR/reveal-right.png" || exit 1
+    python3 -I tests/shell/screenshots.py reveal "$OUT_DIR"/reveal-{left,right,calm}.png || exit 1
 
     # The other panel buttons hide their highlight at rest, so a neighbour of
     # the pointer could not light its edge. An effect with a pointer reach
@@ -671,6 +734,25 @@ surface_effects() {
     sleep 1  # settle
     check 'const state = global.testIridescent;
         const paints = state.effect.paints - state.paints;
+        state.move(220, 130);
+        return paints === 0 || String(paints);'
+    # Without following the pointer the sheen is the one of a pointer in the
+    # middle; nothing asks for the pointer and a move redraws nothing.
+    sleep 0.5  # frames
+    screenshot iridescent-middle >/dev/null
+    check 'const state = global.testIridescent;
+        state.show({followPointer: false});
+        state.move(320, 130);
+        return !state.sources.pointerFollowed();'
+    sleep 0.5  # frames
+    screenshot iridescent-still >/dev/null
+    check 'const state = global.testIridescent;
+        state.count(state.effect);
+        state.move(300, 130);
+        return true;'
+    sleep 0.3  # settle
+    check 'const state = global.testIridescent;
+        const paints = state.effect.asked;
         state.paint.syncHighlightEffect(state.layer, null);
         state.cover.destroy();
         state.move(700, 360);
@@ -681,7 +763,7 @@ surface_effects() {
     # The layer is at 100,100, 240 by 60, on rgb(40,40,40). The cursor sprite
     # below and right of each pointer (120,130 and 320,130) is left out; the
     # fixed pixels are above it, in the middle of the top half.
-    python3 -I tests/shell/screenshots.py iridescent "$OUT_DIR/iridescent-left.png" "$OUT_DIR/iridescent-right.png" || exit 1
+    python3 -I tests/shell/screenshots.py iridescent "$OUT_DIR"/iridescent-{left,right,middle,still}.png || exit 1
 
     # Every registered surface effect (highlightEffects/index.js; a new one
     # needs no change here): it can be chosen, it paints under the highlight of

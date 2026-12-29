@@ -8,7 +8,10 @@
 // light their edge faintly while the pointer comes within reach, so the
 // light spills onto the neighbours of a hovered item. Nothing draws away
 // from the pointer, and the base redraws only when the pointer moves.
+// Without following the pointer it is a calm light: softly from the middle
+// and even along the whole edge, only while the highlight shows.
 
+import {followPointerOption} from './followPointer.js';
 import {STRENGTH} from './strength.js';
 
 const N_ = text => text;
@@ -22,6 +25,11 @@ const MAX_LIGHT = 0.6;
 const EDGE_REACH = 1.6;
 // The edge light of a highlight at rest, against one that shows.
 const REST_EDGE = 0.55;
+// The light that does not follow the pointer, against the light at it: in the
+// middle, in the corners and along the edge.
+const CALM_MIDDLE = 0.4;
+const CALM_CORNER = 0.2;
+const CALM_EDGE = 0.5;
 
 const DECLARATIONS = `
     uniform float reveal_light;
@@ -30,11 +38,32 @@ const DECLARATIONS = `
     uniform float reveal_reach;
     uniform float reveal_line;
 
+    #ifdef EFFECT_FOLLOWS
     // 1 at the pointer, falling smoothly to 0 at radius.
     float reveal_falloff(vec2 point, float radius) {
         float t = clamp(length(point - effect_pointer) / max(radius, 1.0), 0.0, 1.0);
         return (1.0 - t) * (1.0 - t);
     }
+
+    float reveal_inner(vec2 point) {
+        return reveal_falloff(point, reveal_size);
+    }
+
+    // Full while the highlight shows, fainter at rest near the pointer.
+    float reveal_edge(vec2 point) {
+        return mix(${REST_EDGE.toFixed(2)}, 1.0, effect_strength) * reveal_falloff(point, reveal_reach) *
+            effect_paint_opacity;
+    }
+    #else
+    float reveal_inner(vec2 point) {
+        vec2 from = (point - effect_pointer) / max(effect_size * 0.5, 1.0);
+        return mix(${CALM_MIDDLE.toFixed(2)}, ${CALM_CORNER.toFixed(2)}, smoothstep(0.0, 1.0, dot(from, from) * 0.5));
+    }
+
+    float reveal_edge(vec2 point) {
+        return ${CALM_EDGE.toFixed(2)} * effect_opacity;
+    }
+    #endif
 `;
 
 const MATERIAL = `
@@ -43,12 +72,11 @@ const MATERIAL = `
     float edge = effect_edge(point - half_size, half_size);
     float aa = max(fwidth(edge) * 0.5, 0.5);
     float inside = 1.0 - smoothstep(-aa, aa, edge);
-    float alpha = inside * reveal_light * reveal_falloff(point, reveal_size) * effect_opacity;
+    float alpha = inside * reveal_light * reveal_inner(point) * effect_opacity;
     cogl_color_out = vec4(vec3(alpha), alpha);
 `;
 
-// The light along the edge, drawn over the look of the layer: full while
-// the highlight shows, fainter at rest near the pointer.
+// The light along the edge, drawn over the look of the layer.
 const RIM = `
     vec2 half_size = effect_size * 0.5;
     vec2 point = cogl_tex_coord0_in.st * effect_size;
@@ -56,8 +84,7 @@ const RIM = `
     float aa = max(fwidth(edge) * 0.5, 0.5);
     float inside = 1.0 - smoothstep(-aa, aa, edge);
     float line = inside * (1.0 - smoothstep(reveal_line, reveal_line * 2.0, -edge));
-    float level = mix(${REST_EDGE.toFixed(2)}, 1.0, effect_strength);
-    float alpha = line * reveal_border * level * reveal_falloff(point, reveal_reach) * effect_paint_opacity;
+    float alpha = line * reveal_border * reveal_edge(point);
     cogl_color_out = vec4(vec3(alpha), alpha);
 `;
 
@@ -65,7 +92,7 @@ export default Object.freeze({
     id: 'reveal',
     name: 'reveal',
     title: N_('Reveal light'),
-    description: N_('A light follows the pointer inside the highlight and along its edge'),
+    description: N_('A soft light inside the highlight and along its edge'),
     options: Object.freeze([
         STRENGTH,
         Object.freeze({name: 'lightStrength', title: N_('Light strength'),
@@ -73,10 +100,11 @@ export default Object.freeze({
             kind: 'int', lower: 0, upper: 100, unit: '%', default: 50}),
         Object.freeze({name: 'lightSize', title: N_('Light size'),
             subtitle: N_('Radius of the light around the pointer'),
-            kind: 'int', lower: 16, upper: 96, unit: 'px', default: 56}),
+            kind: 'int', lower: 16, upper: 96, unit: 'px', default: 56, under: 'followPointer'}),
         Object.freeze({name: 'borderGlow', title: N_('Border glow'),
-            subtitle: N_('How bright the edges near the pointer light up, also on neighboring items'),
+            subtitle: N_('How bright the light along the edge is'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: 60}),
+        followPointerOption(N_('The light moves with the pointer and reaches neighboring items'), true),
     ]),
     needs: Object.freeze({pointer: Object.freeze({reach: REACH})}),
     overFill: true,

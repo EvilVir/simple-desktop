@@ -18,12 +18,25 @@ ext => {
         style: "border-radius: 12px; background-color: rgb(40,40,40);"});
     state.cover.add_child(state.layer);
     Main.layoutManager.uiGroup.add_child(state.cover);
-    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
-        import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
+    Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js",
+        "src/shared/highlightEffectSources.js"].map(path =>
+        import(extension.dir.get_child(path).get_uri()))).then(([paint, effects, sources]) => {
         state.paint = paint;
+        state.sources = sources;
         const definition = effects.highlightEffect("iridescent");
-        paint.syncHighlightEffect(state.layer,
-            {definition, options: {...effects.effectDefaults(definition), strength: 100}}, {active: true});
+        state.show = options => paint.syncHighlightEffect(state.layer,
+            {definition, options: {...effects.effectDefaults(definition), strength: 100, ...options}}, {active: true});
+        state.show({});
+        // The redraws an effect asks for: its paints also count those of the
+        // cursor that moves over it.
+        state.count = effect => {
+            const queue = effect.queue_repaint;
+            effect.asked = 0;
+            effect.queue_repaint = () => {
+                effect.asked++;
+                queue.call(effect);
+            };
+        };
         state.effect = paint.highlightEffectOn(state.layer);
     }).catch(error => {
         state.error = String(error);

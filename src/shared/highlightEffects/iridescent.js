@@ -7,7 +7,10 @@
 // look (before the content of a layer with children). The hues
 // come from a film thickness that grows away from the pointer and toward
 // the edge, so they shift as the pointer moves across the highlight. The
-// base redraws only when the pointer moves.
+// base redraws only when the pointer moves. An effect that does not follow
+// the pointer draws the sheen of one in the middle.
+
+import {followPointerOption} from './followPointer.js';
 
 const N_ = text => text;
 
@@ -32,8 +35,7 @@ const DECLARATIONS = `
     // away or off every monitor gives a steady sheen), slants across the
     // highlight and thickens toward its edge.
     float iridescent_film(vec2 point, float rim) {
-        vec2 pointer = clamp(effect_pointer, vec2(0.0), effect_size);
-        vec2 offset = (point - pointer) / max(max(effect_size.x, effect_size.y), 1.0);
+        vec2 offset = (point - effect_pointer) / max(max(effect_size.x, effect_size.y), 1.0);
         return iridescent_spread * (length(offset) * 1.4 + dot(offset, vec2(0.6, -0.4)) + rim * 0.35);
     }
 
@@ -73,7 +75,7 @@ export default Object.freeze({
     id: 'iridescent',
     name: 'iridescent',
     title: N_('Iridescent'),
-    description: N_('A rainbow sheen like a soap bubble shifts its colours with the pointer'),
+    description: N_('A rainbow sheen like a soap bubble'),
     options: Object.freeze([
         Object.freeze({name: 'strength', title: N_('Strength'),
             subtitle: N_('How strong the colours are, strongest at the edge'),
@@ -81,8 +83,9 @@ export default Object.freeze({
         Object.freeze({name: 'hueSpread', title: N_('Hue spread'),
             subtitle: N_('How many colours show across the highlight'),
             kind: 'int', lower: 25, upper: 300, unit: '%', default: 100}),
+        followPointerOption(N_('The colors shift as the pointer moves'), true),
     ]),
-    needs: Object.freeze({pointer: true}),
+    needs: Object.freeze({pointer: Object.freeze({held: true})}),
     overFill: true,
     declarations: DECLARATIONS,
     material: MATERIAL,

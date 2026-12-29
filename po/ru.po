@@ -7878,6 +7878,22 @@ msgstr "Хроматическая аберрация"
 msgid "How far the colors split at the edge"
 msgstr "Насколько расходятся цвета у края"
 
+#: src/shared/highlightEffects/followPointer.js:14
+msgid "Follow the pointer"
+msgstr "Следовать за указателем"
+
+#: src/shared/highlightEffects/glass.js:246
+msgid "The glass gives way under the pointer, as if you pressed it"
+msgstr "Стекло прогибается под указателем, как при нажатии"
+
+#: src/shared/highlightEffects/glass.js:247
+msgid "Press depth"
+msgstr "Глубина нажатия"
+
+#: src/shared/highlightEffects/glass.js:248
+msgid "How deep the pointer presses into the glass"
+msgstr "Насколько глубоко указатель вдавливает стекло"
+
 #: src/shared/highlightEffects/frosted.js:108
 msgid "Frosted"
 msgstr "Матовое стекло"
@@ -7970,9 +7986,9 @@ msgstr "Сила мелкого шума поверх материала"
 msgid "Reveal light"
 msgstr "Свет указателя"
 
-#: src/shared/highlightEffects/reveal.js:66
-msgid "A light follows the pointer inside the highlight and along its edge"
-msgstr "Свет следует за указателем внутри подсветки и вдоль её края"
+#: src/shared/highlightEffects/reveal.js:95
+msgid "A soft light inside the highlight and along its edge"
+msgstr "Мягкий свет внутри подсветки и вдоль её края"
 
 #: src/shared/highlightEffects/reveal.js:68
 msgid "Light strength"
@@ -7994,12 +8010,13 @@ msgstr "Радиус света вокруг указателя"
 msgid "Border glow"
 msgstr "Свечение рамки"
 
-#: src/shared/highlightEffects/reveal.js:75
-msgid ""
-"How bright the edges near the pointer light up, also on neighboring items"
-msgstr ""
-"Насколько ярко светятся края рядом с указателем, в том числе у соседних "
-"элементов"
+#: src/shared/highlightEffects/reveal.js:105
+msgid "How bright the light along the edge is"
+msgstr "Насколько ярок свет вдоль края"
+
+#: src/shared/highlightEffects/reveal.js:107
+msgid "The light moves with the pointer and reaches neighboring items"
+msgstr "Свет движется вместе с указателем и достигает соседних элементов"
 
 #: src/shared/highlightEffects/emboss.js:33
 msgid "Emboss"
@@ -8065,10 +8082,13 @@ msgstr "Сила мягкого цветного свечения внутри �
 msgid "Iridescent"
 msgstr "Переливы"
 
-#: src/shared/highlightEffects/iridescent.js:76
-msgid "A rainbow sheen like a soap bubble shifts its colours with the pointer"
-msgstr ""
-"Радужный блеск, как у мыльного пузыря, меняет цвета вслед за указателем"
+#: src/shared/highlightEffects/iridescent.js:78
+msgid "A rainbow sheen like a soap bubble"
+msgstr "Радужный блеск, как у мыльного пузыря"
+
+#: src/shared/highlightEffects/iridescent.js:86
+msgid "The colors shift as the pointer moves"
+msgstr "Цвета меняются при движении указателя"
 
 #: src/shared/highlightEffects/iridescent.js:78
 msgid "Strength"

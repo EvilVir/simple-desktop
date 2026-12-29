@@ -803,7 +803,7 @@ await wait(100);
     await wait(400);
     const glassRow = title => optionRows().find(option => option.title === title)?.get_adjustment();
     const [refraction, distortion, chroma] = ['Refraction width', 'Distortion', 'Chromatic aberration'].map(glassRow);
-    if (optionRows().length !== 4 || optionRows()[0].title !== 'Strength' || !row.enable_expansion ||
+    if (optionRows().length !== 6 || optionRows()[0].title !== 'Strength' || !row.enable_expansion ||
         row.subtitle !== 'Glass bends what is behind the highlight at its edge' ||
         refraction?.get_lower() !== 4 || refraction.get_upper() !== 96 || refraction.get_value() !== 28 ||
         distortion?.get_lower() !== 0 || distortion.get_upper() !== 100 || distortion.get_value() !== 50 ||
@@ -816,6 +816,21 @@ await wait(100);
         settings.get_string('icon-hover-idle-surface-effect') !== saved ||
         settings.get_string('icon-rest-idle-surface-effect') === saved)
         throw new Error(`Glass on hover saved ${JSON.stringify(hoverStyle()?.highlightEffect)}, the desktop reads ${settings.get_string('icon-hover-idle-surface-effect')}`);
+    // Follow the pointer folds Press depth, open only while it is on, and is
+    // stored only then.
+    const follow = optionRows().find(option => option.title === 'Follow the pointer');
+    const press = optionRows().find(option => option.title === 'Press depth');
+    const folded = [follow.enable_expansion, press.get_mapped()];
+    follow.enable_expansion = true;
+    press.set_value(70);
+    await wait(400);
+    const pressed = hoverStyle()?.highlightEffect.options;
+    if (folded.some(Boolean) || !press.get_mapped() || pressed.followPointer !== true || pressed.pressDepth !== 70)
+        throw new Error(`Follow the pointer of Glass: ${JSON.stringify([folded, press.get_mapped(), pressed])}`);
+    follow.enable_expansion = false;
+    await wait(400);
+    if (press.get_mapped() || 'followPointer' in hoverStyle().highlightEffect.options)
+        throw new Error(`Follow the pointer off left ${JSON.stringify(hoverStyle().highlightEffect)}`);
     // Another effect shows its own options only.
     const frosted = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'frosted');
     dropDown.selected = frosted;
@@ -838,11 +853,13 @@ await wait(100);
     // 60 by default.
     dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'reveal');
     await wait(400);
-    const revealRows = optionRows().map(option => [option.title, option.get_adjustment().get_lower(),
+    const sliders = () => optionRows().filter(option => option.title !== 'Follow the pointer');
+    const following = () => optionRows().find(option => option.title === 'Follow the pointer');
+    const revealRows = sliders().map(option => [option.title, option.get_adjustment().get_lower(),
         option.get_adjustment().get_upper(), option.get_adjustment().get_value()]);
-    if (JSON.stringify(revealRows) !== JSON.stringify([['Strength', 0, 100, 100], ['Light strength', 0, 100, 50], ['Light size', 16, 96, 56],
-        ['Border glow', 0, 100, 60]]) ||
-        row.subtitle !== 'A light follows the pointer inside the highlight and along its edge' ||
+    if (JSON.stringify(revealRows) !== JSON.stringify([['Strength', 0, 100, 100], ['Light strength', 0, 100, 50], ['Border glow', 0, 100, 60],
+        ['Light size', 16, 96, 56]]) || !following()?.enable_expansion ||
+        row.subtitle !== 'A soft light inside the highlight and along its edge' ||
         hoverStyle()?.highlightEffect?.id !== 'reveal')
         throw new Error(`Reveal light shows ${JSON.stringify(revealRows)} ${row.subtitle}`);
     // Aurora: speed 0 to 100 %, 30 by default, border width 1 to 8 px, 2 by
@@ -860,10 +877,10 @@ await wait(100);
     // of 25 to 300 %, 100 by default.
     dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'iridescent');
     await wait(400);
-    const iridescentRows = optionRows().map(option => [option.title, option.get_adjustment().get_lower(),
+    const iridescentRows = sliders().map(option => [option.title, option.get_adjustment().get_lower(),
         option.get_adjustment().get_upper(), option.get_adjustment().get_value()]);
     if (JSON.stringify(iridescentRows) !== JSON.stringify([['Strength', 0, 100, 40], ['Hue spread', 25, 300, 100]]) ||
-        row.subtitle !== 'A rainbow sheen like a soap bubble shifts its colours with the pointer' ||
+        !following()?.active || row.subtitle !== 'A rainbow sheen like a soap bubble' ||
         hoverStyle()?.highlightEffect?.id !== 'iridescent')
         throw new Error(`Iridescent shows ${JSON.stringify(iridescentRows)} ${row.subtitle}`);
     find(navigation.visible_page, widget => widget instanceof Adw.ButtonRow &&

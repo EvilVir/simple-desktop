@@ -7906,6 +7906,22 @@ msgstr "Kromatikus aberráció"
 msgid "How far the colors split at the edge"
 msgstr "Mennyire válnak szét a színek a szélen"
 
+#: src/shared/highlightEffects/followPointer.js:14
+msgid "Follow the pointer"
+msgstr "A mutató követése"
+
+#: src/shared/highlightEffects/glass.js:246
+msgid "The glass gives way under the pointer, as if you pressed it"
+msgstr "Az üveg enged a mutató alatt, mintha megnyomná"
+
+#: src/shared/highlightEffects/glass.js:247
+msgid "Press depth"
+msgstr "Benyomás mélysége"
+
+#: src/shared/highlightEffects/glass.js:248
+msgid "How deep the pointer presses into the glass"
+msgstr "Milyen mélyen nyomja be a mutató az üveget"
+
 #: src/shared/highlightEffects/frosted.js:108
 msgid "Frosted"
 msgstr "Matt üveg"
@@ -7999,9 +8015,9 @@ msgstr "A felületre kerülő finom zaj erőssége"
 msgid "Reveal light"
 msgstr "Mutatófény"
 
-#: src/shared/highlightEffects/reveal.js:66
-msgid "A light follows the pointer inside the highlight and along its edge"
-msgstr "Fény követi a mutatót a kiemelésen belül és a széle mentén"
+#: src/shared/highlightEffects/reveal.js:95
+msgid "A soft light inside the highlight and along its edge"
+msgstr "Lágy fény a kiemelésen belül és a széle mentén"
 
 #: src/shared/highlightEffects/reveal.js:68
 msgid "Light strength"
@@ -8023,12 +8039,13 @@ msgstr "A mutató körüli fény sugara"
 msgid "Border glow"
 msgstr "Szegély ragyogása"
 
-#: src/shared/highlightEffects/reveal.js:75
-msgid ""
-"How bright the edges near the pointer light up, also on neighboring items"
-msgstr ""
-"Milyen fényesen világítanak a mutatóhoz közeli szélek, a szomszédos elemeken "
-"is"
+#: src/shared/highlightEffects/reveal.js:105
+msgid "How bright the light along the edge is"
+msgstr "Milyen fényes a szél menti fény"
+
+#: src/shared/highlightEffects/reveal.js:107
+msgid "The light moves with the pointer and reaches neighboring items"
+msgstr "A fény a mutatóval mozog, és eléri a szomszédos elemeket"
 
 #: src/shared/highlightEffects/emboss.js:33
 msgid "Emboss"
@@ -8094,11 +8111,13 @@ msgstr "A szegélyen belüli lágy, színes ragyogás erőssége"
 msgid "Iridescent"
 msgstr "Irizáló"
 
-#: src/shared/highlightEffects/iridescent.js:76
-msgid "A rainbow sheen like a soap bubble shifts its colours with the pointer"
-msgstr ""
-"Szappanbuborékszerű szivárványos csillogás, amelynek színei a mutatóval "
-"változnak"
+#: src/shared/highlightEffects/iridescent.js:78
+msgid "A rainbow sheen like a soap bubble"
+msgstr "Szappanbuborékszerű szivárványos csillogás"
+
+#: src/shared/highlightEffects/iridescent.js:86
+msgid "The colors shift as the pointer moves"
+msgstr "A színek a mutató mozgásával változnak"
 
 #: src/shared/highlightEffects/iridescent.js:78
 msgid "Strength"

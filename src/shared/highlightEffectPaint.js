@@ -12,7 +12,7 @@ import St from 'gi://St';
 import {fragmentSnippet} from './fragmentSnippets.js';
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
 import {EFFECT_SHARE, WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
-import {effectDefaults, effectShare} from './highlightEffects/index.js';
+import {effectDefaults, effectNeeds, effectShare} from './highlightEffects/index.js';
 import {
     clearSources,
     followPointer,
@@ -41,7 +41,11 @@ import {PAINT_LEVEL, addPainter} from './surfacePainters.js';
 // they never paint over icons or labels.
 
 const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, St.Corner.BOTTOMLEFT];
-const NO_NEEDS = Object.freeze({});
+// How long an effect that is touched (needs.pointer.touch) takes to grow in
+// under a pointer that comes onto its layer, and to fade out as it leaves.
+const TOUCH_DURATION = 150;
+// The pointer of an effect whose reach it is past, or that has none.
+const FAR = Object.freeze([-1e5, -1e5]);
 
 const templates = new Map();
 
@@ -61,12 +65,12 @@ function linearLayer(pipeline, layer) {
 
 // The pipeline of a pass ('material' or 'rim') of an effect: the backdrop
 // copy (material with needs.backdrop) or a white texture on layer 0, the
-// wallpaper on its own layer.
-function template(definition, pass) {
-    const name = `${definition.name}:${pass}`;
+// wallpaper on its own layer. An effect that can follow the pointer has one
+// pipeline for each setting of that.
+function template({definition, needs}, pass) {
+    const name = `${definition.name}:${pass}:${needs.pointer ? 'follows' : ''}`;
     if (templates.has(name))
         return templates.get(name);
-    const needs = definition.needs ?? NO_NEEDS;
     const pipeline = Cogl.Pipeline.new(cogl());
     if (pass !== 'rim' && needs.backdrop)
         linearLayer(pipeline, 0);
@@ -87,7 +91,7 @@ function template(definition, pass) {
 // out (the wallpaper while there is none) is as in the template, and so are
 // the uniforms only such a paint sets.
 function passNode(effect, pass, values, box, textures) {
-    const passTemplate = template(effect.definition, pass);
+    const passTemplate = template(effect, pass);
     const key = `${pass}:${textures.map(([layer]) => layer).join()}`;
     let pipeline = effect.pipelines.get(key);
     if (!pipeline) {
@@ -213,9 +217,10 @@ class HighlightEffect extends Clutter.Effect {
     constructor(definition) {
         super();
         this.definition = definition;
-        this.needs = definition.needs ?? NO_NEEDS;
-        // The values of the effect's options, by name.
+        // The values of the effect's options, by name, and what the base
+        // provides with them.
         this.options = effectDefaults(definition);
+        this.needs = effectNeeds(definition, this.options);
         this._blurRadius = 0;
         // How much of the effect shows: 1 while the highlight is in a
         // hover, pressed or focused state, fading to 0 when it leaves it.
@@ -228,6 +233,13 @@ class HighlightEffect extends Clutter.Effect {
         // Whether the pointer is within the reach of an effect that paints
         // at rest near it (needs.pointer.reach).
         this.near = false;
+        // The pointer the last paint drew, how far the pointer is on the
+        // layer (0 to 1, needs.pointer.touch) and whether it is.
+        this._pointer = FAR;
+        this.touch = 0;
+        this._touched = false;
+        this._touchTimeline = null;
+        this._touchId = 0;
         // How many paints drew the effect, and how many partial redraws of
         // its backdrop it repaired (for tests).
         this.paints = 0;
@@ -285,6 +297,12 @@ class HighlightEffect extends Clutter.Effect {
         if (Object.keys(options).every(name => this.options[name] === options[name]))
             return;
         this.options = {...options};
+        const needs = effectNeeds(this.definition, options);
+        if (Boolean(needs.pointer) !== Boolean(this.needs.pointer)) {
+            this.pipelines.clear();
+            this.near = false;
+        }
+        this.needs = needs;
         this._syncPaintVolume();
         this.queue_repaint();
     }
@@ -353,8 +371,10 @@ class HighlightEffect extends Clutter.Effect {
     // and the wallpaper, and the pointer (always while mapped for an
     // effect that paints near it at rest).
     syncSources(actor, shown) {
-        if (this.needs.pointer)
-            followPointer(this, Boolean(actor?.mapped) && (shown || this.reach > 0));
+        const follows = Boolean(this.needs.pointer && actor?.mapped) && (shown || this.reach > 0);
+        followPointer(this, follows);
+        if (!follows || !this.needs.pointer.touch)
+            this._endTouch();
         if (!shown && this.near) {
             this.near = false;
             this._syncPaintVolume();
@@ -396,8 +416,87 @@ class HighlightEffect extends Clutter.Effect {
                 return;
             }
         }
-        if (this.painting)
+        if (!this.painting)
+            return;
+        if (this.needs.pointer.touch) {
+            this._setTouched(this._isOver(actor));
+            if (!this._touched)
+                return;
+        }
+        // One that rests, or moves past what the effect draws, changes nothing.
+        if (this._pointerOn(actor).some((value, axis) => value !== this._pointer[axis]))
             this.queue_repaint();
+    }
+
+    // The pointer the effect draws, in layer pixels: held on the layer, or
+    // far away past the reach.
+    _pointerOn(actor) {
+        const {held, reach} = this.needs.pointer;
+        const pointer = pointerIn(actor);
+        const nearest = actor.get_size().map((size, axis) => Math.min(Math.max(pointer[axis], 0), size));
+        if (held)
+            return nearest;
+        return reach && Math.hypot(pointer[0] - nearest[0], pointer[1] - nearest[1]) > reach ? FAR : pointer;
+    }
+
+    _isOver(actor) {
+        const pointer = pointerIn(actor);
+        return actor.get_size().every((size, axis) => pointer[axis] >= 0 && pointer[axis] < size);
+    }
+
+    // The pointer came onto the layer or left it: the effect fades there from
+    // where it is, or at once without animations.
+    _setTouched(touched) {
+        if (touched === this._touched)
+            return;
+        this._touched = touched;
+        this._touchTimeline?.stop();
+        this._touchTimeline = null;
+        const actor = this.get_actor();
+        const [from, to] = [this.touch, touched ? 1 : 0];
+        const settings = St.Settings.get();
+        const reduced = St.ReducedMotion !== undefined && settings.reducedMotion === St.ReducedMotion.REDUCE;
+        if (!settings.enable_animations || reduced) {
+            this.touch = to;
+            this.queue_repaint();
+            return;
+        }
+        const timeline = new Clutter.Timeline({
+            actor, duration: TOUCH_DURATION, progress_mode: Clutter.AnimationMode.EASE_IN_OUT_QUAD,
+        });
+        timeline.connect('new-frame', () => {
+            this.touch = from + (to - from) * timeline.get_progress();
+            this.queue_repaint();
+        });
+        timeline.connect('completed', () => {
+            this.touch = to;
+            this._touchTimeline = null;
+            this.queue_repaint();
+        });
+        this._touchTimeline = timeline;
+        timeline.start();
+    }
+
+    // A layer that opens or moves under a resting pointer finds it by its
+    // own paint, which must not start anything itself.
+    _checkTouch(actor) {
+        if (this._touchId || this._isOver(actor) === this._touched)
+            return;
+        this._touchId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._touchId = 0;
+            this.pointerMoved();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _endTouch() {
+        this._touchTimeline?.stop();
+        this._touchTimeline = null;
+        if (this._touchId)
+            GLib.source_remove(this._touchId);
+        this._touchId = 0;
+        this._touched = false;
+        this.touch = 0;
     }
 
     // In framebuffer pixels, from the smaller side of the shape.
@@ -649,8 +748,13 @@ class HighlightEffect extends Clutter.Effect {
         if (needs.backdrop)
             textures.push([0, this._addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale,
                 values, metrics.downsample)]);
-        if (needs.pointer)
-            values.effect_pointer = pointerIn(actor);
+        if (needs.pointer) {
+            values.effect_pointer = this._pointer = this._pointerOn(actor);
+            if (needs.pointer.touch) {
+                values.effect_touch = [this.touch];
+                this._checkTouch(actor);
+            }
+        }
         if (needs.clock)
             values.effect_time = [GLib.get_monotonic_time() / 1e6 % 3600];
         const rimTextures = [];

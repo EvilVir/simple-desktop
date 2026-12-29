@@ -1534,7 +1534,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
 // Every place of surfaceEffectPlaces.js has a style key, with '' (None) as
 // its default.
 {
-    const {HIGHLIGHT_EFFECTS, effectDefaults, highlightEffect, highlightEffectText, normalizeHighlightEffect,
+    const {HIGHLIGHT_EFFECTS, effectDefaults, effectNeeds, highlightEffect, highlightEffectText, normalizeHighlightEffect,
         readHighlightEffect} = await import('../src/shared/highlightEffects/index.js');
     const {SURFACE_EFFECT_KEYS} = await import('../src/shared/surfaceEffectPlaces.js');
     const {STYLE_KEY_DEFAULTS} = await import('../src/shared/styleKeyDefaults.js');
@@ -1544,14 +1544,18 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
             problems.push(`lookup ${effect.id}`);
         if (effect.options.some(option => 'key' in option || 'dockKey' in option))
             problems.push(`${effect.id} declares keys`);
-        // The Strength of 100 % is left out, so an effect stored before it
-        // had one reads as a whole one.
+        // The Strength of 100 %, and what follows the pointer or not as it did
+        // before there was a switch, are left out, so an effect stored before
+        // it had them reads the same.
         const normal = normalizeHighlightEffect({id: effect.id});
         const defaults = {...effectDefaults(effect)};
         if (effect.options[0].name !== 'strength' || effect.id !== 'iridescent' && defaults.strength !== 100)
             problems.push(`${effect.id} has no Strength of 100 % first`);
-        if (effect.id !== 'iridescent')
-            delete defaults.strength;
+        effect.options.filter(option => option.leftOut).forEach(option => delete defaults[option.name]);
+        const follows = options => Boolean(effectNeeds(effect, options).pointer);
+        if (follows({}) !== ['reveal', 'iridescent'].includes(effect.id) || follows({followPointer: false}) ||
+            follows({followPointer: true}) !== ['liquid-glass', 'reveal', 'iridescent'].includes(effect.id))
+            problems.push(`${effect.id} follows the pointer against its switch`);
         if (highlightEffectText({id: effect.id, options: {strength: 0}}) !== '' ||
             normalizeHighlightEffect({id: effect.id, options: {strength: 50}}).options.strength !== 50)
             problems.push(`${effect.id} at Strength 0 or 50`);

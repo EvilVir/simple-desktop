@@ -7965,6 +7965,22 @@ msgstr "Chromatische Aberration"
 msgid "How far the colors split at the edge"
 msgstr "Wie weit sich die Farben an der Kante trennen"
 
+#: src/shared/highlightEffects/followPointer.js:14
+msgid "Follow the pointer"
+msgstr "Dem Zeiger folgen"
+
+#: src/shared/highlightEffects/glass.js:246
+msgid "The glass gives way under the pointer, as if you pressed it"
+msgstr "Das Glas gibt unter dem Zeiger nach, als würde man es eindrücken"
+
+#: src/shared/highlightEffects/glass.js:247
+msgid "Press depth"
+msgstr "Eindrucktiefe"
+
+#: src/shared/highlightEffects/glass.js:248
+msgid "How deep the pointer presses into the glass"
+msgstr "Wie tief der Zeiger in das Glas drückt"
+
 #: src/shared/highlightEffects/frosted.js:108
 msgid "Frosted"
 msgstr "Milchglas"
@@ -8059,9 +8075,9 @@ msgstr "Stärke des feinen Rauschens über dem Material"
 msgid "Reveal light"
 msgstr "Lichtschein am Zeiger"
 
-#: src/shared/highlightEffects/reveal.js:66
-msgid "A light follows the pointer inside the highlight and along its edge"
-msgstr "Ein Licht folgt dem Zeiger in der Hervorhebung und entlang ihrer Kante"
+#: src/shared/highlightEffects/reveal.js:95
+msgid "A soft light inside the highlight and along its edge"
+msgstr "Ein weiches Licht in der Hervorhebung und entlang ihrer Kante"
 
 #: src/shared/highlightEffects/reveal.js:68
 msgid "Light strength"
@@ -8083,11 +8099,13 @@ msgstr "Radius des Lichts um den Zeiger"
 msgid "Border glow"
 msgstr "Leuchten des Rahmens"
 
-#: src/shared/highlightEffects/reveal.js:75
-msgid ""
-"How bright the edges near the pointer light up, also on neighboring items"
-msgstr ""
-"Wie hell die Kanten nahe am Zeiger aufleuchten, auch bei Nachbarelementen"
+#: src/shared/highlightEffects/reveal.js:105
+msgid "How bright the light along the edge is"
+msgstr "Wie hell das Licht entlang der Kante ist"
+
+#: src/shared/highlightEffects/reveal.js:107
+msgid "The light moves with the pointer and reaches neighboring items"
+msgstr "Das Licht bewegt sich mit dem Zeiger und erreicht Nachbarelemente"
 
 #: src/shared/highlightEffects/emboss.js:33
 msgid "Emboss"
@@ -8155,11 +8173,13 @@ msgstr "Stärke des weichen farbigen Leuchtens innerhalb des Rahmens"
 msgid "Iridescent"
 msgstr "Schillernd"
 
-#: src/shared/highlightEffects/iridescent.js:76
-msgid "A rainbow sheen like a soap bubble shifts its colours with the pointer"
-msgstr ""
-"Ein Regenbogenschimmer wie auf einer Seifenblase ändert seine Farben mit dem "
-"Zeiger"
+#: src/shared/highlightEffects/iridescent.js:78
+msgid "A rainbow sheen like a soap bubble"
+msgstr "Ein Regenbogenschimmer wie auf einer Seifenblase"
+
+#: src/shared/highlightEffects/iridescent.js:86
+msgid "The colors shift as the pointer moves"
+msgstr "Die Farben ändern sich, wenn sich der Zeiger bewegt"
 
 #: src/shared/highlightEffects/iridescent.js:78
 msgid "Strength"

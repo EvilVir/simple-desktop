@@ -7897,6 +7897,22 @@ msgstr "Aberracja chromatyczna"
 msgid "How far the colors split at the edge"
 msgstr "Jak bardzo kolory rozdzielają się przy krawędzi"
 
+#: src/shared/highlightEffects/followPointer.js:14
+msgid "Follow the pointer"
+msgstr "Podążaj za kursorem"
+
+#: src/shared/highlightEffects/glass.js:246
+msgid "The glass gives way under the pointer, as if you pressed it"
+msgstr "Szkło ugina się pod kursorem, jakby ktoś je naciskał"
+
+#: src/shared/highlightEffects/glass.js:247
+msgid "Press depth"
+msgstr "Głębokość nacisku"
+
+#: src/shared/highlightEffects/glass.js:248
+msgid "How deep the pointer presses into the glass"
+msgstr "Jak głęboko kursor wgniata szkło"
+
 #: src/shared/highlightEffects/frosted.js:108
 msgid "Frosted"
 msgstr "Szkło matowe"
@@ -7988,10 +8004,9 @@ msgstr "Siła drobnego szumu na materiale"
 msgid "Reveal light"
 msgstr "Światło kursora"
 
-#: src/shared/highlightEffects/reveal.js:66
-msgid "A light follows the pointer inside the highlight and along its edge"
-msgstr ""
-"Światło podąża za kursorem wewnątrz podświetlenia i wzdłuż jego krawędzi"
+#: src/shared/highlightEffects/reveal.js:95
+msgid "A soft light inside the highlight and along its edge"
+msgstr "Miękkie światło wewnątrz podświetlenia i wzdłuż jego krawędzi"
 
 #: src/shared/highlightEffects/reveal.js:68
 msgid "Light strength"
@@ -8013,12 +8028,13 @@ msgstr "Promień światła wokół kursora"
 msgid "Border glow"
 msgstr "Poświata obramowania"
 
-#: src/shared/highlightEffects/reveal.js:75
-msgid ""
-"How bright the edges near the pointer light up, also on neighboring items"
-msgstr ""
-"Jak jasno rozświetlają się krawędzie blisko kursora, także na sąsiednich "
-"elementach"
+#: src/shared/highlightEffects/reveal.js:105
+msgid "How bright the light along the edge is"
+msgstr "Jak jasne jest światło wzdłuż krawędzi"
+
+#: src/shared/highlightEffects/reveal.js:107
+msgid "The light moves with the pointer and reaches neighboring items"
+msgstr "Światło porusza się z kursorem i sięga sąsiednich elementów"
 
 #: src/shared/highlightEffects/emboss.js:33
 msgid "Emboss"
@@ -8084,10 +8100,13 @@ msgstr "Siła miękkiej kolorowej poświaty wewnątrz obramowania"
 msgid "Iridescent"
 msgstr "Opalizujący"
 
-#: src/shared/highlightEffects/iridescent.js:76
-msgid "A rainbow sheen like a soap bubble shifts its colours with the pointer"
-msgstr ""
-"Tęczowy połysk jak na bańce mydlanej zmienia kolory wraz z ruchem kursora"
+#: src/shared/highlightEffects/iridescent.js:78
+msgid "A rainbow sheen like a soap bubble"
+msgstr "Tęczowy połysk jak na bańce mydlanej"
+
+#: src/shared/highlightEffects/iridescent.js:86
+msgid "The colors shift as the pointer moves"
+msgstr "Kolory zmieniają się wraz z ruchem kursora"
 
 #: src/shared/highlightEffects/iridescent.js:78
 msgid "Strength"

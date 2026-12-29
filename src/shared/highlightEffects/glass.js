@@ -12,7 +12,15 @@
 // an even backdrop stays even. The layer's own look paints over it, and a
 // thin specular rim lit from the top left goes on top (before the content of
 // a layer with children).
+//
+// With Follow the pointer the pane also gives way under the pointer, like a
+// strong elastic sheet under a fingertip: a round dent that draws what is
+// behind toward the pointer, most on its slope and not at all at its centre
+// and past its reach. The rim of the shape holds the pane, so near it nothing
+// is drawn in from outside, and the light of the rim falls on the slope. The
+// GLSL of the dent is left out while the option is off.
 
+import {followPointerOption} from './followPointer.js';
 import {STRENGTH} from './strength.js';
 
 const N_ = text => text;
@@ -40,6 +48,23 @@ const MAX_REACH = 0.9;
 const MAX_DISPERSION = 1;
 const MAX_BLUR = 8;
 const RIM_WIDTH = 1.25;
+// The dent reaches a share of the smaller side of the shape around the
+// pointer, less and less of a large one: at most this many logical pixels.
+const PRESS_SHARE = 1;
+const MAX_PRESS_REACH = 140;
+// Press depth at 100 %, against the reach. With the split of the colours and
+// the hold of the rim below the picture starts to fold over at about 1.1.
+const MAX_PRESS = 0.95;
+// How far from the edge the rim holds the pane, against the reach.
+const PRESS_HOLD = 0.7;
+// How much further the red and less far the blue moves in the dent, at a
+// Chromatic aberration of 100 %.
+const PRESS_SPLIT = 0.15;
+// The largest move in the dent, against its depth (at 1 / sqrt(7) of its reach).
+const PRESS_PEAK = 0.238;
+// The light and the shade on the steepest slope at 100 %.
+const PRESS_LIGHT = 0.2;
+const PRESS_SHADE = 0.15;
 
 const DECLARATIONS = `
     uniform float glass_bend;
@@ -57,6 +82,57 @@ const DECLARATIONS = `
         vec3 inside = effect_inside(position, half_size, edge, glass_band);
         return vec3(inside.xy, clamp(1.0 - inside.z / glass_band, 0.0, 1.0));
     }
+
+    #ifdef EFFECT_FOLLOWS
+    uniform float glass_press_reach;
+    uniform float glass_press;
+
+    // How far the pane under a position is pushed out from the pointer: 0 at
+    // the pointer and, smoothly, from the reach on. The picture is read from
+    // there, so it shows drawn in toward the pointer. Near an edge it moves
+    // along that edge only, so nothing is read from past the layer.
+    vec2 glass_dent(vec2 position, vec2 half_size) {
+        vec2 from = (position + half_size - effect_pointer) / glass_press_reach;
+        float fall = 1.0 - dot(from, from);
+        if (fall <= 0.0)
+            return vec2(0.0);
+        vec2 dent = from * fall * fall * fall * glass_press * effect_touch;
+        vec2 hold = min(vec2(glass_press_reach * ${PRESS_HOLD.toFixed(2)}), half_size);
+        return dent * smoothstep(vec2(0.0), hold, half_size - abs(position));
+    }
+
+    // The picture in the dent. Its samples are those of effect_blurred,
+    // spread over the split of the colours and over the stretch of backdrop
+    // a pixel covers where the dent makes it smaller, so both start at the
+    // reach without a ring.
+    vec3 glass_dented(vec2 point, vec2 dent, float split) {
+        float distance = length(dent);
+        vec2 from = (point - effect_pointer) / glass_press_reach;
+        float fall = max(1.0 - dot(from, from), 0.0);
+        float squeeze = max(glass_press * effect_touch / glass_press_reach *
+            fall * fall * (7.0 * fall - 6.0), 0.0);
+        vec2 along = dent / max(distance, 1e-4) * squeeze / effect_scale;
+        float apart = clamp(2.0 * distance * split * effect_scale, 0.0, 1.0);
+        float count = glass_blur < 0.5 ? 8.0 : 13.0;
+        vec3 total = vec3(0.0);
+        vec3 color = vec3(0.0);
+        for (int i = 0; i < 13; i++) {
+            float index = float(i);
+            if (index >= count)
+                break;
+            float hue = (mod(index * 5.0, count) + 0.5) / count * 2.0 - 1.0;
+            vec3 weight = mix(vec3(1.0), max(1.0 - abs(hue - vec3(0.6, 0.0, -0.6)) / 0.7, 0.0), apart);
+            vec2 target = point + dent * (1.0 + hue * split) + along * (fract(index * 0.618034 + 0.5) - 0.5);
+            if (glass_blur >= 0.5 && i > 0) {
+                float angle = (index - 1.0) * 2.39996;
+                target += vec2(cos(angle), sin(angle)) * glass_blur * sqrt((index - 0.5) / 12.0);
+            }
+            color += weight * effect_sample(target);
+            total += weight;
+        }
+        return color / total;
+    }
+    #endif
 `;
 
 const MATERIAL = `
@@ -71,6 +147,13 @@ const MATERIAL = `
     float flatness = sqrt(max(1.0 - lens.z * lens.z, 0.0));
     float bend = glass_bend * (1.0 - flatness);
     vec3 color;
+    #ifdef EFFECT_FOLLOWS
+    vec2 dent = glass_dent(position, half_size);
+    float dent_split = glass_dispersion * ${PRESS_SPLIT.toFixed(2)};
+    if (lens.z < 0.5 && dent != vec2(0.0)) {
+        color = glass_dented(point - lens.xy * bend, dent, dent_split);
+    } else
+    #endif
     if (lens.z < 0.5) {
         color = effect_blurred(point - lens.xy * bend, glass_blur);
     } else {
@@ -83,6 +166,9 @@ const MATERIAL = `
         // Colours that move less apart than the samples lie stay together,
         // or each would show another part of a sharp line.
         float apart = clamp(2.0 * bend * split / max(stretch, 0.01), 0.0, 1.0);
+        #ifdef EFFECT_FOLLOWS
+        apart = max(apart, clamp(2.0 * length(dent) * dent_split * effect_scale, 0.0, 1.0));
+        #endif
         vec3 total = vec3(0.0);
         color = vec3(0.0);
         for (int i = 0; i < 13; i++) {
@@ -94,6 +180,9 @@ const MATERIAL = `
             float shift = clamp(bend * (1.0 + hue * split) +
                 (fract(index * 0.618034 + 0.5) - 0.5) * stretch, 0.0, glass_reach);
             vec2 target = point - lens.xy * shift;
+            #ifdef EFFECT_FOLLOWS
+            target += dent * (1.0 + hue * dent_split);
+            #endif
             if (glass_blur >= 0.5) {
                 float angle = index * 2.39996;
                 target += vec2(cos(angle), sin(angle)) * glass_blur *
@@ -122,6 +211,16 @@ const RIM = `
     float light = 0.12 + 0.43 * pow(max(facing, 0.0), 2.0) + 0.28 * pow(max(-facing, 0.0), 2.0);
     float alpha = rim * light * effect_opacity;
     cogl_color_out = vec4(vec3(alpha), alpha * 0.5);
+    #ifdef EFFECT_FOLLOWS
+    // The slope that faces the light of the rim is lit, the one against it
+    // lies in the shade.
+    vec2 slope = glass_dent(position, half_size) / max(glass_press * ${PRESS_PEAK.toFixed(3)}, 1e-4);
+    float light_on_slope = dot(slope, normalize(vec2(0.5, 0.85))) * length(slope) *
+        glass_press / (glass_press_reach * ${MAX_PRESS.toFixed(2)});
+    float lit = max(light_on_slope, 0.0) * ${PRESS_LIGHT.toFixed(2)};
+    float shade = max(-light_on_slope, 0.0) * ${PRESS_SHADE.toFixed(2)};
+    cogl_color_out += vec4(vec3(lit), lit * 0.5 + shade) * inside * effect_opacity * (1.0 - cogl_color_out.a);
+    #endif
 `;
 
 export default Object.freeze({
@@ -144,8 +243,12 @@ export default Object.freeze({
         Object.freeze({name: 'chromaticAberration', title: N_('Chromatic aberration'),
             subtitle: N_('How far the colors split at the edge'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_CHROMATIC_ABERRATION}),
+        followPointerOption(N_('The glass gives way under the pointer, as if you pressed it'), false),
+        Object.freeze({name: 'pressDepth', title: N_('Press depth'),
+            subtitle: N_('How deep the pointer presses into the glass'),
+            kind: 'int', lower: 0, upper: 100, unit: '%', default: 50, leftOut: true, under: 'followPointer'}),
     ]),
-    needs: Object.freeze({backdrop: true}),
+    needs: Object.freeze({backdrop: true, pointer: Object.freeze({held: true, touch: true})}),
     declarations: DECLARATIONS,
     material: MATERIAL,
     rim: RIM,
@@ -160,6 +263,7 @@ export default Object.freeze({
         const growth = 1 + (MAX_BAND_GROWTH - 1) * Math.max(2 * distortion - 1, 0);
         const band = Math.max(Math.min(Math.min(side * share, width * unit) * growth, side * MAX_BAND_SHARE), 0.5);
         const blur = Math.min(blurRadius / 4, MAX_BLUR) * unit;
+        const pressReach = MAX_PRESS_REACH * unit * (1 - Math.exp(-PRESS_SHARE * side / (MAX_PRESS_REACH * unit)));
         return {
             band,
             bend: band * (MIN_BEND + (DEFAULT_BEND - MIN_BEND) * 2 * distortion),
@@ -167,6 +271,8 @@ export default Object.freeze({
             blur,
             rim: RIM_WIDTH * unit,
             dispersion: MAX_DISPERSION * options.chromaticAberration / 100,
+            pressReach: Math.max(pressReach, 1),
+            press: pressReach * MAX_PRESS * options.pressDepth / 100,
             margin: Math.ceil(blur + 2),
         };
     },
@@ -180,6 +286,8 @@ export default Object.freeze({
             glass_dispersion: [metrics.dispersion],
             glass_blur: [metrics.blur / scale],
             glass_rim: [metrics.rim / scale],
+            glass_press_reach: [metrics.pressReach / scale],
+            glass_press: [metrics.press / scale],
         };
     },
 });

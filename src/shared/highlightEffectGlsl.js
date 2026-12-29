@@ -21,8 +21,12 @@
 // needs.backdrop (material pass only):
 //   effect_sample(point), effect_blurred(point, radius): what is behind the
 //   layer, read up to the margin of metrics past its shape.
-// needs.pointer: effect_pointer, the pointer in layer pixels (far away
-//   while it is on no monitor).
+// needs.pointer: effect_pointer, the pointer in layer pixels: far away while
+//   it is past the reach or on no monitor, or held on the layer
+//   (pointer.held). EFFECT_FOLLOWS is defined. An effect whose option to
+//   follow the pointer is off gets the middle of the layer instead.
+//   pointer.touch: effect_touch, 0 to 1, how far the pointer is on the layer:
+//   it fades as the pointer enters and leaves.
 // needs.clock: effect_time, seconds (wraps every hour); the base redraws
 //   each frame while the effect shows and stops when it does not.
 // needs.wallpaper: effect_wallpaper(point), the desktop background (not
@@ -107,7 +111,16 @@ const BACKDROP = `
 `;
 
 const POINTER = `
+    #define EFFECT_FOLLOWS
     uniform vec2 effect_pointer;
+`;
+
+const TOUCH = `
+    uniform float effect_touch;
+`;
+
+const NO_POINTER = `
+    #define effect_pointer (effect_size * 0.5)
 `;
 
 const CLOCK = `
@@ -134,7 +147,8 @@ export const EFFECT_SHARE = `
 export function effectGlsl(needs) {
     return BASE +
         (needs.backdrop ? BACKDROP : '') +
-        (needs.pointer ? POINTER : '') +
+        (needs.pointer ? POINTER : NO_POINTER) +
+        (needs.pointer?.touch ? TOUCH : '') +
         (needs.clock ? CLOCK : '') +
         (needs.wallpaper ? WALLPAPER : '');
 }

@@ -7995,6 +7995,22 @@ msgstr "Aberrazione cromatica"
 msgid "How far the colors split at the edge"
 msgstr "Quanto si separano i colori sul bordo"
 
+#: src/shared/highlightEffects/followPointer.js:14
+msgid "Follow the pointer"
+msgstr "Segui il puntatore"
+
+#: src/shared/highlightEffects/glass.js:246
+msgid "The glass gives way under the pointer, as if you pressed it"
+msgstr "Il vetro cede sotto il puntatore, come se lo premessi"
+
+#: src/shared/highlightEffects/glass.js:247
+msgid "Press depth"
+msgstr "Profondità di pressione"
+
+#: src/shared/highlightEffects/glass.js:248
+msgid "How deep the pointer presses into the glass"
+msgstr "Quanto a fondo il puntatore preme nel vetro"
+
 #: src/shared/highlightEffects/frosted.js:108
 msgid "Frosted"
 msgstr "Satinato"
@@ -8089,10 +8105,9 @@ msgstr "Intensità del rumore fine sul materiale"
 msgid "Reveal light"
 msgstr "Luce del puntatore"
 
-#: src/shared/highlightEffects/reveal.js:66
-msgid "A light follows the pointer inside the highlight and along its edge"
-msgstr ""
-"Una luce segue il puntatore dentro l’evidenziazione e lungo il suo bordo"
+#: src/shared/highlightEffects/reveal.js:95
+msgid "A soft light inside the highlight and along its edge"
+msgstr "Una luce morbida dentro l’evidenziazione e lungo il suo bordo"
 
 #: src/shared/highlightEffects/reveal.js:68
 msgid "Light strength"
@@ -8114,11 +8129,13 @@ msgstr "Raggio della luce attorno al puntatore"
 msgid "Border glow"
 msgstr "Bagliore del bordo"
 
-#: src/shared/highlightEffects/reveal.js:75
-msgid ""
-"How bright the edges near the pointer light up, also on neighboring items"
-msgstr ""
-"Quanto si illuminano i bordi vicino al puntatore, anche sugli elementi vicini"
+#: src/shared/highlightEffects/reveal.js:105
+msgid "How bright the light along the edge is"
+msgstr "Quanto è intensa la luce lungo il bordo"
+
+#: src/shared/highlightEffects/reveal.js:107
+msgid "The light moves with the pointer and reaches neighboring items"
+msgstr "La luce si muove con il puntatore e raggiunge gli elementi vicini"
 
 #: src/shared/highlightEffects/emboss.js:33
 msgid "Emboss"
@@ -8184,10 +8201,13 @@ msgstr "Intensità del tenue bagliore colorato all’interno del bordo"
 msgid "Iridescent"
 msgstr "Iridescente"
 
-#: src/shared/highlightEffects/iridescent.js:76
-msgid "A rainbow sheen like a soap bubble shifts its colours with the pointer"
-msgstr ""
-"Un riflesso arcobaleno da bolla di sapone cambia colore con il puntatore"
+#: src/shared/highlightEffects/iridescent.js:78
+msgid "A rainbow sheen like a soap bubble"
+msgstr "Un riflesso arcobaleno da bolla di sapone"
+
+#: src/shared/highlightEffects/iridescent.js:86
+msgid "The colors shift as the pointer moves"
+msgstr "I colori cambiano quando il puntatore si muove"
 
 #: src/shared/highlightEffects/iridescent.js:78
 msgid "Strength"

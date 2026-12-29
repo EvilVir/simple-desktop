@@ -8,7 +8,7 @@
 // are in, so each state chooses its own. No other place draws one, so the
 // style editor shows the row only for these.
 
-import {readHighlightEffect} from './highlightEffects/index.js';
+import {effectNeeds, readHighlightEffect} from './highlightEffects/index.js';
 
 const appStatePlaces = prefix => ['Rest', 'Hover', 'Pressed'].flatMap(pointer =>
     ['Idle', 'Running'].map(run => `${prefix}${pointer}${run}`));
@@ -84,12 +84,12 @@ const REST_HOVER_PLACES = Object.freeze({
 // The effect an element draws in the state of placeId. A state at rest
 // without an effect of its own keeps the effect of its Hover state when
 // that one paints near the pointer at rest (needs.pointer.reach, Reveal
-// light), with rest set: it then shows only within that reach.
+// light while it follows the pointer), with rest set: it then shows only within that reach.
 export function stateSurfaceEffect(settings, placeId) {
     const effect = placeSurfaceEffect(settings, placeId);
     const hoverPlace = REST_HOVER_PLACES[placeId];
     if (effect || !hoverPlace)
         return effect;
     const hover = placeSurfaceEffect(settings, hoverPlace);
-    return hover?.definition.needs?.pointer?.reach ? {...hover, rest: true} : null;
+    return hover && effectNeeds(hover.definition, hover.options).pointer?.reach ? {...hover, rest: true} : null;
 }

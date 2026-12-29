@@ -7676,6 +7676,22 @@ msgstr "色差"
 msgid "How far the colors split at the edge"
 msgstr "邊緣處顏色分離的程度"
 
+#: src/shared/highlightEffects/followPointer.js:14
+msgid "Follow the pointer"
+msgstr "跟隨指標"
+
+#: src/shared/highlightEffects/glass.js:246
+msgid "The glass gives way under the pointer, as if you pressed it"
+msgstr "玻璃在指標下方凹陷，如同被按壓"
+
+#: src/shared/highlightEffects/glass.js:247
+msgid "Press depth"
+msgstr "按壓深度"
+
+#: src/shared/highlightEffects/glass.js:248
+msgid "How deep the pointer presses into the glass"
+msgstr "指標將玻璃壓入的深度"
+
 #: src/shared/highlightEffects/frosted.js:108
 msgid "Frosted"
 msgstr "磨砂"
@@ -7766,9 +7782,9 @@ msgstr "材質上細微雜訊的強度"
 msgid "Reveal light"
 msgstr "指標光照"
 
-#: src/shared/highlightEffects/reveal.js:66
-msgid "A light follows the pointer inside the highlight and along its edge"
-msgstr "光線在醒目提示內部及其邊緣跟隨指標"
+#: src/shared/highlightEffects/reveal.js:95
+msgid "A soft light inside the highlight and along its edge"
+msgstr "醒目提示內部及其邊緣的柔和光線"
 
 #: src/shared/highlightEffects/reveal.js:68
 msgid "Light strength"
@@ -7790,10 +7806,13 @@ msgstr "指標周圍光線的半徑"
 msgid "Border glow"
 msgstr "邊框發光"
 
-#: src/shared/highlightEffects/reveal.js:75
-msgid ""
-"How bright the edges near the pointer light up, also on neighboring items"
-msgstr "指標附近邊緣的發光亮度，也包括相鄰項目"
+#: src/shared/highlightEffects/reveal.js:105
+msgid "How bright the light along the edge is"
+msgstr "邊緣光線的亮度"
+
+#: src/shared/highlightEffects/reveal.js:107
+msgid "The light moves with the pointer and reaches neighboring items"
+msgstr "光線隨指標移動，並照到相鄰項目"
 
 #: src/shared/highlightEffects/emboss.js:33
 msgid "Emboss"
@@ -7859,9 +7878,13 @@ msgstr "邊框內柔和彩色光暈的強度"
 msgid "Iridescent"
 msgstr "虹彩"
 
-#: src/shared/highlightEffects/iridescent.js:76
-msgid "A rainbow sheen like a soap bubble shifts its colours with the pointer"
-msgstr "如肥皂泡般的彩虹光澤隨指標變換顏色"
+#: src/shared/highlightEffects/iridescent.js:78
+msgid "A rainbow sheen like a soap bubble"
+msgstr "如肥皂泡般的彩虹光澤"
+
+#: src/shared/highlightEffects/iridescent.js:86
+msgid "The colors shift as the pointer moves"
+msgstr "顏色隨指標移動而變化"
 
 #: src/shared/highlightEffects/iridescent.js:78
 msgid "Strength"
