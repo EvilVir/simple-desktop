@@ -13,6 +13,7 @@ import {cachedPanelApplicationSettings} from './src/shared/defaultPanelWindowSet
 import {panelApplicationsEnabled} from './src/shared/panelApplicationVisibility.js';
 import {taskbarPanelHeight} from './src/shared/panelSizing.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
+import {clearSettingsCache} from './src/shared/settingsUtils.js';
 
 import {ExtensionConflictController} from './src/integration/extensionConflictController.js';
 import {FolderMenuController} from './src/panel/folderMenuController.js';
@@ -67,11 +68,27 @@ export default class SimpleTaskbarExtension extends Extension {
         this._resource = Gio.Resource.load(`${this.path}/simple-taskbar.gresource`);
         Gio.resources_register(this._resource);
         this._rebuildId = 0;
+        this._settings = createRoutedSettings(this.getSettings(),
+            this.getSettings(`${this.metadata['settings-schema']}.legacy`));
+        this._build();
+    }
+
+    disable() {
+        if (this._rebuildId) {
+            GLib.Source.remove(this._rebuildId);
+            this._rebuildId = 0;
+        }
+        this._teardown();
+        this._settings = null;
+        clearSettingsCache();
+        Gio.resources_unregister(this._resource);
+        this._resource = null;
+    }
+
+    _build() {
         this._appSystem = Shell.AppSystem.get_default();
         this._tracker = Shell.WindowTracker.get_default();
         this._favorites = AppFavorites.getAppFavorites();
-        this._settings = createRoutedSettings(this.getSettings(),
-            this.getSettings(`${this.metadata['settings-schema']}.legacy`));
         restoreOverlayKey(this._settings);
         restoreInputSourceShortcut(this._settings);
         clearInterruptedProfileTransition(this._settings);
@@ -258,11 +275,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appGridLayout.enable();
     }
 
-    disable() {
-        if (this._rebuildId) {
-            GLib.Source.remove(this._rebuildId);
-            this._rebuildId = 0;
-        }
+    _teardown() {
         if (this._closingPrefsWindow) {
             this._closingPrefsWindow.disconnectObject(this);
             this._closingPrefsWindow = null;
@@ -325,10 +338,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appSystem = null;
         this._applicationSettings.destroy();
         this._applicationSettings = null;
-        this._settings = null;
         this._panelHeight = null;
-        Gio.resources_unregister(this._resource);
-        this._resource = null;
     }
 
     _queueRebuild() {
@@ -337,8 +347,8 @@ export default class SimpleTaskbarExtension extends Extension {
 
         this._rebuildId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
             this._rebuildId = 0;
-            this.disable();
-            this.enable();
+            this._teardown();
+            this._build();
             resetPanelBlur();
             return GLib.SOURCE_REMOVE;
         });

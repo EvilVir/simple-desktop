@@ -2,13 +2,13 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
 import St from 'gi://St';
 
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {clockLayoutCandidates, windowsClockEnabled} from '../shared/panelModeSettings.js';
+import {systemSettings} from '../shared/settingsUtils.js';
 
 const DIGITS = '0123456789';
 const CLOCK_LAYOUT_CLASS = 'simple-taskbar-clock-layout';
@@ -45,9 +45,7 @@ export class PanelClockController {
         this._settings = settings;
         this._dateMenu = dateMenu;
         this._getPanelThickness = getPanelThickness;
-        this._desktopSettings = new Gio.Settings({
-            schema_id: 'org.gnome.desktop.interface',
-        });
+        this._desktopSettings = systemSettings('org.gnome.desktop.interface');
         this._originalUseMarkup = null;
         this._originalLabelXExpand = null;
         this._originalTextXAlign = null;

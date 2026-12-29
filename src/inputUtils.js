@@ -2,9 +2,10 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
+
+import {systemSettings} from './shared/settingsUtils.js';
 
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 
@@ -49,8 +50,8 @@ export class PanelScrollDirection {
         this._settings = settings;
         this._peripheralSettings = SHELL_VERSION < 49
             ? {
-                touchpad: new Gio.Settings({schema_id: 'org.gnome.desktop.peripherals.touchpad'}),
-                mouse: new Gio.Settings({schema_id: 'org.gnome.desktop.peripherals.mouse'}),
+                touchpad: systemSettings('org.gnome.desktop.peripherals.touchpad'),
+                mouse: systemSettings('org.gnome.desktop.peripherals.mouse'),
             }
             : null;
     }

@@ -4,6 +4,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {cachedSettings} from './settingsUtils.js';
+
 export const BLUR_MY_SHELL_UUID = 'blur-my-shell@aunetx';
 export const BLUR_MY_SHELL_PANEL_STYLES = [
     'transparent-panel',
@@ -33,6 +35,10 @@ export const BLUR_MY_SHELL_DOCK_STYLES = [
 ];
 
 export function getBlurMyShellSettings() {
+    return cachedSettings(BLUR_MY_SHELL_SCHEMA, createBlurMyShellSettings);
+}
+
+function createBlurMyShellSettings() {
     const defaultSource = Gio.SettingsSchemaSource.get_default();
     const dataDirectories = [
         GLib.get_user_data_dir(),
@@ -86,7 +92,7 @@ export function getBlurMyShellChildSettings(settings, childName) {
     if (!children.includes(childName))
         return null;
 
-    return settings.get_child(childName);
+    return cachedSettings(`${BLUR_MY_SHELL_SCHEMA}.${childName}`, () => settings.get_child(childName));
 }
 
 function blurMyShellBoolean(settings, key) {

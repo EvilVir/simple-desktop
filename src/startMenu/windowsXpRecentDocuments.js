@@ -4,6 +4,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {systemSettings} from '../shared/settingsUtils.js';
+
 const MAXIMUM_DOCUMENTS = 15;
 const MAXIMUM_CANDIDATES = 40;
 const DOCUMENT_ATTRIBUTES = 'standard::type,standard::display-name,standard::icon';
@@ -21,7 +23,7 @@ function parseRecentUris(contents) {
 
 export class WindowsXpRecentDocuments {
     constructor() {
-        this._privacySettings = new Gio.Settings({schema_id: 'org.gnome.desktop.privacy'});
+        this._privacySettings = systemSettings('org.gnome.desktop.privacy');
         this._cancellable = null;
         this._documents = [];
     }

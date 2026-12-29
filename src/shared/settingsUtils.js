@@ -1,6 +1,29 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gio from 'gi://Gio';
+
+const settingsCache = new Map();
+
+export function cachedSettings(key, createSettings) {
+    if (!settingsCache.has(key)) {
+        const settings = createSettings();
+        if (!settings)
+            return null;
+
+        settingsCache.set(key, settings);
+    }
+    return settingsCache.get(key);
+}
+
+export function systemSettings(schemaId) {
+    return cachedSettings(schemaId, () => new Gio.Settings({schema_id: schemaId}));
+}
+
+export function clearSettingsCache() {
+    settingsCache.clear();
+}
+
 export function extensionEnabled(shellSettings, uuid) {
     return shellSettings.get_strv('enabled-extensions').includes(uuid) &&
         !shellSettings.get_strv('disabled-extensions').includes(uuid);
