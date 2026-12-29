@@ -139,7 +139,7 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
     addCardSwitch(rows, settings, {
         key: 'window-preview-media-controls-enabled',
         title: _('Media Controls'),
-        tooltip: _('Show playback buttons below the previews of applications that play media'),
+        tooltip: _('Show playback controls and volume below the previews of applications that play media'),
         iconName: 'media-playback-start-symbolic',
     });
     addCardSwitch(rows, settings, {

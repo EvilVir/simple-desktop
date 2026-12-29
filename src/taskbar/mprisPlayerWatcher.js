@@ -90,6 +90,10 @@ class MprisPlayer {
         return Boolean(this._player.CanGoPrevious);
     }
 
+    get volume() {
+        return this._player.Volume ?? null;
+    }
+
     get desktopEntry() {
         return this._properties.get(MPRIS_NAMESPACE)?.DesktopEntry ?? '';
     }
@@ -101,6 +105,15 @@ class MprisPlayer {
     // Play, Pause, Next or Previous
     call(method) {
         dbusCall(this.busName, MPRIS_PATH, PLAYER_INTERFACE, method, null, this._cancellable);
+    }
+
+    setVolume(volume) {
+        this._player.Volume = volume;
+        dbusCall(
+            this.busName, MPRIS_PATH, PROPERTIES_INTERFACE, 'Set',
+            new GLib.Variant('(ssv)', [PLAYER_INTERFACE, 'Volume', new GLib.Variant('d', volume)]),
+            this._cancellable
+        );
     }
 
     get _player() {

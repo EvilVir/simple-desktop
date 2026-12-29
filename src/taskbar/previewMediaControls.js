@@ -8,6 +8,7 @@ import St from 'gi://St';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 import {MprisPlayerWatcher} from './mprisPlayerWatcher.js';
+import {PreviewVolumeButton} from './previewVolumeButton.js';
 
 const MAX_PLAYERS_PER_APP = 3;
 
@@ -48,18 +49,36 @@ function entriesKey(entries) {
 }
 
 export class PreviewMediaControls {
-    constructor(onPlayersChanged) {
+    constructor(onPlayersChanged, onVolumePopoverChanged) {
         this._onPlayersChanged = onPlayersChanged;
+        this._onVolumePopoverChanged = onVolumePopoverChanged;
+        this._volumeButton = null;
         this._shownKey = '';
         this._controls = new Map();
         this._watcher = new MprisPlayerWatcher(() => this._playersChanged());
     }
 
     destroy() {
+        this.deactivate();
         this._watcher.destroy();
         this._watcher = null;
         this._controls.clear();
         this._onPlayersChanged = null;
+        this._onVolumePopoverChanged = null;
+    }
+
+    // The volume popover that is open. It lies outside the preview menu.
+    get volumePopover() {
+        return this._volumeButton?.popover ?? null;
+    }
+
+    contains(actor) {
+        return [...this._controls.keys()].some(controls => controls.contains(actor));
+    }
+
+    deactivate() {
+        for (const {volumeButton} of this._controls.values())
+            volumeButton.deactivate();
     }
 
     // Pairs the players of the app with their window among the shown ones, or
@@ -84,11 +103,18 @@ export class PreviewMediaControls {
             .map(({player, owners}) => ({player, window: owners.length === 1 ? owners[0] : null}));
     }
 
-    createControls(player) {
+    createControls(player, app) {
         const actor = new St.BoxLayout({
             style_class: 'simple-taskbar-preview-media',
             x_align: Clutter.ActorAlign.CENTER,
+            reactive: true,
         });
+        const buttons = new St.BoxLayout({
+            style_class: 'simple-taskbar-preview-media-buttons',
+            x_expand: true,
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        actor.add_child(buttons);
         const createButton = (iconName, accessibleName, getMethod) => {
             const button = new St.Button({
                 style_class: 'simple-taskbar-preview-media-button',
@@ -98,13 +124,25 @@ export class PreviewMediaControls {
                 child: new St.Icon({icon_name: iconName, icon_size: 16}),
             });
             button.connect('clicked', () => player.call(getMethod()));
-            actor.add_child(button);
+            buttons.add_child(button);
             return button;
         };
         const previous = createButton('media-skip-backward-symbolic', _('Previous'), () => 'Previous');
         const play = createButton('media-playback-start-symbolic', _('Play'),
             () => player.playing ? 'Pause' : 'Play');
         const next = createButton('media-skip-forward-symbolic', _('Next'), () => 'Next');
+        const volumeButton = new PreviewVolumeButton(player, app, open => {
+            if (open) {
+                this._volumeButton?.popover.dismiss();
+                this._volumeButton = volumeButton;
+            } else if (this._volumeButton === volumeButton) {
+                this._volumeButton = null;
+            } else {
+                return;
+            }
+            this._onVolumePopoverChanged?.(open);
+        });
+        buttons.add_child(volumeButton);
         const sync = () => {
             for (const [button, sensitive] of [
                 [previous, player.canGoPrevious],
@@ -119,8 +157,9 @@ export class PreviewMediaControls {
                 ? 'media-playback-pause-symbolic'
                 : 'media-playback-start-symbolic';
             play.accessible_name = player.playing ? _('Pause') : _('Play');
+            volumeButton.syncPlayer();
         };
-        this._controls.set(actor, sync);
+        this._controls.set(actor, {sync, volumeButton});
         actor.connect('destroy', () => this._controls.delete(actor));
         sync();
         return actor;
@@ -128,7 +167,7 @@ export class PreviewMediaControls {
 
     _playersChanged() {
         this._onPlayersChanged();
-        for (const sync of this._controls.values())
+        for (const {sync} of this._controls.values())
             sync();
     }
 }

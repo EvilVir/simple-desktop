@@ -70,6 +70,7 @@ export class WindowPreviewController {
         this._previewSwitchPointer = null;
         this._previewSwitchStart = 0;
         this._previewRefreshId = 0;
+        this._refreshDeferred = false;
         this._previewHoverItem = null;
         this._closingPreviewMenus = new Map();
         this._peekController = new WindowPeekController(settings, () => Boolean(this._previewItem));
@@ -241,6 +242,9 @@ export class WindowPreviewController {
             delay,
             () => {
                 this._previewCloseId = 0;
+                // Closing the volume popover schedules this again.
+                if (this._mediaControls?.volumePopover)
+                    return GLib.SOURCE_REMOVE;
                 if (this._pointerIsOverPreview(this._previewItem))
                     return GLib.SOURCE_REMOVE;
                 if (pointerButtonIsPressed()) {
@@ -498,8 +502,11 @@ export class WindowPreviewController {
             if (this._previewItem !== item)
                 return Clutter.EVENT_PROPAGATE;
 
-            if (event.type() === Clutter.EventType.SCROLL)
-                return scrollPreviews(event);
+            if (event.type() === Clutter.EventType.SCROLL) {
+                return this._mediaControls?.contains(global.stage.get_event_actor(event))
+                    ? Clutter.EVENT_PROPAGATE
+                    : scrollPreviews(event);
+            }
             if (event.type() !== Clutter.EventType.MOTION)
                 return Clutter.EVENT_PROPAGATE;
             if (pointerButtonIsPressed())
@@ -548,6 +555,8 @@ export class WindowPreviewController {
         const item = this._previewItem;
         const anchor = this._previewAnchor;
         this._setPreviewItem(null);
+        this._refreshDeferred = false;
+        this._mediaControls?.deactivate();
         this._previewAnchor = null;
         if (!item)
             return;
@@ -668,7 +677,8 @@ export class WindowPreviewController {
         const [x, y] = global.get_pointer();
         const actor = global.stage.get_actor_at_pos(Clutter.PickMode.ALL, x, y);
         const menuActor = item._taskbarButton._taskbarPreviewMenu?.actor;
-        return item.contains(actor) || menuActor?.contains(actor) === true;
+        return item.contains(actor) || menuActor?.contains(actor) === true ||
+            this._mediaControls?.volumePopover?.contains(actor) === true;
     }
 
     _taskbarItemAtPointer() {
@@ -702,6 +712,7 @@ export class WindowPreviewController {
             this._previewItem?._taskbarButton._taskbarPreviewMenu?.actor;
         if (menuActor)
             Main.uiGroup.set_child_above_sibling(menuActor, null);
+        this._mediaControls?.volumePopover?.raise();
         this._tooltipController.raise();
     }
 
@@ -719,7 +730,12 @@ export class WindowPreviewController {
         this._previewRefreshId = GLib.idle_add(GLib.PRIORITY_HIGH_IDLE, () => {
             this._previewRefreshId = 0;
             const item = this._previewItem;
-            if (item?._taskbarApp === app)
+            if (item?._taskbarApp !== app)
+                return GLib.SOURCE_REMOVE;
+            // New previews would destroy a volume popover in use.
+            if (this._mediaControls?.volumePopover)
+                this._refreshDeferred = true;
+            else
                 this._refresh(item);
             return GLib.SOURCE_REMOVE;
         });
@@ -748,9 +764,25 @@ export class WindowPreviewController {
             return;
 
         this._mediaControls?.destroy();
-        this._mediaControls = enabled ? new PreviewMediaControls(() => this._refreshMediaControls()) : null;
+        this._mediaControls = enabled ? new PreviewMediaControls(
+            () => this._refreshMediaControls(),
+            open => this._volumePopoverChanged(open)
+        ) : null;
         if (this._previewItem)
             this._queueRefresh(this._previewItem._taskbarApp);
+    }
+
+    _volumePopoverChanged(open) {
+        if (open) {
+            this._clearTimeout('_previewCloseId');
+            return;
+        }
+
+        if (this._refreshDeferred && this._previewItem) {
+            this._refreshDeferred = false;
+            this._queueRefresh(this._previewItem._taskbarApp);
+        }
+        this.scheduleClose();
     }
 
     _refreshMediaControls() {
@@ -779,14 +811,14 @@ export class WindowPreviewController {
             const column = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL});
             column.add_child(preview);
             for (const {player} of players)
-                column.add_child(this._mediaControls.createControls(player));
+                column.add_child(this._mediaControls.createControls(player, item._taskbarApp));
             previewBox.add_child(column);
         }
         if (previewBox.get_n_children() === 0)
             return;
 
         for (const {player} of entries.filter(entry => !entry.window))
-            previewBox._taskbarMediaRow.add_child(this._mediaControls.createControls(player));
+            previewBox._taskbarMediaRow.add_child(this._mediaControls.createControls(player, item._taskbarApp));
         previewBox._taskbarMediaRow.visible = previewBox._taskbarMediaRow.get_n_children() > 0;
     }
 

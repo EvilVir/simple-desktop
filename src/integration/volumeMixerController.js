@@ -39,7 +39,7 @@ const GENERIC_STREAM_NAMES = new Set([
     'playbackstream',
 ]);
 
-function findStreamApp(stream, appSystem) {
+export function findStreamApp(stream, appSystem) {
     const identifiers = [
         stream.get_application_id(),
         stream.get_name(),

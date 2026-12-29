@@ -71,6 +71,8 @@ src/taskbar/taskbarController.js
 src/overflow/trayOverflowController.js
 src/taskbar/windowPreviewController.js
 src/taskbar/previewMediaControls.js
+src/taskbar/previewVolumeButton.js
+src/taskbar/previewVolumePopover.js
 src/integration/favoritesIntegration.js
 src/windowSwitching/gridAltTabPopup.js
 src/integration/volumeMixerController.js

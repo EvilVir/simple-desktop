@@ -1101,7 +1101,11 @@
 }
 
 .simple-taskbar-preview-media {
+    min-width: 178px;
     padding: 2px 6px 8px;
+}
+
+.simple-taskbar-preview-media-buttons {
     spacing: 4px;
 }
 
@@ -1120,14 +1124,55 @@
 
 .simple-taskbar-preview-dark .simple-taskbar-preview-media-button:hover,
 .simple-taskbar-preview-dark .simple-taskbar-preview-media-button:active,
-.simple-taskbar-preview-dark .simple-taskbar-preview-media-button:focus {
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-button:focus,
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-button:checked {
     background-color: rgba(255, 255, 255, 0.16);
 }
 
 .simple-taskbar-preview-light .simple-taskbar-preview-media-button:hover,
 .simple-taskbar-preview-light .simple-taskbar-preview-media-button:active,
-.simple-taskbar-preview-light .simple-taskbar-preview-media-button:focus {
+.simple-taskbar-preview-light .simple-taskbar-preview-media-button:focus,
+.simple-taskbar-preview-light .simple-taskbar-preview-media-button:checked {
     background-color: rgba(26, 36, 52, 0.12);
+}
+
+.simple-taskbar-preview-media-volume-popover {
+    min-width: 0;
+    -arrow-background-color: transparent;
+    -arrow-border-width: 0;
+    -arrow-border-radius: 0;
+    -arrow-base: 0;
+    -arrow-rise: 8px;
+    -boxpointer-gap: 0;
+}
+
+.simple-taskbar-preview-media-volume-track {
+    width: 30px;
+    height: 108px;
+    padding: 8px;
+    border-radius: 12px;
+    background-gradient-direction: vertical;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-volume-track {
+    background-gradient-start: rgba(42, 42, 47, 0.98);
+    background-gradient-end: rgba(30, 30, 34, 0.98);
+}
+
+.simple-taskbar-preview-light .simple-taskbar-preview-media-volume-track {
+    background-gradient-start: rgba(249, 250, 253, 0.98);
+    background-gradient-end: rgba(230, 234, 242, 0.98);
+}
+
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-volume-slider {
+    color: #f4f4f4;
+    -barlevel-background-color: rgba(255, 255, 255, 0.26);
+}
+
+.simple-taskbar-preview-light .simple-taskbar-preview-media-volume-slider {
+    color: #202124;
+    -barlevel-background-color: rgba(26, 36, 52, 0.26);
 }
 
 .simple-taskbar-preview-close {
