@@ -877,9 +877,23 @@ function dropHiddenBadgeBlur(styles) {
         styles[BADGE_STYLE] = {...badge, blur: {...badge.blur, enabled: false}};
 }
 
+// Before WHOLE_BACKGROUND_REVISION a text and a running indicator in the color
+// of the icon ignored their Transparency. They take it now, so a stored one
+// goes; the states that inherit the color follow.
+function dropIgnoredTransparency(styles) {
+    for (const [id, style] of Object.entries(styles)) {
+        const fields = id.startsWith('appButtons-indicators-') ? ['text', 'background'] : ['text'];
+        for (const field of fields) {
+            if (style[field]?.source === COLOR_SOURCE.DOMINANT && style[field].transparency)
+                styles[id] = {...styles[id], [field]: {...style[field], transparency: 0}};
+        }
+    }
+}
+
 // Brings the styles of a set stored before WHOLE_BACKGROUND_REVISION to what
 // they mean now, drawn the same.
 export function takeWholeBackgrounds(styles) {
+    dropIgnoredTransparency(styles);
     hideUntouchedBorders(styles);
     dropHiddenBadgeBlur(styles);
     fadeOnlyColors(styles);

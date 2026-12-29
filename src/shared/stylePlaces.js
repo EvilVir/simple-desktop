@@ -135,6 +135,7 @@ function highlightStateEntries(prefix, state) {
         [key('theme-border'), 'themeBorder'],
         [key('color-source'), 'bgSource'],
         [key('gradient-color-source'), 'gradientSource'],
+        [key('border-color-source'), 'borderSource'],
     ];
 }
 
@@ -605,6 +606,13 @@ function partColor({source, color, colorTransparency = 0}, accent) {
     }
 }
 
+// A style of before folders drew the Open state is only on the highlight of the
+// Start button (styles.js:keepOpenLook), which drew the stored color of a
+// border of Icon Dominant with its alpha.
+function keepsBorderColor({startOnly, border}) {
+    return startOnly && border.source === 'dominant';
+}
+
 // The channels of a color with an alpha in place of its own.
 function fadedColor(text, alpha) {
     const color = parseColor(text);
@@ -866,13 +874,9 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'themeBorder':
         return unstyledFields(style).has('border');
     case 'borderSource':
-        return border.source === 'none' ? 'custom' : border.source;
+        return border.source === 'none' || keepsBorderColor(style) ? 'custom' : border.source;
     case 'border':
-        // A style of before folders drew the Open state is only on the highlight
-        // of the Start button (styles.js:keepOpenLook), which drew the stored
-        // color of a border of Icon Dominant with its alpha.
-        return !hasBorder ? fallback
-            : style.startOnly && border.source === 'dominant' ? border.color : partColor(border, accent);
+        return !hasBorder ? fallback : keepsBorderColor(style) ? border.color : partColor(border, accent);
     case 'borderTransparency':
         return hasBorder ? border.transparency : fallback;
     case 'borderAlpha':

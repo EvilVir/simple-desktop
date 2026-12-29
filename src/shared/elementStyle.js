@@ -69,11 +69,6 @@ export function elementBlur(settings, placeId) {
     };
 }
 
-// Whether the border of a place takes the color of its icon.
-export function borderIsDominant(settings, placeId) {
-    return field(settings, placeId, 'borderSource') === 'dominant';
-}
-
 export function elementBorder(settings, placeId, dominant = () => null) {
     const get = name => field(settings, placeId, name);
     if (!placeDrawsField(placeId, 'hasBorder') || !get('hasBorder'))

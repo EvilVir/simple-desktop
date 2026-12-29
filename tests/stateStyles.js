@@ -14,8 +14,8 @@ import {createRoutedSettings} from '../src/shared/routedSettings.js';
 import {customHighlightLook} from '../src/shared/highlightSettings.js';
 import {HighlightScopeSettings} from '../src/shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STATE_PREFIXES, HIGHLIGHT_STYLE_SCOPES, highlightStateKeys} from '../src/shared/highlightStyleScopes.js';
-import {GROUP_STYLES, OPEN_STYLED_KEY, STYLE_STATES} from '../src/shared/styleGroupData.js';
-import {borderIsDominant, elementBorder, elementText} from '../src/shared/elementStyle.js';
+import {GROUP_STYLES, STYLE_STATES} from '../src/shared/styleGroupData.js';
+import {elementText} from '../src/shared/elementStyle.js';
 import {parentStyleId} from '../src/shared/styleInheritance.js';
 import {fadedLayerOpacity} from '../src/shared/layerFade.js';
 import {readHighlightEffect} from '../src/shared/highlightEffects/index.js';
@@ -186,19 +186,21 @@ assert(parseColor(text.gradient).join() === '10,20,30,0' && parseColor(text.bord
 
 // 6. The border of Icon Dominant of a full Open style takes the color of the
 // icon on the Start button too; one kept only on its highlight (startOnly)
-// draws the stored color with its alpha.
-const openLook = startOnly => {
-    apply({'appButtons-buttons-open': {startOnly, background: {source: 'custom', color: 'rgb(1,2,3)'},
+// draws the stored color with its alpha. Hover and Pressed take the color of
+// the icon as well, also where Pressed or an open button draws Hover.
+const startLook = (state, startOnly, drawn = state) => {
+    apply({[`appButtons-buttons-${state}`]: {startOnly, background: {source: 'custom', color: 'rgb(1,2,3)'},
         border: {source: 'dominant', color: 'rgba(255,0,0,0.2)', colorTransparency: 50, width: 3}}}, SET_PARTS_REVISION);
-    const full = settings.get_boolean(OPEN_STYLED_KEY);
-    return customHighlightLook(scoped('startButton'), {hovered: true, panelButton: true, open: true,
-        border: full && borderIsDominant(settings, 'iconOpen')
-            ? elementBorder(settings, 'iconOpen', () => [0, 0, 255, 1]) : null}).style;
+    return customHighlightLook(scoped('startButton'), {hovered: true, panelButton: true, open: drawn === 'open',
+        pressed: drawn === 'pressed', dominant: () => [0, 0, 255, 1]}).style;
 };
-for (const [startOnly, border] of [[false, 'rgba(0, 0, 255, 0.500)'], [true, 'rgba(255, 0, 0, 0.200)']]) {
-    const style = openLook(startOnly);
+const iconBorder = 'rgba(0, 0, 255, 0.500)';
+for (const [border, ...look] of [[iconBorder, 'open', false], ['rgba(255, 0, 0, 0.200)', 'open', true],
+    [iconBorder, 'hover'], [iconBorder, 'pressed'], [iconBorder, 'hover', false, 'pressed'],
+    [iconBorder, 'hover', false, 'open']]) {
+    const style = startLook(...look);
     assert(style.includes(`border-color: ${border}`) && style.includes('border-width: 3px'),
-        `An open Start button (startOnly ${startOnly}) draws ${style}`);
+        `A Start button (${look.join()}) draws ${style}`);
 }
 
 // 7. Transparency fades a background as one piece: over what is behind it,

@@ -35,10 +35,8 @@ import {
     syncButtonStateLayer,
 } from '../panel/panelButtonStateStyle.js';
 import {
-    borderIsDominant,
     connectElementStyles,
     elementBlur,
-    elementBorder,
     elementEffects,
     elementStyleAssigned,
     elementSurface,
@@ -1009,8 +1007,6 @@ export class StartButtonController {
             renderScale: this._highlightRenderScale,
             // Read only where a source is Icon Dominant.
             dominant,
-            border: place === OPEN_PLACE && borderIsDominant(this._settings, OPEN_PLACE)
-                ? elementBorder(this._settings, OPEN_PLACE, dominant) : null,
         });
         setHighlightLayerStyle(
             this._hover,

@@ -179,10 +179,16 @@ export function cardHoverSurface(settings, placeId, keys, prefix, light, dominan
     if (!surface?.border || settings.get_string(elementStyleKey(placeId, 'borderSource')) !== 'dominant')
         return surface;
 
+    return {...surface, border: iconBorderColor(settings, keys, light, dominant)};
+}
+
+// The color of a border whose source is Icon Dominant: that of the icon with
+// the alpha its key holds.
+function iconBorderColor(settings, keys, light, dominant) {
     const iconColor = typeof dominant === 'function' ? dominant() : dominant;
     const opacity = settingsOpacity(settings, themedKey(keys.borderTransparency, light)) *
         keyAlpha(settings, themedKey(keys.borderColor, light));
-    return {...surface, border: withAlpha(iconColor ?? NEUTRAL_ICON_COLOR, opacity)};
+    return withAlpha(iconColor ?? NEUTRAL_ICON_COLOR, opacity);
 }
 
 function customHighlightSurface(settings, light, dominant = null) {
@@ -230,26 +236,29 @@ function stateHighlight(settings, state, light, dominant, openState) {
         ? ['open', openState, ...STATE_FALLBACKS[openState]]
         : [state, ...STATE_FALLBACKS[state]];
     const assigned = states.find(candidate => stateStyleAssigned(settings, candidate));
-    return assigned
-        ? {assigned, surface: resolveHighlightSurface(settings, STATE_SURFACE_KEYS[assigned],
-            highlightStateKey('highlight-', assigned, ''), light, dominant)}
-        : null;
+    if (!assigned)
+        return null;
+    const keys = STATE_SURFACE_KEYS[assigned];
+    const surface = resolveHighlightSurface(settings, keys, highlightStateKey('highlight-', assigned, ''), light, dominant);
+    const iconBorder = settings.get_boolean(keys.borderCustomEnabled) &&
+        settings.get_string(highlightStateKey('highlight-', assigned, 'border-color-source')) === 'dominant'
+        ? iconBorderColor(settings, keys, light, dominant) : null;
+    return {assigned, iconBorder, surface: surface && iconBorder ? {...surface, border: iconBorder} : surface};
 }
 
 // The border of a state with a style of its own over the theme look of its
 // state: its own border, or none while its Border is off; the theme border
 // only while the style leaves the border to the theme.
-function stateBorderStyle(settings, state, renderScale, border = null) {
-    if (border)
-        return `border-color: ${cssRgba(border.color)}; border-width: ${border.width * renderScale}px; `;
+function stateBorderStyle(settings, state, renderScale, iconBorder) {
     const keys = STATE_SURFACE_KEYS[state];
     if (!settings.get_boolean(keys.borderCustomEnabled))
         return settings.get_boolean(keys.themeBorder) ? '' : 'border-color: transparent; ';
+    const width = `border-width: ${settings.get_int(keys.borderWidth) * renderScale}px; `;
+    if (iconBorder)
+        return `border-color: ${cssRgba(iconBorder)}; ${width}`;
     const color = parseCssColor(settings.get_string(keys.borderColor));
     const opacity = 1 - settings.get_int(keys.borderTransparency) / 100;
-    return color
-        ? `border-color: ${rgba(color, opacity)}; border-width: ${settings.get_int(keys.borderWidth) * renderScale}px; `
-        : '';
+    return color ? `border-color: ${rgba(color, opacity)}; ${width}` : '';
 }
 
 // How long a highlight with a style takes to change into the look of
@@ -476,11 +485,9 @@ function highlightLook(
     settings,
     {hovered, focused, pressed = false, theme = HIGHLIGHT_THEME.DARK,
         panelButton = false, open = panelButton && focused, openState = 'hover', tintOpacity,
-        useCustom = true, renderScale = 1, dominant = null, themeOnly = false, border: stateBorder = null},
+        useCustom = true, renderScale = 1, dominant = null, themeOnly = false},
     tint
 ) {
-    // border ({color, width}) replaces that of the style of the state: the
-    // keys of a highlight do not say that its color is that of the icon.
     // dominant is the colour of the icon, or a function that reads it, which
     // only a state whose source is Icon Dominant calls
     // (resolveHighlightSurface).
@@ -500,17 +507,14 @@ function highlightLook(
     const custom = useCustom && !tint;
     const own = (custom || dominant) && visualState
         ? stateHighlight(settings, visualState, light, dominant, openState) : null;
-    if (own?.surface && (custom || own.surface.dominant)) {
-        const stateSurface = stateBorder
-            ? {...own.surface, border: stateBorder.color, borderWidth: stateBorder.width} : own.surface;
-        return {...customHighlightStyle(stateSurface, 'hover', false, renderScale), exact: true};
-    }
+    if (own?.surface && (custom || own.surface.dominant))
+        return {...customHighlightStyle(own.surface, 'hover', false, renderScale), exact: true};
     // A state with a style of its own that leaves its Background to the
     // theme draws the theme look of its state with its own border; never
     // the colours or the border of another state (the open Start button drew
     // the border of Hover, whatever Open had).
     if (own && custom)
-        return stockLook(stateBorderStyle(settings, own.assigned, renderScale, stateBorder));
+        return stockLook(stateBorderStyle(settings, own.assigned, renderScale, own.iconBorder));
 
     const surface = (custom || dominant) && (!own || !custom)
         ? customHighlightSurface(settings, light, dominant) : null;

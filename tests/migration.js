@@ -2350,7 +2350,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     const {SET_PARTS_REVISION, builtinSetChanges, builtinSetRef,
         importSet, librarySet, normalizeSet, parseLibrary} = await import('../src/shared/styles.js');
     const {STYLE_OPTIONS_MIGRATED_KEY} = await import('../src/shared/styleOptions.js');
-    const {drawnPlaceStyle} = await import('../src/shared/stylePlaces.js');
+    const {drawnPlaceStyle, styleFieldValue} = await import('../src/shared/stylePlaces.js');
     const {moveSetColors, setInUse} = await import('../src/shared/stylePartMigration.js');
     const {DESIGNS} = await import('../tools/builtin-sets.js');
     const problems = [];
@@ -2448,6 +2448,20 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         'taskbar-bar-touched': {background: custom('rgb(9,9,9)'), inherit: allBut('background')}}});
     expect('The borders of a dynamic bar', [bars[bar], bars['taskbar-bar-touched']].map(({border}) => [border.source, border.color]),
         [['theme', 'rgb(255,255,255)'], ['custom', 'rgb(255,255,255)']]);
+
+    // A text and an indicator of Icon Dominant ignored their Transparency; a
+    // state that inherits them follows, and a value of now stays.
+    const faint = {source: 'dominant', color: 'rgb(9,9,9)', transparency: 60};
+    const [running, active] = ['appButtons-indicators-running', 'appButtons-indicators-active'];
+    const iconColors = partsRevision => {
+        const {styles} = normalizeSet({partsRevision, styles: {
+            [hover]: {text: faint, background: faint}, 'appButtons-buttons-pressed': {inherit: allBut('radius'), radius: 3},
+            [running]: {background: faint}, [active]: {inherit: allBut('radius'), radius: 3}}});
+        return [...['text', 'background'].map(field => effectiveStyle(styles, 'appButtons-buttons-pressed')[field].transparency),
+            ...[running, active].map(id => styleFieldValue(effectiveStyle(styles, id), 'dominantOpacity', null))];
+    };
+    expect('Icon Dominant of before', iconColors(SET_PARTS_REVISION - 1), [0, 60, 100, 100]);
+    expect('Icon Dominant of now', iconColors(SET_PARTS_REVISION), [60, 60, 40, 40]);
     reset();
     if (problems.length)
         throw new Error(`Converting the Transparency of before: ${problems.join('; ')}`);

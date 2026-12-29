@@ -64,6 +64,7 @@ export const HIGHLIGHT_STATE_FIELDS = Object.freeze([
     'theme-border',
     'color-source',
     'gradient-color-source',
+    'border-color-source',
 ]);
 
 export function highlightStateKey(prefix, state, field) {

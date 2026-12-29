@@ -46,6 +46,7 @@ const HIGHLIGHT_STATE_DEFAULTS = Object.freeze({
     'theme-border': ['b', true],
     'color-source': ['s', 'theme'],
     'gradient-color-source': ['s', 'custom'],
+    'border-color-source': ['s', 'theme'],
 });
 
 function highlightStateDefaults() {
