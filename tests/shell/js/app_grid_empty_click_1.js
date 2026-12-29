@@ -69,6 +69,34 @@ async () => {
     await openGrid();
     await click(...empty);
     const afterEmpty = Main.overview.visible;
+    // A drag that comes back to where it began is no click, nor is a tap
+    // with a second finger.
+    await openGrid();
+    const button = state => pointer.notify_button(GLib.get_monotonic_time(), Clutter.BUTTON_PRIMARY, state);
+    pointer.notify_absolute_motion(GLib.get_monotonic_time(), ...empty);
+    await sleep(100);
+    button(Clutter.ButtonState.PRESSED);
+    for (const offset of [-15, -30, -15, 0]) {
+        await sleep(30);
+        pointer.notify_absolute_motion(GLib.get_monotonic_time(), empty[0], empty[1] + offset);
+    }
+    await sleep(30);
+    button(Clutter.ButtonState.RELEASED);
+    await sleep(700);
+    const afterDrag = Main.overview.visible;
+    await openGrid();
+    const touch = global.stage.context.get_backend().get_default_seat()
+        .create_virtual_device(Clutter.InputDeviceType.TOUCHSCREEN_DEVICE);
+    const time = () => GLib.get_monotonic_time();
+    touch.notify_touch_down(time(), 0, ...empty);
+    await sleep(30);
+    touch.notify_touch_down(time(), 1, empty[0] + 3, empty[1]);
+    await sleep(30);
+    touch.notify_touch_up(time(), 1);
+    await sleep(30);
+    touch.notify_touch_up(time(), 0);
+    await sleep(700);
+    const afterTwo = Main.overview.visible;
     settings.set_boolean("app-grid-close-on-empty-click", false);
     await openGrid();
     await click(...empty);
@@ -76,6 +104,6 @@ async () => {
     Main.overview.hide();
     await sleep(500);
     settings.reset("app-grid-close-on-empty-click");
-    const result = JSON.stringify({found: Boolean(empty), afterEntry, afterEmpty, whenOff});
-    return result === JSON.stringify({found: true, afterEntry: true, afterEmpty: false, whenOff: true}) || result;
+    const result = JSON.stringify({found: Boolean(empty), afterEntry, afterEmpty, afterDrag, afterTwo, whenOff});
+    return result === JSON.stringify({found: true, afterEntry: true, afterEmpty: false, afterDrag: true, afterTwo: true, whenOff: true}) || result;
 };

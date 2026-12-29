@@ -134,6 +134,27 @@ normalize_icons() {
         desktop.set_string("icon-theme", "hicolor");
         return true;'
     wait_until 'return global.normalizeIcons.module?.measuredIconCount() > 0;'
+    # On a screen at scale 2 St looks an icon up by its logical size and that
+    # scale; a theme can hold another image for 64 px at scale 1.
+    check 'const {Gio, St} = imports.gi;
+        const {NormalizedIcon} = global.normalizeIcons.module;
+        const lookups = [];
+        const {get_for_stage: context} = St.ThemeContext;
+        const {lookup_by_gicon_for_scale: lookup} = St.IconTheme.prototype;
+        St.ThemeContext.get_for_stage = () => ({scale_factor: 2});
+        St.IconTheme.prototype.lookup_by_gicon_for_scale = (_icon, size, scale) => {
+            lookups.push(`${size}@${scale}`);
+            return null;
+        };
+        const icon = new St.Icon({gicon: new Gio.ThemedIcon({name: "simple-taskbar-scale-test"}), icon_size: 32});
+        try {
+            new NormalizedIcon(icon, () => {}).setEnabled(true);
+        } finally {
+            St.ThemeContext.get_for_stage = context;
+            St.IconTheme.prototype.lookup_by_gicon_for_scale = lookup;
+            icon.destroy();
+        }
+        return lookups.join() === "32@2" || `looked up ${lookups}`;'
     normalize_shot normalize-theme "$taskbar_icons"
     icon_content normalize-theme on pfwf "${boxes[@]}"
     check 'new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
