@@ -5,6 +5,17 @@ StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme {
     background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/royale/taskbar.svg') !important;
 }
 
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .panel-button,
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .panel-button .system-status-icon {
+    color: #242427;
+}
+
+StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-application-overflow-button .system-status-icon,
+StWidget#panel.simple-taskbar-windows-xp-theme .panel-button.screen-recording-indicator,
+StWidget#panel.simple-taskbar-windows-xp-theme .panel-button.screen-sharing-indicator {
+    color: #ffffff;
+}
+
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start .simple-taskbar-xp-start-content {
     background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/royale/start-button-normal.png');
 }
@@ -75,7 +86,6 @@ StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-task
     border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/themes/windows-xp/royale/tray.png') 5 0 3 16;
 }
 
-StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-xp-notification-area .panel-button,
 StWidget#panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-xp-notification-area .clock-display-box .clock {
     color: #000000;
 }
