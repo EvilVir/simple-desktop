@@ -116,6 +116,21 @@ def glass_even(folder, *elements):
         sys.exit(f'The Glass rim is not the same on every element: {rims}')
 
 
+def acrylic_even(folder, *elements):
+    """Each element is surface:name:x:y:width:height. Between its edge and
+    its content the bar and the tooltip show the same color."""
+    middles = {}
+    for element in elements:
+        surface, name, *box = element.split(':')
+        x, y, width, _ = map(int, box)
+        image = rgb(f'{folder}/acrylic-even-{surface}.png')
+        points = [(px, py) for px in range(x + width // 8, x + width // 4) for py in range(y + 5, y + 9)]
+        middles[name] = [statistics.median(image.getpixel(point)[channel] for point in points) for channel in range(3)]
+    print(f'Acrylic by element: {middles}')
+    if channel_diff(middles['bar'], middles['tooltip']) > 3:
+        sys.exit(f'Acrylic is not the same on the bar and the tooltip: {middles}')
+
+
 def emboss(*paths):
     def samples(path):
         image = rgb(path)
@@ -831,6 +846,7 @@ CASES = {
     'glass-band': glass_band,
     'glass-mirror': glass_mirror,
     'glass-even': glass_even,
+    'acrylic-even': acrylic_even,
     'emboss': emboss,
     'acrylic-grain': acrylic_grain,
     'effect-sources': effect_sources,

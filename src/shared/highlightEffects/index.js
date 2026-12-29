@@ -36,9 +36,6 @@
 //             draws below the layer's look, and an optional body that
 //             draws over the look (before the content of a layer with
 //             children)
-//   underFill true for an effect that always draws under the gradient of
-//             its layer: by default the popups, cards and most buttons
-//             draw it over theirs, so there the gradient does not tint it
 //   metrics({side, unit, blurRadius, options})
 //             optional; framebuffer pixels from the smaller side of the
 //             shape; unit is framebuffer pixels per logical pixel. Its

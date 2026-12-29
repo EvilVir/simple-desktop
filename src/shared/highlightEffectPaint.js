@@ -10,7 +10,6 @@ import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 
 import {fragmentSnippet} from './fragmentSnippets.js';
-import {GRADIENT_EFFECT} from './gradientPaint.js';
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
 import {FILL_FADE, FILL_FADE_DECLARATIONS, WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
 import {WHOLE_EFFECT, effectDefaults} from './highlightEffects/index.js';
@@ -643,12 +642,8 @@ class HighlightEffect extends Clutter.Effect {
 
     // How much of the material the Transparency of the background leaves, and
     // the uniforms of a fade that differs along the gradient over it, or null.
-    // A material over the gradient of its layer is the top of the background,
-    // not below its color.
-    _materialFade(actor) {
+    _materialFade() {
         const {over, alphas: [start, end], angle, midpoint} = this._opacity;
-        if (this.paintLevel === PAINT_LEVEL.EFFECT_OVER_FILL && actor.get_effect(GRADIENT_EFFECT))
-            return {opacity: over, gradient: null};
         if (over >= 1 || start === end)
             return {opacity: fadedLayerOpacity(over, start), gradient: null};
         const radians = angle * Math.PI / 180;
@@ -683,7 +678,7 @@ class HighlightEffect extends Clutter.Effect {
         const margin = metrics.margin ?? 0;
         const opacity = actor.get_paint_opacity() / 255;
         const theme = actor.get_theme_node();
-        const fade = this._materialFade(actor);
+        const fade = this._materialFade();
         const values = {
             effect_size: [width, height],
             effect_radii: CORNERS.map(corner => Math.min(theme.get_border_radius(corner), width / 2, height / 2)),
@@ -834,7 +829,6 @@ function syncCopies(layer) {
         } : null, {
             active: effect?.target.strength === 1,
             blurRadius: effect?._blurRadius ?? 0,
-            overFill: effect?.paintLevel === PAINT_LEVEL.EFFECT_OVER_FILL,
         });
     }
 }
@@ -892,11 +886,10 @@ function removeMaterial(layer) {
 // shows while active (the highlight is in a hover, pressed, focused or open
 // state) and fades with fade. blurRadius is the blur of the style the layer
 // draws, 0 for none. content is the actor the rim of a layer with children
-// goes before, when it is not the first shown child. overFill draws it over
-// the gradient of the layer instead of under it, unless the effect always
-// goes under (underFill).
+// goes before, when it is not the first shown child. The effect draws under
+// the gradient of the layer on every element, so a style looks the same on all.
 export function syncHighlightEffect(layer, chosen, {
-    active = false, fade = false, blurRadius = 0, content = null, overFill = false,
+    active = false, fade = false, blurRadius = 0, content = null,
 } = {}) {
     let material = materials.get(layer);
     if (material && material.effect.definition !== chosen?.definition) {
@@ -910,8 +903,7 @@ export function syncHighlightEffect(layer, chosen, {
         material = {effect: new HighlightEffect(definition), held: null, rims: new Map()};
         material.effect.changed = () => syncShown(layer, material);
         materials.set(layer, material);
-        addPainter(layer, `simple-taskbar-${definition.name}-material`, material.effect,
-            overFill && !definition.underFill ? PAINT_LEVEL.EFFECT_OVER_FILL : PAINT_LEVEL.EFFECT_UNDER_FILL);
+        addPainter(layer, `simple-taskbar-${definition.name}-material`, material.effect, PAINT_LEVEL.EFFECT);
         layer.connectObject(
             'notify::mapped', () => syncShown(layer, material),
             'notify::opacity', () => syncShown(layer, material),
@@ -940,9 +932,9 @@ export function syncHighlightEffect(layer, chosen, {
 // before fade out and then takes it away. chosen.rest (an effect that
 // paints near the pointer at rest, surfaceEffectPlaces.js:stateSurfaceEffect)
 // stays at strength 0 for that.
-export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, content = null, overFill = false} = {}) {
+export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, content = null} = {}) {
     if (chosen) {
-        syncHighlightEffect(layer, chosen, {active: !chosen.rest, fade, blurRadius, content, overFill});
+        syncHighlightEffect(layer, chosen, {active: !chosen.rest, fade, blurRadius, content});
         return;
     }
     const material = materials.get(layer);

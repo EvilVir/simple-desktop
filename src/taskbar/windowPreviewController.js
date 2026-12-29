@@ -2082,7 +2082,7 @@ export class WindowPreviewController {
             previewButton.set_style((focusStyle ?? '') + radius || null);
             const effects = stateName === 'hover' ? readStyleEffects(this._settings, HOVER_EFFECT_KEYS)
                 : thumbnailEffects(this._settings, PREVIEW_ITEM_PLACES, window, state);
-            syncStyleEffects(preview, effects);
+            syncStyleEffects(preview, {...effects, bottom: true});
             syncContentShadows(preview, {
                 iconShadow: elementEffects(this._settings, PREVIEW_ICON_PLACE).iconShadow ?? effects.iconShadow,
             });

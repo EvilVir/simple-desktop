@@ -1202,11 +1202,12 @@ background_off_surfaces() {
     entries=${entries#"(true, '\""}
     entries=${entries%"\"')"}
     echo "Surface boxes: $entries"
-    # The bar and the application buttons drew Glass under the gradient of
+    # The bar and the application buttons drew an effect under the gradient of
     # their style, the popups and the tooltips over it, so with the same style
-    # the rim of a tooltip was far brighter than that of the button below it.
-    # A folder popup drew no specular rim: it went into the buffer of its
-    # title, which is as large as the title.
+    # the Glass rim of a tooltip was far brighter than that of the button below
+    # it, and its Acrylic greyer than that of the bar. A folder popup drew no
+    # specular rim: it went into the buffer of its title, which is as large as
+    # the title.
     test "Check that Glass draws the same rim on every element over an even backdrop"
     check_async "$(js glass_even_1)"
     sleep 1  # settle
@@ -1219,9 +1220,22 @@ background_off_surfaces() {
         check "global.testBgOff.surfaces.$surface.hide(); return true;"
         sleep 0.4  # settle
     done
+    check 'return global.testGlassEven.acrylic();'
+    sleep 1  # settle
+    local middles=
+    for surface in bar tooltip; do
+        check_async "return await global.testBgOff.surfaces.$surface.show();"
+        sleep 0.5  # frames
+        screenshot "acrylic-even-$surface" >/dev/null
+        middles+=" $(shell_eval "global.testGlassEven('$surface')" | tr -d "(),'\"" | sed 's/^true //')"
+        check "global.testBgOff.surfaces.$surface.hide(); return true;"
+        sleep 0.4  # settle
+    done
     check 'delete global.testGlassEven; return global.testBgOff.cleanUp();'
     # shellcheck disable=SC2086
     python3 -I tests/shell/screenshots.py glass-even "$OUT_DIR" $rims || exit 1
+    # shellcheck disable=SC2086
+    python3 -I tests/shell/screenshots.py acrylic-even "$OUT_DIR" $middles || exit 1
     kill "$calculator"
     wait "$calculator" 2>/dev/null || :
     toggle DisableExtension 2

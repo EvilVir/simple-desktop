@@ -163,8 +163,6 @@ export default Object.freeze({
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_CHROMATIC_ABERRATION}),
     ]),
     needs: Object.freeze({backdrop: true}),
-    // Under the painted gradient of every layer, as under a plain fill.
-    underFill: true,
     declarations: DECLARATIONS,
     material: MATERIAL,
     rim: RIM,

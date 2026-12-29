@@ -1025,11 +1025,10 @@ export class StartButtonController {
         const effectPlace = place?.startsWith('startButtonOpen') ? 'highlightHover' : place;
         const effect = windowsXpTheme || !effectPlace ? null : stateSurfaceEffect(this._settings, effectPlace);
         const legacyShown = hoverEnabled || !(hovered || pressed);
-        syncStateEffect(this._hover, showLegacy && legacyShown ? effect : null, {fade, overFill: true});
+        syncStateEffect(this._hover, showLegacy && legacyShown ? effect : null, {fade});
         syncStateEffect(this._elementLayer, showLegacy ? null : effect, {
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
-            overFill: true,
         });
     }
 
