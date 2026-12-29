@@ -33,10 +33,18 @@ async ext => {
         styles.applySet(settings, ref, set);
         return true;
     };
-    // The theme the taskbar and the Start menu (when there is one) are
-    // drawn in, each "light" or "dark".
+    // The theme a color of a text, icon or dot is readable in.
+    const textTheme = color => (color.red + color.green + color.blue) / 3 < 128 ? "light" : "dark";
+    // The theme the taskbar, its clock, icons and workspace dots and the
+    // Start menu (when there is one) are drawn in, each "light" or "dark".
     state.themes = () => {
         const themes = {panel: Main.panel.has_style_class_name("simple-taskbar-theme-light") ? "light" : "dark"};
+        const {dateMenu, quickSettings, activities} = Main.panel.statusArea;
+        const dot = activities.get_first_child().get_children().map(child => child.get_first_child?.() ?? child)
+            .find(child => child.has_style_class_name?.("workspace-dot"));
+        themes.clock = textTheme(dateMenu._clockDisplay.get_theme_node().get_foreground_color());
+        themes.icons = textTheme(quickSettings.get_theme_node().get_foreground_color());
+        themes.dots = dot ? textTheme(dot.get_theme_node().get_background_color()) : "no workspace dot";
         if (startMenu())
             themes.startMenu = startMenu()._usesLightTheme() ? "light" : "dark";
         return themes;

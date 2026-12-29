@@ -153,7 +153,8 @@ original_sets() {
 
 # light_set_look <set id> <color scheme> <theme>: applies the set under the
 # system theme and checks that the taskbar and the Start menu are drawn in
-# the theme; screenshots of the taskbar, the folder popup and the Start menu.
+# the theme, the text of the taskbar too; screenshots of the taskbar, the
+# folder popup and the Start menu.
 light_set_look() {
     gsettings set org.gnome.desktop.interface color-scheme "$2"
     sleep 1.0  # settle
