@@ -17,6 +17,7 @@ import {HIGHLIGHT_STATE_PREFIXES, HIGHLIGHT_STYLE_SCOPES, highlightStateKeys} fr
 import {GROUP_STYLES, OPEN_STYLED_KEY, STYLE_STATES} from '../src/shared/styleGroupData.js';
 import {borderIsDominant, elementBorder} from '../src/shared/elementStyle.js';
 import {parentStyleId} from '../src/shared/styleInheritance.js';
+import {fadedLayerOpacity} from '../src/shared/layerFade.js';
 import {readHighlightEffect} from '../src/shared/highlightEffects/index.js';
 import {readEffect} from '../src/shared/styleEffects.js';
 import {SURFACE_KEYS, parseColor, resolveSurface} from '../src/shared/surfaceStyle.js';
@@ -198,6 +199,23 @@ for (const [startOnly, border] of [[false, 'rgba(0, 0, 255, 0.500)'], [true, 'rg
     const style = openLook(startOnly);
     assert(style.includes(`border-color: ${border}`) && style.includes('border-width: 3px'),
         `An open Start button (startOnly ${startOnly}) draws ${style}`);
+}
+
+// 7. Transparency fades a background as one piece: over what is behind it,
+// each layer shows as much as in the whole background, times the opacity.
+for (const [color, over] of [[none, 0.5], [{source: 'custom', color: 'rgba(1,2,3,0.6)'}, 0.3], [none, 1]]) {
+    apply({'taskbar-bar-normal': {background: {...color, transparency: 100 - over * 100},
+        highlightEffect: {...mica, options: {tintStrength: 100}}, blur: {enabled: true, radius: 20}}},
+    SET_PARTS_REVISION);
+    const fill = resolveSurface(settings, SURFACE_KEYS.taskbar, {fallback: null, opacity: over}).start[3];
+    const {opacity} = readHighlightEffect(key(SURFACE_EFFECT_KEYS.taskbar));
+    const effect = 0.8 * fadedLayerOpacity(opacity.over, opacity.alphas[0]);
+    const blur = key('native-blur-opacity') / 100;
+    const picked = fill / over;
+    const drawn = [fill, effect * (1 - fill), blur * (1 - effect) * (1 - fill)];
+    const whole = [picked, 0.8 * (1 - picked), 0.2 * (1 - picked)];
+    assert(drawn.every((share, index) => Math.abs(share - over * whole[index]) < 0.005),
+        `A background at ${over} draws the shares ${drawn} of ${whole}`);
 }
 
 settings.destroy();

@@ -14,7 +14,8 @@ import {DEFAULT_ICON_SIZE, ICON_SIZE_KEYS} from './styleIconSize.js';
 import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
-import {highlightEffectText} from './highlightEffects/index.js';
+import {WHOLE_EFFECT, effectCoverage, highlightEffectText} from './highlightEffects/index.js';
+import {fadedLayerOpacity} from './layerFade.js';
 import {BLUR_OPACITY_FIELD, blurOpacityKey} from './blurOpacity.js';
 import {SURFACE_EFFECT_KEYS, SURFACE_PLACES} from './surfaceEffectPlaces.js';
 import {isUntouchedStyle, unstyledFields} from './styleGroupData.js';
@@ -628,24 +629,27 @@ function backgroundEnds({source, color, colorTransparency, gradient}, accent) {
     return source === 'none' ? [vanish(stop), stop] : [start, vanish(start)];
 }
 
-// How much of what the background of a style draws under its color shows:
-// {under} for a surface effect and a blur, {over} for what an effect draws
-// over the color. Transparency fades the whole background as one piece. Its
-// color is drawn over the rest at the opacity a times o (1 - Transparency),
-// which already hides that much of it, so the rest takes the opacity that
-// leaves what is behind the background as a single fade by o would. A
-// Background left to the theme or switched off (NO_FILL) fades nothing.
+// What the Transparency of a style leaves of its background, as the surface
+// effect takes it (highlightEffects/index.js:WHOLE_EFFECT): over, and the
+// alphas of the color it is drawn under. Transparency fades the whole
+// background as one piece (layerFade.js). A Background left to the theme or
+// switched off (NO_FILL) fades nothing.
 function backgroundOpacity(style, accent) {
     const {background} = style;
     if (background.source === 'theme' || !background.transparency || style[NO_FILL] ||
         unstyledFields(style).has('background'))
-        return {under: 1, over: 1};
+        return WHOLE_EFFECT;
     const over = 1 - background.transparency / 100;
-    const alphas = backgroundEnds(background, accent).slice(0, background.gradient.enabled ? 2 : 1)
-        .map(({color}) => parseColor(color)?.[3] ?? 1);
-    const alpha = alphas.reduce((sum, value) => sum + value, 0) / alphas.length;
-    const under = over * alpha < 1 ? over * (1 - alpha) / (1 - over * alpha) : 0;
-    return {under: Math.round(under * 1000) / 1000, over};
+    const [start, end] = backgroundEnds(background, accent).map(({color}) => parseColor(color)?.[3] ?? 1);
+    const {enabled, angle, midpoint} = background.gradient;
+    return enabled && start !== end ? {over, alphas: [start, end], angle, midpoint} : {over, alphas: [start, start]};
+}
+
+// How much of the blur of a style shows, below its surface effect and its
+// color. A blur has one strength, so a gradient counts with its mean alpha.
+function blurOpacity(style, accent) {
+    const {over, alphas: [start, end]} = backgroundOpacity(style, accent);
+    return fadedLayerOpacity(over, 1 - (1 - (start + end) / 2) * (1 - effectCoverage(style.highlightEffect)));
 }
 
 // A color with a transparency on top of its alpha, given as an alpha that
@@ -909,7 +913,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'blurMode':
         return style.blur.mode;
     case BLUR_OPACITY_FIELD:
-        return Math.round(backgroundOpacity(style, accent).under * 100);
+        return Math.round(blurOpacity(style, accent) * 100);
     case 'radius':
         return style.radius ?? fallback;
     case 'barPadding':

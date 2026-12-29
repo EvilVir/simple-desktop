@@ -12,7 +12,7 @@ import St from 'gi://St';
 import {fragmentSnippet} from './fragmentSnippets.js';
 import {GRADIENT_EFFECT} from './gradientPaint.js';
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
-import {WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
+import {FILL_FADE, FILL_FADE_DECLARATIONS, WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
 import {WHOLE_EFFECT, effectDefaults} from './highlightEffects/index.js';
 import {
     clearSources,
@@ -22,6 +22,7 @@ import {
     useWallpaper,
     wallpaperTexture,
 } from './highlightEffectSources.js';
+import {fadedLayerOpacity} from './layerFade.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 import {isOwnFrame, joinRepairs, leaveRepairs, repairAll} from './partialRedrawRepair.js';
 import {setUniforms} from './pipelineUniforms.js';
@@ -58,7 +59,8 @@ function linearLayer(pipeline, layer) {
     pipeline.set_layer_wrap_mode(layer, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
 }
 
-// The pipeline of a pass ('material' or 'rim') of an effect: the backdrop
+// The pipeline of a pass ('material', 'rim', or 'gradientMaterial': the
+// material faded under a gradient) of an effect: the backdrop
 // copy (material with needs.backdrop) or a white texture on layer 0, the
 // wallpaper on its own layer.
 function template(definition, pass) {
@@ -67,14 +69,17 @@ function template(definition, pass) {
         return templates.get(name);
     const needs = definition.needs ?? NO_NEEDS;
     const pipeline = Cogl.Pipeline.new(cogl());
-    if (pass === 'material' && needs.backdrop)
+    if (pass !== 'rim' && needs.backdrop)
         linearLayer(pipeline, 0);
     else
         pipeline.set_layer_texture(0, whiteTexture());
     if (needs.wallpaper)
         linearLayer(pipeline, WALLPAPER_LAYER);
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
-    pipeline.add_snippet(fragmentSnippet(effectGlsl(needs) + (definition.declarations ?? ''), definition[pass]));
+    const declarations = effectGlsl(needs) + (definition.declarations ?? '');
+    pipeline.add_snippet(pass === 'gradientMaterial'
+        ? fragmentSnippet(declarations + FILL_FADE_DECLARATIONS, definition.material + FILL_FADE)
+        : fragmentSnippet(declarations, definition[pass]));
     templates.set(name, pipeline);
     return pipeline;
 }
@@ -198,6 +203,11 @@ function downsampleOffscreen(current, copy, factor) {
     return {...target, source: copy, factor};
 }
 
+function sameOpacity(first, second) {
+    return first === second || first.over === second.over && first.angle === second.angle &&
+        first.midpoint === second.midpoint && first.alphas.join() === second.alphas.join();
+}
+
 class HighlightEffect extends Clutter.Effect {
     static {
         GObject.registerClass(this);
@@ -274,10 +284,10 @@ class HighlightEffect extends Clutter.Effect {
         this.queue_repaint();
     }
 
-    // How much the Transparency of the background leaves of the effect, below
-    // and above the color drawn over it (stylePlaces.js:backgroundOpacity).
+    // How much the Transparency of the background leaves of the effect
+    // (highlightEffects/index.js:WHOLE_EFFECT).
     setOpacity(opacity) {
-        if (opacity.under === this._opacity.under && opacity.over === this._opacity.over)
+        if (sameOpacity(opacity, this._opacity))
             return;
         this._opacity = opacity;
         this.queue_repaint();
@@ -600,11 +610,23 @@ class HighlightEffect extends Clutter.Effect {
         return wallpaper.texture;
     }
 
+    // How much of the material the Transparency of the background leaves, and
+    // the uniforms of a fade that differs along the gradient over it, or null.
     // A material over the gradient of its layer is the top of the background,
     // not below its color.
-    _materialOpacity(actor) {
-        const top = this.paintLevel === PAINT_LEVEL.EFFECT_OVER_FILL && actor.get_effect(GRADIENT_EFFECT);
-        return top ? this._opacity.over : this._opacity.under;
+    _materialFade(actor) {
+        const {over, alphas: [start, end], angle, midpoint} = this._opacity;
+        if (this.paintLevel === PAINT_LEVEL.EFFECT_OVER_FILL && actor.get_effect(GRADIENT_EFFECT))
+            return {opacity: over, gradient: null};
+        if (over >= 1 || start === end)
+            return {opacity: fadedLayerOpacity(over, start), gradient: null};
+        const radians = angle * Math.PI / 180;
+        return {opacity: 1, gradient: {
+            effect_fade_over: [over],
+            effect_fade_alphas: [start, end],
+            effect_fade_direction: [Math.sin(radians), -Math.cos(radians)],
+            effect_fade_midpoint: [midpoint / 100],
+        }};
     }
 
     vfunc_paint_node(node, paintContext, flags) {
@@ -626,10 +648,11 @@ class HighlightEffect extends Clutter.Effect {
         const margin = metrics.margin ?? 0;
         const opacity = actor.get_paint_opacity() / 255;
         const theme = actor.get_theme_node();
+        const fade = this._materialFade(actor);
         const values = {
             effect_size: [width, height],
             effect_radii: CORNERS.map(corner => Math.min(theme.get_border_radius(corner), width / 2, height / 2)),
-            effect_opacity: [opacity * this.strength * this._materialOpacity(actor)],
+            effect_opacity: [opacity * this.strength * fade.opacity],
             effect_strength: [this.strength],
             effect_paint_opacity: [opacity],
             effect_scale: [scale],
@@ -659,7 +682,9 @@ class HighlightEffect extends Clutter.Effect {
         };
 
         const box = new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height});
-        node.add_child(passNode(this, 'material', values, box, textures));
+        node.add_child(fade.gradient
+            ? passNode(this, 'gradientMaterial', {...values, ...fade.gradient}, box, textures)
+            : passNode(this, 'material', values, box, textures));
 
         // A layer with content: the rim goes after its look and before
         // the content, as on the childless layers below the content.
