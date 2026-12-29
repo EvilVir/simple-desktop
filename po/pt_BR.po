@@ -7934,6 +7934,38 @@ msgstr "Com que força a borda curva o que está atrás"
 msgid "Opacity of the whole effect"
 msgstr "Opacidade do efeito inteiro"
 
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr "Modo de mesclagem"
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr "Como ele se mistura com o efeito de superfície"
+
+#: src/shared/backgroundBlend.js:20
+msgid "Multiply"
+msgstr "Multiplicação"
+
+#: src/shared/backgroundBlend.js:21
+msgid "Screen"
+msgstr "Divisão"
+
+#: src/shared/backgroundBlend.js:22
+msgid "Overlay"
+msgstr "Sobrepor"
+
+#: src/shared/backgroundBlend.js:23
+msgid "Soft light"
+msgstr "Luz suave"
+
+#: src/shared/backgroundBlend.js:24
+msgid "Color dodge"
+msgstr "Subexposição de cores"
+
+#: src/shared/backgroundBlend.js:25
+msgid "Color burn"
+msgstr "Superexposição de cores"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberração cromática"

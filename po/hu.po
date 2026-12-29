@@ -7898,6 +7898,38 @@ msgstr "Milyen erősen töri meg a szél a mögöttes tartalmat"
 msgid "Opacity of the whole effect"
 msgstr "A teljes effektus átlátszatlansága"
 
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr "Keverési mód"
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr "Hogyan keveredik a felületi effektussal"
+
+#: src/shared/backgroundBlend.js:20
+msgid "Multiply"
+msgstr "Szorzás"
+
+#: src/shared/backgroundBlend.js:21
+msgid "Screen"
+msgstr "Kivetítés"
+
+#: src/shared/backgroundBlend.js:22
+msgid "Overlay"
+msgstr "Átfedés"
+
+#: src/shared/backgroundBlend.js:23
+msgid "Soft light"
+msgstr "Lágy fény"
+
+#: src/shared/backgroundBlend.js:24
+msgid "Color dodge"
+msgstr "Színfakítás"
+
+#: src/shared/backgroundBlend.js:25
+msgid "Color burn"
+msgstr "Színégetés"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Kromatikus aberráció"

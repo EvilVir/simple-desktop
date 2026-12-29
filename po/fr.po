@@ -8020,6 +8020,38 @@ msgstr "Force avec laquelle le bord déforme ce qui est derrière"
 msgid "Opacity of the whole effect"
 msgstr "Opacité de l’effet entier"
 
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr "Mode de fusion"
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr "Comment il se mélange à l’effet de surface"
+
+#: src/shared/backgroundBlend.js:20
+msgid "Multiply"
+msgstr "Produit"
+
+#: src/shared/backgroundBlend.js:21
+msgid "Screen"
+msgstr "Superposition"
+
+#: src/shared/backgroundBlend.js:22
+msgid "Overlay"
+msgstr "Incrustation"
+
+#: src/shared/backgroundBlend.js:23
+msgid "Soft light"
+msgstr "Lumière tamisée"
+
+#: src/shared/backgroundBlend.js:24
+msgid "Color dodge"
+msgstr "Densité couleur -"
+
+#: src/shared/backgroundBlend.js:25
+msgid "Color burn"
+msgstr "Densité couleur +"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberration chromatique"

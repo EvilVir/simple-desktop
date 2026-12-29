@@ -7651,6 +7651,38 @@ msgstr ""
 msgid "Opacity of the whole effect"
 msgstr ""
 
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr ""
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr ""
+
+#: src/shared/backgroundBlend.js:20
+msgid "Multiply"
+msgstr ""
+
+#: src/shared/backgroundBlend.js:21
+msgid "Screen"
+msgstr ""
+
+#: src/shared/backgroundBlend.js:22
+msgid "Overlay"
+msgstr ""
+
+#: src/shared/backgroundBlend.js:23
+msgid "Soft light"
+msgstr ""
+
+#: src/shared/backgroundBlend.js:24
+msgid "Color dodge"
+msgstr ""
+
+#: src/shared/backgroundBlend.js:25
+msgid "Color burn"
+msgstr ""
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr ""

@@ -216,6 +216,21 @@ for (const [color, over, fill] of [[none, 0.5, 0], [{source: 'custom', color: 'r
     `A background at ${over} draws ${JSON.stringify(surface)} and ${key(SURFACE_EFFECT_KEYS.taskbar)}`);
 }
 
+// A Blend mode moves the background into its material, with the alpha it draws
+// at, and leaves the place no fill. Without a material that draws, and under
+// the Windows 10 theme, which draws none, the fill stays and Normal is drawn.
+const blended = {source: 'custom', color: 'rgba(1,2,3,0.5)', transparency: 20, blendMode: 'multiply'};
+for (const [effect, tinted, windows10 = false] of [[plainEffect, true], [plainEffect, false, true], [null, false],
+    [{id: 'reveal', options: {}}, false], [{id: 'mica', options: {strength: 0}}, false]]) {
+    settings.set_boolean('windows-10-theme-enabled', windows10);
+    apply({'taskbar-bar-normal': {background: blended, highlightEffect: effect}}, SET_PARTS_REVISION);
+    const tint = readHighlightEffect(key(SURFACE_EFFECT_KEYS.taskbar))?.tint;
+    const level = key('transparency-level');
+    assert(level === (tinted ? 100 : 20) && (tinted ? tint?.mode === 'multiply' && tint.start.color.join() === '1,2,3,0.4'
+        : !tint), `Multiply over ${effect?.id} (Windows 10 ${windows10}) draws ${level} and ${JSON.stringify(tint)}`);
+}
+settings.set_boolean('windows-10-theme-enabled', false);
+
 // 8. A color of Icon Dominant takes its own Color transparency and the
 // Transparency of the part, as an indicator and as a text.
 const faded = {source: 'dominant', color: 'rgb(9,9,9)', colorTransparency: 50, transparency: 40};

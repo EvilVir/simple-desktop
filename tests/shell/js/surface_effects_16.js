@@ -34,8 +34,8 @@ ext => {
             state.module = module;
             state.sources = sources;
             state.definition = effects.highlightEffect("mica");
-            state.show = options => module.syncHighlightEffect(state.layer,
-                options && {definition: state.definition, options}, {active: true});
+            state.show = (options, tint = null) => module.syncHighlightEffect(state.layer,
+                options && {definition: state.definition, options, tint}, {active: true});
         }).catch(error => {
             state.error = String(error);
         });

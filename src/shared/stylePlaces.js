@@ -15,6 +15,7 @@ import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
 import {highlightEffectText} from './highlightEffects/index.js';
+import {NORMAL_BLEND, drawnBlendMode} from './backgroundBlend.js';
 import {SURFACE_EFFECT_KEYS, SURFACE_PLACES} from './surfaceEffectPlaces.js';
 import {isUntouchedStyle, unstyledFields} from './styleGroupData.js';
 
@@ -731,6 +732,31 @@ export function drawnPlaceStyle(placeId, style) {
     };
 }
 
+// The background of a style that mixes with its material (blendedStyle).
+const TINT = Symbol('tint');
+
+// A drawn style whose Background has a Blend mode over a material: the
+// material draws it (highlightEffectText), so the fill of the place is as at
+// Transparency 100 %.
+export function blendedStyle(style) {
+    if (!style || style.background.source === 'theme' || style.background.transparency === 100 ||
+        drawnBlendMode(style) === NORMAL_BLEND)
+        return style;
+    return {...style, background: {...style.background, transparency: 100}, [TINT]: style.background};
+}
+
+// The tint a material draws for a background: the two ends of its gradient,
+// equal for a color, each {color: [red, green, blue, alpha], icon: whether
+// the color of the icon goes in its place}.
+function backgroundTint(background, accent) {
+    const {gradient, transparency, blendMode} = background;
+    const [start, end] = backgroundEnds(background, accent).map(({source, color}) => ({
+        color: parseColor(withTransparency(color, transparency)) ?? [0, 0, 0, 0], icon: source === 'dominant',
+    }));
+    return {mode: blendMode, start, end: gradient.enabled ? end : start,
+        angle: gradient.angle, midpoint: gradient.midpoint};
+}
+
 // The value of a field of a style, or the default when the style leaves it
 // to the place. A missing style draws every key at its default. A place with
 // a direction key gets the nearest of its two directions, with the colors
@@ -901,7 +927,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'textShadow':
         return style[field] ? effectText(style[field], accent) : fallback;
     case 'highlightEffect':
-        return highlightEffectText(style.highlightEffect);
+        return highlightEffectText(style.highlightEffect, style[TINT] ? backgroundTint(style[TINT], accent) : null);
     default:
         return fallback;
     }

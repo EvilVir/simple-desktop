@@ -10,12 +10,14 @@ import {syncStateEffect} from './highlightEffectPaint.js';
 import {stateSurfaceEffect, surfaceEffectKeys} from './surfaceEffectPlaces.js';
 
 // The rim goes before content, or before the first shown child of actor,
-// so it never paints over icons or labels.
-export function syncHighlightMaterial(actor, settings, placeId, surface = null, content = null) {
+// so it never paints over icons or labels. dominant gives the color of the
+// icon of the card.
+export function syncHighlightMaterial(actor, settings, placeId, surface = null, content = null, dominant = null) {
     syncStateEffect(actor, stateSurfaceEffect(settings, placeId), {
         fade: true,
         blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
         content,
+        dominant,
     });
 }
 

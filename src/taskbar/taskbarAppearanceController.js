@@ -691,6 +691,7 @@ export class TaskbarAppearanceController {
             windowsXpTheme || hidden ? null : stateSurfaceEffect(this._settings, place), {
                 fade,
                 blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+                dominant: () => this.dominantColor(item),
             });
         const renderScale = item._taskbarHighlightRenderScale ?? 1;
         const radius = this.highlightCornerRadius(item) * renderScale;

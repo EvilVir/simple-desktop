@@ -7,6 +7,7 @@ import PangoCairo from 'gi://PangoCairo';
 
 import Cairo from 'cairo';
 
+import {drawnBlendMode} from '../shared/backgroundBlend.js';
 import {COLOR_SOURCE, FADED_COLOR_SOURCES} from '../shared/styles.js';
 import {shadowOffset} from '../shared/styleEffects.js';
 import {parseColor} from '../shared/surfaceStyle.js';
@@ -41,6 +42,20 @@ function mix(first, second, amount) {
 }
 
 const NOTHING = [0, 0, 0, 0];
+
+// The Blend modes of backgroundBlend.js:BLEND_MODES. The preview draws no
+// surface effect, so the background mixes with what is behind the element.
+const BLEND_OPERATORS = {
+    normal: Cairo.Operator.OVER,
+    multiply: Cairo.Operator.MULTIPLY,
+    screen: Cairo.Operator.SCREEN,
+    overlay: Cairo.Operator.OVERLAY,
+    'soft-light': Cairo.Operator.SOFT_LIGHT,
+    'color-dodge': Cairo.Operator.COLOR_DODGE,
+    'color-burn': Cairo.Operator.COLOR_BURN,
+    luminosity: Cairo.Operator.HSL_LUMINOSITY,
+    color: Cairo.Operator.HSL_COLOR,
+};
 
 // The color of a part of a style ({source, color, colorTransparency}).
 function sourceColor(part, themeColor, dominant) {
@@ -140,6 +155,7 @@ export function resolveLook(style, theme, shape, dominant = null) {
         // button): its border is the line.
         line: null,
         fill: resolveFill(style.background, theme, dominant),
+        blendMode: drawnBlendMode(style),
         border: resolveBorder(style.border, theme, dominant),
         text: themeText ? theme.text :
             fade(sourceColor(style.text, theme.text, dominant), style.text.transparency),
@@ -237,7 +253,9 @@ export function paintElement(cr, rect, look) {
     if (look.fill) {
         shapePath(cr, rect, radius);
         setFill(cr, rect, look.fill);
+        cr.setOperator(BLEND_OPERATORS[look.blendMode] ?? Cairo.Operator.OVER);
         cr.fill();
+        cr.setOperator(Cairo.Operator.OVER);
     }
     if (look.glow)
         paintRings(cr, rect, radius, look.glow, true);

@@ -1100,6 +1100,14 @@ surface_effects() {
     check 'global.testMicaBlur.show({tintStrength: 100, wallpaperBlur: 0, strength: 50}); return true;'
     sleep 0.4  # frames
     screenshot mica-blur-half >/dev/null
+    # Each Blend mode of a Background over the stripes: a gradient from the
+    # left to the right.
+    for mode in multiply screen overlay soft-light color-dodge color-burn luminosity color; do
+        check "global.testMicaBlur.show({tintStrength: 100, wallpaperBlur: 0}, {mode: '$mode', angle: 90, midpoint: 50,
+            start: {color: [200, 60, 30, 0.8]}, end: {color: [40, 120, 220, 0.4]}}); return true;"
+        sleep 0.4  # frames
+        screenshot "mica-blend-$mode" >/dev/null
+    done
     # The textures of radii no effect asks for any more go, but the last few.
     for blur in 1 2 3; do
         check "global.testMicaBlur.show({wallpaperBlur: $blur}); return true;"
@@ -1114,6 +1122,8 @@ surface_effects() {
     sleep 0.4  # frames
     screenshot mica-blur-none >/dev/null
     python3 -I tests/shell/screenshots.py mica-blur "$OUT_DIR"/mica-blur-{0,24,200,default,none,half}.png || exit 1
+    python3 -I tests/shell/screenshots.py mica-blend "$OUT_DIR"/mica-blur-{0,none}.png \
+        "$OUT_DIR"/mica-blend-{multiply,screen,overlay,soft-light,color-dodge,color-burn,luminosity,color}.png || exit 1
     check 'const state = global.testMicaBlur;
         state.show({});
         state.draws = state.sources.wallpaperDrawCount();

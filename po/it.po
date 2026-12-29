@@ -7987,6 +7987,38 @@ msgstr "Con quanta forza il bordo piega ciò che sta dietro"
 msgid "Opacity of the whole effect"
 msgstr "Opacità dell’intero effetto"
 
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr "Metodo di fusione"
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr "Come si fonde con l’effetto superficie"
+
+#: src/shared/backgroundBlend.js:20
+msgid "Multiply"
+msgstr "Moltiplica"
+
+#: src/shared/backgroundBlend.js:21
+msgid "Screen"
+msgstr "Scolora"
+
+#: src/shared/backgroundBlend.js:22
+msgid "Overlay"
+msgstr "Sovrapponi"
+
+#: src/shared/backgroundBlend.js:23
+msgid "Soft light"
+msgstr "Luce soffusa"
+
+#: src/shared/backgroundBlend.js:24
+msgid "Color dodge"
+msgstr "Colore scherma"
+
+#: src/shared/backgroundBlend.js:25
+msgid "Color burn"
+msgstr "Colore brucia"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberrazione cromatica"

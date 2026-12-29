@@ -833,6 +833,15 @@ await wait(100);
         micaTint?.get_lower() !== 0 || micaTint.get_upper() !== 100 || micaTint.get_value() !== 50 ||
         micaBlur?.get_lower() !== 0 || micaBlur.get_upper() !== 200 || micaBlur.get_value() !== 24)
         throw new Error(`Mica shows ${optionRows().map(option => option.title)}`);
+    // The Background mixes with a material only, so its Blend mode shows
+    // while the state has one.
+    const blendRow = find(navigation.visible_page, widget => widget instanceof Adw.ComboRow &&
+        widget.title === 'Blend mode');
+    const blendShown = [blendRow?.visible, blendRow?.selected];
+    blendRow.selected = 1;
+    await wait(400);
+    blendShown.push(hoverStyle()?.background.blendMode,
+        JSON.parse(settings.get_string('icon-hover-idle-surface-effect')).tint?.mode);
     // Reveal light: a light strength of 0 to 100 %, 50 by default, a light
     // size of 16 to 96 px, 56 by default, and a border glow of 0 to 100 %,
     // 60 by default.
@@ -845,6 +854,9 @@ await wait(100);
         row.subtitle !== 'A light follows the pointer inside the highlight and along its edge' ||
         hoverStyle()?.highlightEffect?.id !== 'reveal')
         throw new Error(`Reveal light shows ${JSON.stringify(revealRows)} ${row.subtitle}`);
+    blendShown.push(blendRow.visible, 'tint' in JSON.parse(settings.get_string('icon-hover-idle-surface-effect')));
+    if (JSON.stringify(blendShown) !== '[true,0,"multiply","multiply",false,false]')
+        throw new Error(`Blend mode over Mica and Reveal light: ${JSON.stringify(blendShown)}`);
     // Aurora: speed 0 to 100 %, 30 by default, border width 1 to 8 px, 2 by
     // default, and glow 0 to 100 %, 50 by default.
     dropDown.selected = HIGHLIGHT_EFFECT_CHOICES.findIndex(([id]) => id === 'aurora');

@@ -803,6 +803,7 @@ export class GroupPage {
     // Shows the reset while the style of the state has something to put
     // back, and the look of a gated state while its switch is on.
     _onEdit() {
+        this._editors.forEach(editor => editor.sync());
         if (this._hint)
             this._hint.description = this._hintText();
         if (!this._reset)
