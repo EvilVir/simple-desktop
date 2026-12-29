@@ -76,7 +76,9 @@ const ACCENT_SOURCE = 'accent';
 const NONE_SOURCE = 'none';
 const NO_COLOR = 'rgba(0,0,0,0)';
 
-const COLOR_PATTERN = /^rgba?\([\d\s.,]+\)$/;
+// Three channels and at most an alpha, all numbers, as surfaceStyle.js:parseColor
+// reads them.
+const COLOR_PATTERN = /^rgba?\(\s*\d+[\s,]+\d+[\s,]+\d+(?:[\s,]+(?:\d+\.?\d*|\.\d+))?\s*\)$/;
 
 function integer(value, lower, upper, fallback) {
     return Number.isInteger(value) ? Math.min(Math.max(value, lower), upper) : fallback;

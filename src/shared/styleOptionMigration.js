@@ -24,7 +24,6 @@ import {
     FOLDER_HIGHLIGHT_KEY,
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
-    addSet,
     fadeOnlyColors,
     giveOption,
     giveStatesEffect,
@@ -32,6 +31,7 @@ import {
     layeredBackgrounds,
     librarySet,
     migrateAttentionValues,
+    migratedSet,
     newStyle,
     parseLibrary,
     putSet,
@@ -95,7 +95,7 @@ function editSetInUse(settings, change) {
     let library = parseLibrary(settings.get_string(STYLE_LIBRARY_KEY));
     let setRef = setInUse(settings);
     if (!librarySet(library, setRef)) {
-        const created = addSet(library, {name: 'My look'});
+        const created = migratedSet(library, 'myLook', 'My look');
         library = created.library;
         setRef = created.ref;
     }

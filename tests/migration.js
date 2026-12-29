@@ -2414,7 +2414,16 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     new Gio.Settings({schema_id: `${main.schema_id}.default-panel`})
         .set_string('default-panel-window-notification-badge-color', 'rgb(33,22,11)');
     expect('A badge of the GNOME panel alone', upgraded()?.styles[badge]?.background.color, 'rgb(33,22,11)');
+    // Interrupted before the places used the new set, it goes on with that set.
+    main.reset('style-assignments');
+    main.set_string('notification-badge-color', 'rgb(33,22,11)');
+    upgraded();
+    expect('The sets of an interrupted upgrade', Object.keys(parseLibrary(main.get_string('style-library')).sets).length, 1);
     reset();
+    // A broken color of a set file is none.
+    const {background: broken, shadow} = normalizeSet({styles: {[hover]: {
+        background: custom('rgba(1,2,3,.)'), shadow: {color: 'rgba(,,,)'}}}}).styles[hover];
+    expect('Broken colors', [broken.color === 'rgba(1,2,3,.)', shadow.color], [false, 'rgb(0,0,0)']);
     const imported = importSet(parseLibrary(''), {format: 'simple-taskbar-style-set', version: 2, name: 'File',
         partsRevision: 4, settings: stored});
     expect('The badge of a set file', badgeLook(librarySet(moveSetColors(imported.library, main), imported.ref)), wantedBadge);
