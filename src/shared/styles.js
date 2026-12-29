@@ -11,7 +11,8 @@ import {CHOSEN_SIZE_KEYS, shownSizeRecord, writeSizeRecord} from './chosenSizes.
 import {newSettings, releaseSettings} from './settingsRegistry.js';
 import {writeChanges} from './settingsUtils.js';
 import {
-    GROUP_STYLES, OPEN_HIGHLIGHT_PLACE, OPEN_STYLE_ID, RENAMED_PARTS, SPLIT_PARTS, parentStyleId,
+    GROUP_STYLES, OPEN_HIGHLIGHT_PLACE, OPEN_STYLE_ID, RENAMED_PARTS, SPLIT_PARTS, UNSTYLED, UNTOUCHED, isUntouchedStyle,
+    parentStyleId, unstyledFields,
 } from './styleGroupData.js';
 import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
 import {
@@ -627,11 +628,74 @@ function moveLegacyEffect(raw, styles) {
         giveStatesEffect(styles, effect);
 }
 
+// The fields of the look, which a style of only options leaves to the theme.
+const LOOK_FIELDS = Object.freeze(['background', 'border', 'text', 'font', 'textAlign', 'blur', 'radius', 'padding',
+    'margin', 'shadow', 'glow', 'iconShadow', 'textShadow']);
+
+// The Background and Border of a new style: one that holds anything else
+// there, a colour parked below a switch that is off included, keeps its
+// state styled, and draws nothing there.
+const FRESH_STYLE = newStyle('');
+const KEPT_FIELDS = Object.freeze(['background', 'border']);
+
+// A style is untouched when it switches nothing on and its Background and
+// Border hold what those of a new style hold, inheriting from no state
+// that is styled (fix list F3, narrowed by the coordinator 2026-12-24
+// after the user rule of 2026-12-21: "if background is turned off then it
+// should be transparent"). Every field of its look is then the theme's,
+// as if the state had no style; a Text, Font, Blur or other value parked
+// below its switch does not make it styled. Its options still count.
+function untouched(style) {
+    if (INHERIT_FIELDS.some(field => fieldOn(style, field)))
+        return style;
+    if (KEPT_FIELDS.some(field => !sameValue(inheritableValue(style, field), inheritableValue(FRESH_STYLE, field))))
+        return style;
+    return {...style, [UNSTYLED]: new Set([...LOOK_FIELDS, 'iconSize']), [UNTOUCHED]: true};
+}
+
+// The style a state of a set draws, from the normalized styles of the set:
+// its own fields over the style of the state it inherits from, whose root
+// takes the fields of a new style. A state without a style draws that of
+// the nearest state it inherits from; null where none has one.
+export function effectiveStyle(styles, styleId) {
+    const own = styles[styleId] ?? null;
+    if (own && !own.inherit)
+        return untouched(own);
+    const parentId = parentStyleId(styleId);
+    const parent = parentId ? effectiveStyle(styles, parentId) : null;
+    if (!own)
+        return parent;
+    const style = {...own, options: {...own.options}};
+    delete style.inherit;
+    const base = parent ?? newStyle('');
+    for (const field of own.inherit)
+        setInheritableValue(style, field, inheritableValue(base, field));
+    // A parent whose style only holds options leaves its look untouched.
+    const keepsLook = parent && isOptionsOnlyStyle(parent);
+    const unstyled = own.inherit.filter(field => !parent || unstyledFields(parent).has(field) ||
+        (keepsLook && LOOK_FIELDS.includes(field)));
+    if (unstyled.length)
+        style[UNSTYLED] = new Set(unstyled);
+    return parent && !isUntouchedStyle(parent) ? style : untouched(style);
+}
+
 // Until this revision the Open state of the application buttons drew only
 // the Background and Border of the Start button, and the editor showed only
 // those; an open folder drew Hover or, focused, Focused hover.
 const OPEN_STATE_REVISION = 13;
 const OPEN_STATE_FIELDS = Object.freeze(['background', 'border']);
+
+// What the Open style of a set gave the highlight of the Start button: its
+// 'own' Background, none ('empty'), or without one the look of 'hover' or of
+// the 'theme' (stylePlaces.js:drawnPlaceStyle).
+function openLook(styles) {
+    const style = effectiveStyle(styles, OPEN_STYLE_ID);
+    if (style.background.source !== COLOR_SOURCE.THEME)
+        return 'own';
+    if (isOptionsOnlyStyle(style))
+        return 'hover';
+    return unstyledFields(style).has('background') ? 'theme' : 'empty';
+}
 
 // Keeps what an Open style of before drew: its other fields, which never
 // showed, follow Hover, and with startOnly the style stays on the highlight
@@ -642,23 +706,24 @@ function keepOpenLook(styles) {
     const style = styles[OPEN_STYLE_ID];
     if (!style)
         return;
+    const before = openLook(styles);
     const kept = normalizeStyle({
         name: style.name,
         background: style.background,
         border: style.border,
         inherit: INHERIT_FIELDS.filter(field => !OPEN_STATE_FIELDS.includes(field) || style.inherit?.includes(field)),
     });
-    // With both off, a style that switched on any other field of its look
-    // drew no highlight, where one that holds nothing else takes the look of
-    // the theme (stylePlaces.js:drawnPlaceStyle).
-    const switchedOn = field => !style.inherit?.includes(field) && fieldOn(style, field);
-    if (OPEN_STATE_FIELDS.every(field => !kept.inherit.includes(field) && !fieldOn(kept, field)) &&
-        INHERIT_FIELDS.some(switchedOn) && !isOptionsOnlyStyle(style))
+    styles[OPEN_STYLE_ID] = kept;
+    // The fields that never showed still told a style that draws nothing
+    // from one that leaves the button the look of Hover.
+    if (before === 'empty' && openLook(styles) !== 'empty') {
         Object.assign(kept.background, {source: COLOR_SOURCE.CUSTOM, transparency: 100});
-    if (drawsNothing(kept))
+        kept.inherit = kept.inherit.filter(field => field !== 'background');
+    }
+    if (before === 'hover' || drawsNothing(kept))
         delete styles[OPEN_STYLE_ID];
     else
-        styles[OPEN_STYLE_ID] = {...kept, startOnly: true};
+        kept.startOnly = true;
 }
 
 // The same for the stored changes of a built-in set.
