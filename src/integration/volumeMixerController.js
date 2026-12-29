@@ -39,12 +39,8 @@ const GENERIC_STREAM_NAMES = new Set([
     'playbackstream',
 ]);
 
-function findStreamApp(stream, appSystem) {
-    const identifiers = [
-        stream.get_application_id(),
-        stream.get_name(),
-    ].filter(Boolean);
-
+export function findAppByIdentifiers(candidates, appSystem) {
+    const identifiers = candidates.filter(Boolean);
     for (const identifier of identifiers) {
         const desktopId = identifier.endsWith('.desktop')
             ? identifier
@@ -87,7 +83,7 @@ class ApplicationVolumeRow extends PopupMenu.PopupBaseMenuItem {
         this._stream = stream;
         this._control = control;
 
-        const app = findStreamApp(stream, appSystem);
+        const app = findAppByIdentifiers([stream.get_application_id(), stream.get_name()], appSystem);
         const streamIcon = app ? app.get_icon() : stream.get_gicon();
         const icon = new St.Icon({
             ...(streamIcon

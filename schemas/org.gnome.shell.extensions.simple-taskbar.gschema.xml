@@ -1093,6 +1093,10 @@
       <default>true</default>
       <summary>Close a window when its preview is middle-clicked</summary>
     </key>
+    <key name="preview-media-controls" type="b">
+      <default>false</default>
+      <summary>Show media controls in window previews</summary>
+    </key>
     <key name="grid-alt-tab-enabled" type="b">
       <default>true</default>
       <summary>Replace the application switcher with a grid of open windows</summary>

@@ -162,6 +162,12 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
         iconName: 'window-close-symbolic',
     });
     addCardSwitch(rows, settings, {
+        key: 'preview-media-controls',
+        title: _('Media Controls'),
+        tooltip: _('Show playback buttons below the preview of an application that plays media'),
+        iconName: 'media-playback-start-symbolic',
+    });
+    addCardSwitch(rows, settings, {
         key: 'peek-mode',
         title: _('Window Peeking'),
         tooltip: _('Bring the hovered window to the front temporarily'),

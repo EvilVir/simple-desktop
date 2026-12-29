@@ -4,6 +4,7 @@
 import Clutter from 'gi://Clutter';
 import GLib from 'gi://GLib';
 import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -16,6 +17,7 @@ import {
     closePopupMenu,
     openPopupMenu,
 } from '../popupMenuUtils.js';
+import {findAppByIdentifiers} from '../integration/volumeMixerController.js';
 import {HOVER_ACTION} from '../shared/interactionActions.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
@@ -37,6 +39,83 @@ function pointInTriangle([px, py], [ax, ay], [bx, by], [cx, cy]) {
     const d2 = side(bx, by, cx, cy);
     const d3 = side(cx, cy, ax, ay);
     return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+
+class PreviewMediaControls {
+    constructor(app) {
+        this._app = app;
+        this._player = null;
+        this._source = Main.panel.statusArea.dateMenu._messageList._messageView._mediaSource;
+        this.actor = new St.BoxLayout({
+            style_class: 'simple-taskbar-preview-media',
+            x_align: Clutter.ActorAlign.CENTER,
+        });
+        this._previousButton = this._addButton('media-skip-backward-symbolic', _('Previous'), () => this._player.previous());
+        this._playButton = this._addButton('media-playback-start-symbolic', _('Play or Pause'), () => this._player.playPause());
+        this._nextButton = this._addButton('media-skip-forward-symbolic', _('Next'), () => this._player.next());
+        this.actor.connect('destroy', () => this._onDestroy());
+        this._source.connectObject(
+            'player-added', (_source, player) => {
+                this._trackPlayer(player);
+                this._sync();
+            },
+            'player-removed', (_source, player) => {
+                player.disconnectObject(this);
+                this._sync();
+            },
+            this
+        );
+        for (const player of this._source.players)
+            this._trackPlayer(player);
+        this._sync();
+    }
+
+    _addButton(iconName, accessibleName, onClicked) {
+        const button = new St.Button({
+            style_class: 'simple-taskbar-preview-media-button',
+            can_focus: true,
+            track_hover: true,
+            accessible_name: accessibleName,
+            child: new St.Icon({icon_name: iconName, icon_size: 16}),
+        });
+        button.connect('clicked', onClicked);
+        this.actor.add_child(button);
+        return button;
+    }
+
+    _trackPlayer(player) {
+        player.connectObject('changed', () => this._sync(), this);
+    }
+
+    _sync() {
+        const appSystem = Shell.AppSystem.get_default();
+        const players = this._source.players.filter(player => player.canPlay &&
+            findAppByIdentifiers([player._mprisProxy.DesktopEntry, player.source.title], appSystem) === this._app);
+        this._player = players.find(player => player.status === 'Playing') ?? players[0];
+        this.actor.visible = players.length > 0;
+        if (!this._player)
+            return;
+
+        this._playButton.child.icon_name = this._player.status === 'Playing'
+            ? 'media-playback-pause-symbolic'
+            : 'media-playback-start-symbolic';
+        for (const [button, available] of [
+            [this._previousButton, this._player.canGoPrevious],
+            [this._nextButton, this._player.canGoNext],
+        ]) {
+            button.reactive = available;
+            button.opacity = available ? 255 : 80;
+        }
+    }
+
+    _onDestroy() {
+        this._source.disconnectObject(this);
+        for (const player of this._source.players)
+            player.disconnectObject(this);
+        this._player = null;
+        this._source = null;
+        this._app = null;
+    }
 }
 
 export class WindowPreviewController {
@@ -459,6 +538,8 @@ export class WindowPreviewController {
         }
 
         section.actor.add_child(scrollView);
+        if (this._settings.get_boolean('preview-media-controls'))
+            section.actor.add_child(new PreviewMediaControls(item._taskbarApp).actor);
         menu.addMenuItem(section);
         // Window previews are visual flyouts rather than modal menus, so they
         // must not consume the first click intended for the source icon.

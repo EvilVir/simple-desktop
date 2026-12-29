@@ -1056,12 +1056,20 @@
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
-    .simple-taskbar-preview-button:focus {
+    .simple-taskbar-preview-button:focus,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:hover,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button:focus {
     background-color: rgba(255, 255, 255, 0.16);
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
-    .simple-taskbar-preview-button:focus {
+    .simple-taskbar-preview-button:focus,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:hover,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button:focus {
     background-color: rgba(26, 36, 52, 0.12);
 }
 
@@ -1083,13 +1091,27 @@
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-dark
-    .simple-taskbar-preview-title {
+    .simple-taskbar-preview-title,
+.simple-taskbar-preview-menu.simple-taskbar-preview-dark
+    .simple-taskbar-preview-media-button {
     color: #f4f4f4;
 }
 
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
-    .simple-taskbar-preview-title {
+    .simple-taskbar-preview-title,
+.simple-taskbar-preview-menu.simple-taskbar-preview-light
+    .simple-taskbar-preview-media-button {
     color: #202124;
+}
+
+.simple-taskbar-preview-media {
+    spacing: 4px;
+    padding: 0 6px 8px;
+}
+
+.simple-taskbar-preview-media-button {
+    padding: 8px;
+    border-radius: 999px;
 }
 
 .simple-taskbar-preview-close {
