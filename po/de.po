@@ -331,7 +331,7 @@ msgstr "Standard"
 #: src/shared/systemMenuControls/appearance.js:189
 #: src/shared/systemMenuControls/appearance.js:202
 #: src/prefs/applicationFoldersDialog.js:398
-#: src/prefs/applicationFoldersDialog.js:419 src/prefs/everywhereRows.js:35
+#: src/prefs/applicationFoldersDialog.js:419
 #: src/shared/windowAttentionSettings.js:64
 #: src/shared/styleOptionPages/appButtons.js:127
 #: src/shared/styleOptionPages/appButtons.js:152
@@ -1767,7 +1767,7 @@ msgid "Windows"
 msgstr "Windows"
 
 #: src/prefs/panelItemOptionRows.js:48 src/prefs/appGridGroup.js:84
-#: src/prefs/everywhereRows.js:20 src/prefs/styleSectionRows.js:47
+#: src/prefs/styleSectionRows.js:47
 #: src/shared/styleOptionPages/attention.js:14
 #: src/prefs/styleOptionKinds/colors.js:17
 msgid "Custom"
@@ -1836,7 +1836,6 @@ msgstr ""
 "Zeile, mit \\t ein Tabulator; Leerzeichen bleiben erhalten."
 
 #: src/prefs/panelItemOptionRows.js:146 src/prefs/panelItemOptionRows.js:155
-#: src/prefs/everywherePage.js:74 src/prefs/everywherePage.js:82
 msgid "Preview"
 msgstr "Vorschau"
 
@@ -4103,12 +4102,12 @@ msgstr "Tastfeld"
 #: src/shared/systemMenuControls/mouseTouchpad.js:100
 #: src/shared/systemMenuControls/notificationsPrivacy.js:28
 #: src/shared/systemMenuControls/powerScreen.js:111
-#: src/prefs/applicationFoldersDialog.js:266 src/prefs/everywhereRows.js:187
+#: src/prefs/applicationFoldersDialog.js:266
 msgid "On"
 msgstr "An"
 
 #: src/shared/systemMenuControls/mouseTouchpad.js:101
-#: src/prefs/applicationFoldersDialog.js:267 src/prefs/everywhereRows.js:187
+#: src/prefs/applicationFoldersDialog.js:267
 #: src/prefs/styleOptionKinds/popups.js:76
 msgid "Off"
 msgstr "Aus"
@@ -5410,221 +5409,11 @@ msgstr "Nicht verwendet, solange Super oder Super+Tab das Startmenü öffnet"
 msgid "Needs Spotlight"
 msgstr "Erfordert Spotlight"
 
-#: src/prefs/everywherePage.js:30
-msgid "Turn off all shadows"
-msgstr "Alle Schatten ausschalten"
-
-#: src/prefs/everywherePage.js:30
-msgid "Shadows turned off"
-msgstr "Schatten ausgeschaltet"
-
-#: src/prefs/everywherePage.js:31
-msgid "Same surface effect everywhere"
-msgstr "Überall gleicher Oberflächeneffekt"
-
-#: src/prefs/everywherePage.js:31
-msgid "Surface effect changed"
-msgstr "Oberflächeneffekt geändert"
-
-#: src/prefs/everywherePage.js:32
-msgid "Same font everywhere"
-msgstr "Überall gleiche Schrift"
-
-#: src/prefs/everywherePage.js:32
-msgid "Font changed"
-msgstr "Schrift geändert"
-
-#: src/prefs/everywherePage.js:33
-msgid "Same style for all taskbar buttons"
-msgstr "Gleicher Stil für alle Taskleisten-Schaltflächen"
-
-#: src/prefs/everywherePage.js:33
-msgid "Button styles copied"
-msgstr "Schaltflächenstile kopiert"
-
-#: src/prefs/everywherePage.js:34
-msgid "Same corner radius everywhere"
-msgstr "Überall gleicher Eckenradius"
-
-#: src/prefs/everywherePage.js:34
-msgid "Corner radius changed"
-msgstr "Eckenradius geändert"
-
-#: src/prefs/everywherePage.js:35
-msgid "Change all borders"
-msgstr "Alle Rahmen ändern"
-
-#: src/prefs/everywherePage.js:35
-msgid "Borders changed"
-msgstr "Rahmen geändert"
-
-#: src/prefs/everywherePage.js:36
-msgid "Same text color everywhere"
-msgstr "Überall gleiche Textfarbe"
-
-#: src/prefs/everywherePage.js:36
-msgid "Text color changed"
-msgstr "Textfarbe geändert"
-
-#: src/prefs/everywherePage.js:37
-msgid "Turn off all gradients"
-msgstr "Alle Verläufe ausschalten"
-
-#: src/prefs/everywherePage.js:37
-msgid "Gradients turned off"
-msgstr "Verläufe ausgeschaltet"
-
-#: src/prefs/everywherePage.js:44
-#, javascript-format
-msgid "%d element has a shadow"
-msgid_plural "%d elements have a shadow"
-msgstr[0] "%d Element hat einen Schatten"
-msgstr[1] "%d Elemente haben einen Schatten"
-
-#: src/prefs/everywherePage.js:45
-msgid "No element has a shadow"
-msgstr "Kein Element hat einen Schatten"
-
-#: src/prefs/everywherePage.js:47
-#, javascript-format
-msgid "%d element has a gradient"
-msgid_plural "%d elements have a gradient"
-msgstr[0] "%d Element hat einen Verlauf"
-msgstr[1] "%d Elemente haben einen Verlauf"
-
-#: src/prefs/everywherePage.js:48
-msgid "No element has a gradient"
-msgstr "Kein Element hat einen Verlauf"
-
-#: src/prefs/everywherePage.js:50
-#, javascript-format
-msgid "%d bars and popups, now all %s"
-msgstr "Leisten und Popups: %d, jetzt alle %s"
-
-#: src/prefs/everywherePage.js:51
-#, javascript-format
-msgid "%d bars and popups"
-msgstr "Leisten und Popups: %d"
-
-#: src/prefs/everywherePage.js:53
-msgid "Copy the look of one kind of button to the others"
-msgstr "Das Aussehen einer Schaltflächenart auf die anderen übertragen"
-
-#: src/prefs/everywherePage.js:55
-#, javascript-format
-msgid "%d element has a border"
-msgid_plural "%d elements have a border"
-msgstr[0] "%d Element hat einen Rahmen"
-msgstr[1] "%d Elemente haben einen Rahmen"
-
-#: src/prefs/everywherePage.js:114
-msgid "What changes"
-msgstr "Was sich ändert"
-
-#: src/prefs/everywherePage.js:134
-#, javascript-format
-msgid "%s in %d state"
-msgid_plural "%s in %d states"
-msgstr[0] "%s in %d Zustand"
-msgstr[1] "%s in %d Zuständen"
-
-#: src/prefs/everywherePage.js:135 src/prefs/everywherePage.js:153
-msgid "Nothing changes"
-msgstr "Es ändert sich nichts"
-
-#: src/prefs/everywherePage.js:144 src/prefs/stylesSetList.js:295
+#: src/prefs/stylesSetList.js:295
 msgid "Apply"
 msgstr "Anwenden"
 
-#: src/prefs/everywherePage.js:152
-#, javascript-format
-msgid "%d element changes"
-msgid_plural "%d elements change"
-msgstr[0] "%d Element ändert sich"
-msgstr[1] "%d Elemente ändern sich"
-
-#: src/prefs/everywherePage.js:154
-#, javascript-format
-msgid "No element of “%s” has a shadow"
-msgstr "Kein Element von „%s“ hat einen Schatten"
-
-#: src/prefs/everywherePage.js:155
-msgid ""
-"Look at your taskbar and open a popup to see it. Go back to leave everything "
-"as it was."
-msgstr ""
-"Sehen Sie sich die Taskleiste an und öffnen Sie ein Popup. Gehen Sie zurück, "
-"um alles beim Alten zu lassen."
-
-#: src/prefs/everywherePage.js:156
-msgid "The desktop shows the result. Go back to leave everything as it was."
-msgstr ""
-"Der Desktop zeigt das Ergebnis. Gehen Sie zurück, um alles beim Alten zu "
-"lassen."
-
-#: src/prefs/everywherePage.js:223
-msgid "Change everywhere"
-msgstr "Überall ändern"
-
-#: src/prefs/everywherePage.js:243
-msgid "More settings"
-msgstr "Weitere Einstellungen"
-
-#: src/prefs/everywherePage.js:245 src/prefs/everywherePage.js:267
-msgid "Undo"
-msgstr "Rückgängig"
-
-#: src/prefs/everywherePage.js:259
-#, javascript-format
-msgid "Shadows are back in %s"
-msgstr "Schatten wiederhergestellt: %s"
-
-#: src/prefs/everywherePage.js:259
-#, javascript-format
-msgid "Change undone in %s"
-msgstr "Änderung rückgängig gemacht: %s"
-
-#: src/prefs/everywherePage.js:266
-#, javascript-format
-msgid "%s in %s"
-msgstr "%s: %s"
-
-#: src/prefs/everywherePage.js:295
-#, javascript-format
-msgid "Shadows, surfaces, fonts, buttons and more, in all of “%s” at once"
-msgstr ""
-"Schatten, Oberflächen, Schriften, Schaltflächen und mehr, in ganz „%s“ auf "
-"einmal"
-
-#: src/prefs/everywherePage.js:296
-msgid "Apply a style set first"
-msgstr "Zuerst einen Stilsatz anwenden"
-
-#: src/prefs/everywherePage.js:299
-#, javascript-format
-msgid ""
-"Each action changes all elements of “%s” once. You can change single "
-"elements again afterwards."
-msgstr ""
-"Jede Aktion ändert alle Elemente von „%s“ einmalig. Danach können Sie "
-"einzelne Elemente wieder ändern."
-
-#: src/prefs/everywherePage.js:312
-#, javascript-format
-msgid "Last change everywhere: %s. Undo keeps the %d you changed since."
-msgstr ""
-"Letzte Änderung überall: %s. Rückgängig behält die %d seither geänderten."
-
-#: src/prefs/everywherePage.js:313
-#, javascript-format
-msgid "Last change everywhere: %s"
-msgstr "Letzte Änderung überall: %s"
-
-#: src/prefs/everywhereRows.js:17
-msgid "Keep as it is"
-msgstr "Beibehalten"
-
-#: src/prefs/everywhereRows.js:18 src/prefs/styleSectionRows.js:46
+#: src/prefs/styleSectionRows.js:46
 #: src/prefs/styleSectionRows.js:1154 src/prefs/styleSectionRows.js:1196
 #: src/shared/styleOptionPages/startMenu.js:17
 #: src/shared/styleOptionPages/startMenu.js:18
@@ -5634,101 +5423,21 @@ msgstr "Beibehalten"
 msgid "Theme"
 msgstr "Design"
 
-#: src/prefs/everywhereRows.js:19 src/prefs/styleSectionRows.js:49
+#: src/prefs/styleSectionRows.js:49
 #: src/shared/styleOptionPages/attention.js:15
 msgid "Accent"
 msgstr "Akzentfarbe"
 
-#: src/prefs/everywhereRows.js:23
-#, javascript-format
-msgid "%d element"
-msgid_plural "%d elements"
-msgstr[0] "%d Element"
-msgstr[1] "%d Elemente"
-
-#: src/prefs/everywhereRows.js:41 src/prefs/everywhereRows.js:231
-msgid "What to turn off"
-msgstr "Was ausgeschaltet wird"
-
-#: src/prefs/everywhereRows.js:44
-msgid "Shadows of elements"
-msgstr "Schatten von Elementen"
-
-#: src/prefs/everywhereRows.js:44
-msgid "Around bars, popups, buttons and cards"
-msgstr "Um Leisten, Popups, Schaltflächen und Karten"
-
-#: src/prefs/everywhereRows.js:45
-msgid "Icon shadows"
-msgstr "Symbolschatten"
-
-#: src/prefs/everywhereRows.js:46
-msgid "Text shadows"
-msgstr "Textschatten"
-
-#: src/prefs/everywhereRows.js:47
-msgid "Glows"
-msgstr "Leuchten"
-
-#: src/prefs/everywhereRows.js:47
-msgid "Light inside the edge, not a shadow"
-msgstr "Licht innerhalb der Kante, kein Schatten"
-
-#: src/prefs/everywhereRows.js:62
-msgid "Style to copy"
-msgstr "Zu kopierender Stil"
-
-#: src/prefs/everywhereRows.js:63
-msgid ""
-"Color, border, corners, shadows, text and surface effect in each state. "
-"Size, spacing and indicators stay as they are."
-msgstr ""
-"Farbe, Rahmen, Ecken, Schatten, Text und Oberflächeneffekt in jedem Zustand. "
-"Größe, Abstände und Anzeigen bleiben unverändert."
-
-#: src/prefs/everywhereRows.js:71
-msgid "App, folder and Start menu buttons"
-msgstr "Schaltflächen für Apps, Ordner und Startmenü"
-
-#: src/prefs/everywhereRows.js:73
-msgid "Other buttons"
-msgstr "Weitere Schaltflächen"
-
-#: src/prefs/everywhereRows.js:73
-msgid "Clock, system menu, tray and other items"
-msgstr "Uhr, Systemmenü, Infobereich und andere Elemente"
-
-#: src/prefs/everywhereRows.js:75
-msgid "Also change"
-msgstr "Auch ändern"
-
-#: src/prefs/everywhereRows.js:76
-msgid "Items in folder popups"
-msgstr "Elemente in Ordner-Popups"
-
-#: src/prefs/everywhereRows.js:76
-msgid "Items in the tray menu"
-msgstr "Elemente im Tray-Menü"
-
-#: src/prefs/everywhereRows.js:106 src/prefs/everywhereRows.js:220
-msgid "Bars, popups and tooltips"
-msgstr "Leisten, Popups und Kurzinfos"
-
-#: src/prefs/everywhereRows.js:109 src/prefs/styleSectionRows.js:621
+#: src/prefs/styleSectionRows.js:621
 msgid "Background"
 msgstr "Hintergrund"
 
-#: src/prefs/everywhereRows.js:109
-msgid "Off keeps the background each surface has"
-msgstr "Aus behält den Hintergrund jeder Fläche"
-
-#: src/prefs/everywhereRows.js:111 src/prefs/styleOptionRows.js:93
+#: src/prefs/styleOptionRows.js:93
 #: src/prefs/styleOptionRows.js:122 src/prefs/styleSectionRows.js:776
 #: src/prefs/styleSectionRows.js:977
 msgid "Color"
 msgstr "Farbe"
 
-#: src/prefs/everywhereRows.js:112 src/prefs/everywhereRows.js:210
 #: src/prefs/styleSectionRows.js:602 src/prefs/styleSectionRows.js:1003
 #: src/shared/styleOptionPages/appButtons.js:155
 #: src/shared/styleOptionPages/taskbar.js:73
@@ -5736,36 +5445,10 @@ msgstr "Farbe"
 msgid "Transparency"
 msgstr "Transparenz"
 
-#: src/prefs/everywhereRows.js:122
-msgid "Also buttons, items and window cards"
-msgstr "Auch Schaltflächen, Elemente und Fensterkarten"
-
-#: src/prefs/everywhereRows.js:123
-#, javascript-format
-msgid "Only where they have a surface effect now: %s"
-msgstr "Nur wo es jetzt einen Oberflächeneffekt gibt: %s"
-
-#: src/prefs/everywhereRows.js:164 src/prefs/styleSectionRows.js:805
+#: src/prefs/styleSectionRows.js:805
 msgid "Font"
 msgstr "Schriftart"
 
-#: src/prefs/everywhereRows.js:167 src/prefs/everywhereRows.js:181
-msgid "Font family"
-msgstr "Schriftfamilie"
-
-#: src/prefs/everywhereRows.js:181
-msgid "One font"
-msgstr "Eine Schrift"
-
-#: src/prefs/everywhereRows.js:183
-msgid "Font size"
-msgstr "Schriftgröße"
-
-#: src/prefs/everywhereRows.js:183
-msgid "One size"
-msgstr "Eine Größe"
-
-#: src/prefs/everywhereRows.js:183
 #: src/shared/styleOptionPages/appButtons.js:189
 #: src/shared/styleOptionPages/taskbar.js:38
 #: src/shared/styleOptionPages/taskbar.js:39
@@ -5775,63 +5458,19 @@ msgstr "Eine Größe"
 msgid "Size"
 msgstr "Größe"
 
-#: src/prefs/everywhereRows.js:185
-msgid "Font weight"
-msgstr "Schriftstärke"
-
-#: src/prefs/everywhereRows.js:187 src/prefs/styleSectionRows.js:1205
+#: src/prefs/styleSectionRows.js:1205
 msgid "Italic"
 msgstr "Kursiv"
 
-#: src/prefs/everywhereRows.js:195
-msgid "Turn off all borders"
-msgstr "Alle Rahmen ausschalten"
-
-#: src/prefs/everywhereRows.js:204
-msgid "Border color"
-msgstr "Rahmenfarbe"
-
-#: src/prefs/everywhereRows.js:204
-msgid "Text color"
-msgstr "Textfarbe"
-
-#: src/prefs/everywhereRows.js:207 src/shared/styleOptionPages/attention.js:29
+#: src/shared/styleOptionPages/attention.js:29
 #: src/shared/highlightEffects/aurora.js:105
 msgid "Border width"
 msgstr "Rahmenbreite"
 
-#: src/prefs/everywhereRows.js:207
-msgid "One width"
-msgstr "Eine Breite"
-
-#: src/prefs/everywhereRows.js:207
-msgid "Width"
-msgstr "Breite"
-
-#: src/prefs/everywhereRows.js:209
-msgid "Border transparency"
-msgstr "Rahmentransparenz"
-
-#: src/prefs/everywhereRows.js:209
-msgid "Text transparency"
-msgstr "Texttransparenz"
-
-#: src/prefs/everywhereRows.js:210
-msgid "One transparency"
-msgstr "Eine Transparenz"
-
-#: src/prefs/everywhereRows.js:216 src/prefs/styleSectionRows.js:918
+#: src/prefs/styleSectionRows.js:918
 #: src/shared/styleOptionPages/appButtons.js:280
 msgid "Corner radius"
 msgstr "Eckenradius"
-
-#: src/prefs/everywhereRows.js:220
-msgid "Buttons, items and cards"
-msgstr "Schaltflächen, Elemente und Karten"
-
-#: src/prefs/everywhereRows.js:231
-msgid "Gradients"
-msgstr "Verläufe"
 
 #: src/prefs/styleGroupPage.js:268
 msgid "Text"

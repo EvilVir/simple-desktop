@@ -86,8 +86,6 @@ src/prefs/clockMenuLayoutGroup.js
 src/prefs/settingsSearchController.js
 src/prefs/startMenuAppearanceGroup.js
 src/prefs/startMenuKeybindingsGroup.js
-src/prefs/everywherePage.js
-src/prefs/everywhereRows.js
 src/prefs/styleGroupPage.js
 src/prefs/styleGroupPreview.js
 src/prefs/styleNames.js

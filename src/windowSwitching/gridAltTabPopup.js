@@ -902,10 +902,10 @@ const GridAltTabList = GObject.registerClass({
     }
 
     _syncPopupStyle(settings, light) {
-        const {css, blur, text} = popupSurfaceStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, this);
+        const {css, blur, surface} = popupSurfaceStyle(settings, POPUP_STYLE_SCOPES.gridAltTab, light, this);
         // The theme colours the cards (item-box), so the popup's text
         // reaches the titles only through their style.
-        this._popupText = popupTitleText({text}, popupEffects(settings, POPUP_STYLE_SCOPES.gridAltTab).textShadow);
+        this._popupText = popupTitleText(surface, popupEffects(settings, POPUP_STYLE_SCOPES.gridAltTab).textShadow);
         const enhanced = settings.get_boolean(ALT_TAB_ENHANCED_KEY) &&
             !popupPadding(settings, POPUP_STYLE_SCOPES.gridAltTab) ? `padding: ${ENHANCED_PADDING}px; ` : '';
         this.set_style(css + enhanced + styleMarginCss(settings, ALT_TAB_POPUP_MARGIN_KEY) || null);

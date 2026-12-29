@@ -245,9 +245,6 @@ export class StyleKeyBackend {
                     continue;
 
                 const value = styleFieldValue(style, field, null, context);
-                // A field left to the theme keeps the default set above.
-                if (value === null)
-                    continue;
                 for (const target of overriddenKeys(key))
                     overrides.set(target, value);
             }

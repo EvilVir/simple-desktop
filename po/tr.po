@@ -327,7 +327,7 @@ msgstr "Varsayılan"
 #: src/shared/systemMenuControls/appearance.js:189
 #: src/shared/systemMenuControls/appearance.js:202
 #: src/prefs/applicationFoldersDialog.js:398
-#: src/prefs/applicationFoldersDialog.js:419 src/prefs/everywhereRows.js:35
+#: src/prefs/applicationFoldersDialog.js:419
 #: src/shared/windowAttentionSettings.js:64
 #: src/shared/styleOptionPages/appButtons.js:127
 #: src/shared/styleOptionPages/appButtons.js:152
@@ -1738,7 +1738,7 @@ msgid "Windows"
 msgstr "Windows"
 
 #: src/prefs/panelItemOptionRows.js:48 src/prefs/appGridGroup.js:84
-#: src/prefs/everywhereRows.js:20 src/prefs/styleSectionRows.js:47
+#: src/prefs/styleSectionRows.js:47
 #: src/shared/styleOptionPages/attention.js:14
 #: src/prefs/styleOptionKinds/colors.js:17
 msgid "Custom"
@@ -1805,7 +1805,6 @@ msgstr ""
 "için \\t yaz; boşluklar korunur."
 
 #: src/prefs/panelItemOptionRows.js:146 src/prefs/panelItemOptionRows.js:155
-#: src/prefs/everywherePage.js:74 src/prefs/everywherePage.js:82
 msgid "Preview"
 msgstr "Önizleme"
 
@@ -4034,12 +4033,12 @@ msgstr "Dokunmatik yüzey"
 #: src/shared/systemMenuControls/mouseTouchpad.js:100
 #: src/shared/systemMenuControls/notificationsPrivacy.js:28
 #: src/shared/systemMenuControls/powerScreen.js:111
-#: src/prefs/applicationFoldersDialog.js:266 src/prefs/everywhereRows.js:187
+#: src/prefs/applicationFoldersDialog.js:266
 msgid "On"
 msgstr "Açık"
 
 #: src/shared/systemMenuControls/mouseTouchpad.js:101
-#: src/prefs/applicationFoldersDialog.js:267 src/prefs/everywhereRows.js:187
+#: src/prefs/applicationFoldersDialog.js:267
 #: src/prefs/styleOptionKinds/popups.js:76
 msgid "Off"
 msgstr "Kapalı"
@@ -5333,221 +5332,11 @@ msgstr "Super veya Super+Tab Başlat Menüsü'nü açarken kullanılmaz"
 msgid "Needs Spotlight"
 msgstr "Spotlight gerekir"
 
-#: src/prefs/everywherePage.js:30
-msgid "Turn off all shadows"
-msgstr "Tüm gölgeleri kapat"
-
-#: src/prefs/everywherePage.js:30
-msgid "Shadows turned off"
-msgstr "Gölgeler kapatıldı"
-
-#: src/prefs/everywherePage.js:31
-msgid "Same surface effect everywhere"
-msgstr "Her yerde aynı yüzey efekti"
-
-#: src/prefs/everywherePage.js:31
-msgid "Surface effect changed"
-msgstr "Yüzey efekti değiştirildi"
-
-#: src/prefs/everywherePage.js:32
-msgid "Same font everywhere"
-msgstr "Her yerde aynı yazı tipi"
-
-#: src/prefs/everywherePage.js:32
-msgid "Font changed"
-msgstr "Yazı tipi değiştirildi"
-
-#: src/prefs/everywherePage.js:33
-msgid "Same style for all taskbar buttons"
-msgstr "Tüm görev çubuğu düğmeleri için aynı stil"
-
-#: src/prefs/everywherePage.js:33
-msgid "Button styles copied"
-msgstr "Düğme stilleri kopyalandı"
-
-#: src/prefs/everywherePage.js:34
-msgid "Same corner radius everywhere"
-msgstr "Her yerde aynı köşe yarıçapı"
-
-#: src/prefs/everywherePage.js:34
-msgid "Corner radius changed"
-msgstr "Köşe yarıçapı değiştirildi"
-
-#: src/prefs/everywherePage.js:35
-msgid "Change all borders"
-msgstr "Tüm kenarlıkları değiştir"
-
-#: src/prefs/everywherePage.js:35
-msgid "Borders changed"
-msgstr "Kenarlıklar değiştirildi"
-
-#: src/prefs/everywherePage.js:36
-msgid "Same text color everywhere"
-msgstr "Her yerde aynı metin rengi"
-
-#: src/prefs/everywherePage.js:36
-msgid "Text color changed"
-msgstr "Metin rengi değiştirildi"
-
-#: src/prefs/everywherePage.js:37
-msgid "Turn off all gradients"
-msgstr "Tüm gradyanları kapat"
-
-#: src/prefs/everywherePage.js:37
-msgid "Gradients turned off"
-msgstr "Gradyanlar kapatıldı"
-
-#: src/prefs/everywherePage.js:44
-#, javascript-format
-msgid "%d element has a shadow"
-msgid_plural "%d elements have a shadow"
-msgstr[0] "%d öğenin gölgesi var"
-msgstr[1] "%d öğenin gölgesi var"
-
-#: src/prefs/everywherePage.js:45
-msgid "No element has a shadow"
-msgstr "Hiçbir öğenin gölgesi yok"
-
-#: src/prefs/everywherePage.js:47
-#, javascript-format
-msgid "%d element has a gradient"
-msgid_plural "%d elements have a gradient"
-msgstr[0] "%d öğenin gradyanı var"
-msgstr[1] "%d öğenin gradyanı var"
-
-#: src/prefs/everywherePage.js:48
-msgid "No element has a gradient"
-msgstr "Hiçbir öğenin gradyanı yok"
-
-#: src/prefs/everywherePage.js:50
-#, javascript-format
-msgid "%d bars and popups, now all %s"
-msgstr "%d çubuk ve açılır pencere, şu an tümü %s"
-
-#: src/prefs/everywherePage.js:51
-#, javascript-format
-msgid "%d bars and popups"
-msgstr "%d çubuk ve açılır pencere"
-
-#: src/prefs/everywherePage.js:53
-msgid "Copy the look of one kind of button to the others"
-msgstr "Bir düğme türünün görünümünü diğerlerine kopyala"
-
-#: src/prefs/everywherePage.js:55
-#, javascript-format
-msgid "%d element has a border"
-msgid_plural "%d elements have a border"
-msgstr[0] "%d öğenin kenarlığı var"
-msgstr[1] "%d öğenin kenarlığı var"
-
-#: src/prefs/everywherePage.js:114
-msgid "What changes"
-msgstr "Neler değişir"
-
-#: src/prefs/everywherePage.js:134
-#, javascript-format
-msgid "%s in %d state"
-msgid_plural "%s in %d states"
-msgstr[0] "%s, %d durumda"
-msgstr[1] "%s, %d durumda"
-
-#: src/prefs/everywherePage.js:135 src/prefs/everywherePage.js:153
-msgid "Nothing changes"
-msgstr "Hiçbir şey değişmez"
-
-#: src/prefs/everywherePage.js:144 src/prefs/stylesSetList.js:295
+#: src/prefs/stylesSetList.js:295
 msgid "Apply"
 msgstr "Uygula"
 
-#: src/prefs/everywherePage.js:152
-#, javascript-format
-msgid "%d element changes"
-msgid_plural "%d elements change"
-msgstr[0] "%d öğe değişir"
-msgstr[1] "%d öğe değişir"
-
-#: src/prefs/everywherePage.js:154
-#, javascript-format
-msgid "No element of “%s” has a shadow"
-msgstr "“%s” setinde gölgesi olan öğe yok"
-
-#: src/prefs/everywherePage.js:155
-msgid ""
-"Look at your taskbar and open a popup to see it. Go back to leave everything "
-"as it was."
-msgstr ""
-"Görmek için görev çubuğuna bakın ve bir açılır pencere açın. Her şeyi olduğu "
-"gibi bırakmak için geri dönün."
-
-#: src/prefs/everywherePage.js:156
-msgid "The desktop shows the result. Go back to leave everything as it was."
-msgstr ""
-"Sonuç masaüstünde görünür. Her şeyi olduğu gibi bırakmak için geri dönün."
-
-#: src/prefs/everywherePage.js:223
-msgid "Change everywhere"
-msgstr "Her yerde değiştir"
-
-#: src/prefs/everywherePage.js:243
-msgid "More settings"
-msgstr "Diğer ayarlar"
-
-#: src/prefs/everywherePage.js:245 src/prefs/everywherePage.js:267
-msgid "Undo"
-msgstr "Geri al"
-
-#: src/prefs/everywherePage.js:259
-#, javascript-format
-msgid "Shadows are back in %s"
-msgstr "Gölgeler geri geldi: %s"
-
-#: src/prefs/everywherePage.js:259
-#, javascript-format
-msgid "Change undone in %s"
-msgstr "Değişiklik geri alındı: %s"
-
-#: src/prefs/everywherePage.js:266
-#, javascript-format
-msgid "%s in %s"
-msgstr "%s: %s"
-
-#: src/prefs/everywherePage.js:295
-#, javascript-format
-msgid "Shadows, surfaces, fonts, buttons and more, in all of “%s” at once"
-msgstr ""
-"Gölgeler, yüzeyler, yazı tipleri, düğmeler ve dahası, tüm “%s” setinde bir "
-"kerede"
-
-#: src/prefs/everywherePage.js:296
-msgid "Apply a style set first"
-msgstr "Önce bir stil seti uygulayın"
-
-#: src/prefs/everywherePage.js:299
-#, javascript-format
-msgid ""
-"Each action changes all elements of “%s” once. You can change single "
-"elements again afterwards."
-msgstr ""
-"Her eylem “%s” setinin tüm öğelerini bir kez değiştirir. Sonrasında tek tek "
-"öğeleri yeniden değiştirebilirsiniz."
-
-#: src/prefs/everywherePage.js:312
-#, javascript-format
-msgid "Last change everywhere: %s. Undo keeps the %d you changed since."
-msgstr ""
-"Her yerdeki son değişiklik: %s. Geri alma, sonradan değiştirdiğiniz %d öğeyi "
-"korur."
-
-#: src/prefs/everywherePage.js:313
-#, javascript-format
-msgid "Last change everywhere: %s"
-msgstr "Her yerdeki son değişiklik: %s"
-
-#: src/prefs/everywhereRows.js:17
-msgid "Keep as it is"
-msgstr "Olduğu gibi bırak"
-
-#: src/prefs/everywhereRows.js:18 src/prefs/styleSectionRows.js:46
+#: src/prefs/styleSectionRows.js:46
 #: src/prefs/styleSectionRows.js:1154 src/prefs/styleSectionRows.js:1196
 #: src/shared/styleOptionPages/startMenu.js:17
 #: src/shared/styleOptionPages/startMenu.js:18
@@ -5557,101 +5346,21 @@ msgstr "Olduğu gibi bırak"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/prefs/everywhereRows.js:19 src/prefs/styleSectionRows.js:49
+#: src/prefs/styleSectionRows.js:49
 #: src/shared/styleOptionPages/attention.js:15
 msgid "Accent"
 msgstr "Vurgu Rengi"
 
-#: src/prefs/everywhereRows.js:23
-#, javascript-format
-msgid "%d element"
-msgid_plural "%d elements"
-msgstr[0] "%d öğe"
-msgstr[1] "%d öğe"
-
-#: src/prefs/everywhereRows.js:41 src/prefs/everywhereRows.js:231
-msgid "What to turn off"
-msgstr "Neler kapatılsın"
-
-#: src/prefs/everywhereRows.js:44
-msgid "Shadows of elements"
-msgstr "Öğe gölgeleri"
-
-#: src/prefs/everywhereRows.js:44
-msgid "Around bars, popups, buttons and cards"
-msgstr "Çubukların, açılır pencerelerin, düğmelerin ve kartların çevresinde"
-
-#: src/prefs/everywhereRows.js:45
-msgid "Icon shadows"
-msgstr "Simge gölgeleri"
-
-#: src/prefs/everywhereRows.js:46
-msgid "Text shadows"
-msgstr "Metin gölgeleri"
-
-#: src/prefs/everywhereRows.js:47
-msgid "Glows"
-msgstr "Parlamalar"
-
-#: src/prefs/everywhereRows.js:47
-msgid "Light inside the edge, not a shadow"
-msgstr "Kenarın içindeki ışık, gölge değil"
-
-#: src/prefs/everywhereRows.js:62
-msgid "Style to copy"
-msgstr "Kopyalanacak stil"
-
-#: src/prefs/everywhereRows.js:63
-msgid ""
-"Color, border, corners, shadows, text and surface effect in each state. "
-"Size, spacing and indicators stay as they are."
-msgstr ""
-"Her durumda renk, kenarlık, köşeler, gölgeler, metin ve yüzey efekti. Boyut, "
-"aralık ve göstergeler olduğu gibi kalır."
-
-#: src/prefs/everywhereRows.js:71
-msgid "App, folder and Start menu buttons"
-msgstr "Uygulama, klasör ve Başlat menüsü düğmeleri"
-
-#: src/prefs/everywhereRows.js:73
-msgid "Other buttons"
-msgstr "Diğer düğmeler"
-
-#: src/prefs/everywhereRows.js:73
-msgid "Clock, system menu, tray and other items"
-msgstr "Saat, sistem menüsü, tepsi ve diğer öğeler"
-
-#: src/prefs/everywhereRows.js:75
-msgid "Also change"
-msgstr "Şunları da değiştir"
-
-#: src/prefs/everywhereRows.js:76
-msgid "Items in folder popups"
-msgstr "Klasör açılır pencerelerindeki öğeler"
-
-#: src/prefs/everywhereRows.js:76
-msgid "Items in the tray menu"
-msgstr "Tepsi menüsündeki öğeler"
-
-#: src/prefs/everywhereRows.js:106 src/prefs/everywhereRows.js:220
-msgid "Bars, popups and tooltips"
-msgstr "Çubuklar, açılır pencereler ve ipuçları"
-
-#: src/prefs/everywhereRows.js:109 src/prefs/styleSectionRows.js:621
+#: src/prefs/styleSectionRows.js:621
 msgid "Background"
 msgstr "Arka Plan"
 
-#: src/prefs/everywhereRows.js:109
-msgid "Off keeps the background each surface has"
-msgstr "Kapalıyken her yüzey kendi arka planını korur"
-
-#: src/prefs/everywhereRows.js:111 src/prefs/styleOptionRows.js:93
+#: src/prefs/styleOptionRows.js:93
 #: src/prefs/styleOptionRows.js:122 src/prefs/styleSectionRows.js:776
 #: src/prefs/styleSectionRows.js:977
 msgid "Color"
 msgstr "Renk"
 
-#: src/prefs/everywhereRows.js:112 src/prefs/everywhereRows.js:210
 #: src/prefs/styleSectionRows.js:602 src/prefs/styleSectionRows.js:1003
 #: src/shared/styleOptionPages/appButtons.js:155
 #: src/shared/styleOptionPages/taskbar.js:73
@@ -5659,36 +5368,10 @@ msgstr "Renk"
 msgid "Transparency"
 msgstr "Saydamlık"
 
-#: src/prefs/everywhereRows.js:122
-msgid "Also buttons, items and window cards"
-msgstr "Düğmeler, öğeler ve pencere kartları da"
-
-#: src/prefs/everywhereRows.js:123
-#, javascript-format
-msgid "Only where they have a surface effect now: %s"
-msgstr "Yalnızca şu an yüzey efekti olanlar: %s"
-
-#: src/prefs/everywhereRows.js:164 src/prefs/styleSectionRows.js:805
+#: src/prefs/styleSectionRows.js:805
 msgid "Font"
 msgstr "Yazı Tipi"
 
-#: src/prefs/everywhereRows.js:167 src/prefs/everywhereRows.js:181
-msgid "Font family"
-msgstr "Yazı tipi ailesi"
-
-#: src/prefs/everywhereRows.js:181
-msgid "One font"
-msgstr "Tek yazı tipi"
-
-#: src/prefs/everywhereRows.js:183
-msgid "Font size"
-msgstr "Yazı tipi boyutu"
-
-#: src/prefs/everywhereRows.js:183
-msgid "One size"
-msgstr "Tek boyut"
-
-#: src/prefs/everywhereRows.js:183
 #: src/shared/styleOptionPages/appButtons.js:189
 #: src/shared/styleOptionPages/taskbar.js:38
 #: src/shared/styleOptionPages/taskbar.js:39
@@ -5698,63 +5381,19 @@ msgstr "Tek boyut"
 msgid "Size"
 msgstr "Boyut"
 
-#: src/prefs/everywhereRows.js:185
-msgid "Font weight"
-msgstr "Yazı tipi kalınlığı"
-
-#: src/prefs/everywhereRows.js:187 src/prefs/styleSectionRows.js:1205
+#: src/prefs/styleSectionRows.js:1205
 msgid "Italic"
 msgstr "İtalik"
 
-#: src/prefs/everywhereRows.js:195
-msgid "Turn off all borders"
-msgstr "Tüm kenarlıkları kapat"
-
-#: src/prefs/everywhereRows.js:204
-msgid "Border color"
-msgstr "Kenarlık rengi"
-
-#: src/prefs/everywhereRows.js:204
-msgid "Text color"
-msgstr "Metin rengi"
-
-#: src/prefs/everywhereRows.js:207 src/shared/styleOptionPages/attention.js:29
+#: src/shared/styleOptionPages/attention.js:29
 #: src/shared/highlightEffects/aurora.js:105
 msgid "Border width"
 msgstr "Kenarlık genişliği"
 
-#: src/prefs/everywhereRows.js:207
-msgid "One width"
-msgstr "Tek genişlik"
-
-#: src/prefs/everywhereRows.js:207
-msgid "Width"
-msgstr "Genişlik"
-
-#: src/prefs/everywhereRows.js:209
-msgid "Border transparency"
-msgstr "Kenarlık saydamlığı"
-
-#: src/prefs/everywhereRows.js:209
-msgid "Text transparency"
-msgstr "Metin saydamlığı"
-
-#: src/prefs/everywhereRows.js:210
-msgid "One transparency"
-msgstr "Tek saydamlık"
-
-#: src/prefs/everywhereRows.js:216 src/prefs/styleSectionRows.js:918
+#: src/prefs/styleSectionRows.js:918
 #: src/shared/styleOptionPages/appButtons.js:280
 msgid "Corner radius"
 msgstr "Köşe yarıçapı"
-
-#: src/prefs/everywhereRows.js:220
-msgid "Buttons, items and cards"
-msgstr "Düğmeler, öğeler ve kartlar"
-
-#: src/prefs/everywhereRows.js:231
-msgid "Gradients"
-msgstr "Gradyanlar"
 
 #: src/prefs/styleGroupPage.js:268
 msgid "Text"

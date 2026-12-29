@@ -131,7 +131,6 @@ export function addAppearancePage({window}) {
     });
     return {
         navigation,
-        header: section.header,
         setFooter: group => page.add(group),
         show: () => layout.showPage(navigation),
     };

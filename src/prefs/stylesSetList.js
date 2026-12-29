@@ -42,7 +42,6 @@ import {GROUP_STYLES, STYLE_GROUPS, groupShown} from '../shared/styleGroups.js';
 import {SettingsSignalTracker} from './settingsSignalTracker.js';
 import {readLibrary, setName} from './styleNames.js';
 import {delayedSave, iconButton, separateList} from './styleSectionRows.js';
-import {forgetEverywhere} from '../shared/styleEverywhere.js';
 import {wrapCutLabels} from './wrappingLabels.js';
 import {
     GroupPage,
@@ -410,7 +409,6 @@ class SetPage {
                 if (splitStyleRef(ref).setRef === this._setRef)
                     setElementStyle(this._settings, elementId, null);
             }
-            forgetEverywhere(this._settings, this._setRef);
             writeLibrary(this._settings, deleteSet(library, this._setRef));
         });
     }

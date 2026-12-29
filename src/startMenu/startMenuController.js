@@ -683,7 +683,7 @@ export class StartMenuController {
         // then Blur My Shell owns the background below anyway.
         const popupStyle = popupSurfaceStyle(this._settings, POPUP_STYLE_SCOPES.startMenu, light,
             spotlight || thirdPartyBlur ? null : box, {important: false});
-        const text = spotlight?.text ?? popupStyle.text;
+        const text = (spotlight ?? popupStyle.surface)?.text;
         this._itemStyles.setPopupText(text);
         this._popupTextCss = text ? surfaceTextCss({text}) : '';
         this._syncRootStyle();
@@ -695,7 +695,7 @@ export class StartMenuController {
         } else if (thirdPartyBlur) {
             // Blur My Shell owns the popup background. The style still supplies its border and text.
             syncSurfaceGradient(box, null);
-            style = popupStyle.surface ? plainStyleCss({...popupStyle.surface, custom: false}) : this._popupTextCss;
+            style = popupStyle.surface ? plainStyleCss({...popupStyle.surface, custom: false}) : '';
         }
         const follows = this._spotlight && !this._windowsXp && thirdPartyBlur && blurMyShellFollowsPopupRadius();
         const corners = thirdPartyBlur && !follows ? this._blurMyShellCornerStyle() : null;

@@ -323,7 +323,7 @@ msgstr "預設"
 #: src/shared/systemMenuControls/appearance.js:189
 #: src/shared/systemMenuControls/appearance.js:202
 #: src/prefs/applicationFoldersDialog.js:398
-#: src/prefs/applicationFoldersDialog.js:419 src/prefs/everywhereRows.js:35
+#: src/prefs/applicationFoldersDialog.js:419
 #: src/shared/windowAttentionSettings.js:64
 #: src/shared/styleOptionPages/appButtons.js:127
 #: src/shared/styleOptionPages/appButtons.js:152
@@ -1694,7 +1694,7 @@ msgid "Windows"
 msgstr "Windows"
 
 #: src/prefs/panelItemOptionRows.js:48 src/prefs/appGridGroup.js:84
-#: src/prefs/everywhereRows.js:20 src/prefs/styleSectionRows.js:47
+#: src/prefs/styleSectionRows.js:47
 #: src/shared/styleOptionPages/attention.js:14
 #: src/prefs/styleOptionKinds/colors.js:17
 msgid "Custom"
@@ -1758,7 +1758,6 @@ msgstr ""
 "空格會保留。"
 
 #: src/prefs/panelItemOptionRows.js:146 src/prefs/panelItemOptionRows.js:155
-#: src/prefs/everywherePage.js:74 src/prefs/everywherePage.js:82
 msgid "Preview"
 msgstr "預覽"
 
@@ -3912,12 +3911,12 @@ msgstr "觸控板"
 #: src/shared/systemMenuControls/mouseTouchpad.js:100
 #: src/shared/systemMenuControls/notificationsPrivacy.js:28
 #: src/shared/systemMenuControls/powerScreen.js:111
-#: src/prefs/applicationFoldersDialog.js:266 src/prefs/everywhereRows.js:187
+#: src/prefs/applicationFoldersDialog.js:266
 msgid "On"
 msgstr "開"
 
 #: src/shared/systemMenuControls/mouseTouchpad.js:101
-#: src/prefs/applicationFoldersDialog.js:267 src/prefs/everywhereRows.js:187
+#: src/prefs/applicationFoldersDialog.js:267
 #: src/prefs/styleOptionKinds/popups.js:76
 msgid "Off"
 msgstr "關"
@@ -5187,207 +5186,11 @@ msgstr "Super 或 Super+Tab 開啟開始選單時不使用"
 msgid "Needs Spotlight"
 msgstr "需要 Spotlight"
 
-#: src/prefs/everywherePage.js:30
-msgid "Turn off all shadows"
-msgstr "關閉所有陰影"
-
-#: src/prefs/everywherePage.js:30
-msgid "Shadows turned off"
-msgstr "已關閉陰影"
-
-#: src/prefs/everywherePage.js:31
-msgid "Same surface effect everywhere"
-msgstr "統一表面效果"
-
-#: src/prefs/everywherePage.js:31
-msgid "Surface effect changed"
-msgstr "已變更表面效果"
-
-#: src/prefs/everywherePage.js:32
-msgid "Same font everywhere"
-msgstr "統一字型"
-
-#: src/prefs/everywherePage.js:32
-msgid "Font changed"
-msgstr "已變更字型"
-
-#: src/prefs/everywherePage.js:33
-msgid "Same style for all taskbar buttons"
-msgstr "統一所有工作列按鈕的樣式"
-
-#: src/prefs/everywherePage.js:33
-msgid "Button styles copied"
-msgstr "已複製按鈕樣式"
-
-#: src/prefs/everywherePage.js:34
-msgid "Same corner radius everywhere"
-msgstr "統一圓角半徑"
-
-#: src/prefs/everywherePage.js:34
-msgid "Corner radius changed"
-msgstr "已變更圓角半徑"
-
-#: src/prefs/everywherePage.js:35
-msgid "Change all borders"
-msgstr "變更所有邊框"
-
-#: src/prefs/everywherePage.js:35
-msgid "Borders changed"
-msgstr "已變更邊框"
-
-#: src/prefs/everywherePage.js:36
-msgid "Same text color everywhere"
-msgstr "統一文字顏色"
-
-#: src/prefs/everywherePage.js:36
-msgid "Text color changed"
-msgstr "已變更文字顏色"
-
-#: src/prefs/everywherePage.js:37
-msgid "Turn off all gradients"
-msgstr "關閉所有漸變"
-
-#: src/prefs/everywherePage.js:37
-msgid "Gradients turned off"
-msgstr "已關閉漸變"
-
-#: src/prefs/everywherePage.js:44
-#, javascript-format
-msgid "%d element has a shadow"
-msgid_plural "%d elements have a shadow"
-msgstr[0] "%d 個元素有陰影"
-
-#: src/prefs/everywherePage.js:45
-msgid "No element has a shadow"
-msgstr "沒有元素有陰影"
-
-#: src/prefs/everywherePage.js:47
-#, javascript-format
-msgid "%d element has a gradient"
-msgid_plural "%d elements have a gradient"
-msgstr[0] "%d 個元素有漸變"
-
-#: src/prefs/everywherePage.js:48
-msgid "No element has a gradient"
-msgstr "沒有元素有漸變"
-
-#: src/prefs/everywherePage.js:50
-#, javascript-format
-msgid "%d bars and popups, now all %s"
-msgstr "%d 個列和彈出視窗，目前皆為%s"
-
-#: src/prefs/everywherePage.js:51
-#, javascript-format
-msgid "%d bars and popups"
-msgstr "%d 個列和彈出視窗"
-
-#: src/prefs/everywherePage.js:53
-msgid "Copy the look of one kind of button to the others"
-msgstr "將一種按鈕的外觀複製到其他按鈕"
-
-#: src/prefs/everywherePage.js:55
-#, javascript-format
-msgid "%d element has a border"
-msgid_plural "%d elements have a border"
-msgstr[0] "%d 個元素有邊框"
-
-#: src/prefs/everywherePage.js:114
-msgid "What changes"
-msgstr "變更內容"
-
-#: src/prefs/everywherePage.js:134
-#, javascript-format
-msgid "%s in %d state"
-msgid_plural "%s in %d states"
-msgstr[0] "%s，共 %d 個狀態"
-
-#: src/prefs/everywherePage.js:135 src/prefs/everywherePage.js:153
-msgid "Nothing changes"
-msgstr "無變更"
-
-#: src/prefs/everywherePage.js:144 src/prefs/stylesSetList.js:295
+#: src/prefs/stylesSetList.js:295
 msgid "Apply"
 msgstr "套用"
 
-#: src/prefs/everywherePage.js:152
-#, javascript-format
-msgid "%d element changes"
-msgid_plural "%d elements change"
-msgstr[0] "%d 個元素將變更"
-
-#: src/prefs/everywherePage.js:154
-#, javascript-format
-msgid "No element of “%s” has a shadow"
-msgstr "「%s」中沒有元素有陰影"
-
-#: src/prefs/everywherePage.js:155
-msgid ""
-"Look at your taskbar and open a popup to see it. Go back to leave everything "
-"as it was."
-msgstr "查看工作列並開啟一個彈出視窗即可看到效果。返回則保持原樣。"
-
-#: src/prefs/everywherePage.js:156
-msgid "The desktop shows the result. Go back to leave everything as it was."
-msgstr "桌面會顯示效果。返回則保持原樣。"
-
-#: src/prefs/everywherePage.js:223
-msgid "Change everywhere"
-msgstr "全域變更"
-
-#: src/prefs/everywherePage.js:243
-msgid "More settings"
-msgstr "更多設定"
-
-#: src/prefs/everywherePage.js:245 src/prefs/everywherePage.js:267
-msgid "Undo"
-msgstr "復原"
-
-#: src/prefs/everywherePage.js:259
-#, javascript-format
-msgid "Shadows are back in %s"
-msgstr "已恢復陰影：%s"
-
-#: src/prefs/everywherePage.js:259
-#, javascript-format
-msgid "Change undone in %s"
-msgstr "已復原變更：%s"
-
-#: src/prefs/everywherePage.js:266
-#, javascript-format
-msgid "%s in %s"
-msgstr "%s：%s"
-
-#: src/prefs/everywherePage.js:295
-#, javascript-format
-msgid "Shadows, surfaces, fonts, buttons and more, in all of “%s” at once"
-msgstr "一次變更整個「%s」的陰影、表面、字型、按鈕等"
-
-#: src/prefs/everywherePage.js:296
-msgid "Apply a style set first"
-msgstr "請先套用一個樣式集"
-
-#: src/prefs/everywherePage.js:299
-#, javascript-format
-msgid ""
-"Each action changes all elements of “%s” once. You can change single "
-"elements again afterwards."
-msgstr "每個動作會一次變更「%s」的所有元素。之後仍可單獨變更各個元素。"
-
-#: src/prefs/everywherePage.js:312
-#, javascript-format
-msgid "Last change everywhere: %s. Undo keeps the %d you changed since."
-msgstr "上次全域變更：%s。復原會保留您之後變更的 %d 個。"
-
-#: src/prefs/everywherePage.js:313
-#, javascript-format
-msgid "Last change everywhere: %s"
-msgstr "上次全域變更：%s"
-
-#: src/prefs/everywhereRows.js:17
-msgid "Keep as it is"
-msgstr "保持原樣"
-
-#: src/prefs/everywhereRows.js:18 src/prefs/styleSectionRows.js:46
+#: src/prefs/styleSectionRows.js:46
 #: src/prefs/styleSectionRows.js:1154 src/prefs/styleSectionRows.js:1196
 #: src/shared/styleOptionPages/startMenu.js:17
 #: src/shared/styleOptionPages/startMenu.js:18
@@ -5397,100 +5200,21 @@ msgstr "保持原樣"
 msgid "Theme"
 msgstr "主題"
 
-#: src/prefs/everywhereRows.js:19 src/prefs/styleSectionRows.js:49
+#: src/prefs/styleSectionRows.js:49
 #: src/shared/styleOptionPages/attention.js:15
 msgid "Accent"
 msgstr "強調色"
 
-#: src/prefs/everywhereRows.js:23
-#, javascript-format
-msgid "%d element"
-msgid_plural "%d elements"
-msgstr[0] "%d 個元素"
-
-#: src/prefs/everywhereRows.js:41 src/prefs/everywhereRows.js:231
-msgid "What to turn off"
-msgstr "要關閉的內容"
-
-#: src/prefs/everywhereRows.js:44
-msgid "Shadows of elements"
-msgstr "元素陰影"
-
-#: src/prefs/everywhereRows.js:44
-msgid "Around bars, popups, buttons and cards"
-msgstr "位於列、彈出視窗、按鈕和卡片周圍"
-
-#: src/prefs/everywhereRows.js:45
-msgid "Icon shadows"
-msgstr "圖示陰影"
-
-#: src/prefs/everywhereRows.js:46
-msgid "Text shadows"
-msgstr "文字陰影"
-
-#: src/prefs/everywhereRows.js:47
-msgid "Glows"
-msgstr "發光"
-
-#: src/prefs/everywhereRows.js:47
-msgid "Light inside the edge, not a shadow"
-msgstr "邊緣內側的光，不是陰影"
-
-#: src/prefs/everywhereRows.js:62
-msgid "Style to copy"
-msgstr "要複製的樣式"
-
-#: src/prefs/everywhereRows.js:63
-msgid ""
-"Color, border, corners, shadows, text and surface effect in each state. "
-"Size, spacing and indicators stay as they are."
-msgstr ""
-"每個狀態下的顏色、邊框、圓角、陰影、文字和表面效果。大小、間距和指示器保持不"
-"變。"
-
-#: src/prefs/everywhereRows.js:71
-msgid "App, folder and Start menu buttons"
-msgstr "應用程式、資料夾和開始選單按鈕"
-
-#: src/prefs/everywhereRows.js:73
-msgid "Other buttons"
-msgstr "其他按鈕"
-
-#: src/prefs/everywhereRows.js:73
-msgid "Clock, system menu, tray and other items"
-msgstr "時鐘、系統選單、系統匣和其他項目"
-
-#: src/prefs/everywhereRows.js:75
-msgid "Also change"
-msgstr "同時變更"
-
-#: src/prefs/everywhereRows.js:76
-msgid "Items in folder popups"
-msgstr "資料夾彈出視窗中的項目"
-
-#: src/prefs/everywhereRows.js:76
-msgid "Items in the tray menu"
-msgstr "系統匣選單中的項目"
-
-#: src/prefs/everywhereRows.js:106 src/prefs/everywhereRows.js:220
-msgid "Bars, popups and tooltips"
-msgstr "列、彈出視窗和工具提示"
-
-#: src/prefs/everywhereRows.js:109 src/prefs/styleSectionRows.js:621
+#: src/prefs/styleSectionRows.js:621
 msgid "Background"
 msgstr "背景"
 
-#: src/prefs/everywhereRows.js:109
-msgid "Off keeps the background each surface has"
-msgstr "關閉時保留每個表面原有的背景"
-
-#: src/prefs/everywhereRows.js:111 src/prefs/styleOptionRows.js:93
+#: src/prefs/styleOptionRows.js:93
 #: src/prefs/styleOptionRows.js:122 src/prefs/styleSectionRows.js:776
 #: src/prefs/styleSectionRows.js:977
 msgid "Color"
 msgstr "顏色"
 
-#: src/prefs/everywhereRows.js:112 src/prefs/everywhereRows.js:210
 #: src/prefs/styleSectionRows.js:602 src/prefs/styleSectionRows.js:1003
 #: src/shared/styleOptionPages/appButtons.js:155
 #: src/shared/styleOptionPages/taskbar.js:73
@@ -5498,36 +5222,10 @@ msgstr "顏色"
 msgid "Transparency"
 msgstr "透明度"
 
-#: src/prefs/everywhereRows.js:122
-msgid "Also buttons, items and window cards"
-msgstr "同時套用於按鈕、項目和視窗卡片"
-
-#: src/prefs/everywhereRows.js:123
-#, javascript-format
-msgid "Only where they have a surface effect now: %s"
-msgstr "僅限目前有表面效果的元素：%s"
-
-#: src/prefs/everywhereRows.js:164 src/prefs/styleSectionRows.js:805
+#: src/prefs/styleSectionRows.js:805
 msgid "Font"
 msgstr "字型"
 
-#: src/prefs/everywhereRows.js:167 src/prefs/everywhereRows.js:181
-msgid "Font family"
-msgstr "字型系列"
-
-#: src/prefs/everywhereRows.js:181
-msgid "One font"
-msgstr "同一字型"
-
-#: src/prefs/everywhereRows.js:183
-msgid "Font size"
-msgstr "字型大小"
-
-#: src/prefs/everywhereRows.js:183
-msgid "One size"
-msgstr "同一大小"
-
-#: src/prefs/everywhereRows.js:183
 #: src/shared/styleOptionPages/appButtons.js:189
 #: src/shared/styleOptionPages/taskbar.js:38
 #: src/shared/styleOptionPages/taskbar.js:39
@@ -5537,63 +5235,19 @@ msgstr "同一大小"
 msgid "Size"
 msgstr "大小"
 
-#: src/prefs/everywhereRows.js:185
-msgid "Font weight"
-msgstr "字型粗細"
-
-#: src/prefs/everywhereRows.js:187 src/prefs/styleSectionRows.js:1205
+#: src/prefs/styleSectionRows.js:1205
 msgid "Italic"
 msgstr "斜體"
 
-#: src/prefs/everywhereRows.js:195
-msgid "Turn off all borders"
-msgstr "關閉所有邊框"
-
-#: src/prefs/everywhereRows.js:204
-msgid "Border color"
-msgstr "邊框顏色"
-
-#: src/prefs/everywhereRows.js:204
-msgid "Text color"
-msgstr "文字顏色"
-
-#: src/prefs/everywhereRows.js:207 src/shared/styleOptionPages/attention.js:29
+#: src/shared/styleOptionPages/attention.js:29
 #: src/shared/highlightEffects/aurora.js:105
 msgid "Border width"
 msgstr "邊框寬度"
 
-#: src/prefs/everywhereRows.js:207
-msgid "One width"
-msgstr "同一寬度"
-
-#: src/prefs/everywhereRows.js:207
-msgid "Width"
-msgstr "寬度"
-
-#: src/prefs/everywhereRows.js:209
-msgid "Border transparency"
-msgstr "邊框透明度"
-
-#: src/prefs/everywhereRows.js:209
-msgid "Text transparency"
-msgstr "文字透明度"
-
-#: src/prefs/everywhereRows.js:210
-msgid "One transparency"
-msgstr "同一透明度"
-
-#: src/prefs/everywhereRows.js:216 src/prefs/styleSectionRows.js:918
+#: src/prefs/styleSectionRows.js:918
 #: src/shared/styleOptionPages/appButtons.js:280
 msgid "Corner radius"
 msgstr "圓角半徑"
-
-#: src/prefs/everywhereRows.js:220
-msgid "Buttons, items and cards"
-msgstr "按鈕、項目和卡片"
-
-#: src/prefs/everywhereRows.js:231
-msgid "Gradients"
-msgstr "漸變"
 
 #: src/prefs/styleGroupPage.js:268
 msgid "Text"

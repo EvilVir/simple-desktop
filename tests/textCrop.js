@@ -630,30 +630,6 @@ async function checkStyles() {
     await checkGroups(sets[0].title);
     navigation.pop();
     await settle(50);
-    const {ACTIONS} = await import('../src/prefs/everywherePage.js');
-    const {librarySet, setAssignments, writeAssignments} = await import('../src/shared/styles.js');
-    const assigned = settings.get_value('style-assignments');
-    const set = librarySet(parseLibrary(settings.get_string('style-library')), sets[0].ref);
-    writeAssignments(settings, setAssignments(sets[0].ref, set));
-    if (!activateRow(navigation.visible_page, _('Change everywhere')))
-        throw new Error('Missing Change everywhere row');
-    await settle();
-    place = [RUN, 'Change everywhere'];
-    checkTexts(window);
-    for (const [label] of Object.values(ACTIONS)) {
-        if (!activateRow(navigation.visible_page, _(label)))
-            throw new Error('Missing action ' + label);
-        await settle();
-        place = [RUN, label];
-        checkTexts(window);
-        if (SCOPE !== 'main')
-            await checkContent(navigation.visible_page.child, '');
-        navigation.pop();
-        await settle();
-    }
-    navigation.pop();
-    settings.set_value('style-assignments', assigned);
-    await settle();
     return sets;
 }
 

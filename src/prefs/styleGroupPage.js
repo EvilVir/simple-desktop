@@ -16,6 +16,7 @@ import {
     inheritableValue,
     isBuiltinRef,
     isEmptyStyle,
+    isSetInUse,
     librarySet,
     newEditedStyle,
     newStyle,
@@ -29,7 +30,7 @@ import {
     writeAssignments,
 } from '../shared/styles.js';
 import {decodePinnedFolder, knownFolderLayout, pinnedFolderIsValid} from '../shared/pinnedItemFormat.js';
-import {readPreview, setInUse} from '../shared/styleSetState.js';
+import {inUseAssignments, readPreview} from '../shared/styleSetState.js';
 import {APP_HIGHLIGHT_SETTINGS} from '../shared/highlightSettings.js';
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {barShows, optionStyleId, partOptionPages, stateOptionPages} from '../shared/styleOptions.js';
@@ -209,7 +210,7 @@ export function currentBar(settings) {
     return settings.get_boolean('dock-mode') ? 'dock' : 'taskbar';
 }
 
-export function unstyledRadius(settings, placeId) {
+function unstyledRadius(settings, placeId) {
     const key = partRadiusKey(placeId);
     if (settings.get_boolean('windows-xp-theme-enabled')) {
         if (key === 'start-menu-search-corner-radius')
@@ -236,7 +237,8 @@ export function writeSet(settings, setRef, change) {
         return;
 
     // The desktop shows the set in use and the previewed set as they change.
-    const shown = readPreview(settings)?.ref === setRef || setInUse(settings, library)?.ref === setRef;
+    const shown = readPreview(settings)?.ref === setRef ||
+        isSetInUse(setRef, current, inUseAssignments(settings, library));
     const set = JSON.parse(JSON.stringify(current));
     change(set);
     fitSetSizes(settings, current, set);
@@ -548,11 +550,7 @@ export class GroupPage {
 
     _save(id) {
         this._syncInherit(id);
-        const edited = this._styles.get(id);
-        const style = normalizeStyle(edited);
-        // A field edited once is no longer left to the theme, so switching
-        // it off again draws nothing.
-        edited.themeFields = style.themeFields;
+        const style = normalizeStyle(this._styles.get(id));
         writeSet(this._settings, this._setRef, set => {
             if (isEmptyStyle(style))
                 delete set.styles[id];

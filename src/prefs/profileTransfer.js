@@ -13,9 +13,7 @@ import {bindPanelLabels} from './panelLabels.js';
 import {PANEL_PROFILE_STATE_KEYS} from '../shared/panelModeProfiles.js';
 import {pinnedFolderIsValid, pinnedItemIsValid} from '../shared/pinnedItemFormat.js';
 import {LAST_WRITTEN_KEYS, writeChanges} from '../shared/settingsUtils.js';
-import {
-    STYLE_APP_BUTTON_SAMPLE_KEY, STYLE_ASSIGNMENTS_KEY, STYLE_EVERYWHERE_KEY, STYLE_LIBRARY_KEY,
-} from '../shared/styles.js';
+import {STYLE_APP_BUTTON_SAMPLE_KEY} from '../shared/styles.js';
 import {withThemedImportValues} from '../shared/themedKeys.js';
 import {wrappingGrid} from './wrappingGrid.js';
 
@@ -31,7 +29,6 @@ const PINNED_APPS_KEY = 'start-menu-pinned-apps';
 const APP_FOLDERS_KEY = 'taskbar-app-folders';
 const EXCLUDED_KEYS = new Set([
     STYLE_APP_BUTTON_SAMPLE_KEY,
-    STYLE_EVERYWHERE_KEY,
     'blur-my-shell-dock-mode',
     'panel-profile-transition',
     'start-menu-displaced-overlay-key',
@@ -123,9 +120,7 @@ function parseProfile(contents, settings) {
 
 // The profile state goes in the last part, with the mode keys
 // (settingsUtils.js:writeChanges). A value equal to the stored one or, with
-// none stored, to the default, is left as it is. Other style sets, or
-// another one in use, end the undo of the last change everywhere, which
-// belongs to the sets before.
+// none stored, to the default, is left as it is.
 function applyProfile(settings, values) {
     const isUnchanged = (key, value) => value
         ? (settings.get_user_value(key) ?? settings.get_default_value(key)).equal(value)
@@ -134,8 +129,6 @@ function applyProfile(settings, values) {
         for (const [key, value] of values) {
             if (isUnchanged(key, value))
                 continue;
-            if ([STYLE_LIBRARY_KEY, STYLE_ASSIGNMENTS_KEY].includes(key))
-                target.reset(STYLE_EVERYWHERE_KEY);
             if (value)
                 target.set_value(key, value);
             else

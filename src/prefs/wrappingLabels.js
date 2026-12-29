@@ -24,26 +24,23 @@ export function wrappingLabel(props = {}) {
 }
 
 // The items of a list of strings, each in a wrapping label.
-function wrappingFactory(wrap = label => label) {
+function wrappingFactory() {
     const factory = new Gtk.SignalListItemFactory();
-    factory.connect('setup', (_factory, item) => item.set_child(wrap(wrappingLabel({xalign: 0}))));
+    factory.connect('setup', (_factory, item) => item.set_child(wrappingLabel({xalign: 0})));
     factory.connect('bind', (_factory, item) => {
-        const child = item.get_child();
-        (child instanceof Gtk.Label ? child : child.get_first_child()).label = item.get_item()?.string ?? '';
+        item.get_child().label = item.get_item()?.string ?? '';
     });
     return factory;
 }
 
 // The value a drop-down (Gtk.DropDown or Adw.ComboRow) shows wraps, and
-// so does each item of its list, check mark included. A Gtk.DropDown asks
-// for the height of its value without a width: beside other widgets, where
-// it can get narrow, wrap: heightFollowsWidth keeps the second line.
-export function wrapChoiceValue(dropDown, wrap = undefined) {
+// so does each item of its list, check mark included.
+export function wrapChoiceValue(dropDown) {
     if (dropDown instanceof Adw.ComboRow)
         dropDown.list_factory = wrappingListFactory();
     else if (!dropDown.list_factory)
         dropDown.list_factory = dropDown.factory;
-    dropDown.factory = wrappingFactory(wrap);
+    dropDown.factory = wrappingFactory();
 }
 
 // Gives its child a natural width of at least width; the minimum stays the
