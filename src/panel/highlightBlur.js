@@ -8,6 +8,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {BeforeRedraw} from './panelLayoutUpdater.js';
 import {HIGHLIGHT_BLUR_SETTINGS} from '../shared/highlightSettings.js';
+import {parseColor} from '../shared/surfaceStyle.js';
 import {ClonedHighlightBlurSurface, HighlightBlurSurface} from './highlightBlurSurface.js';
 import {holdCachingRedirect, releaseCachingRedirect} from './panelPaintRedirects.js';
 import {
@@ -78,10 +79,13 @@ export function highlightBlurEnabled(settings, keys = HIGHLIGHT_BLUR_SETTINGS) {
 // unused for PARK_TIME, the settings change or the blur is destroyed, so an
 // idle taskbar carries no blur effect at all.
 export class HighlightBlur {
-    constructor({settings, targets, keys = HIGHLIGHT_BLUR_SETTINGS, transparencyKey = null}) {
+    constructor({settings, targets, keys = HIGHLIGHT_BLUR_SETTINGS, fillKeys = null}) {
         this._settings = settings;
         this._keys = keys;
-        this._transparencyKey = transparencyKey;
+        // The keys of the fill of a target that blurs only below a
+        // translucent one, whatever its theme node paints:
+        // {transparency, color, gradientEnabled, gradientColor}.
+        this._fillKeys = fillKeys;
         this._surfaces = new Map(targets.map(target => [target, null]));
         this._held = new Map();
         this._overrides = new Map();
@@ -98,8 +102,10 @@ export class HighlightBlur {
         const watchedKeys = [this._keys.enabled, this._keys.radius, this._keys.opacity, this._keys.mode,
             this._keys.source, 'windows-xp-theme-enabled']
             .filter(Boolean);
-        if (this._transparencyKey)
-            watchedKeys.push(this._transparencyKey);
+        if (this._fillKeys) {
+            const {transparency, color, gradientEnabled, gradientColor} = this._fillKeys;
+            watchedKeys.push(transparency, color, gradientEnabled, gradientColor);
+        }
         for (const key of watchedKeys) {
             this._settings.connectObject(`changed::${key}`, () => {
                 this._destroyParked();
@@ -180,8 +186,14 @@ export class HighlightBlur {
     // A target still waiting for its allocation is left for the next update,
     // because Clutter warns about actors added to it before then.
     _enabled() {
-        return highlightBlurEnabled(this._settings, this._keys) &&
-            (!this._transparencyKey || this._settings.get_int(this._transparencyKey) > 0);
+        return highlightBlurEnabled(this._settings, this._keys) && (!this._fillKeys || this._fillTranslucent());
+    }
+
+    _fillTranslucent() {
+        const {transparency, color, gradientEnabled, gradientColor} = this._fillKeys;
+        const colors = this._settings.get_boolean(gradientEnabled) ? [color, gradientColor] : [color];
+        return this._settings.get_int(transparency) > 0 ||
+            colors.some(key => (parseColor(this._settings.get_string(key))?.[3] ?? 1) < 1);
     }
 
     _defaultOptions() {
@@ -198,7 +210,7 @@ export class HighlightBlur {
     _visibleOptions(target, fallback, xpTheme) {
         const options = this._overrides.get(target) ?? fallback;
         return !xpTheme && options.enabled && options.radius > 0 && (options.opacity ?? 1) > 0 &&
-            highlightWantsBlur(target, Boolean(this._transparencyKey || options.unfilled)) ? options : null;
+            highlightWantsBlur(target, Boolean(this._fillKeys || options.unfilled)) ? options : null;
     }
 
     _sync() {

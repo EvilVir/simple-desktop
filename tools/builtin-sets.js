@@ -11,7 +11,7 @@
 // state inherits every field it does not name; a Normal state leaves it to the
 // theme. Transparency is in percent; that of a background is the transparency
 // of its colour alone, which the generator puts into the colour where an effect
-// or a blur draws below it (styles.js:fadeOnlyColors).
+// or a blur draws below it (styles.js:takeWholeBackgrounds).
 
 const rgb = color => `rgb(${color.join(',')})`;
 // The system accent colour.

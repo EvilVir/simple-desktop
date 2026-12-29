@@ -717,6 +717,7 @@ const REPLACED_VALUES = {
 // It fades the surface effect and the blur too now (fadeOnlyColors). (14 was
 // never used.)
 const WHOLE_BACKGROUND_REVISION = 15;
+const BADGE_STYLE = 'appButtons-badges-normal';
 
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
     CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, OPEN_STATE_REVISION, ONE_SHADOW_REVISION,
@@ -776,6 +777,21 @@ export function fadeOnlyColors(styles, except = new Set()) {
         if (!except.has(id))
             styles[id] = {...styles[id], background: withColorsFaded(styles[id].background)};
     }
+}
+
+// Before WHOLE_BACKGROUND_REVISION a badge drew its blur only with a
+// Transparency, not for a color with an alpha of its own.
+function dropHiddenBadgeBlur(styles) {
+    const badge = styles[BADGE_STYLE];
+    if (badge?.blur?.enabled && !badge.background.transparency)
+        styles[BADGE_STYLE] = {...badge, blur: {...badge.blur, enabled: false}};
+}
+
+// Brings the styles of a set stored before WHOLE_BACKGROUND_REVISION to what
+// they mean now, drawn the same.
+export function takeWholeBackgrounds(styles) {
+    dropHiddenBadgeBlur(styles);
+    fadeOnlyColors(styles);
 }
 
 // A hover card style stored before its text was drawn inherits the text,
@@ -1149,7 +1165,7 @@ export function normalizeSet(raw, {groups = true, wholeBackgrounds = true} = {})
         keepOpenLook(grouped.styles);
     // Last: the steps before it write the Transparency of before.
     if (wholeBackgrounds && revision < WHOLE_BACKGROUND_REVISION)
-        fadeOnlyColors(grouped.styles);
+        takeWholeBackgrounds(grouped.styles);
     return toGroupSet(grouped);
 }
 
@@ -1544,7 +1560,7 @@ function layBuiltinChanges(original, raw) {
     // The changes hold the Transparency of the version that stored them; the
     // original is that of now, which this leaves as it is.
     if (!(raw.partsRevision >= WHOLE_BACKGROUND_REVISION))
-        fadeOnlyColors(styles);
+        takeWholeBackgrounds(styles);
     const settings = {...original.settings};
     for (const [key, value] of Object.entries(object(raw.settings))) {
         if (typeof value === 'string')

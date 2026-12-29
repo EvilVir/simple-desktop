@@ -11,7 +11,6 @@ import {
     STYLE_ASSIGNMENTS_KEY,
     STYLE_LIBRARY_KEY,
     addSet,
-    fadeOnlyColors,
     isEmptyStyle,
     librarySet,
     listSets,
@@ -20,6 +19,7 @@ import {
     serializeLibrary,
     splitStyleRef,
     styleRef,
+    takeWholeBackgrounds,
     writeAssignments,
 } from './styles.js';
 import {parseColor} from './surfaceStyle.js';
@@ -46,6 +46,11 @@ function solid(text) {
         ? {source: 'custom', color: `rgb(${color[0]},${color[1]},${color[2]})`,
             transparency: Math.round((1 - color[3]) * 100)}
         : null;
+}
+
+// The color with its own alpha.
+function picked(text) {
+    return parseColor(String(text)) ? {source: 'custom', color: String(text)} : null;
 }
 
 function badgeFont(description, size) {
@@ -87,11 +92,11 @@ function partStyles(value, stored, light) {
     }
 
     const badge = name => value(`notification-badge-${name}`);
-    const background = solid(badge('color'));
+    const background = picked(badge('color'));
     if (BADGE_KEYS.some(stored) && background) {
-        const gradient = solid(badge('gradient-color'));
-        const border = solid(badge('border-color'));
-        const text = solid(badge('text-color'));
+        const gradient = picked(badge('gradient-color'));
+        const border = picked(badge('border-color'));
+        const text = picked(badge('text-color'));
         styles['appButtons-badges-normal'] = {
             background: {
                 ...background,
@@ -105,15 +110,24 @@ function partStyles(value, stored, light) {
                 },
             },
             blur: {enabled: badge('blur-enabled'), radius: badge('blur-radius'), mode: 'static'},
-            border: badge('border-enabled') && border ? {...border, width: 1} : {source: 'theme'},
+            border: badge('border-enabled') && border
+                ? {...border, width: badge('border-width'), transparency: badge('border-transparency')} : {source: 'theme'},
             text: stored('notification-badge-text-color') && text ? text : {source: 'theme'},
             font: badgeFont(badge('custom-font-enabled') ? badge('font') : null,
                 badge('custom-font-size-enabled') ? badge('font-size') : null),
         };
     }
     // The stored Transparency of a badge fades only its colour.
-    fadeOnlyColors(styles);
+    takeWholeBackgrounds(styles);
     return styles;
+}
+
+// The stored key a value comes from: the taskbar and the application buttons
+// of the GNOME panel (defaultPanelWindowSettings.js) keep a copy each, and one
+// style draws both, so the copy of the bar in use goes first.
+function storedKey(key, has, defaultPanel) {
+    const keys = twins(key).filter(has);
+    return (defaultPanel ? keys.at(-1) : keys[0]) ?? key;
 }
 
 // A set with the part styles it lacks.
@@ -137,6 +151,29 @@ export function setInUse(settings) {
 const PART_STYLE_IDS = ['appButtons-indicators-running', 'appButtons-indicators-active',
     'appButtons-badges-normal', 'appButtons-progress-normal'];
 
+// The library with the colors its sets store among their settings moved into
+// part styles; settings only gives the defaults. An imported set needs this too.
+export function moveSetColors(library, settings) {
+    for (const {ref, set, builtin, changed} of listSets(library)) {
+        if (builtin && !changed)
+            continue;
+
+        const moved = STORED_KEYS.filter(key => key in set.settings);
+        if (!moved.length)
+            continue;
+
+        const source = key => storedKey(key, copy => copy in set.settings, set.settings['default-gnome-panel'] === 'true');
+        const value = key => source(key) in set.settings
+            ? GLib.Variant.parse(settings.get_default_value(key).get_type(), set.settings[source(key)], null, null).deepUnpack()
+            : settings.get_default_value(key).deepUnpack();
+        const styles = partStyles(value, key => source(key) in set.settings, set.settings['panel-theme'] === "'light'");
+        const next = withStyles(set, styles)?.set ?? set;
+        const kept = Object.fromEntries(Object.entries(next.settings).filter(([key]) => !moved.includes(key)));
+        library = putSet(library, ref, {...next, settings: kept});
+    }
+    return library;
+}
+
 export function migrateStyleParts(settings) {
     const before = settings.get_string(STYLE_LIBRARY_KEY);
     let library = parseLibrary(before);
@@ -146,15 +183,17 @@ export function migrateStyleParts(settings) {
     // Under the Windows XP and macOS Dock themes the indicator colors are
     // the theme's.
     const locked = SETTING_OVERRIDE_LOCKS.some(key => settings.get_boolean(key));
+    const defaultPanel = settings.get_boolean('default-gnome-panel');
+    const source = key => storedKey(key, copy => settings.get_user_value(copy) !== null, defaultPanel);
     const isSet = key => {
-        const value = settings.get_user_value(key);
+        const value = settings.get_user_value(source(key));
         return value !== null && !value.equal(settings.get_default_value(key));
     };
     const stored = STORED_KEYS.filter(key =>
         (!locked || !LOCKED_KEYS.has(key)) && settings.get_user_value(key) !== null);
-    const liveValue = key => (settings.get_user_value(key) ?? settings.get_default_value(key)).deepUnpack();
+    const liveValue = key => (settings.get_user_value(source(key)) ?? settings.get_default_value(key)).deepUnpack();
     const liveStyles = stored.length
-        ? partStyles(liveValue, key => stored.includes(key) && isSet(key), settings.get_string('panel-theme') === 'light')
+        ? partStyles(liveValue, key => stored.includes(source(key)) && isSet(key), settings.get_string('panel-theme') === 'light')
         : {};
     if (Object.keys(liveStyles).length) {
         if (!librarySet(library, setRef)) {
@@ -167,23 +206,7 @@ export function migrateStyleParts(settings) {
             library = putSet(library, setRef, result.set);
     }
 
-    // The colors a set stores among its settings.
-    for (const {ref, set, builtin, changed} of listSets(library)) {
-        if (builtin && !changed)
-            continue;
-
-        const moved = STORED_KEYS.filter(key => key in set.settings);
-        if (!moved.length)
-            continue;
-
-        const value = key => key in set.settings
-            ? GLib.Variant.parse(settings.get_default_value(key).get_type(), set.settings[key], null, null).deepUnpack()
-            : settings.get_default_value(key).deepUnpack();
-        const styles = partStyles(value, key => key in set.settings, set.settings['panel-theme'] === "'light'");
-        const next = withStyles(set, styles)?.set ?? set;
-        const kept = Object.fromEntries(Object.entries(next.settings).filter(([key]) => !moved.includes(key)));
-        library = putSet(library, ref, {...next, settings: kept});
-    }
+    library = moveSetColors(library, settings);
 
     const text = serializeLibrary(library);
     if (text !== serializeLibrary(parseLibrary(before)))

@@ -205,7 +205,7 @@ export class TaskbarAppItemFactory {
                 radius: NOTIFICATION_BADGE_SETTINGS.blurRadius,
                 opacity: blurOpacityKey(NOTIFICATION_BADGE_SETTINGS.blurRadius),
             },
-            transparencyKey: NOTIFICATION_BADGE_SETTINGS.transparency,
+            fillKeys: NOTIFICATION_BADGE_SETTINGS,
         }).enable();
         const progressBarFill = new St.Widget({
             style_class: 'simple-taskbar-progress-bar-fill',

@@ -113,10 +113,14 @@ function badgeAppearanceStyle(actor, settings, renderScale, {hasStyleShadow = fa
     const opacity = 1 - settings.get_int(keys.transparency) / 100;
     const colorText = settings.get_string(keys.color);
     const textColor = settings.get_string(keys.textColor);
+    const gradientEnabled = settings.get_boolean(keys.gradientEnabled);
+    // The shadow of a badge without one of its own is as strong as its fill.
+    const alphaOf = text => parseColor(text)?.[3] ?? 1;
+    const fill = opacity * (gradientEnabled
+        ? (alphaOf(colorText) + alphaOf(settings.get_string(keys.gradientColor))) / 2 : alphaOf(colorText));
     const shadow = hasStyleShadow
         ? ''
-        : `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, ${(0.45 * opacity).toFixed(3)});`;
-    const gradientEnabled = settings.get_boolean(keys.gradientEnabled);
+        : `box-shadow: 0 ${renderScale}px ${2 * renderScale}px rgba(0, 0, 0, ${(0.45 * fill).toFixed(3)});`;
     if (
         !gradientEnabled &&
         !settings.get_boolean(keys.borderEnabled) &&
