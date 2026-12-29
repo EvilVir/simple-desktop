@@ -32,3 +32,13 @@ export function setStyleClass(actor, styleClass, present) {
     else
         actor.remove_style_class_name(styleClass);
 }
+
+export function removeStyleClasses(actor, styleClasses) {
+    const current = actor.get_style_class_name();
+    if (!current)
+        return;
+
+    const kept = current.split(/\s+/).filter(styleClass => !styleClasses.includes(styleClass)).join(' ');
+    if (kept !== current)
+        actor.set_style_class_name(kept);
+}
