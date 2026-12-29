@@ -12,7 +12,14 @@ import St from 'gi://St';
 import {fragmentSnippet} from './fragmentSnippets.js';
 import {blendModeIndex} from './backgroundBlend.js';
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
-import {EFFECT_SHARE, EFFECT_TINT, EFFECT_TINT_DECLARATIONS, WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
+import {
+    EFFECT_SHARE,
+    EFFECT_TINT,
+    EFFECT_TINT_DECLARATIONS,
+    WALLPAPER_LAYER,
+    effectGlsl,
+    lightPass,
+} from './highlightEffectGlsl.js';
 import {effectDefaults, effectNeeds, effectShare} from './highlightEffects/index.js';
 import {
     clearSources,
@@ -37,7 +44,7 @@ import {PAINT_LEVEL, addPainter} from './surfacePainters.js';
 // the effect's material through it in the rounded shape of the layer; the
 // look of the layer (the background and border of its style, or the
 // theme's) paints over it, and the effect's rim pass goes on top. A light
-// (overFill) has both passes on top, so it shows on an opaque background
+// (overFill) has both passes on top, in one, so it shows on an opaque background
 // too. The look and the effect never change each other's opacity. A layer
 // with children (an element that draws its highlight itself) has the passes
 // on top drawn just before its content instead (HighlightRimEffect), so
@@ -67,9 +74,9 @@ function linearLayer(pipeline, layer) {
     pipeline.set_layer_wrap_mode(layer, Cogl.PipelineWrapMode.CLAMP_TO_EDGE);
 }
 
-// The pipeline of a pass ('material' or 'rim') of an effect: the backdrop
-// copy (material with needs.backdrop) or a white texture on layer 0, the
-// wallpaper on its own layer. An effect that can follow the pointer has one
+// The pipeline of a pass of an effect ('material', 'rim', or 'light' for both
+// in one): the backdrop copy (material with needs.backdrop) or a white texture
+// on layer 0, the wallpaper on its own layer. An effect that can follow the pointer has one
 // pipeline for each setting of that.
 function template({definition, needs}, pass) {
     const name = `${definition.name}:${pass}:${needs.pointer ? 'follows' : ''}`;
@@ -86,7 +93,7 @@ function template({definition, needs}, pass) {
     const tinted = pass === 'material' && !definition.overFill;
     pipeline.add_snippet(fragmentSnippet(
         effectGlsl(needs) + (tinted ? EFFECT_TINT_DECLARATIONS : '') + (definition.declarations ?? ''),
-        `${definition[pass]}${EFFECT_SHARE}${tinted ? EFFECT_TINT : ''}`));
+        `${pass === 'light' ? lightPass(definition) : definition[pass]}${EFFECT_SHARE}${tinted ? EFFECT_TINT : ''}`));
     templates.set(name, pipeline);
     return pipeline;
 }
@@ -114,7 +121,9 @@ function passNode(effect, pass, values, box, textures) {
 
 // The passes of an effect that draw over the look of its layer.
 function overLookPasses({material, rim, overFill}) {
-    return [overFill && material ? 'material' : null, rim ? 'rim' : null].filter(Boolean);
+    if (overFill && material)
+        return [rim ? 'light' : 'material'];
+    return rim ? ['rim'] : [];
 }
 
 // A point of the actor in the pixels of the framebuffer it paints into,
@@ -268,7 +277,11 @@ class HighlightEffect extends Clutter.Effect {
         this.touch = 0;
         this._touched = false;
         this._touchTimeline = null;
-        this._touchId = 0;
+        // The idle that looks where the pointer is, and whether the next
+        // paint asks for it.
+        this._lookId = 0;
+        this._looks = false;
+        this._follows = false;
         // How many paints drew the effect, and how many partial redraws of
         // its backdrop it repaired (for tests).
         this.paints = 0;
@@ -334,6 +347,14 @@ class HighlightEffect extends Clutter.Effect {
         this.needs = needs;
         this._syncPaintVolume();
         this.queue_repaint();
+    }
+
+    // Goes on from the material the state before drew on the layer, where one
+    // of the two draws the background: from nothing, that would come back
+    // with the effect, and what is behind the layer would flash through.
+    takeOver(before) {
+        this.strength = before.strength;
+        this.tint = this._tint = before._tint;
     }
 
     // Gives the material the background it draws, at once or fading there as
@@ -436,6 +457,15 @@ class HighlightEffect extends Clutter.Effect {
     syncSources(actor, shown) {
         const follows = Boolean(this.needs.pointer && actor?.mapped) && (shown || this.reach > 0);
         followPointer(this, follows);
+        // The pointer may rest near the layer already: the first paint, with
+        // the layer in its place, looks for it once.
+        if (follows !== this._follows) {
+            this._follows = this._looks = follows;
+            if (follows)
+                this.queue_repaint();
+            else
+                this._endLook();
+        }
         if (!follows || !this.needs.pointer.touch)
             this._endTouch();
         if (!shown && this.near) {
@@ -539,21 +569,28 @@ class HighlightEffect extends Clutter.Effect {
     // own paint, and so does one that something opens over or leaves, as that
     // redraws the layer. The paint must not start anything itself.
     _checkTouch(actor) {
-        if (this._touchId || (!this._touched && pointerDistance(actor) > 0))
-            return;
-        this._touchId = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
-            this._touchId = 0;
+        if (this._touched || pointerDistance(actor) <= 0)
+            this._look();
+    }
+
+    _look() {
+        this._looks = false;
+        this._lookId ||= GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._lookId = 0;
             this.pointerMoved();
             return GLib.SOURCE_REMOVE;
         });
     }
 
+    _endLook() {
+        if (this._lookId)
+            GLib.source_remove(this._lookId);
+        this._lookId = 0;
+    }
+
     _endTouch() {
         this._touchTimeline?.stop();
         this._touchTimeline = null;
-        if (this._touchId)
-            GLib.source_remove(this._touchId);
-        this._touchId = 0;
         this._touched = false;
         this.touch = 0;
     }
@@ -775,6 +812,8 @@ class HighlightEffect extends Clutter.Effect {
         const [width, height] = actor.get_size();
         const framebuffer = paintContext.get_framebuffer();
         this._pendingRim = null;
+        if (this._looks)
+            this._look();
         const start = framebufferPoint(framebuffer, 0, 0);
         const end = framebufferPoint(framebuffer, width, height);
         const scale = width > 0 ? (end[0] - start[0]) / width : 0;
@@ -964,6 +1003,9 @@ function syncRims(layer, material, enabled = true) {
 // framebuffer below an actor painted into a cached offscreen buffer holds
 // nothing of the backdrop) and its rim effects.
 const materials = new Map();
+// The materials that fade out under the effect of the state after theirs
+// (leaveMaterial), by layer.
+const leavingMaterials = new Map();
 
 // The copies that draw a layer in its place (mirrorHighlightEffect), while
 // they live. They sync by themselves only when the layer moves or restyles,
@@ -972,13 +1014,14 @@ const materials = new Map();
 // item drew none, as its enlarged copy took only the effect it began with).
 const layerCopies = new WeakMap();
 
-function syncCopies(layer) {
+function syncCopies(layer, fade = false) {
     const effect = materials.get(layer)?.effect;
     for (const copy of layerCopies.get(layer) ?? []) {
         syncHighlightEffect(copy, effect ? {definition: effect.definition, options: effect.options} : null, {
             active: effect?.target.strength === 1,
             blurRadius: effect?._blurRadius ?? 0,
             tint: effect?.tint ?? null,
+            fadeTint: fade,
         });
     }
 }
@@ -988,7 +1031,7 @@ function syncShown(layer, material) {
     // A state without an effect lets the effect of the state before fade
     // out, and then takes it away, also near the pointer (syncStateEffect).
     if (material.release && !effect.busy) {
-        removeMaterial(layer);
+        removeMaterial(layer, material);
         return;
     }
     const shown = layer.mapped && layer.opacity > 0 && effect.painting;
@@ -1012,11 +1055,14 @@ function syncShown(layer, material) {
     }
 }
 
-function removeMaterial(layer) {
-    const material = materials.get(layer);
+function removeMaterial(layer, material = materials.get(layer)) {
     if (!material)
         return;
-    materials.delete(layer);
+    const current = materials.get(layer) === material;
+    if (current)
+        materials.delete(layer);
+    else
+        leavingMaterials.delete(layer);
     layer.disconnectObject(material);
     material.effect.changed = null;
     leaveRepairs(material.effect);
@@ -1026,7 +1072,30 @@ function removeMaterial(layer) {
     // A destroyed actor already let go of its effects.
     if (material.effect.get_actor() === layer)
         layer.remove_effect(material.effect);
-    syncCopies(layer);
+    if (current)
+        syncCopies(layer);
+}
+
+// A material that draws the background of its style fades out under the light
+// of the next state, while the fill of that state fades in.
+function leaveMaterial(layer, material) {
+    if (leavingMaterials.has(layer))
+        removeMaterial(layer, leavingMaterials.get(layer));
+    materials.delete(layer);
+    leavingMaterials.set(layer, material);
+    material.release = true;
+    material.effect.setActive(false, true, true);
+}
+
+// Back in the state of a material that is on its way out, it goes on from
+// there.
+function returningMaterial(layer, definition) {
+    const material = leavingMaterials.get(layer);
+    if (!material || material.effect.definition !== definition)
+        return null;
+    leavingMaterials.delete(layer);
+    materials.set(layer, material);
+    return material;
 }
 
 // Gives a highlight layer a surface effect, or takes it away at once with
@@ -1034,7 +1103,8 @@ function removeMaterial(layer) {
 // highlightEffects/index.js, the values of its options by name and the
 // background it draws itself, if any (surfaceEffectPlaces.js:
 // placeSurfaceEffect reads them); dominant gives the color of the icon to
-// that background, tint one already drawn (a copy). The effect
+// that background, tint one already drawn (for a copy, whose tint alone fades,
+// with fadeTint). The effect
 // shows while active (the highlight is in a hover, pressed, focused or open
 // state) and fades with fade. blurRadius is the blur of the style the layer
 // draws, 0 for none. content is the actor the rim of a layer with children
@@ -1043,15 +1113,23 @@ function removeMaterial(layer) {
 // same on all.
 export function syncHighlightEffect(layer, chosen, {
     active = false, fade = false, blurRadius = 0, content = null, dominant = null,
-    tint = drawnTint(chosen?.tint, dominant),
+    tint = drawnTint(chosen?.tint, dominant), fadeTint = fade,
 } = {}) {
     let material = materials.get(layer);
+    let before = null;
     if (material && material.effect.definition !== chosen?.definition) {
-        removeMaterial(layer);
-        material = null;
+        before = material.effect;
+        if (fade && before._tint && chosen?.definition.overFill)
+            leaveMaterial(layer, material);
+        else
+            removeMaterial(layer);
+        material = returningMaterial(layer, chosen?.definition);
     }
-    if (!chosen)
+    if (!chosen) {
+        if (leavingMaterials.has(layer))
+            removeMaterial(layer, leavingMaterials.get(layer));
         return;
+    }
     const {definition} = chosen;
     if (!material) {
         material = {effect: new HighlightEffect(definition), held: null, rims: new Map()};
@@ -1061,10 +1139,12 @@ export function syncHighlightEffect(layer, chosen, {
         layer.connectObject(
             'notify::mapped', () => syncShown(layer, material),
             'notify::opacity', () => syncShown(layer, material),
-            'destroy', () => removeMaterial(layer),
+            'destroy', () => removeMaterial(layer, material),
             'child-added', () => syncRims(layer, material),
             'child-removed', () => syncRims(layer, material),
             material);
+        if (active && before && !before.definition.overFill && !definition.overFill && (before._tint || tint))
+            material.effect.takeOver(before);
     }
     if (material.effect.content !== content) {
         material.effect.content = content;
@@ -1075,10 +1155,10 @@ export function syncHighlightEffect(layer, chosen, {
     syncRims(layer, material);
     material.effect.setBlur(blurRadius);
     material.effect.setOptions(options);
-    material.effect.setTint(tint, fade);
+    material.effect.setTint(tint, fadeTint);
     material.effect.setActive(active, fade);
     syncShown(layer, material);
-    syncCopies(layer);
+    syncCopies(layer, fadeTint);
 }
 
 // Gives a layer the effect of the state its element is in
@@ -1121,8 +1201,10 @@ export function highlightEffectOn(layer) {
 
 // Takes the effects from every layer, when the extension is disabled.
 export function clearHighlightEffects() {
-    for (const layer of [...materials.keys()])
-        removeMaterial(layer);
+    for (const active of [materials, leavingMaterials]) {
+        for (const [layer, material] of [...active])
+            removeMaterial(layer, material);
+    }
     templates.clear();
     downsampleTemplate = null;
     layerPipeline = null;

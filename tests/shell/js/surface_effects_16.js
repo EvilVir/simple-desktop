@@ -36,6 +36,13 @@ ext => {
             state.definition = effects.highlightEffect("mica");
             state.show = (options, tint = null) => module.syncHighlightEffect(state.layer,
                 options && {definition: state.definition, options, tint}, {active: true});
+            // Another state, which fades in.
+            state.turn = (id, tint = null) => {
+                module.syncHighlightEffect(state.layer, {definition: effects.highlightEffect(id), options: {}, tint},
+                    {active: true, fade: true});
+                return module.highlightEffectOn(state.layer);
+            };
+            state.tint = color => ({mode: "multiply", angle: 90, midpoint: 50, start: {color}, end: {color}});
         }).catch(error => {
             state.error = String(error);
         });

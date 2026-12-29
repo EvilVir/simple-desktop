@@ -637,6 +637,13 @@ surface_effects() {
     # nothing: an even light on the shown layer only.
     sleep 0.5  # frames
     screenshot reveal-calm >/dev/null
+    # Strength is the opacity of the light inside and along the edge together.
+    for strength in 100 50; do
+        check "global.testReveal.show({followPointer: false, lightStrength: 100, borderGlow: 100, strength: $strength});
+            return true;"
+        sleep 0.3  # frames
+        screenshot reveal-strength-$strength >/dev/null
+    done
     check 'const state = global.testReveal;
         state.effects.forEach(state.count);
         state.move(290, 130);
@@ -644,18 +651,24 @@ surface_effects() {
     sleep 0.3  # settle
     check 'const state = global.testReveal;
         const paints = state.effects.map(effect => effect.asked);
+        state.show({});
+        return JSON.stringify(paints) === "[0,0,0]" || JSON.stringify(paints);'
+    # Following the pointer again finds it where it rests.
+    sleep 0.3  # frames
+    check 'const state = global.testReveal;
+        const near = state.effects.map(effect => effect.near);
         state.layers.forEach(layer => state.paint.syncHighlightEffect(layer, null));
         state.cover.destroy();
         state.move(700, 360);
         new imports.gi.Gio.Settings({schema_id: "org.gnome.desktop.interface"})
             .set_boolean("enable-hot-corners", state.hotCorners);
         delete global.testReveal;
-        return JSON.stringify(paints) === "[0,0,0]" || JSON.stringify(paints);'
+        return JSON.stringify(near) === "[true,true,false]" || JSON.stringify(near);'
     # The shown layer is at 100,100, 200 by 60; at rest one 10 px to its right
     # (within reach of the pointer at 280,130) and one at 600 (out of reach),
     # on rgb(40,40,40). The cursor sprite below and right of the pointer is
     # left out.
-    python3 -I tests/shell/screenshots.py reveal "$OUT_DIR"/reveal-{left,right,calm}.png || exit 1
+    python3 -I tests/shell/screenshots.py reveal "$OUT_DIR"/reveal-{left,right,calm,strength-100,strength-50}.png || exit 1
 
     # The other panel buttons hide their highlight at rest, so a neighbour of
     # the pointer could not light its edge. An effect with a pointer reach
@@ -1205,6 +1218,35 @@ surface_effects() {
         sleep 0.4  # frames
         screenshot "mica-blend-$mode" >/dev/null
     done
+    # From one state to the next the tint goes on, with nothing behind the
+    # layer flashing through: another tint fades from the one before, on a
+    # copy of the layer too, another material takes it over whole, and a light
+    # comes over the material, which fades out below it.
+    check 'const state = global.testMicaBlur;
+        const animations = imports.gi.St.Settings.get();
+        state.inhibited = !animations.enable_animations;
+        if (state.inhibited)
+            animations.uninhibit_animations();
+        const [red, blue] = [[200, 60, 30, 1], [40, 120, 220, 1]].map(state.tint);
+        state.show({}, red);
+        const copy = new imports.gi.St.Widget({x: 60, y: 160, width: 240, height: 40});
+        state.cover.add_child(copy);
+        state.module.mirrorHighlightEffect(state.layer, copy);
+        const drawn = effect => effect._tint.start.map(value => Math.round(value * 255)).join();
+        const faded = [state.turn("mica", blue), state.module.highlightEffectOn(copy)].map(drawn);
+        copy.destroy();
+        const frosted = state.turn("frosted", blue);
+        const taken = [frosted.strength, drawn(frosted)];
+        state.turn("reveal");
+        const left = state.layer.get_effect("simple-taskbar-frosted-material")?.strength;
+        const got = JSON.stringify([faded, taken, left]);
+        return got === JSON.stringify([["200,60,30,255", "200,60,30,255"], [1, "200,60,30,255"], 1]) || got;'
+    sleep 0.6  # frames
+    check 'const state = global.testMicaBlur;
+        if (state.inhibited)
+            imports.gi.St.Settings.get().inhibit_animations();
+        const left = state.layer.get_effect("simple-taskbar-frosted-material");
+        return (!left && state.module.highlightEffectOn(state.layer).strength === 1) || String(left?.strength);'
     # The textures of radii no effect asks for any more go, but the last few.
     for blur in 1 2 3; do
         check "global.testMicaBlur.show({wallpaperBlur: $blur}); return true;"

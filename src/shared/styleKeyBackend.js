@@ -34,7 +34,7 @@ import {
     placeHasDirection,
     styleFieldValue,
 } from './stylePlaces.js';
-import {SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
+import {SURFACE_EFFECT_KEYS, WINDOWS_XP_PLAIN_PLACES} from './surfaceEffectPlaces.js';
 
 const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
 
@@ -96,8 +96,10 @@ function interfaceSettings() {
 // The places of the styles that draw a surface effect. Not only those with
 // its key: the Start button and the clock have a second set of keys for the
 // same background.
-const EFFECT_STYLE_PLACES = new Set(GROUP_STYLES.filter(({places}) => places.some(id => SURFACE_EFFECT_KEYS[id]))
+const effectStylePlaces = ids => new Set(GROUP_STYLES.filter(({places}) => places.some(id => ids.includes(id)))
     .flatMap(({places}) => places));
+const EFFECT_STYLE_PLACES = effectStylePlaces(Object.keys(SURFACE_EFFECT_KEYS));
+const WINDOWS_XP_PLAIN_STYLE_PLACES = effectStylePlaces(WINDOWS_XP_PLAIN_PLACES);
 
 // Answers the keys the style places draw with, like a Gio.Settings that
 // cannot be written. Each value is resolved from the style its place uses,
@@ -222,11 +224,14 @@ export class StyleKeyBackend {
         values.set(OPEN_STYLED_KEY, Boolean(assignments.iconOpen) &&
             !settings.get_boolean('windows-xp-theme-enabled'));
         // The style a place draws, with its background in its surface effect
-        // where they mix. The Windows 10 theme draws no effect.
-        const blends = !settings.get_boolean('windows-10-theme-enabled');
+        // where they mix. The Windows 10 theme draws no effect, and the
+        // Windows XP theme none on some places.
+        const windowsXp = settings.get_boolean('windows-xp-theme-enabled');
+        const blends = id => EFFECT_STYLE_PLACES.has(id) && !settings.get_boolean('windows-10-theme-enabled') &&
+            !(windowsXp && WINDOWS_XP_PLAIN_STYLE_PLACES.has(id));
         const drawn = (id, style) => {
             const own = drawnPlaceStyle(id, style);
-            return blends && EFFECT_STYLE_PLACES.has(id) ? blendedStyle(own) : own;
+            return blends(id) ? blendedStyle(own) : own;
         };
         for (const place of STYLE_PLACES) {
             const style = drawn(place.id,

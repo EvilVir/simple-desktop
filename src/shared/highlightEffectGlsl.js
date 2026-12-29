@@ -139,6 +139,17 @@ const WALLPAPER = `
 // The texture layer of the wallpaper; layer 0 holds the backdrop copy.
 export const WALLPAPER_LAYER = 1;
 
+// The pass of an effect that draws both its passes over the look of its layer,
+// in one, so that the Strength fades the two as the one picture they make.
+export function lightPass({material, rim}) {
+    return `
+    {${material}}
+    vec4 effect_below = cogl_color_out;
+    {${rim}}
+    cogl_color_out += effect_below * (1.0 - cogl_color_out.a);
+`;
+}
+
 // Ends each pass: the Strength of the effect fades all it drew, premultiplied.
 export const EFFECT_SHARE = `
     cogl_color_out *= effect_share;

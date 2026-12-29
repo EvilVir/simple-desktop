@@ -211,7 +211,7 @@ def effect_sources(*paths):
 
 
 def reveal(*paths):
-    left, right, calm = (Image.open(path).convert('L') for path in paths)
+    left, right, calm, whole, half = (Image.open(path).convert('L') for path in paths)
     def brightest(image, pointer):
         px, py = pointer
         return max(((image.getpixel((x, y)), x, y) for x in range(100, 300) for y in range(100, 160)
@@ -235,6 +235,11 @@ def reveal(*paths):
     print(f'Calm: edge {sides}, inside {inner}, neighbours {rest}')
     if min(sides) < 70 or max(sides) - min(sides) > 12 or not inner[1] > inner[0] > 45 or inner[1] <= inner[2] or rest > 42:
         problems.append(f'calm edge {sides}, inside {inner}, neighbours {rest}')
+    # A Strength of 50 % lies halfway to the background, also where both lights do.
+    halves = [(half.getpixel(point), (40 + whole.getpixel(point)) / 2) for point in ((200, 100), (130, 100), (200, 120))]
+    print(f'Strength 50 % and the half of 100 %: {halves}')
+    if max(abs(drawn - wanted) for drawn, wanted in halves) > 2:
+        problems.append(f'Strength 50 % against the half of 100 %: {halves}')
     if problems:
         sys.exit('Reveal light: ' + '; '.join(problems))
 

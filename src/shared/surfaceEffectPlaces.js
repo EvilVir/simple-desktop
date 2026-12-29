@@ -48,6 +48,12 @@ const kebab = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}
 export const SURFACE_EFFECT_KEYS = Object.freeze(Object.fromEntries(
     Object.values(SURFACE_EFFECT_PLACES).flat().map(id => [id, `${kebab(id)}-surface-effect`])));
 
+// The places whose elements draw no effect under the Windows XP theme
+// (taskbarAppearanceController.js, taskbarWindowAttention.js,
+// startButtonController.js).
+export const WINDOWS_XP_PLAIN_PLACES = Object.freeze([
+    ...SURFACE_EFFECT_PLACES.appButtons, ...SURFACE_EFFECT_PLACES.folderItems]);
+
 // The bars and popups (stylePlaces.js:drawnPlaceStyle).
 export const SURFACE_PLACES = SURFACE_EFFECT_PLACES.surfaces;
 

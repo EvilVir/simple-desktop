@@ -736,13 +736,16 @@ export function drawnPlaceStyle(placeId, style) {
 const TINT = Symbol('tint');
 
 // A drawn style whose Background has a Blend mode over a material: the
-// material draws it (highlightEffectText), so the fill of the place is as at
-// Transparency 100 %.
+// material draws it (highlightEffectText), so the fill of the place is as of
+// the color None: nothing, with the blur of the style still under it. Its
+// Transparency stays, for the popups that match that of the bar.
 export function blendedStyle(style) {
     if (!style || style.background.source === 'theme' || style.background.transparency === 100 ||
         drawnBlendMode(style) === NORMAL_BLEND)
         return style;
-    return {...style, background: {...style.background, transparency: 100}, [TINT]: style.background};
+    const {background} = style;
+    return {...style, background: {...background, source: 'none', gradient: {...background.gradient, enabled: false}},
+        [TINT]: background};
 }
 
 // The tint a material draws for a background: the two ends of its gradient,

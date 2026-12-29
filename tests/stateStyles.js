@@ -15,7 +15,7 @@ import {customHighlightLook} from '../src/shared/highlightSettings.js';
 import {HighlightScopeSettings} from '../src/shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STATE_PREFIXES, HIGHLIGHT_STYLE_SCOPES, highlightStateKeys} from '../src/shared/highlightStyleScopes.js';
 import {GROUP_STYLES, STYLE_STATES} from '../src/shared/styleGroupData.js';
-import {elementText} from '../src/shared/elementStyle.js';
+import {elementSurface, elementText} from '../src/shared/elementStyle.js';
 import {parentStyleId} from '../src/shared/styleInheritance.js';
 import {highlightEffectText, readHighlightEffect} from '../src/shared/highlightEffects/index.js';
 import {readEffect} from '../src/shared/styleEffects.js';
@@ -217,19 +217,32 @@ for (const [color, over, fill] of [[none, 0.5, 0], [{source: 'custom', color: 'r
 }
 
 // A Blend mode moves the background into its material, with the alpha it draws
-// at, and leaves the place no fill. Without a material that draws, and under
-// the Windows 10 theme, which draws none, the fill stays and Normal is drawn.
+// at, and leaves the place no fill, but the blur below it and the Transparency
+// popups match. Without a material that draws, under the Windows 10 theme,
+// which draws none, and on an app button under the Windows XP theme, which
+// draws none there, the fill stays and Normal is drawn.
 const blended = {source: 'custom', color: 'rgba(1,2,3,0.5)', transparency: 20, blendMode: 'multiply'};
-for (const [effect, tinted, windows10 = false] of [[plainEffect, true], [plainEffect, false, true], [null, false],
+for (const [effect, tinted, theme = null] of [[plainEffect, true], [plainEffect, false, 'windows-10-theme-enabled'],
+    [plainEffect, false, 'windows-xp-theme-enabled'], [null, false],
     [{id: 'reveal', options: {}}, false], [{id: 'mica', options: {strength: 0}}, false]]) {
-    settings.set_boolean('windows-10-theme-enabled', windows10);
-    apply({'taskbar-bar-normal': {background: blended, highlightEffect: effect}}, SET_PARTS_REVISION);
-    const tint = readHighlightEffect(key(SURFACE_EFFECT_KEYS.taskbar))?.tint;
-    const level = key('transparency-level');
-    assert(level === (tinted ? 100 : 20) && (tinted ? tint?.mode === 'multiply' && tint.start.color.join() === '1,2,3,0.4'
-        : !tint), `Multiply over ${effect?.id} (Windows 10 ${windows10}) draws ${level} and ${JSON.stringify(tint)}`);
+    if (theme)
+        settings.set_boolean(theme, true);
+    const style = {background: blended, highlightEffect: effect, blur: {enabled: true, radius: 20}};
+    apply({'taskbar-bar-normal': style, 'appButtons-buttons-normal': style}, SET_PARTS_REVISION);
+    const drawn = {iconRestIdle: elementSurface(settings, 'iconRestIdle')};
+    // The Windows XP theme draws its own bar.
+    if (theme !== 'windows-xp-theme-enabled')
+        drawn.taskbar = resolveSurface(settings, SURFACE_KEYS.taskbar, {fallback: null});
+    for (const [place, {start: [, , , alpha], blur}] of Object.entries(drawn)) {
+        const tint = readHighlightEffect(key(SURFACE_EFFECT_KEYS[place]))?.tint;
+        assert(Math.abs(alpha - (tinted ? 0 : 0.4)) < 0.005 && blur.enabled &&
+            (place === 'taskbar' ? key('transparency-level') === 20 : blur.unfilled === tinted) &&
+            (tinted ? tint?.mode === 'multiply' && tint.start.color.join() === '1,2,3,0.4' : !tint),
+        `Multiply over ${effect?.id} (${theme}) on ${place} draws ${alpha}, ${JSON.stringify([blur, tint])}`);
+    }
+    if (theme)
+        settings.set_boolean(theme, false);
 }
-settings.set_boolean('windows-10-theme-enabled', false);
 
 // 8. A color of Icon Dominant takes its own Color transparency and the
 // Transparency of the part, as an indicator and as a text.

@@ -4,7 +4,8 @@
 const N_ = text => text;
 
 // The first option of every surface effect but Iridescent, whose own Strength
-// does the same: the opacity of the whole effect, its edge light included.
+// scales its body and its edge each: the opacity of the whole effect, its edge
+// light included.
 // The base multiplies what each pass draws by it (effect_share). A style keeps
 // it only below its default, so an effect stored without it is a whole one.
 export const STRENGTH = Object.freeze({
