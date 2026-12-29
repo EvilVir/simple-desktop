@@ -157,19 +157,18 @@ export class TaskbarAppFolderPopupController {
 
     open(item, interactionItem = item, fromHover = false) {
         this._taskbarController.releaseHoverAnimationForPopup(item);
-        const anchor = pinnedPopupSource(
-            interactionItem?.get_stage() ? interactionItem : item
-        );
+        const anchorItem = interactionItem?.get_stage() ? interactionItem : item;
+        const anchor = pinnedPopupSource(anchorItem);
         this._open(item, (fromHover &&
             this._taskbarController.getHoverAnimationIconRect(item)) || {
             x: anchor.x,
             y: anchor.y,
             width: anchor.width,
             height: anchor.height,
-        }, true);
+        }, true, anchorItem === item);
     }
 
-    _open(item, anchorRect, animate) {
+    _open(item, anchorRect, animate, atIcon) {
         if (this._taskbarController.isDragging)
             return;
 
@@ -188,6 +187,9 @@ export class TaskbarAppFolderPopupController {
             sourceItem: item,
             folderApp,
             anchorRect,
+            // The popup of a folder in the overflow menu opens at its row and
+            // stays there, as the folder icon is hidden.
+            atIcon,
             monitor: Main.layoutManager.findMonitorForActor(item) ??
                 Main.layoutManager.primaryMonitor,
             wrapper: null,
@@ -228,8 +230,10 @@ export class TaskbarAppFolderPopupController {
         this._syncIconHighlight(surface);
         buildSurface(this, surface);
         this._positionSurface(surface);
-        this._followAnchor(surface);
-        this._syncIconTop(surface);
+        if (atIcon) {
+            this._followAnchor(surface);
+            this._syncIconTop(surface);
+        }
         if (animate)
             this._animateIn(surface);
 
@@ -480,7 +484,12 @@ export class TaskbarAppFolderPopupController {
             return;
 
         item._taskbarHighlightSuppressed = suppressed;
-        if (item.get_stage())
+        this._syncItemHighlight(item);
+    }
+
+    // A row of the overflow menu has no highlight of its own.
+    _syncItemHighlight(item) {
+        if (item._taskbarHighlight && item.get_stage())
             this._taskbarController.syncAppFolderMemberHighlight(item);
     }
 
@@ -492,8 +501,7 @@ export class TaskbarAppFolderPopupController {
             return;
 
         item._taskbarFolderOpen = open;
-        if (item.get_stage())
-            this._taskbarController.syncAppFolderMemberHighlight(item);
+        this._syncItemHighlight(item);
     }
 
     // A reorder made in the popup already shows the new order, so only other
@@ -857,7 +865,8 @@ export class TaskbarAppFolderPopupController {
         surface.iconTop = top;
         Main.uiGroup.add_child(top);
         const sync = () => {
-            if (!source.mapped || !surface.wrapper?.get_stage()) {
+            // The folder button can go before the closing popup does.
+            if (!top.source?.mapped || !surface.wrapper?.get_stage()) {
                 top.hide();
                 return;
             }
@@ -903,6 +912,8 @@ export class TaskbarAppFolderPopupController {
     }
 
     _resumeFollow(surface) {
+        if (!surface.atIcon)
+            return;
         if (this._followLaterId)
             this._followStill = 0;
         else
@@ -1870,10 +1881,10 @@ export class TaskbarAppFolderPopupController {
             return;
         }
 
-        const {sourceItem, anchorRect, hoverOpened} = surface;
+        const {sourceItem, anchorRect, atIcon, hoverOpened} = surface;
         this._reopening = true;
         this.close(false);
-        this._open(sourceItem, anchorRect, false);
+        this._open(sourceItem, anchorRect, false, atIcon);
         this._reopening = false;
         if (this._surface && hoverOpened)
             this._surface.hoverOpened = true;

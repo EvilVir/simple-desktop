@@ -1492,17 +1492,17 @@ export class TaskbarController {
         );
     }
 
-    handleItemModifierClick(item, actionKey) {
+    handleItemModifierClick(item, actionKey, interactionItem = item) {
         return this._closeAppFolderPopupAfter(
             item,
-            this._itemInteractionController.modifierClick(item, actionKey)
+            this._itemInteractionController.modifierClick(item, actionKey, interactionItem)
         );
     }
 
-    handleItemMiddleClick(item, shifted = false) {
+    handleItemMiddleClick(item, shifted = false, interactionItem = item) {
         return this._closeAppFolderPopupAfter(
             item,
-            this._itemInteractionController.middleClick(item, shifted)
+            this._itemInteractionController.middleClick(item, shifted, interactionItem)
         );
     }
 
@@ -1521,8 +1521,8 @@ export class TaskbarController {
         return [...this._appButtons.values(), ...this._appFolderMemberItems];
     }
 
-    handleItemSecondaryClick(item, button = item._taskbarButton) {
-        this._itemInteractionController.secondaryClick(item, button);
+    handleItemSecondaryClick(item, button = item._taskbarButton, interactionItem = item) {
+        this._itemInteractionController.secondaryClick(item, button, interactionItem);
     }
 
     popupItemMenu(item, button = item._taskbarButton) {

@@ -232,15 +232,15 @@ export class ApplicationOverflowItemController {
         auxiliaryItem.connect('button-press-event', (_button, event) =>
             dispatchItemButtonPress(event, {
                 modifierClick: actionKey => {
-                    if (!this._taskbarController.handleItemModifierClick(sourceItem, actionKey))
+                    if (!this._taskbarController.handleItemModifierClick(sourceItem, actionKey, auxiliaryItem))
                         closePopupMenu(this._menu);
                 },
                 middleClick: shifted => {
-                    this._taskbarController.handleItemMiddleClick(sourceItem, shifted);
+                    this._taskbarController.handleItemMiddleClick(sourceItem, shifted, auxiliaryItem);
                     closePopupMenu(this._menu);
                 },
                 secondaryClick: () =>
-                    this._taskbarController.handleItemSecondaryClick(sourceItem, auxiliaryItem),
+                    this._taskbarController.handleItemSecondaryClick(sourceItem, auxiliaryItem, auxiliaryItem),
             }));
         auxiliaryItem.connect('popup-menu', () => {
             this._taskbarController.popupItemMenu(sourceItem, auxiliaryItem);

@@ -134,14 +134,14 @@ export class TaskbarItemInteractionController {
         return keepOpen;
     }
 
-    modifierClick(item, actionKey) {
+    modifierClick(item, actionKey, interactionItem = item) {
         const previews = this._getPreviewController();
         const app = item._taskbarApp;
         this._animateClick(item);
         const action = this._settings.get_string(actionKey);
         previews.hideTooltip();
         if (app._simpleTaskbarAppFolder)
-            return this._runFolderClickAction(item, action);
+            return this._runFolderClickAction(item, action, interactionItem);
         if (item._taskbarIsLauncher) {
             previews.hide();
             this._animatePinnedLaunch(item);
@@ -160,15 +160,17 @@ export class TaskbarItemInteractionController {
         return keepOpen;
     }
 
-    middleClick(item, shifted = false) {
+    middleClick(item, shifted = false, interactionItem = item) {
         const previews = this._getPreviewController();
         const app = item._taskbarApp;
         this._animateClick(item);
         previews.hideTooltip();
         if (app._simpleTaskbarAppFolder) {
             return shifted
-                ? this._runFolderClickAction(item, this._settings.get_string('shift-middle-click-action'))
-                : this._runFolderAction(item, this._settings.get_string('app-folder-middle-click-action'));
+                ? this._runFolderClickAction(
+                    item, this._settings.get_string('shift-middle-click-action'), interactionItem)
+                : this._runFolderAction(
+                    item, this._settings.get_string('app-folder-middle-click-action'), interactionItem);
         }
         previews.hide();
         if (app._simpleTaskbarLocation) {
@@ -253,7 +255,7 @@ export class TaskbarItemInteractionController {
         previews.scheduleClose();
     }
 
-    secondaryClick(item, button = item._taskbarButton) {
+    secondaryClick(item, button = item._taskbarButton, interactionItem = item) {
         if (!item._taskbarApp._simpleTaskbarAppFolder) {
             this.popupMenu(item, button);
             return;
@@ -262,7 +264,7 @@ export class TaskbarItemInteractionController {
         this._runFolderAction(
             item,
             this._settings.get_string('app-folder-right-click-action'),
-            item,
+            interactionItem,
             button
         );
     }
@@ -405,7 +407,7 @@ export class TaskbarItemInteractionController {
 
     // A click action of an application, run on every running application
     // of a folder. A folder with none running opens its popup.
-    _runFolderClickAction(item, action) {
+    _runFolderClickAction(item, action, interactionItem) {
         const previews = this._getPreviewController();
         const folder = item._taskbarApp;
         this._clearFolderHover();
@@ -413,7 +415,7 @@ export class TaskbarItemInteractionController {
             .filter(app => this._getInterestingWindows(app).length > 0);
         if (running.length === 0) {
             previews.hide();
-            this._toggleAppFolderPopup(item);
+            this._toggleAppFolderPopup(item, interactionItem);
             return false;
         }
 
@@ -432,7 +434,7 @@ export class TaskbarItemInteractionController {
         default: {
             // The windows of the folder are those of its applications.
             const keepOpen = this._shouldKeepPreviewOpen(item, action);
-            this._onAppClicked(item, folder, action);
+            this._onAppClicked(interactionItem, folder, action);
             return keepOpen;
         }
         }
