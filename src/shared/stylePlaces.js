@@ -848,7 +848,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
             ? withTransparency(partColor(background, accent), background.transparency)
             : fallback;
     case 'dominantOpacity':
-        return 100 - (background.colorTransparency ?? 0);
+        return Math.round((100 - (background.colorTransparency ?? 0)) * (1 - background.transparency / 100));
     case 'hasGradient':
         return gradientOn;
     case 'gradient':
@@ -892,8 +892,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
             return fallback;
         if (text.source === 'none')
             return NO_TEXT_COLOR;
-        // A text in the color of its icon takes no Transparency.
-        return withTransparency(partColor(text, accent), text.source === 'dominant' ? 0 : text.transparency);
+        return withTransparency(partColor(text, accent), text.transparency);
     case 'font':
         return fontDescription(style.font) || fallback;
     case 'textAlign':

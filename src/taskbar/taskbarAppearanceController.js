@@ -815,8 +815,8 @@ export class TaskbarAppearanceController {
         )) || null;
     }
 
-    // The color of an icon as an indicator, with the Color transparency of
-    // the style of its state, or null.
+    // The color of an icon as an indicator, with the Color transparency and
+    // the Transparency of the style of its state, or null.
     _iconIndicatorColor(app, item) {
         const color = this._iconColors.getColor(app) || null;
         const opacity = this._settings.get_int(

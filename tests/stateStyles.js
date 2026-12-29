@@ -15,13 +15,13 @@ import {customHighlightLook} from '../src/shared/highlightSettings.js';
 import {HighlightScopeSettings} from '../src/shared/highlightScopeSettings.js';
 import {HIGHLIGHT_STATE_PREFIXES, HIGHLIGHT_STYLE_SCOPES, highlightStateKeys} from '../src/shared/highlightStyleScopes.js';
 import {GROUP_STYLES, OPEN_STYLED_KEY, STYLE_STATES} from '../src/shared/styleGroupData.js';
-import {borderIsDominant, elementBorder} from '../src/shared/elementStyle.js';
+import {borderIsDominant, elementBorder, elementText} from '../src/shared/elementStyle.js';
 import {parentStyleId} from '../src/shared/styleInheritance.js';
 import {fadedLayerOpacity} from '../src/shared/layerFade.js';
 import {readHighlightEffect} from '../src/shared/highlightEffects/index.js';
 import {readEffect} from '../src/shared/styleEffects.js';
 import {SURFACE_KEYS, parseColor, resolveSurface} from '../src/shared/surfaceStyle.js';
-import {STYLE_PLACES} from '../src/shared/stylePlaces.js';
+import {INDICATOR_OPACITY_KEYS, STYLE_PLACES} from '../src/shared/stylePlaces.js';
 import {SURFACE_EFFECT_KEYS} from '../src/shared/surfaceEffectPlaces.js';
 import {
     COLOR_SOURCE,
@@ -217,6 +217,14 @@ for (const [color, over] of [[none, 0.5], [{source: 'custom', color: 'rgba(1,2,3
     assert(drawn.every((share, index) => Math.abs(share - over * whole[index]) < 0.005),
         `A background at ${over} draws the shares ${drawn} of ${whole}`);
 }
+
+// 8. A color of Icon Dominant takes its own Color transparency and the
+// Transparency of the part, as an indicator and as a text.
+const faded = {source: 'dominant', color: 'rgb(9,9,9)', colorTransparency: 50, transparency: 40};
+apply({'appButtons-indicators-running': {background: faded}, 'otherButtons-buttons-normal': {text: faded}},
+    SET_PARTS_REVISION);
+const drawnFades = [key(INDICATOR_OPACITY_KEYS.running), elementText(settings, clock, () => [1, 2, 3, 1]).color[3]];
+assert(drawnFades.join() === '30,0.3', `Icon Dominant at 50 and 40 % draws ${drawnFades}`);
 
 settings.destroy();
 globalThis.print('PASS stateStyles');
