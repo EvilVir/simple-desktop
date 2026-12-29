@@ -70,6 +70,7 @@ src/popupMenuUtils.js
 src/taskbar/taskbarController.js
 src/overflow/trayOverflowController.js
 src/taskbar/windowPreviewController.js
+src/taskbar/previewMediaControls.js
 src/integration/favoritesIntegration.js
 src/windowSwitching/gridAltTabPopup.js
 src/integration/volumeMixerController.js

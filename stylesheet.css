@@ -974,6 +974,10 @@
     max-height: 220px;
 }
 
+.simple-taskbar-preview-media-controls .simple-taskbar-preview-scroll {
+    max-height: 300px;
+}
+
 .simple-taskbar-preview-scroll StScrollBar {
     min-height: 9px;
 }
@@ -1090,6 +1094,40 @@
 .simple-taskbar-preview-menu.simple-taskbar-preview-light
     .simple-taskbar-preview-title {
     color: #202124;
+}
+
+.simple-taskbar-preview-media-row {
+    padding: 0 6px 8px;
+}
+
+.simple-taskbar-preview-media {
+    padding: 2px 6px 8px;
+    spacing: 4px;
+}
+
+.simple-taskbar-preview-media-button {
+    padding: 8px;
+    border-radius: 999px;
+}
+
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-button {
+    color: #f4f4f4;
+}
+
+.simple-taskbar-preview-light .simple-taskbar-preview-media-button {
+    color: #202124;
+}
+
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-button:hover,
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-button:active,
+.simple-taskbar-preview-dark .simple-taskbar-preview-media-button:focus {
+    background-color: rgba(255, 255, 255, 0.16);
+}
+
+.simple-taskbar-preview-light .simple-taskbar-preview-media-button:hover,
+.simple-taskbar-preview-light .simple-taskbar-preview-media-button:active,
+.simple-taskbar-preview-light .simple-taskbar-preview-media-button:focus {
+    background-color: rgba(26, 36, 52, 0.12);
 }
 
 .simple-taskbar-preview-close {
