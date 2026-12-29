@@ -661,6 +661,12 @@ export class OverviewIntegration {
             : 1;
     }
 
+    // The windows of a folder are those of its applications.
+    _isSpreadWindow(metaWindow) {
+        const apps = this._spreadApp.getMemberApps?.() ?? [this._spreadApp];
+        return apps.includes(this._tracker.get_window_app(metaWindow));
+    }
+
     _beginAppSpread() {
         this._oldHasWorkspaces = Main.sessionMode.hasWorkspaces;
         Main.sessionMode.hasWorkspaces = false;
@@ -673,9 +679,7 @@ export class OverviewIntegration {
                 if (!controller._spreadApp || !metaWindow)
                     return originalMethod.call(this, metaWindow);
 
-                const belongsToApp =
-                    controller._tracker.get_window_app(metaWindow) ===
-                    controller._spreadApp;
+                const belongsToApp = controller._isSpreadWindow(metaWindow);
                 const belongsToOverviewWorkspace =
                     this.metaWorkspace === null || this.metaWorkspace.active;
                 const belongsToMonitor =
@@ -755,8 +759,7 @@ export class OverviewIntegration {
     }
 
     _fadeInExcludedWindows() {
-        const app = this._spreadApp;
-        if (!app)
+        if (!this._spreadApp)
             return;
 
         const activeWorkspace =
@@ -764,7 +767,7 @@ export class OverviewIntegration {
         for (const metaWindow of activeWorkspace.list_windows()) {
             if (metaWindow.minimized || metaWindow.skip_taskbar ||
                 metaWindow === global.display.focus_window ||
-                this._tracker.get_window_app(metaWindow) === app) {
+                this._isSpreadWindow(metaWindow)) {
                 continue;
             }
 

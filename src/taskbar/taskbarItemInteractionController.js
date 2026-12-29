@@ -484,14 +484,9 @@ export class TaskbarItemInteractionController {
             else
                 this._toggleAppFolderPopup(item, interactionItem);
             return false;
-        case FOLDER_ACTION.WINDOW_ACTION: {
-            const keepOpen = this._shouldKeepPreviewOpen(
-                item,
-                this._settings.get_string('application-click-action')
-            );
-            this._onAppClicked(interactionItem, app);
-            return keepOpen;
-        }
+        case FOLDER_ACTION.WINDOW_ACTION:
+            return this._runFolderClickAction(
+                item, this._settings.get_string('application-click-action'), interactionItem);
         case FOLDER_ACTION.MENU:
             this.popupMenu(item, button);
             return false;
