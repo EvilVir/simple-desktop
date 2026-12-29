@@ -3,6 +3,7 @@
 
 import Gdk from 'gi://Gdk';
 import GdkPixbuf from 'gi://GdkPixbuf';
+import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import Cairo from 'cairo';
@@ -77,12 +78,26 @@ export function createPreviewIconLookup(area, connectSettings, onThemeChanged = 
             return cached;
 
         const [name, fallbacks] = resolve(app);
-        const icon = theme.lookup_icon(name, fallbacks, size, scale, direction, Gtk.IconLookupFlags.FORCE_REGULAR);
+        const icon = name.startsWith('/')
+            ? theme.lookup_by_gicon(Gio.Icon.new_for_string(name), size, scale, direction, Gtk.IconLookupFlags.FORCE_REGULAR)
+            : theme.lookup_icon(name, fallbacks, size, scale, direction, Gtk.IconLookupFlags.FORCE_REGULAR);
         const snapshot = new Gtk.Snapshot();
         icon.snapshot(snapshot, size, size);
         const image = {node: snapshot.to_node(), size, scale, direction};
         images.set(app, image);
         return image;
+    };
+}
+
+// Gives the sample of a custom icon, the name of a theme icon or the path of
+// an image. The lookup keeps its images by sample, so an icon keeps the same
+// one until another is chosen.
+export function createCustomIconSample() {
+    let sample = [];
+    return icon => {
+        if (sample[0] !== icon)
+            sample = [icon, ['image-x-generic']];
+        return sample;
     };
 }
 

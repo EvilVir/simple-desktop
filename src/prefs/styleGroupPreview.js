@@ -33,6 +33,7 @@ import {createPreviewArea} from './featurePreview.js';
 import {
     EXTRA_APP_ICONS,
     PREVIEW_APP_ICONS,
+    createCustomIconSample,
     createPreviewIconLookup,
     paintPreviewIcon,
     sampleIconColor,
@@ -688,6 +689,7 @@ export class GroupPreview {
         this.widget = new Adw.PreferencesGroup();
         this.widget.add(this.area);
         this._lookup = createPreviewIconLookup(this.area, (object, signal, callback) => this._connect(object, signal, callback));
+        this._customSample = createCustomIconSample();
         this.area.set_draw_func((_area, cr, width, height) => {
             this.paint(cr, width, height);
             cr.$dispose();
@@ -946,9 +948,14 @@ const PAINTERS = {
     folder(cr, {rect}, look, {preview}) {
         paintElement(cr, rect, look);
         const icon = centeredIcon(rect, look);
-        const arrangement = preview._option('appButtons', 'folderIcons', 'normal', 'app-folder-icon-style');
-        const position = preview._option('appButtons', 'folderIcons', 'normal', 'app-folder-icon-position');
-        const members = folderIconMembers(arrangement, position, APPS.slice(1, 5));
+        const option = key => preview._option('appButtons', 'folderIcons', 'normal', key);
+        const customIcon = option('app-folder-icon-style') === 'custom' ? option('app-folder-icon-custom-icon') : '';
+        // The taskbar shows the grid until a custom icon is chosen.
+        const arrangement = option('app-folder-icon-style') === 'custom' && !customIcon
+            ? 'grid' : option('app-folder-icon-style');
+        const members = customIcon
+            ? [preview._customSample(customIcon)]
+            : folderIconMembers(arrangement, option('app-folder-icon-position'), APPS.slice(1, 5));
         roundedRectangle(cr, icon.x, icon.y, icon.size, icon.size, icon.size * 0.22);
         cr.setSourceRGBA(...look.text.slice(0, 3), 0.12);
         cr.fill();
