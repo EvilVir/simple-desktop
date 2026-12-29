@@ -864,7 +864,11 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'borderSource':
         return border.source === 'none' ? 'custom' : border.source;
     case 'border':
-        return hasBorder ? partColor(border, accent) : fallback;
+        // A style of before folders drew the Open state is only on the highlight
+        // of the Start button (styles.js:keepOpenLook), which drew the stored
+        // color of a border of Icon Dominant with its alpha.
+        return !hasBorder ? fallback
+            : style.startOnly && border.source === 'dominant' ? border.color : partColor(border, accent);
     case 'borderTransparency':
         return hasBorder ? border.transparency : fallback;
     case 'borderAlpha':

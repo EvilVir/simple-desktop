@@ -198,7 +198,7 @@ export class HighlightBlur {
     _visibleOptions(target, fallback, xpTheme) {
         const options = this._overrides.get(target) ?? fallback;
         return !xpTheme && options.enabled && options.radius > 0 && (options.opacity ?? 1) > 0 &&
-            highlightWantsBlur(target, Boolean(this._transparencyKey || options.unfilled)) ? options : null;
+            highlightWantsBlur(target, Boolean(this._transparencyKey || options.unfilled || target._highlightUnfilled)) ? options : null;
     }
 
     _sync() {
