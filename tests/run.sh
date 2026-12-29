@@ -38,6 +38,11 @@ done
 dest="$HOME/.local/share/gnome-shell/extensions/$UUID"
 python3 -m zipfile -e "$HOME/$UUID.shell-extension.zip" "$dest"
 glib-compile-schemas --strict "$dest/schemas"
+# Without the GNOME display manager Shell warns once, with a banner at its first
+# start, that the screen cannot lock; this file says it already has. A short
+# session could stop while that banner closes, and Shell then logs errors of its
+# own (dateMenu.js: this._settings is null), with or without the extension.
+touch "$HOME/.local/share/gnome-shell/lock-warning-shown"
 # Forty plain apps give the app grid scroll test a folder and a grid past one page.
 apps="$HOME/.local/share/applications"
 mkdir -p "$apps"
