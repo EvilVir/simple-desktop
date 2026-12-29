@@ -44,9 +44,9 @@ const DECLARATIONS = `
     }
 
     // 1 at the edge of the highlight, 0 past the width of the edge sheen.
-    float iridescent_rim(float edge, vec2 half_size) {
+    float iridescent_rim(vec2 position, vec2 half_size, float edge) {
         float width = max(min(${EDGE_WIDTH.toFixed(1)}, min(half_size.x, half_size.y) * ${EDGE_SHARE.toFixed(2)}), 1.0);
-        return 1.0 - smoothstep(0.0, width, -edge);
+        return 1.0 - smoothstep(0.0, width, effect_inside(position, half_size, edge, width).z);
     }
 `;
 
@@ -56,7 +56,7 @@ const BODY = `
     float edge = effect_edge(point - half_size, half_size);
     float aa = max(fwidth(edge) * 0.5, 0.5);
     float inside = 1.0 - smoothstep(-aa, aa, edge);
-    float rim = iridescent_rim(edge, half_size);
+    float rim = iridescent_rim(point - half_size, half_size, edge);
 `;
 
 const MATERIAL = `${BODY}

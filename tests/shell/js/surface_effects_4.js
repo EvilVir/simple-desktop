@@ -11,8 +11,11 @@ ext => {
     Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>
         import(extension.dir.get_child(path).get_uri()))).then(([paint, effects]) => {
         const definition = effects.highlightEffect("emboss");
-        state.show = inset => paint.syncHighlightEffect(state.layer,
-            definition ? {definition, options: {inset}} : null, {active: true});
+        state.show = (inset, options = {}, radius = "12px") => {
+            state.layer.set_style(`background-color: #606060; border-radius: ${radius};`);
+            paint.syncHighlightEffect(state.layer,
+                definition ? {definition, options: {...options, inset}} : null, {active: true});
+        };
         state.show(false);
     }).catch(error => {
         state.error = String(error);

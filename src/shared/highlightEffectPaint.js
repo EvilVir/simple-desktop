@@ -762,6 +762,25 @@ class HighlightRimEffect extends Clutter.Effect {
         this._material = material;
     }
 
+    // The rim reaches around the content, to the edge of the layer. Without
+    // that in its paint volume Clutter left the content out of a redraw of
+    // only the ring between both, and the rim was missing there. By the
+    // allocations: a transform cannot be read while Clutter asks for volumes.
+    vfunc_modify_paint_volume(volume) {
+        const layer = this._material.get_actor();
+        let [x, y] = [0, 0];
+        let actor = this.get_actor();
+        for (; actor && actor !== layer; actor = actor.get_parent()) {
+            x -= actor.x;
+            y -= actor.y;
+        }
+        if (layer && actor) {
+            const [width, height] = layer.get_size();
+            volume.union_box(new Clutter.ActorBox({x1: x, y1: y, x2: x + width, y2: y + height}));
+        }
+        return true;
+    }
+
     vfunc_paint_node(node, paintContext, flags) {
         const pending = this._material._pendingRim;
         const actor = this.get_actor();
@@ -791,8 +810,10 @@ function syncRims(layer, material, enabled = true) {
             continue;
         material.rims.delete(actor);
         actor.disconnectObject(effect);
-        if (effect.get_actor() === actor)
+        if (effect.get_actor() === actor) {
             actor.remove_effect(effect);
+            actor.invalidate_paint_volume?.();
+        }
     }
     for (const actor of wanted) {
         if (material.rims.has(actor))
@@ -800,6 +821,7 @@ function syncRims(layer, material, enabled = true) {
         const effect = new HighlightRimEffect(material.effect);
         material.rims.set(actor, effect);
         actor.add_effect_with_name(material.effect.rimEffectName, effect);
+        actor.invalidate_paint_volume?.();
         actor.connectObject('destroy', () => {
             material.rims.delete(actor);
             if (material.effect.content === actor)

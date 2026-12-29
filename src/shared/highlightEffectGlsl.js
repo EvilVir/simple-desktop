@@ -13,7 +13,11 @@
 //   effect_paint_opacity, effect_scale;
 //   effect_edge(position, half_size): signed distance to the rounded shape
 //   from position relative to its centre, negative inside;
-//   effect_normal(position, half_size): the outward direction of the edge.
+//   effect_normal(position, half_size): the outward direction of the edge;
+//   effect_inside(position, half_size, edge, reach): the same for a light
+//   that runs up to reach pixels inside: its outward direction in xy and how
+//   deep inside the edge the position is in z, along curves that stay round
+//   in the corners where the band is wider than their radius.
 // needs.backdrop (material pass only):
 //   effect_sample(point), effect_blurred(point, radius): what is behind the
 //   layer, read up to the margin of metrics past its shape.
@@ -48,6 +52,33 @@ const BASE = `
             effect_edge(position + step_x.yx, half_size) - effect_edge(position - step_x.yx, half_size));
         normal /= max(length(normal), 1e-4);
         return normal;
+    }
+
+    // The distance to the edge has a crease along the diagonal of a corner,
+    // further in than its radius: a band wider than the radius ended there
+    // in a sharp corner. Here the depth follows curves that round the corner
+    // as widely as the band.
+    vec3 effect_inside(vec2 position, vec2 half_size, float edge, float reach) {
+        float radius = position.y < 0.0
+            ? (position.x < 0.0 ? effect_radii.x : effect_radii.y)
+            : (position.x < 0.0 ? effect_radii.w : effect_radii.z);
+        float extent = min(max(radius, reach), min(half_size.x, half_size.y));
+        vec2 inset = half_size - abs(position);
+        if (min(inset.x, inset.y) >= extent)
+            return vec3(0.0, 0.0, min(inset.x, inset.y));
+        // The curve |x|^power + |y|^power = 1 that meets a corner of the
+        // radius on its diagonal; a circle for a radius as wide as the band.
+        float power = -0.693147 / log(1.0 - 0.292893 * clamp(radius / extent, 0.25, 1.0));
+        vec2 near = max(1.0 - inset / extent, 0.0);
+        float curve = pow(max(pow(near.x, power) + pow(near.y, power), 1e-9), 1.0 / power);
+        vec2 slope = vec2(pow(near.x, power - 1.0), pow(near.y, power - 1.0)) *
+            vec2(position.x < 0.0 ? -1.0 : 1.0, position.y < 0.0 ? -1.0 : 1.0);
+        slope /= max(length(slope), 1e-9);
+        // Close to the edge the curves follow the edge itself.
+        float inner = smoothstep(0.0, max(radius, 1.0), -edge);
+        float depth = mix(-edge, extent * (1.0 - curve), inner);
+        vec2 direction = mix(effect_normal(position, half_size), slope, inner);
+        return vec3(direction / max(length(direction), 1e-4), depth);
     }
 `;
 

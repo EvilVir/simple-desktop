@@ -401,8 +401,11 @@ surface_effects() {
     screenshot emboss-raised >/dev/null
     check 'global.testEmboss.show(true); return true;'
     screenshot emboss-inset >/dev/null
+    # A bevel wider than the radius met in a hard line along the diagonal.
+    check 'global.testEmboss.show(false, {depth: 100, softness: 20}, "0px"); return true;'
+    screenshot emboss-corner >/dev/null
     check 'global.testEmboss.layer.destroy(); delete global.testEmboss; return true;'
-    python3 -I tests/shell/screenshots.py emboss "$OUT_DIR/emboss-raised.png" "$OUT_DIR/emboss-inset.png" || exit 1
+    python3 -I tests/shell/screenshots.py emboss "$OUT_DIR"/emboss-{raised,inset,corner}.png || exit 1
 
     # A redraw of a part of the area the Glass backdrop copies (here a small
     # actor behind the layer) leaves the rest of the framebuffer
@@ -1207,7 +1210,8 @@ background_off_surfaces() {
     # the Glass rim of a tooltip was far brighter than that of the button below
     # it, and its Acrylic greyer than that of the bar. A folder popup drew no
     # specular rim: it went into the buffer of its title, which is as large as
-    # the title.
+    # the title. With a shadow on its items the clip of their scroll view cut
+    # the rim of every effect off in a rectangle inside the border.
     test "Check that Glass draws the same rim on every element over an even backdrop"
     check_async "$(js glass_even_1)"
     sleep 1  # settle
@@ -1216,6 +1220,7 @@ background_off_surfaces() {
         check_async "return await global.testBgOff.surfaces.$surface.show();"
         sleep 0.5  # frames
         screenshot "glass-even-$surface" >/dev/null
+        [[ $surface == bar ]] || check "return global.testGlassEven.redrawn('$surface');"
         rims+=" $(shell_eval "global.testGlassEven('$surface')" | tr -d "(),'\"" | sed 's/^true //')"
         check "global.testBgOff.surfaces.$surface.hide(); return true;"
         sleep 0.4  # settle

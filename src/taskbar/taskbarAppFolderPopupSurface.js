@@ -403,19 +403,24 @@ export function arrangeGrid(controller, surface, columns) {
 }
 
 // The shadows of the outer items show past the scroll view, but not at an end
-// the list scrolls past (shadowRoom.js).
+// the list scrolls past (shadowRoom.js). The clip is on the list, as on the
+// cards of cardShadowRoom.js: the rim of the popup's surface effect is drawn
+// with the scroll view (highlightEffectPaint.js:_contentActor), and a clip on
+// the view cut it off in a rectangle inside the border.
 function watchItemShadows(controller, surface, list) {
     const {scrollView} = surface;
     let reach = 0;
     const sync = () => {
         if (!reach) {
-            if (scrollView.has_clip)
-                scrollView.remove_clip();
+            if (list.has_clip)
+                list.remove_clip();
             return;
         }
-        const [width, height] = scrollView.get_allocation_box().get_size();
+        // The list moves up by what it is scrolled, and its clip with it.
+        const [width, height] = list.get_allocation_box().get_size();
+        const scrolled = scrollView.vadjustment.value;
         const {left, right, top, bottom} = shadowRoom(scrollView, reach);
-        scrollView.set_clip(-left, -top, width + left + right, height + top + bottom);
+        list.set_clip(-left, scrolled - top, width + left + right, height + top + bottom);
     };
     watchShadowReach(controller._settings, FOLDER_POPUP_PLACES, value => {
         reach = value;
@@ -425,7 +430,7 @@ function watchItemShadows(controller, surface, list) {
         sync();
     }, surface.wrapper);
     surface.wrapper.connect('destroy', () => controller._settings?.disconnectObject(surface.wrapper));
-    scrollView.connect('notify::allocation', sync);
+    list.connect('notify::allocation', sync);
     // Plain connections, which end with the adjustments of the view.
     for (const adjustment of [scrollView.hadjustment, scrollView.vadjustment]) {
         for (const property of ['value', 'upper', 'page-size'])

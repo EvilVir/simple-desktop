@@ -136,7 +136,7 @@ def emboss(*paths):
         image = rgb(path)
         return [image.getpixel(point)[0] for point in
                 [(200, 128), (142, 150), (200, 150), (257, 150), (200, 171)]]
-    raised, inset = map(samples, paths)
+    raised, inset = map(samples, paths[:2])
     top, left, center, right, bottom = raised
     if min(top, left) - center < 10 or center - max(right, bottom) < 10:
         sys.exit(f'Emboss raised bevel top/left/center/right/bottom: {raised}')
@@ -144,6 +144,13 @@ def emboss(*paths):
     if center - max(top, left) < 10 or min(right, bottom) - center < 10:
         sys.exit(f'Emboss inset bevel top/left/center/right/bottom: {inset}')
     print(f'PASS Emboss inner bevel reverses: raised {raised}, inset {inset}')
+    # Across the diagonal of the top right corner, 8 px inside the edge.
+    corner = rgb(paths[2])
+    row = [corner.getpixel((x, 134))[0] for x in range(236, 259)]
+    step = max(abs(a - b) for a, b in zip(row, row[1:]))
+    print(f'Emboss across a corner: {row}, steepest step {step}')
+    if step > 25:
+        sys.exit(f'The Emboss bevel has a hard line in its corner: step {step} in {row}')
 
 
 def acrylic_grain(*paths):

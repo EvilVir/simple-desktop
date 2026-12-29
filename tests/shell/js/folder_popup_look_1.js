@@ -277,7 +277,7 @@ async () => {
                 await use(shadowed ? {"appButtons-buttons-normal": {shadow}, "appPopups-items-normal": {shadow}} : {});
                 await open();
                 await expect(`taskbar, shadow ${shadowed}`, () => room(viewport), shadowed ? "10,10,0,0" : "0,0,0,0");
-                await expect(`popup, shadow ${shadowed}`, () => room(popup._surface.scrollView),
+                await expect(`popup, shadow ${shadowed}`, () => room(popup._surface.list),
                     shadowed ? "10,10,10,10" : "0,0,0,0");
                 if (viewport.child.clip_to_view === shadowed || popup._surface.list.clip_to_view === shadowed)
                     wrong.push(`the row clips, shadow ${shadowed}`);
