@@ -143,13 +143,10 @@ export class TaskbarAppFolderModel extends EventEmitter {
         return {apps: collapsed, memberIds};
     }
 
-    expandAppIds(appIds) {
-        return appIds.flatMap(appId => {
-            const folderApp = [...this._folderApps.values()].find(app =>
-                app.get_id() === appId
-            );
-            return folderApp ? folderApp.getMemberIds() : [appId];
-        });
+    // Applications that are not installed move with their folder.
+    expandAppIds(entryIds) {
+        return entryIds.flatMap(entryId => this.getFolders().find(({id}) =>
+            this._folderApps.get(id)?.get_id() === entryId)?.apps ?? [entryId]);
     }
 
     createFolder(targetAppId, sourceAppId, name = this._defaultFolderName) {

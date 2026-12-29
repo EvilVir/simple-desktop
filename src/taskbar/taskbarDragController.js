@@ -546,9 +546,7 @@ export class TaskbarDragController {
                     : itemX + itemWidth / 2;
             });
             this._externalFavoriteIds = favoriteItems.map(item =>
-                item._taskbarApp._simpleTaskbarAppFolder
-                    ? item._taskbarApp.getMemberIds()
-                    : [item._taskbarApp.get_id()]
+                this._appFolderModel.expandAppIds([item._taskbarApp.get_id()])
             );
         }
         const [actorX, actorY] =
