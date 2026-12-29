@@ -8,7 +8,7 @@ import {SystemMenuControlsView} from './systemMenuControlsView.js';
 import {VolumeMixerController} from './volumeMixerController.js';
 
 export class QuickSettingsIntegrations {
-    constructor(settings, extensionDir, quickSettings) {
+    constructor(settings, quickSettings) {
         const volumeMixerController = new VolumeMixerController(settings, quickSettings);
         const controlsView = new SystemMenuControlsView(settings, quickSettings);
         this._controllers = [
@@ -17,7 +17,7 @@ export class QuickSettingsIntegrations {
             new QuickSettingsLayoutController(settings, quickSettings, volumeMixerController,
                 controlsView),
             new QuickSettingsPowerController(settings, quickSettings),
-            new QuickSettingsXpIconController(settings, extensionDir, quickSettings),
+            new QuickSettingsXpIconController(settings, quickSettings),
         ];
     }
 

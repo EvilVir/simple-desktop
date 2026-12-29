@@ -5,7 +5,6 @@
 // for the bars and the application buttons.
 
 import Adw from 'gi://Adw';
-import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
@@ -16,10 +15,6 @@ import {setButtonIcon} from '../preferencesWidgets.js';
 import {defaultSliderRow} from '../styleEditorRows.js';
 
 const N_ = text => text;
-
-// The folder of the extension: this file is src/prefs/styleOptionKinds/.
-const EXTENSION_PATH = Gio.File.new_for_uri(import.meta.url)
-    .get_parent().get_parent().get_parent().get_parent().get_path();
 
 // A slider with the step, curve, digits and inversion of the option
 // (shared/styleOptionPages/sliderOption.js). invertFrom: the key stores an
@@ -131,7 +126,6 @@ export const OPTION_ROW_KINDS = {
         };
         clear.connect('clicked', () => set(''));
         choose.connect('clicked', () => new StartIconChooserDialog({
-            extensionPath: EXTENSION_PATH,
             current: shown(),
             onChosen: set,
             parent: row.get_root(),

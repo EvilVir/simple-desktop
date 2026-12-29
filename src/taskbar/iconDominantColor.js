@@ -18,11 +18,13 @@ function iconPixbuf(icon, iconTheme) {
         gicon = gicon.get_icon();
 
     if (gicon instanceof Gio.FileIcon) {
-        return GdkPixbuf.Pixbuf.new_from_file_at_scale(
-            gicon.get_file().get_path(),
+        // A stream, as the bundled icons have no path.
+        return GdkPixbuf.Pixbuf.new_from_stream_at_scale(
+            gicon.get_file().read(null),
             ICON_SIZE,
             ICON_SIZE,
-            true
+            true,
+            null
         );
     }
 

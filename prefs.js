@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import Adw from 'gi://Adw';
+import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
 import {
@@ -35,6 +36,7 @@ import {wrapCutLabels} from './src/prefs/wrappingLabels.js';
 import {DefaultPanelWindowSettings} from './src/shared/defaultPanelWindowSettings.js';
 import {createRoutedSettings} from './src/shared/routedSettings.js';
 import {adoptSettings} from './src/shared/settingsRegistry.js';
+import {RESOURCE_PATH} from './src/shared/startIcons.js';
 import {setPanelPosition} from './src/shared/panelModeProfiles.js';
 import {writeChanges} from './src/shared/settingsUtils.js';
 
@@ -228,9 +230,8 @@ function connectRequestedPage(window, {settings, connectSettings, startMenuPage,
 
 export default class SimpleTaskbarPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
-        Gtk.IconTheme.get_for_display(window.get_display()).add_search_path(
-            `${this.path}/icons/scalable/actions`
-        );
+        Gio.resources_register(Gio.Resource.load(`${this.path}/simple-taskbar.gresource`));
+        Gtk.IconTheme.get_for_display(window.get_display()).add_resource_path(`${RESOURCE_PATH}/icons`);
         window.set_default_size(960, 760);
         window.set_search_enabled(false);
         window._preferencesLayout = new PreferencesLayout(window);
@@ -244,8 +245,8 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
         const {connectSettings, ...themed} = trackWindowSettings(window, settings);
         const {blurMyShell, previewThemes} = createPreviewThemes(settings, connectSettings);
         // Every builder of the bar pages gets the themed settings of each
-        // bar, the window and the extension path.
-        const themeOptions = {...themed, window, extensionPath: this.path};
+        // bar and the window.
+        const themeOptions = {...themed, window};
         const panelPositions = [
             {value: 'left', label: _('Left')},
             {value: 'center', label: _('Center')},
@@ -288,7 +289,7 @@ export default class SimpleTaskbarPreferences extends ExtensionPreferences {
             connectSettings,
         });
 
-        addAboutPage(window, this.path);
+        addAboutPage(window);
         window._settingsSearch.setPages([
             modesPage,
             profilesPage,

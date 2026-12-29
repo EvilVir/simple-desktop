@@ -16,9 +16,20 @@ if ! command -v msgfmt >/dev/null 2>&1; then
     exit 1
 fi
 
+if ! command -v glib-compile-resources >/dev/null 2>&1; then
+    printf '%s\n' \
+        'Error: glib-compile-resources is required to build Simple Taskbar.' \
+        'Ubuntu/Debian: sudo apt install libglib2.0-dev-bin' >&2
+    exit 1
+fi
+
 # The Dock and default panel schemas mirror keys of the main schema.
 python3 "$SOURCE_DIR/tools/generate-schemas.py" "$SOURCE_DIR/schemas"
 glib-compile-schemas --strict "$SOURCE_DIR/schemas"
+glib-compile-resources \
+    --sourcedir="$SOURCE_DIR/resources" \
+    --target="$SOURCE_DIR/simple-taskbar.gresource" \
+    "$SOURCE_DIR/resources/simple-taskbar.gresource.xml"
 
 mkdir -p "$OUT_DIR"
 
@@ -27,8 +38,8 @@ gnome-extensions pack \
     --extra-source=COPYING \
     --extra-source=ASSET-CREDITS.md \
     --extra-source=src \
-    --extra-source=icons \
     --extra-source=themes \
+    --extra-source=simple-taskbar.gresource \
     --podir=po \
     --out-dir "$OUT_DIR" \
     "$SOURCE_DIR"

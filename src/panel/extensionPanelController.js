@@ -97,7 +97,6 @@ import {syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
 
 export class ExtensionPanelController {
     constructor({
-        extensionDir,
         settings,
         appSystem,
         tracker,
@@ -120,7 +119,6 @@ export class ExtensionPanelController {
         }
         const isDock = settings.isDock === true;
         this._settings = settings;
-        this._extensionDir = extensionDir;
         this._monitor = monitor;
         this._isSecondaryMonitor = monitor.index !== Main.layoutManager.primaryIndex;
         this._visiblePanelItemIds = visiblePanelItemIds;
@@ -145,7 +143,7 @@ export class ExtensionPanelController {
 
         this._createPanelActors(settings, isDock, monitor);
         this._createPanelCore({
-            extensionDir, settings, appSystem, tracker, favorites, overlayModel, attentionModel,
+            settings, appSystem, tracker, favorites, overlayModel, attentionModel,
             spreadAppWindows, openPreferences, iconSize, configuredIconSize, isDock, toggleDesktop,
         });
         this._folderMenuController = new FolderMenuController(settings);
@@ -154,7 +152,6 @@ export class ExtensionPanelController {
             Boolean(showDesktopState)
             ? new ShowDesktopButtonController(
                 settings,
-                extensionDir,
                 () => this._toggleDesktop(),
                 (button, oldButton) => {
                     this._showDesktopState.replaceButton(
@@ -240,11 +237,10 @@ export class ExtensionPanelController {
     }
 
     _createPanelCore({
-        extensionDir, settings, appSystem, tracker, favorites, overlayModel, attentionModel,
+        settings, appSystem, tracker, favorites, overlayModel, attentionModel,
         spreadAppWindows, openPreferences, iconSize, configuredIconSize, isDock, toggleDesktop,
     }) {
         this._core = new PanelTaskbarCore({
-            extensionDir,
             settings,
             appSystem,
             tracker,
@@ -399,7 +395,6 @@ export class ExtensionPanelController {
             );
             this._quickSettingsIntegrations = new QuickSettingsIntegrations(
                 this._settings,
-                this._extensionDir,
                 quickSettings
             );
             this._quickSettingsIntegrations.enable();
@@ -609,7 +604,6 @@ export class ExtensionPanelController {
         this._rightBox = null;
         this._notificationAreaController = null;
         this._monitor = null;
-        this._extensionDir = null;
         this._visiblePanelItemIds = null;
         if (this._applicationSettings) {
             this._applicationSettings.destroy();

@@ -443,13 +443,13 @@ same process.
 
 On Ubuntu, install:
 
-    sudo apt install mutter-dev-bin gettext
+    sudo apt install mutter-dev-bin gettext libglib2.0-dev-bin
 
 Then run:
 
     ./dev.sh
 
-The helper compiles the schema, creates a development symlink under
+The helper compiles the schema and artwork, creates a development symlink under
 <code>~/.local/share/gnome-shell/extensions/</code> and starts a fresh nested
 GNOME Shell development session in a window. Close that window and run
 <code>./dev.sh</code> again after changing JavaScript. The real desktop session
@@ -469,7 +469,8 @@ For runtime problems, use Looking Glass or the journal:
 
 Building requires <code>msgfmt</code> from GNU gettext, Python 3 (which
 writes the Dock and default panel schemas from their sources),
-<code>glib-compile-schemas</code> and <code>gnome-extensions</code>:
+<code>glib-compile-schemas</code>, <code>glib-compile-resources</code> and
+<code>gnome-extensions</code>:
 
     ./package.sh
 

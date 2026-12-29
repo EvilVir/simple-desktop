@@ -85,7 +85,7 @@ import {
 } from '../taskbar/taskbarSeparator.js';
 import {REFLOW_ANIMATION_TIME} from '../taskbar/reflowAnimation.js';
 import {startButtonVisible} from '../shared/startButtonLocation.js';
-import {startButtonGIcon} from '../shared/startIcons.js';
+import {bundledIcon, startButtonGIcon} from '../shared/startIcons.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {withThemedSiblings} from '../shared/themedKeys.js';
 import {
@@ -148,7 +148,6 @@ class StartButtonActor extends St.Button {
 
 export class StartButtonController {
     constructor({
-        extensionDir,
         settings,
         keybindingSettings = settings,
         iconSize,
@@ -166,7 +165,6 @@ export class StartButtonController {
         getPanelEdgeGap = () => 0,
         getMonitor,
     }) {
-        this._extensionDir = extensionDir;
         this._settings = settings;
         this._previews = previewController;
         this._highlightBlur = null;
@@ -183,7 +181,7 @@ export class StartButtonController {
         this._applyingAppearance = false;
         this._appliedMetricsKey = null;
 
-        this._createButtonActors(extensionDir, iconSize);
+        this._createButtonActors(iconSize);
         this._connectButtonSignals();
         this._syncWindowsXpStartButton();
         this._syncVisibility();
@@ -207,7 +205,6 @@ export class StartButtonController {
             },
             powerGIcon: this._powerGIcon,
             settingsGIcon: this._settingsGIcon,
-            windowsXpArtworkDir: extensionDir.resolve_relative_path('icons/start/xp/menu'),
         });
         this._keybindings = manageKeybindings
             ? new StartMenuKeybindings(
@@ -222,19 +219,9 @@ export class StartButtonController {
         this.applyAppearance(iconSize, settings.get_int('start-button-padding'));
     }
 
-    _createButtonActors(extensionDir, iconSize) {
-        this._powerGIcon = new Gio.FileIcon({
-            file: extensionDir
-                .get_child('icons')
-                .get_child('start')
-                .get_child('power-symbolic.svg'),
-        });
-        this._settingsGIcon = new Gio.FileIcon({
-            file: extensionDir
-                .get_child('icons')
-                .get_child('start')
-                .get_child('settings-symbolic.svg'),
-        });
+    _createButtonActors(iconSize) {
+        this._powerGIcon = bundledIcon('icons/start/power-symbolic.svg');
+        this._settingsGIcon = bundledIcon('icons/start/settings-symbolic.svg');
         this._windowsXpStartButton = new WindowsXpStartButton();
         this._iconSize = iconSize;
         this._icon = new St.Icon({
@@ -392,7 +379,6 @@ export class StartButtonController {
         this._icon = null;
         this._powerGIcon = null;
         this._settingsGIcon = null;
-        this._extensionDir = null;
         this._previews = null;
         this._settings = null;
         this._highlightSettings = null;
@@ -1035,7 +1021,7 @@ export class StartButtonController {
     }
 
     _currentGIcon() {
-        return startButtonGIcon(this._settings, this._extensionDir);
+        return startButtonGIcon(this._settings);
     }
 
     _syncVisibility() {
