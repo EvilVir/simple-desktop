@@ -6,6 +6,7 @@ import {
 } from './styleGroupData.js';
 import {
     INHERIT_FIELDS,
+    fieldOn,
     inheritableValue,
     librarySet,
     libraryStyle,
@@ -15,36 +16,12 @@ import {
     splitStyleRef,
 } from './styles.js';
 import {isOptionsOnlyStyle} from './stylePlaces.js';
-import {DEFAULT_ICON_SIZE} from './styleIconSize.js';
 
 export {isUntouchedStyle, parentState, parentStyleId, unstyledFields};
 
 // The fields of the look, which a style of only options leaves to the theme.
 const LOOK_FIELDS = Object.freeze(['background', 'border', 'text', 'font', 'textAlign', 'blur', 'radius', 'padding',
     'margin', 'shadow', 'glow', 'iconShadow', 'textShadow']);
-
-// Whether a field of a style switches anything on. A colour, width or
-// radius kept below a switch that is off is parked: it draws nothing.
-function fieldOn(style, field) {
-    const value = inheritableValue(style, field);
-    switch (field) {
-    case 'background':
-    case 'text':
-        return value.source !== 'theme' || Boolean(value.transparency);
-    case 'border':
-        return value.source !== 'theme';
-    case 'blur':
-        return value.enabled;
-    case 'font':
-        return Boolean(value.family || value.size || value.weight || value.italic);
-    case 'textAlign':
-        return Boolean(value.textHalign || value.textValign);
-    case 'iconSize':
-        return value !== DEFAULT_ICON_SIZE;
-    default:
-        return value !== null && value !== undefined;
-    }
-}
 
 // The Background and Border of a new style: one that holds anything else
 // there, a colour parked below a switch that is off included, keeps its

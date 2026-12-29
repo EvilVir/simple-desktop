@@ -297,6 +297,7 @@ export class TaskbarAppFolderPopupController {
         this._clearHoverClose(surface);
         this._disconnectOpenSignals(surface);
         this._setIconHighlightSuppressed(surface, false);
+        this._setIconOpen(surface, false);
         this._releaseIconHighlightPin(surface);
         this._taskbarController.syncAttention();
         if (!this._reopening && pointerIsOnItem(surface.sourceItem))
@@ -445,6 +446,7 @@ export class TaskbarAppFolderPopupController {
         const item = surface.sourceItem;
         const keep = this._settings.get_boolean('app-folder-keep-icon-highlight');
         this._setIconHighlightSuppressed(surface, !keep);
+        this._setIconOpen(surface, keep);
         if (!item || Boolean(surface.pinId) === keep)
             return;
 
@@ -477,6 +479,18 @@ export class TaskbarAppFolderPopupController {
             return;
 
         item._taskbarHighlightSuppressed = suppressed;
+        if (item.get_stage())
+            this._taskbarController.syncAppFolderMemberHighlight(item);
+    }
+
+    // The folder draws the Open state while its popup is open and its
+    // highlight is kept (taskbarIconStyles.js:iconStylePlace).
+    _setIconOpen(surface, open) {
+        const item = surface.sourceItem;
+        if (!item || Boolean(item._taskbarFolderOpen) === open)
+            return;
+
+        item._taskbarFolderOpen = open;
         if (item.get_stage())
             this._taskbarController.syncAppFolderMemberHighlight(item);
     }

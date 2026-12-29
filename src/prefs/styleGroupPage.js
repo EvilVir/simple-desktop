@@ -13,6 +13,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 import {
     STYLE_APP_BUTTON_SAMPLE_KEY,
     STYLE_LIBRARY_KEY,
+    editedStyle,
     inheritableValue,
     isBuiltinRef,
     isEmptyStyle,
@@ -550,7 +551,10 @@ export class GroupPage {
 
     _save(id) {
         this._syncInherit(id);
-        const style = normalizeStyle(this._styles.get(id));
+        const edited = this._styles.get(id);
+        const style = editedStyle(edited, librarySet(readLibrary(this._settings), this._setRef)?.styles[id],
+            originalStyle(this._setRef, id));
+        edited.startOnly = style.startOnly;
         writeSet(this._settings, this._setRef, set => {
             if (isEmptyStyle(style))
                 delete set.styles[id];

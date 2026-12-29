@@ -28,7 +28,7 @@ const SURFACE_EFFECT_PLACES = Object.freeze({
     // state (taskbarIconStyles.js:iconStylePlace, startButtonController.js).
     appButtons: Object.freeze([...appStatePlaces('icon'), ...appStatePlaces('topPanelIcon'),
         ...highlightPlaces('highlight'), ...highlightPlaces('defaultPanelHighlight'),
-        'startButtonRest', 'attention']),
+        'startButtonRest', 'iconOpen', 'topPanelIconOpen', 'attention']),
     // The other taskbar buttons (panelButtonHighlightLayer.js:_elementPlace).
     otherButtons: Object.freeze([...pointerPlaces('menuButton'), ...pointerPlaces('plainButton'),
         ...pointerPlaces('menuButtonOpen')]),

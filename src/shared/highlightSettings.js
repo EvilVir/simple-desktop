@@ -21,6 +21,7 @@ import {
     highlightStateKey,
     highlightStateKeys,
 } from './highlightStyleScopes.js';
+import {OPEN_STYLED_KEY} from './styleGroupData.js';
 import {surfaceEffectKeys} from './surfaceEffectPlaces.js';
 import {elementStyleKey} from './elementStylePlaces.js';
 import {NEUTRAL_ICON_COLOR} from './iconColor.js';
@@ -576,6 +577,7 @@ export const TASKBAR_HIGHLIGHT_SETTING_KEYS = Object.freeze(withThemedSiblings([
     ...surfaceEffectKeys('appButtons'),
     ...surfaceEffectKeys('folderItems'),
     ...APP_HIGHLIGHT_SETTING_KEYS,
+    OPEN_STYLED_KEY,
     ...radiusKeysOf(APP_BUTTON_RADIUS_KEY),
     ...radiusKeysOf(FOLDER_ITEM_RADIUS_KEY),
     ...HIGHLIGHT_APPEARANCE_SETTING_KEYS,

@@ -97,16 +97,16 @@ for (const {id, part, state, places} of GROUP_STYLES) {
 // The Surface effect is a field of exactly these styles: the bars (also
 // while a window touches them) and the popups of Alt-Tab, the Start menu (and Spotlight), the folders, the
 // tray and the window previews, the tooltips, and every state of the app buttons, the other buttons, the folder
-// items, the window preview cards and the Alt-Tab cards but Open, whose
-// button draws the effect of Hover (Start) or Active (panel buttons).
-// Open has no shape rows either: the button keeps the shape of that state.
+// items, the window preview cards and the Alt-Tab cards. Open offers what
+// Hover does but its text rows, as neither the Start button nor a folder has
+// a text.
 {
     const effectStyles = GROUP_STYLES.filter(({id}) => groupStyleFields(id).has('highlightEffect')).map(({id}) => id);
     const states = (part, ids) => ids.map(state => `${part}-${state}`);
     const expected = [
         'taskbar-bar-normal', 'taskbar-bar-touched', 'dock-bar-normal', 'dock-bar-touched',
         ...states('appButtons-buttons', ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover',
-            'attention']),
+            'open', 'attention']),
         ...states('otherButtons-buttons', ['normal', 'hover', 'pressed', 'active']),
         'appPopups-popups-normal',
         ...states('appPopups-items', ['normal', 'running', 'hover', 'pressed', 'active', 'focusedHover',
@@ -120,11 +120,10 @@ for (const {id, part, state, places} of GROUP_STYLES) {
     ];
     if (JSON.stringify([...effectStyles].sort()) !== JSON.stringify([...expected].sort()))
         throw new Error(`The Surface effect is a field of ${JSON.stringify(effectStyles)}`);
-    const openShape = ['appButtons-buttons-open'].flatMap(id =>
-        ['radius', 'padding', 'margin', 'iconSize'].filter(field => groupStyleFields(id).has(field))
-            .map(field => `${id} ${field}`));
-    if (openShape.length)
-        throw new Error(`Open shows shape rows: ${openShape}`);
+    const open = groupStyleFields('appButtons-buttons-open');
+    const missing = [...groupStyleFields('appButtons-buttons-hover')].filter(field => !open.has(field)).sort();
+    if (missing.join() !== 'font,hasText,options,text,textAlign,textHalign,textShadow,textSource,textValign,themeBorder,themeTextTransparency')
+        throw new Error(`Open does not offer ${missing} of Hover`);
 }
 
 const window = openPreferences();

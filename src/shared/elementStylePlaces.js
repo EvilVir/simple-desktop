@@ -109,6 +109,9 @@ export const ELEMENT_STATE_PLACES = Object.freeze([
         'iconPressedFocused', 'iconAttention']}),
     ...appStatePlaces('topPanelIcon', N_('GNOME top panel application'), {skip: ['topPanelIconRestFocused',
         'topPanelIconHoverFocused', 'topPanelIconPressedFocused', 'topPanelIconAttention']}),
+    // A folder while its popup is open, and the Start button.
+    ['iconOpen', `${N_('Application icon')}, ${N_('menu open')}`],
+    ['topPanelIconOpen', `${N_('GNOME top panel application')}, ${N_('menu open')}`],
     ...menuButtonPlaces('startButton', N_('Start button')).filter(([id]) =>
         !['startButtonHover', 'startButtonPressed'].includes(id)),
     ...menuButtonPlaces('menuButton', N_('Panel menu button')),

@@ -47,8 +47,8 @@ async () => {
 
     const box = actor => [...actor.get_transformed_position(), ...actor.get_transformed_size()].map(Math.round);
     const members = () => popup._surface.members.map(({item}) => item);
-    const use = async raw => {
-        const set = styles.normalizeSet({name: "Look", partsRevision: styles.SET_PARTS_REVISION, styles: raw});
+    const use = async (raw, partsRevision = styles.SET_PARTS_REVISION) => {
+        const set = styles.normalizeSet({name: "Look", partsRevision, styles: raw});
         settings.set_string("style-library", JSON.stringify({version: 2, sets: {look: set}}));
         settings.set_value("style-assignments", new GLib.Variant("a{ss}", styles.setAssignments("user:look", set)));
         await sleep(300);
@@ -179,6 +179,73 @@ async () => {
             }
             if (names.join() !== "true,false")
                 wrong.push(`enlarged ${names}`);
+            return wrong.length ? wrong.join("; ") : true;
+        },
+        // The folder with its popup open and the Start button with its menu
+        // open draw the whole Open style. One stored before folders drew it
+        // stays on the Background and Border of the Start button, and the
+        // folder draws Hover or, focused, Focused hover.
+        async openState() {
+            const wrong = [];
+            await close();
+            settings.set_string("animate-appicon-hover-animation-type", "none");
+            settings.set_boolean("windows-start-menu-enabled", true);
+            const start = ext._core.startButtonController;
+            const inherit = own => ({...own, inherit: styles.INHERIT_FIELDS.filter(field => !(field in own))});
+            const shadow = {color: "rgb(1,2,3)", transparency: 0, size: 2, spread: 3, offset: 0, angle: 180};
+            const side = value => ({top: value, right: value, bottom: value, left: value});
+            const pointed = {"appButtons-buttons-hover": inherit({background: custom("rgb(200,0,0)"), radius: 3}),
+                "appButtons-buttons-focusedHover": inherit({background: custom("rgb(0,0,200)")})};
+            const opened = {...pointed, "appButtons-buttons-open": inherit({background: custom("rgb(0,200,0)", {transparency: 40}),
+                radius: 9, padding: side(7), shadow, blur: {enabled: true, radius: 17, mode: "dynamic"},
+                highlightEffect: {id: HIGHLIGHT_EFFECTS[0].id, options: {}}})};
+            const look = (layer, host, blur, metrics) => {
+                const node = layer.get_theme_node();
+                const {red, green, blue} = node.get_background_color();
+                const effect = highlightEffectOn(layer);
+                return [[red, green, blue], node.get_border_radius(0), metrics.alongStart,
+                    host.get_effects().find(entry => entry._shadow)?._shadow.size ?? 0,
+                    blur._overrides.get(layer)?.enabled ? blur._overrides.get(layer).radius : 0,
+                    effect?.strength ? effect.definition.id : ""].join(" ");
+            };
+            const folderLook = () => look(folder()._taskbarHighlight, folder()._taskbarHighlightHost,
+                folder()._taskbarHighlightBlur, taskbar._appearanceController.itemMetrics(folder()));
+            const startLook = () => look(start._hover, start._highlightHost, start._highlightBlur, start._buttonMetrics());
+            const expect = async (what, read, wanted) => {
+                if (!await until(() => read().startsWith(wanted)))
+                    wrong.push(`${what}: ${read()}, not ${wanted}`);
+            };
+            const startMenu = () => start._menuController.startMenu;
+            const full = `0,200,0 9 7 2 17 ${HIGHLIGHT_EFFECTS[0].id}`;
+            for (const [revision, folderWanted, focusedWanted, startWanted] of [
+                [12, "200,0,0 3 ", "0,0,200 3 ", "0,200,0 8 "],
+                [styles.SET_PARTS_REVISION, full, full, full],
+            ]) {
+                away();
+                await use(opened, revision);
+                await open();
+                await expect(`folder, revision ${revision}`, folderLook, folderWanted);
+                folder()._taskbarFocused = true;
+                taskbar._appearanceController.syncHighlight(folder());
+                await expect(`focused folder, revision ${revision}`, folderLook, focusedWanted);
+                if (revision === 12 && !folderLook().endsWith(" 0 0 "))
+                    wrong.push(`focused folder with an effect of Open: ${folderLook()}`);
+                folder()._taskbarFocused = false;
+                await close();
+                if (folder()._taskbarFolderOpen || folderLook().startsWith("0,200,0"))
+                    wrong.push(`closed folder, revision ${revision}: ${folderLook()}`);
+                startMenu().open();
+                await until(() => start.actor.checked);
+                await expect(`Start button, revision ${revision}`, startLook, startWanted);
+                if (revision === 12 && !startLook().endsWith(" 0 0 "))
+                    wrong.push(`Start button with an effect of Open: ${startLook()}`);
+                startMenu().close(false);
+                await until(() => !start.actor.checked);
+                if (start._highlightBlur._overrides.get(start._hover))
+                    wrong.push("The closed Start button keeps the blur of Open");
+            }
+            settings.reset("windows-start-menu-enabled");
+            settings.reset("animate-appicon-hover-animation-type");
             return wrong.length ? wrong.join("; ") : true;
         },
         // A press on the enlarged icon of an item, beyond its cell, starts the
