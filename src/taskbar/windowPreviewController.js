@@ -68,6 +68,7 @@ import {
 import {
     isInsideMediaStrip,
     mediaEntriesForApp,
+    mediaEntriesKey,
     PreviewMediaStrip,
 } from './previewMediaControls.js';
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
@@ -273,6 +274,7 @@ export class WindowPreviewController {
         this._mediaStrips = [];
         this._volumeStrip = null;
         this._mediaWatcher = null;
+        this._mediaKey = '';
         this._closingPreviewMenus = new Set();
         // The open preview of each taskbar button, and the item each copy
         // of an icon above a preview stands for. Both go with the controller.
@@ -511,7 +513,8 @@ export class WindowPreviewController {
             delay,
             () => {
                 this._previewCloseId = 0;
-                if (this._pointerIsOverPreview(this._previewItem))
+                // Closing the volume bubble schedules this again.
+                if (this.volumePopoverIsOpen || this._pointerIsOverPreview(this._previewItem))
                     return GLib.SOURCE_REMOVE;
                 if (pointerButtonIsPressed() ||
                     this._pointerIsBetweenIconAndPreview(this._previewItem)) {
@@ -1593,6 +1596,10 @@ export class WindowPreviewController {
             this.volumePopoverContains(actor);
     }
 
+    get volumePopoverIsOpen() {
+        return this._volumeStrip !== null;
+    }
+
     // The volume bubble of a media strip lies outside the preview menu, in
     // Main.uiGroup.
     volumePopoverContains(actor) {
@@ -1792,9 +1799,16 @@ export class WindowPreviewController {
 
         this._mediaWatcher = acquireMprisPlayerWatcher(this);
         this._mediaWatcher.subscribe(this, () => {
-            if (this._previewItem)
-                this._queueRefresh(this._previewItem._taskbarApp);
+            const item = this._previewItem;
+            if (item && mediaEntriesKey(this._mediaEntries(item, this._windowsForItem(item))) !== this._mediaKey)
+                this._queueRefresh(item._taskbarApp);
         });
+    }
+
+    _mediaEntries(item, windows) {
+        return this._mediaWatcher
+            ? mediaEntriesForApp(this._mediaWatcher.players, item._taskbarApp, windows)
+            : [];
     }
 
     _releaseMediaWatcher() {
@@ -1845,9 +1859,8 @@ export class WindowPreviewController {
             menu.actor.remove_style_class_name(MEDIA_STYLE_CLASS);
         this._syncScrollHeight(menu);
 
-        const entries = this._mediaWatcher
-            ? mediaEntriesForApp(this._mediaWatcher.players, item._taskbarApp, windows)
-            : [];
+        const entries = this._mediaEntries(item, windows);
+        this._mediaKey = mediaEntriesKey(entries);
         const unplaced = new Set(entries);
         for (const window of windows) {
             const created = this._createWindowPreview(window, item._taskbarApp, enhanced, menu);

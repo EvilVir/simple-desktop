@@ -219,11 +219,9 @@ const ICON_COLORS = [[0, 0, 0, 1], [255, 255, 255, 1]];
 const THEME_TEXT = {darkAcrylic: 'rgb(255,255,255)', lightAcrylic: 'rgb(36,36,39)'};
 // Dark Acrylic is the look the user chose, 1:1: over a bright wallpaper
 // these are below the limit (a tooltip a quarter opaque, a pressed row of the
-// Start menu, a white icon's focused button on the dock and, since the bar is
-// 35 % transparent, on the taskbar, and a selected tray icon of that colour,
-// whose text shadow is only a soft one, both chosen 2026-12-29).
-const USER_CHOICES = new Set(['tooltips-tooltips-normal on ', 'appButtons-buttons-active on dock-bar-normal',
-    'appButtons-buttons-active on taskbar-bar-normal', 'trayPopups-trayItems-active on trayPopups-popups-normal',
+// Start menu). The focused app button and the selected tray item reach the
+// limit since 2026-12-29, at the user's wish.
+const USER_CHOICES = new Set(['tooltips-tooltips-normal on ',
     'startMenu-apps-pressed on startMenu-popups-normal', 'startMenu-buttons-pressed on startMenu-popups-normal']
     .map(place => `darkAcrylic ${place}`));
 const BAR = ['taskbar-bar-normal', 'dock-bar-normal'];

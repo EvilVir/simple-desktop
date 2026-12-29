@@ -14,6 +14,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {dispatchItemButtonPress} from '../inputUtils.js';
 import {folderPopupShows, knownFolderLayout} from '../shared/pinnedItemFormat.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
+import {sharedSettings} from '../shared/settingsRegistry.js';
 import {fadeBlursWith} from '../panel/nativeBlurSurface.js';
 import {PopupBlurSurface} from '../panel/popupBlurSurface.js';
 import {popupSurfaceStyle} from '../panel/menuPopupStyler.js';
@@ -21,6 +22,8 @@ import {FOLDER_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {FOLDER_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
 import {syncTitleStyle} from '../windowSwitching/windowThumbnailStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
+import {shadowRoom, syncPaintRoom, watchShadowReach} from '../shared/shadowRoom.js';
+import {FOLDER_POPUP_PLACES} from './taskbarIconStyles.js';
 import {
     gridSpacing,
     POPUP_SPACING_KEYS,
@@ -36,6 +39,9 @@ import {
 export const FOLDER_TITLE_PLACE = 'folderPopupTitle';
 const GRID_CELL_MIN_WIDTH = 84;
 const GRID_CELL_PADDING = 16;
+// The size of a name without a font of its own at the standard text size:
+// 0.9em of the 11 pt of the Shell theme.
+const NAME_FONT_SIZE = 13.2;
 const GRID_MAX_COLUMNS = 4;
 const LIST_MIN_WIDTH = 220;
 
@@ -167,6 +173,7 @@ export function buildSurface(controller, surface) {
             actor.connect('notify::allocation', queueRaisedSync);
         cell.connect('notify::allocation', queueRaisedSync);
     }
+    watchItemShadows(controller, surface, list);
     surface.wrapper.connectObject('notify::allocation', () => {
         queueRaisedSync();
         const box = surface.wrapper.allocation;
@@ -276,6 +283,11 @@ function createCell(controller, surface, item, app) {
 // item from under the pointer, which dropped the state, so the popup shrank
 // back and the state returned, over and over (N33).
 export function reserveNames(controller, surface) {
+    if (surface.gridCellWidth) {
+        const width = gridCellWidth(controller, surface);
+        for (const {cell} of surface.members)
+            cell.width = width;
+    }
     for (const {item, cell} of surface.members) {
         const label = item._taskbarFolderLabel;
         const fonts = label ? new Set(controller._taskbarController.folderMemberFontStyles(item)) : null;
@@ -283,6 +295,33 @@ export function reserveNames(controller, surface) {
         if ((cell.get_style() ?? null) !== style)
             cell.set_style(style);
     }
+}
+
+// The cells of a grid grow with the size of the names, which a larger font or
+// text size cut off sooner: each name shows as much as at the standard size.
+function gridCellWidth(controller, surface) {
+    let cellWidth = surface.gridCellWidth;
+    // Text sizes in px grow with the text size of the desktop too.
+    const standardSize = NAME_FONT_SIZE / sharedSettings('org.gnome.desktop.interface')
+        .get_double('text-scaling-factor');
+    for (const {item, cell} of surface.members) {
+        const label = item._taskbarFolderLabel;
+        const shown = label.get_style();
+        const measure = style => {
+            label.set_style(style || null);
+            label.ensure_style();
+            return label.get_preferred_width(-1)[1];
+        };
+        const padding = cell.get_theme_node().get_horizontal_padding();
+        const room = surface.gridCellWidth - padding;
+        for (const font of new Set([shown, ...controller._taskbarController.folderMemberFontStyles(item)])) {
+            const standard = measure(`${font ? `${font}; ` : ''}font-size: ${standardSize}px;`);
+            const width = measure(font) * Math.min(1, room / Math.max(1, standard));
+            cellWidth = Math.max(cellWidth, Math.ceil(width) + padding);
+        }
+        measure(shown);
+    }
+    return cellWidth;
 }
 
 function reservedSize(surface, cell, label, fonts) {
@@ -333,12 +372,11 @@ function layoutCells(controller, surface, list) {
         ...surface.members.map(({cell}) =>
             cell.get_first_child().get_preferred_width(-1)[1])
     );
-    const cellWidth = Math.max(
+    // reserveNames gives the cells their width.
+    surface.gridCellWidth = Math.max(
         GRID_CELL_MIN_WIDTH,
         Math.ceil(itemWidth + GRID_CELL_PADDING)
     );
-    for (const cell of cells)
-        cell.width = cellWidth;
 }
 
 export function arrangeGrid(controller, surface, columns) {
@@ -362,6 +400,37 @@ export function arrangeGrid(controller, surface, columns) {
         }
         row.add_child(cell);
     });
+}
+
+// The shadows of the outer items show past the scroll view, but not at an end
+// the list scrolls past (shadowRoom.js).
+function watchItemShadows(controller, surface, list) {
+    const {scrollView} = surface;
+    let reach = 0;
+    const sync = () => {
+        if (!reach) {
+            if (scrollView.has_clip)
+                scrollView.remove_clip();
+            return;
+        }
+        const [width, height] = scrollView.get_allocation_box().get_size();
+        const {left, right, top, bottom} = shadowRoom(scrollView, reach);
+        scrollView.set_clip(-left, -top, width + left + right, height + top + bottom);
+    };
+    watchShadowReach(controller._settings, FOLDER_POPUP_PLACES, value => {
+        reach = value;
+        list.clip_to_view = reach === 0;
+        for (const actor of [scrollView, list])
+            syncPaintRoom(actor, reach);
+        sync();
+    }, surface.wrapper);
+    surface.wrapper.connect('destroy', () => controller._settings?.disconnectObject(surface.wrapper));
+    scrollView.connect('notify::allocation', sync);
+    // Plain connections, which end with the adjustments of the view.
+    for (const adjustment of [scrollView.hadjustment, scrollView.vadjustment]) {
+        for (const property of ['value', 'upper', 'page-size'])
+            adjustment.connect(`notify::${property}`, sync);
+    }
 }
 
 export function syncStyle(controller, surface) {

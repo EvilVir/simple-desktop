@@ -206,6 +206,7 @@ export class TaskbarAppFolderPopupController {
             heldPress: null,
             blur: null,
             scrollView: null,
+            gridCellWidth: 0,
             members: [],
             name: folderApp.get_name(),
             dragging: false,
@@ -661,10 +662,11 @@ export class TaskbarAppFolderPopupController {
 
     // A popup opened by hovering closes shortly after the pointer has left
     // the folder icon, the gap to the popup and the popup, but not while the
-    // menu of a member is open.
+    // menu of a member or the volume bubble of its preview is open.
     _syncHoverClose(surface, event) {
         const [x, y] = event.get_coords();
         const inside = surface.dragItem || this._memberMenuOpen(surface) ||
+            this._getPreviewController().volumePopoverIsOpen ||
             (event.type() === Clutter.EventType.MOTION &&
                 (this.isPointerInPopupRegion(x, y) ||
                     this._targetIsInside(

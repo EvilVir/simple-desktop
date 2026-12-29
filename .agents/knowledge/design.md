@@ -11,7 +11,8 @@ Source: `tools/builtin-sets.js` (one function for the shapes of both Acrylic set
 
 ## Dark Acrylic
 - Smoked glass: black, a white hairline at 20 %, one short soft shadow, no accent rim. The focused app is tinted with the colour of its icon, running dots take that colour, running apps have no tile.
-- Below 4.5:1 over a bright wallpaper, kept as the user's: the tooltip (a quarter opaque), a pressed row of the Start menu, the focused button of a white icon on the dock (`tests/builtinSets.js:USER_CHOICES`).
+- 2026-12-29 (user): the two texts that were below 4.5:1 with a white icon over a bright wallpaper are fixed by less of the icon's tint, as the text is already white: the focused app button is 83 % transparent (was 75 %; 3.81:1 on the taskbar, now 4.58:1), the selected tray item 90 % (was 75 %; 3.35:1, now 4.59:1).
+- Below 4.5:1 over a bright wallpaper, kept as the user's: the tooltip (a quarter opaque) and a pressed row of the Start menu (`tests/builtinSets.js:USER_CHOICES`).
 - 2026-12-28 (user): every border that is drawn is white at 80 % transparency (`tools/builtin-sets.js:RIM`): no accent, icon or grey border. An element without a border gets none; the line of Show desktop stays hidden. The user's stored copy held two older borders and a grain as own changes: `styles.js:REPLACED_VALUES` lets them follow the set once.
 - No grain anywhere, in both sets (user, 2026-12-28; `tests/builtinSets.js`). The preview card of a window that asks for attention has only its border left.
 - Attention is told by movement and colour: the icon hops and a spark in its colour runs round the button; folder items also get a fill and the border of the set, which stays below the spark (user, 2026-12-28). With animations off a still frame in the colour of the running dot stands round the app button (`taskbarWindowAttention.js:_syncHighlight`).

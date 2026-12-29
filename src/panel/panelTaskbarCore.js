@@ -7,7 +7,6 @@ import {PanelIconSizer} from './panelIconSizer.js';
 import {TaskbarController} from '../taskbar/taskbarController.js';
 import {getTaskbarHoverAnimationNeighbours} from '../taskbar/taskbarHoverAnimationUtils.js';
 import {createTaskbarViewport} from '../taskbar/taskbarViewportFactory.js';
-import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {TaskbarWindowController} from '../taskbar/taskbarWindowController.js';
 import {WindowPreviewController} from '../taskbar/windowPreviewController.js';
 
@@ -201,7 +200,7 @@ export class PanelTaskbarCore {
     // The thickness inside the bar padding; crossPadding is that padding
     // across the bar, [start, end].
     setPanelContentHeight(height, styled, crossPadding = [0, 0]) {
-        this.taskbarViewport.setCrossOverflow(...crossPadding, () => Boolean(this._settings) && panelIsVertical(this._settings));
+        this.taskbarViewport.setCrossOverflow(...crossPadding);
         this.taskbarController.setPanelHeight(height, styled);
         this.startButtonController.setPanelContentHeight(height, styled);
     }

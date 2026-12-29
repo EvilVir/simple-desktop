@@ -57,10 +57,12 @@ class IconMeasures {
         St.TextureCache.get_default().connectObject('icon-theme-changed', () => this._themeChanged(), this);
     }
 
-    // Calls back with the bounds of the image of gicon at size pixels: at
+    // Calls back with the bounds of the image of gicon at size logical pixels
+    // on a screen of that scale: at
     // once when it was measured, else once it is.
-    measure(gicon, size, callback) {
+    measure(gicon, logicalSize, scale, callback) {
         const name = gicon.to_string();
+        const size = `${logicalSize}@${scale}`;
         const known = this._lookup(gicon, name, size);
         if (known !== undefined) {
             callback(known);
@@ -79,7 +81,7 @@ class IconMeasures {
             this._pending.set(key, callbacks);
         this._theme ??= new St.IconTheme();
         const cancellable = this._cancellable;
-        loadIconPixbufAsync(this._theme, gicon, size, cancellable).then(pixbuf => pixbuf
+        loadIconPixbufAsync(this._theme, gicon, logicalSize, scale, cancellable).then(pixbuf => pixbuf
             ? squareBounds(alphaBounds(pixbufAlpha(pixbuf), pixbuf.get_width(), pixbuf.get_height()),
                 pixbuf.get_width(), pixbuf.get_height())
             : null
@@ -271,7 +273,7 @@ export class NormalizedIcon {
 
     _measureSize() {
         const size = this._size || this._icon.icon_size;
-        return Math.max(MIN_MEASURE_SIZE, Math.min(MAX_MEASURE_SIZE, Math.round(size * scaleFactor())));
+        return Math.max(MIN_MEASURE_SIZE, Math.min(MAX_MEASURE_SIZE, Math.round(size)));
     }
 
     _measure() {
@@ -284,7 +286,7 @@ export class NormalizedIcon {
 
         const generation = this._generation;
         const size = this._measureSize();
-        iconMeasures().measure(gicon, size, bounds => {
+        iconMeasures().measure(gicon, size, scaleFactor(), bounds => {
             if (this._icon && generation === this._generation && this._enabled)
                 this._addImage(gicon, bounds, size);
         });
@@ -335,11 +337,12 @@ export class NormalizedIcon {
     // size, the size it is drawn at), so the larger raster maps onto the
     // screen pixel for pixel; rounding down keeps the content in the slot.
     _fitSeen(size) {
+        const pixels = size * scaleFactor();
         let bounds = null;
         for (const image of this._seen.values())
             bounds = unionBounds(bounds, image.bounds);
-        const fit = contentFit(bounds, size);
-        this._setFit(fit && {...fit, scale: Math.floor(fit.scale * size) / size});
+        const fit = contentFit(bounds, pixels);
+        this._setFit(fit && {...fit, scale: Math.floor(fit.scale * pixels) / pixels});
     }
 
     _setFit(fit) {

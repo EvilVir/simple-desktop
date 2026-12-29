@@ -154,7 +154,7 @@ export const BUILTIN_SETS = Object.freeze({
                 ],
             },
             'appButtons-buttons-active': {
-                background: {source: 'dominant', color: 'rgba(255,255,255,0.251)', colorTransparency: 75},
+                background: {source: 'dominant', color: 'rgba(255,255,255,0.169)', colorTransparency: 83},
                 border: {source: 'custom', transparency: 80},
                 shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
@@ -329,7 +329,7 @@ export const BUILTIN_SETS = Object.freeze({
                 ],
             },
             'trayPopups-trayItems-active': {
-                background: {source: 'dominant', color: 'rgb(255,255,255)', transparency: 75},
+                background: {source: 'dominant', color: 'rgb(255,255,255)', transparency: 90},
                 inherit: [
                     'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
                     'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect',

@@ -62,18 +62,27 @@ export class ShowDesktopPeekController {
 
     enable() {
         this._settings.connectObject(
-            'changed::show-desktop-peek', () => {
-                if (this._settings.get_boolean('show-desktop-peek'))
-                    this._schedule();
-                else
-                    this._end(false);
-            },
+            'changed::show-desktop-peek', () => this._syncEnabled(),
+            'changed::windows-xp-theme-enabled', () => this._syncEnabled(),
             'changed::show-desktop-peek-delay', () => {
                 if (this._timeoutId)
                     this._schedule();
             },
             this
         );
+    }
+
+    // The Windows XP look has no peek, nor a row for it in the preferences.
+    get _enabled() {
+        return this._settings.get_boolean('show-desktop-peek') &&
+            !this._settings.get_boolean('windows-xp-theme-enabled');
+    }
+
+    _syncEnabled() {
+        if (this._enabled)
+            this._schedule();
+        else
+            this._end(false);
     }
 
     setHovered(hovered) {
@@ -145,8 +154,7 @@ export class ShowDesktopPeekController {
 
     _schedule() {
         this._cancelTimeout();
-        if (!this._hovered || this._suppressed || this._peeking ||
-            !this._settings.get_boolean('show-desktop-peek'))
+        if (!this._hovered || this._suppressed || this._peeking || !this._enabled)
             return;
 
         this._timeoutId = GLib.timeout_add(
