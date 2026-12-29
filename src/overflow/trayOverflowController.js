@@ -74,6 +74,14 @@ function statusItem(indicator) {
     return indicator._indicator ?? indicator.icon?._indicator;
 }
 
+// Whether a drag did not get the pointer and the keyboard. Shell 48 to 50 tell
+// with the seat state of the grab; in Shell 51 a grab has no such state and is
+// never refused.
+function grabRefused(grab) {
+    return !grab || typeof grab.get_seat_state === 'function' &&
+        grab.get_seat_state() !== Clutter.GrabState.ALL;
+}
+
 function activationInput(event) {
     switch (event.type()) {
     case Clutter.EventType.BUTTON_PRESS:
@@ -1123,40 +1131,59 @@ export class TrayOverflowController {
 
         const eventActor = new Clutter.Actor({reactive: true});
         Main.uiGroup.add_child(eventActor);
-        eventActor.connectObject(
-            'event', (_actor, event) => this._onDragEvent(event),
-            this
-        );
-
-        const grab = Main.pushModal(eventActor);
-        if (!grab || grab.get_seat_state() !== Clutter.GrabState.ALL) {
-            if (grab)
-                Main.popModal(grab);
-            eventActor.destroy();
-            clone.destroy();
-            return;
+        let grab = null;
+        // A grab without a drag would take all input for good, so any failure
+        // gives it back.
+        try {
+            grab = Main.pushModal(eventActor);
+            if (!grabRefused(grab)) {
+                this._releasePressedItem();
+                this._drag = {
+                    role,
+                    indicator,
+                    fromOverflow: this._stashed.has(role),
+                    clone,
+                    eventActor,
+                    offsetX: sourceX - x,
+                    offsetY: sourceY - y,
+                    grab,
+                    opacity: indicator.opacity,
+                };
+                eventActor.connectObject(
+                    'event', (_actor, event) => this._onDragEvent(eventActor, event),
+                    this
+                );
+                indicator.opacity = 128;
+                if (!this._drag.fromOverflow)
+                    this._syncButtonVisibility(true);
+                return;
+            }
+        } catch (error) {
+            logError(error, 'Unable to drag tray indicator');
         }
 
-        this._releasePressedItem();
-        this._drag = {
-            role,
-            indicator,
-            fromOverflow: this._stashed.has(role),
-            clone,
-            eventActor,
-            offsetX: sourceX - x,
-            offsetY: sourceY - y,
-            grab,
-            opacity: indicator.opacity,
-        };
-        indicator.opacity = 128;
-        if (!this._drag.fromOverflow)
-            this._syncButtonVisibility(true);
+        if (this._drag) {
+            this._endDrag(null, false);
+            return;
+        }
+        if (grab)
+            Main.popModal(grab);
+        eventActor.destroy();
+        clone.destroy();
     }
 
-    _onDragEvent(event) {
+    _onDragEvent(eventActor, event) {
+        if (this._drag?.eventActor !== eventActor) {
+            // Shell gives back the grab of a destroyed actor.
+            eventActor.destroy();
+            return Clutter.EVENT_PROPAGATE;
+        }
+
         const type = event.type();
-        if (type === Clutter.EventType.MOTION) {
+        if (type === Clutter.EventType.MOTION && !(event.get_state() & Clutter.ModifierType.BUTTON1_MASK)) {
+            // Another grab, such as a system dialog, got the release.
+            this._endDrag(null);
+        } else if (type === Clutter.EventType.MOTION) {
             const [x, y] = event.get_coords();
             const {clone, offsetX, offsetY, fromOverflow} = this._drag;
             clone.set_position(x + offsetX, y + offsetY);
@@ -1209,10 +1236,14 @@ export class TrayOverflowController {
     _endDrag(coords, animate = true) {
         const {role, indicator, fromOverflow, clone, eventActor, grab, opacity} = this._drag;
         this._drag = null;
-        const target = coords ? this._dropTarget(...coords) : null;
-        Main.popModal(grab);
-        eventActor.disconnectObject(this);
-        eventActor.destroy();
+        let target = null;
+        try {
+            target = coords ? this._dropTarget(...coords) : null;
+        } finally {
+            Main.popModal(grab);
+            eventActor.disconnectObject(this);
+            eventActor.destroy();
+        }
         indicator.opacity = opacity;
         this._highlightDropTarget(null);
         if (!fromOverflow)

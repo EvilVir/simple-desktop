@@ -27,6 +27,7 @@ UNITS=(
     "2 tray_hit_areas"
     "31 tray_item_sizes"
     "3 tray_item_border"
+    "3 tray_drag"
     "3 clock_alignment"
     "9 clock_button_font"
     "6 clock_text_transparency"

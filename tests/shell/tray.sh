@@ -247,3 +247,65 @@ tray_item_border() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+# tray_drag_free: no grab, drag or copy of the icon is left, and a click on
+# the launcher arrives.
+tray_drag_free() {
+    wait_until 'return global.trayDrag.free();'
+    check 'global.trayDrag.watch(); global.trayDrag.to(global.trayDrag.launcher()); return true;'
+    wait_until 'return global.trayDrag.launcher()._taskbarButton.hover;'
+    check 'global.trayDrag.press(); global.trayDrag.release(); return true;'
+    wait_until 'return global.trayDrag.clicks() === 1;'
+}
+
+# tray_drag_from_popup: opens the tray popup and drags the icon onto the bar,
+# with the button still held.
+tray_drag_from_popup() {
+    check 'const tray = ext._trayOverflowController;
+        tray._toggleMenuFrom(tray._button);
+        return tray._menu.isOpen;'
+    wait_until 'const cell = global.trayDrag.entry()?.cell; return Boolean(cell?.mapped && cell.width > 0);'
+    sleep 0.3  # settle
+    check 'global.trayDrag.to(global.trayDrag.indicator); return true;'
+    wait_until 'return global.trayDrag.entry().cell.hover;'
+    check 'global.trayDrag.press(); return true;'
+    wait_until 'return Boolean(ext._trayOverflowController._press);'
+    check 'global.trayDrag.to(global.trayDrag.launcher()); return true;'
+    wait_until 'return Boolean(ext._trayOverflowController._drag) && global.trayDrag.at(global.trayDrag.launcher());'
+}
+
+tray_drag() {
+    test "Check that a tray icon dragged with the pointer is pinned and unpinned"
+    toggle EnableExtension 1
+    check_async "$(js tray_drag_1)"
+    wait_until 'return Boolean(global.trayDrag.entry() && global.trayDrag.launcher()?.mapped);'
+    echo "Drop on the bar"
+    tray_drag_from_popup
+    check 'global.trayDrag.release(); return true;'
+    wait_until 'return global.trayDrag.pinned();'
+    tray_drag_free
+    echo "Drag back to the arrow"
+    check 'global.trayDrag.to(global.trayDrag.indicator); return true;'
+    wait_until 'return global.trayDrag.indicator.hover;'
+    check 'global.trayDrag.press(); return true;'
+    wait_until 'return Boolean(ext._trayOverflowController._press);'
+    check 'global.trayDrag.to(global.trayDrag.launcher()); return true;'
+    # The arrow, hidden with no icon behind it, comes up with the drag.
+    wait_until 'const button = ext._trayOverflowController._button;
+        return Boolean(ext._trayOverflowController._drag) && button.mapped && button.width > 0;'
+    check 'global.trayDrag.to(ext._trayOverflowController._button); return true;'
+    wait_until 'return global.trayDrag.at(ext._trayOverflowController._button);'
+    check 'global.trayDrag.release(); return true;'
+    wait_until 'return Boolean(global.trayDrag.entry()) && !global.trayDrag.pinned();'
+    tray_drag_free
+    echo "Escape"
+    tray_drag_from_popup
+    check 'global.trayDrag.escape(); return true;'
+    wait_until 'return !ext._trayOverflowController._drag;'
+    check 'global.trayDrag.release(); ext._trayOverflowController.close();
+        return Boolean(global.trayDrag.entry()) && !global.trayDrag.pinned();'
+    tray_drag_free
+    check 'return global.trayDrag.cleanUp();'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}
