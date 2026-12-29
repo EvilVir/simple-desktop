@@ -242,8 +242,11 @@ class HighlightEffect extends Clutter.Effect {
         // How much of the effect shows: 1 while the highlight is in a
         // hover, pressed or focused state, fading to 0 when it leaves it.
         this.strength = 0;
+        // How much of what it paints near the pointer at rest shows: 0 once
+        // its element is in a state without the effect.
+        this._presence = 1;
         // What the last sync asked for, which a fade is on its way to.
-        this.target = {strength: 0, opacity: WHOLE_EFFECT};
+        this.target = {strength: 0, opacity: WHOLE_EFFECT, presence: 1};
         // Whether the pointer is within the reach of an effect that paints
         // at rest near it (needs.pointer.reach).
         this.near = false;
@@ -306,10 +309,12 @@ class HighlightEffect extends Clutter.Effect {
 
     // Shows the effect while active, with what the Transparency of the
     // background leaves of it, at once or fading there. An effect that shows
-    // nothing yet takes its opacity at once.
-    setActive(active, opacity, fade) {
-        const target = {strength: active ? 1 : 0, opacity};
-        if (this.target.strength === target.strength && sameOpacity(this.target.opacity, opacity))
+    // nothing yet takes its opacity at once. A released one also stops
+    // painting near the pointer.
+    setActive(active, opacity, fade, released = false) {
+        const target = {strength: active ? 1 : 0, opacity, presence: released ? 0 : 1};
+        if (this.target.strength === target.strength && this.target.presence === target.presence &&
+            sameOpacity(this.target.opacity, opacity))
             return;
         this.target = target;
         this._timeline?.stop();
@@ -318,18 +323,20 @@ class HighlightEffect extends Clutter.Effect {
         const shown = this.strength > 0 || active || this.near;
         if (!fade || !shown || !actor?.mapped || !St.Settings.get().enable_animations || !HIGHLIGHT_FADE_DURATION) {
             this.strength = target.strength;
+            this._presence = target.presence;
             this._opacity = opacity;
             this._syncPaintVolume();
             this.queue_repaint();
             this.changed?.();
             return;
         }
-        const from = {strength: this.strength, opacity: this.strength > 0 || this.near ? this._opacity : opacity};
+        const from = {strength: this.strength, presence: this._presence, opacity: this.strength > 0 || this.near ? this._opacity : opacity};
         this._opacity = from.opacity;
         const timeline = new Clutter.Timeline({actor, duration: HIGHLIGHT_FADE_DURATION});
         timeline.connect('new-frame', () => {
             const progress = timeline.get_progress();
             this.strength = from.strength + (target.strength - from.strength) * progress;
+            this._presence = from.presence + (target.presence - from.presence) * progress;
             this._opacity = mixOpacity(from.opacity, opacity, progress);
             this.queue_repaint();
         });
@@ -338,6 +345,7 @@ class HighlightEffect extends Clutter.Effect {
                 return;
             this._timeline = null;
             this.strength = target.strength;
+            this._presence = target.presence;
             this._opacity = opacity;
             this._syncPaintVolume();
             this.queue_repaint();
@@ -697,7 +705,7 @@ class HighlightEffect extends Clutter.Effect {
         const rimValues = {
             ...values,
             effect_opacity: [opacity * this.strength * this._opacity.over],
-            effect_paint_opacity: [opacity * this._opacity.over],
+            effect_paint_opacity: [opacity * this._presence * this._opacity.over],
         };
 
         const box = new Clutter.ActorBox({x1: 0, y1: 0, x2: width, y2: height});
@@ -826,8 +834,8 @@ function syncCopies(layer) {
 function syncShown(layer, material) {
     const {effect} = material;
     // A state without an effect lets the effect of the state before fade
-    // out, and then takes it away (syncStateEffect).
-    if (material.release && !effect.busy && !effect.near) {
+    // out, and then takes it away, also near the pointer (syncStateEffect).
+    if (material.release && !effect.busy) {
         removeMaterial(layer);
         return;
     }
@@ -932,7 +940,7 @@ export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, co
     if (!material)
         return;
     material.release = true;
-    material.effect.setActive(false, material.effect.target.opacity, fade);
+    material.effect.setActive(false, material.effect.target.opacity, fade, true);
     syncShown(layer, material);
     syncCopies(layer);
 }
