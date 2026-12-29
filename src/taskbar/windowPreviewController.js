@@ -513,7 +513,8 @@ export class WindowPreviewController {
             delay,
             () => {
                 this._previewCloseId = 0;
-                if (this._pointerIsOverPreview(this._previewItem))
+                // Closing the volume bubble schedules this again.
+                if (this.volumePopoverIsOpen || this._pointerIsOverPreview(this._previewItem))
                     return GLib.SOURCE_REMOVE;
                 if (pointerButtonIsPressed() ||
                     this._pointerIsBetweenIconAndPreview(this._previewItem)) {
@@ -1593,6 +1594,10 @@ export class WindowPreviewController {
         return item.contains(actor) || menu?.actor.contains(actor) === true ||
             (top && actor === top) ||
             this.volumePopoverContains(actor);
+    }
+
+    get volumePopoverIsOpen() {
+        return this._volumeStrip !== null;
     }
 
     // The volume bubble of a media strip lies outside the preview menu, in

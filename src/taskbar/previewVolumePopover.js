@@ -90,10 +90,8 @@ class PreviewVolumePopover extends BoxPointer {
             this.connect(signal, () => Clutter.EVENT_STOP);
         this.slider.connectObject(
             'drag-begin', () => (this._dragging = true),
-            'drag-end', () => {
-                this._dragging = false;
-                this._syncHover();
-            },
+            // A drag released outside leaves the bubble open for another try.
+            'drag-end', () => (this._dragging = false),
             this
         );
         this.slider.connect('key-press-event', (_slider, event) => {
@@ -128,7 +126,13 @@ class PreviewVolumePopover extends BoxPointer {
         super.open(PopupAnimation.NONE);
         this._button.add_style_pseudo_class('checked');
         global.stage.connectObject(
-            'captured-event', (_stage, event) => this._capturedEvent(event), this
+            'captured-event', (_stage, event) => this._capturedEvent(event),
+            // A click on a window reaches only the window, which takes the focus.
+            'notify::key-focus', () => {
+                if (!global.stage.get_key_focus() && !this._shouldStayOpen())
+                    this.dismiss();
+            },
+            this
         );
         this._openedFromKeyboard = fromKeyboard;
         this.slider.grab_key_focus();

@@ -362,11 +362,7 @@ preview_volume() {
             return (open && Math.abs(value - state.before) > 0.2) ||
                 JSON.stringify({open, value, before: state.before});'
         sleep 0.3  # settle
-        check 'const state = global.testVolume;
-            const open = state.popover.visible;
-            ext._core.windowPreviews.hide();
-            delete state.popover;
-            return open || "the volume bubble closed after the release";'
+        check_async "$(js preview_volume_drag_1)"
     }
 
     volume_reset() {
