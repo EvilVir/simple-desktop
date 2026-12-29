@@ -7,6 +7,7 @@ import GObject from 'gi://GObject';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
 
+import {HotCorner} from 'resource:///org/gnome/shell/ui/layout.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SafeInjectionManager} from '../injectionManager.js';
 
@@ -227,7 +228,6 @@ export class PrimaryPanelController {
             () => this.getPanelEdgeGap()
         );
         this._configureAdaptivePanelAllocation();
-        this._configureHotCornerSizing();
         this._themeController.syncEdgeClass();
         this._themeController.syncBorder();
         this._buttonPaddingController.enable();
@@ -421,7 +421,6 @@ export class PrimaryPanelController {
         }
         if (this._geometryController)
             this._geometryController.syncStrut();
-        Main.layoutManager._updateHotCorners();
         this._syncPanelOrientation();
         this._magnifyController.sync();
         this._verticalItemsController.sync();
@@ -700,28 +699,16 @@ export class PrimaryPanelController {
         );
     }
 
-    _configureHotCornerSizing() {
-        const controller = this;
+    configureHotCorners() {
+        const settings = this._settings;
         this._injectionManager.overrideMethod(
-            Main.layoutManager,
-            '_updateHotCorners',
-            originalMethod => function () {
-                originalMethod.call(this);
-                if (!panelIsVertical(controller._settings))
-                    return;
-                for (const corner of this.hotCorners) {
-                    if (!corner)
-                        continue;
-                    const setBarrierSize =
-                        Object.getPrototypeOf(corner).setBarrierSize;
-                    corner.setBarrierSize = size => setBarrierSize.call(
-                        corner,
-                        Math.min(size, GNOME_PANEL_SIZE)
-                    );
-                    corner.setBarrierSize(controller._panelHeight);
-                }
+            HotCorner.prototype,
+            'setBarrierSize',
+            originalMethod => function (size) {
+                originalMethod.call(this, panelIsVertical(settings) ? Math.min(size, GNOME_PANEL_SIZE) : size);
             }
         );
+        Main.layoutManager._updateHotCorners();
     }
 
     _restoreHotCornerSizing() {

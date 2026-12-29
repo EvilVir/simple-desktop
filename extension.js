@@ -270,6 +270,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._connectSignals();
         this._core.startButtonController.syncKeybindings();
         this._primaryPanelController.position();
+        this._primaryPanelController.configureHotCorners();
         this._core.taskbarController.enable();
         this._windowMinimizeEffectController.enable();
         this._appGridLayout.enable();
