@@ -7889,6 +7889,38 @@ msgstr "Jak mocno krawędź zagina to, co jest z tyłu"
 msgid "Opacity of the whole effect"
 msgstr "Nieprzezroczystość całego efektu"
 
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr "Tryb mieszania"
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr "Jak miesza się z efektem powierzchni"
+
+#: src/shared/backgroundBlend.js:20
+msgid "Multiply"
+msgstr "Mnożenie"
+
+#: src/shared/backgroundBlend.js:21
+msgid "Screen"
+msgstr "Ekran"
+
+#: src/shared/backgroundBlend.js:22
+msgid "Overlay"
+msgstr "Nakładka"
+
+#: src/shared/backgroundBlend.js:23
+msgid "Soft light"
+msgstr "Łagodne światło"
+
+#: src/shared/backgroundBlend.js:24
+msgid "Color dodge"
+msgstr "Rozjaśnianie koloru"
+
+#: src/shared/backgroundBlend.js:25
+msgid "Color burn"
+msgstr "Ściemnianie koloru"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberracja chromatyczna"

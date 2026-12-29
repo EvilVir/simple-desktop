@@ -10,8 +10,9 @@ import Mtk from 'gi://Mtk';
 import St from 'gi://St';
 
 import {fragmentSnippet} from './fragmentSnippets.js';
+import {blendModeIndex} from './backgroundBlend.js';
 import {HIGHLIGHT_FADE_DURATION} from './highlightFadeDuration.js';
-import {EFFECT_SHARE, WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
+import {EFFECT_SHARE, EFFECT_TINT, EFFECT_TINT_DECLARATIONS, WALLPAPER_LAYER, effectGlsl} from './highlightEffectGlsl.js';
 import {effectDefaults, effectNeeds, effectShare} from './highlightEffects/index.js';
 import {
     clearSources,
@@ -21,6 +22,7 @@ import {
     useWallpaper,
     wallpaperTexture,
 } from './highlightEffectSources.js';
+import {NEUTRAL_ICON_COLOR} from './iconColor.js';
 import {hasCachingRedirect, holdCachingRedirect, releaseCachingRedirect} from './paintRedirects.js';
 import {isOwnFrame, joinRepairs, leaveRepairs, repairAll} from './partialRedrawRepair.js';
 import {setUniforms} from './pipelineUniforms.js';
@@ -79,8 +81,10 @@ function template({definition, needs}, pass) {
     if (needs.wallpaper)
         linearLayer(pipeline, WALLPAPER_LAYER);
     pipeline.set_blend('RGBA = ADD (SRC_COLOR, DST_COLOR * (1-SRC_COLOR[A]))');
-    pipeline.add_snippet(fragmentSnippet(effectGlsl(needs) + (definition.declarations ?? ''),
-        `${definition[pass]}${EFFECT_SHARE}`));
+    const tinted = pass === 'material' && !definition.overFill;
+    pipeline.add_snippet(fragmentSnippet(
+        effectGlsl(needs) + (tinted ? EFFECT_TINT_DECLARATIONS : '') + (definition.declarations ?? ''),
+        `${definition[pass]}${EFFECT_SHARE}${tinted ? EFFECT_TINT : ''}`));
     templates.set(name, pipeline);
     return pipeline;
 }
@@ -209,6 +213,24 @@ function downsampleOffscreen(current, copy, factor) {
     return {...target, source: copy, factor};
 }
 
+// The tint of a style key (stylePlaces.js:backgroundTint) as the shader takes
+// it, with the color of the icon where the style asks for it.
+function drawnTint(tint, dominant) {
+    if (!tint)
+        return null;
+    const end = ({color, icon}) => {
+        const [red, green, blue] = icon ? dominant?.() ?? NEUTRAL_ICON_COLOR : color;
+        return [red / 255, green / 255, blue / 255, color[3]];
+    };
+    const radians = tint.angle * Math.PI / 180;
+    return {mode: blendModeIndex(tint.mode), start: end(tint.start), end: end(tint.end),
+        direction: [Math.sin(radians), -Math.cos(radians)], midpoint: tint.midpoint / 100};
+}
+
+function clearTint(tint) {
+    return {...tint, start: [...tint.start.slice(0, 3), 0], end: [...tint.end.slice(0, 3), 0]};
+}
+
 class HighlightEffect extends Clutter.Effect {
     static {
         GObject.registerClass(this);
@@ -230,6 +252,11 @@ class HighlightEffect extends Clutter.Effect {
         this._presence = 1;
         // What the last sync asked for, which a fade is on its way to.
         this.target = {strength: 0, presence: 1};
+        // The background the material draws (drawnTint), or null, and the
+        // one a fade is on its way to.
+        this._tint = null;
+        this.tint = null;
+        this._tintTimeline = null;
         // Whether the pointer is within the reach of an effect that paints
         // at rest near it (needs.pointer.reach).
         this.near = false;
@@ -305,6 +332,40 @@ class HighlightEffect extends Clutter.Effect {
         this.needs = needs;
         this._syncPaintVolume();
         this.queue_repaint();
+    }
+
+    // Gives the material the background it draws, at once or fading there as
+    // the fill of a layer does. Another mode takes over at once.
+    setTint(tint, fade) {
+        if (JSON.stringify(tint) === JSON.stringify(this.tint))
+            return;
+        this.tint = tint;
+        this._tintTimeline?.stop();
+        this._tintTimeline = null;
+        this.queue_repaint();
+        const actor = this.get_actor();
+        if (!fade || !(this.strength > 0) || !actor?.mapped || !St.Settings.get().enable_animations ||
+            !HIGHLIGHT_FADE_DURATION) {
+            this._tint = tint;
+            return;
+        }
+        const from = this._tint ?? clearTint(tint);
+        const to = tint ?? clearTint(from);
+        const timeline = this._tintTimeline = new Clutter.Timeline({actor, duration: HIGHLIGHT_FADE_DURATION});
+        const mix = (first, second) => first.map((value, index) =>
+            value + (second[index] - value) * timeline.get_progress());
+        const step = () => {
+            this._tint = {...to, start: mix(from.start, to.start), end: mix(from.end, to.end)};
+            this.queue_repaint();
+        };
+        step();
+        timeline.connect('new-frame', step);
+        timeline.connect('completed', () => {
+            this._tintTimeline = null;
+            this._tint = tint;
+            this.queue_repaint();
+        });
+        timeline.start();
     }
 
     // Shows the effect while active, at once or fading there. A released one
@@ -744,6 +805,15 @@ class HighlightEffect extends Clutter.Effect {
             effect_scale: [scale],
             ...definition.uniforms?.({metrics, scale, options: this.options, blurRadius: this._blurRadius}),
         };
+        if (!definition.overFill) {
+            values.effect_tint_mode = [this._tint?.mode ?? 0];
+            if (this._tint) {
+                values.effect_tint_start = this._tint.start;
+                values.effect_tint_end = this._tint.end;
+                values.effect_tint_direction = this._tint.direction;
+                values.effect_tint_midpoint = [this._tint.midpoint];
+            }
+        }
         const textures = [];
         if (needs.backdrop)
             textures.push([0, this._addBackdrop(node, actor, paintContext, framebuffer, start, end, margin, scale,
@@ -803,6 +873,8 @@ class HighlightEffect extends Clutter.Effect {
         }
         this._timeline?.stop();
         this._timeline = null;
+        this._tintTimeline?.stop();
+        this._tintTimeline = null;
         this.syncSources(null, false);
     }
 }
@@ -908,6 +980,7 @@ function syncCopies(layer) {
         syncHighlightEffect(copy, effect ? {definition: effect.definition, options: effect.options} : null, {
             active: effect?.target.strength === 1,
             blurRadius: effect?._blurRadius ?? 0,
+            tint: effect?.tint ?? null,
         });
     }
 }
@@ -959,9 +1032,11 @@ function removeMaterial(layer) {
 }
 
 // Gives a highlight layer a surface effect, or takes it away at once with
-// chosen null. chosen is {definition, options}: a module of
-// highlightEffects/index.js and the values of its options by name
-// (surfaceEffectPlaces.js:placeSurfaceEffect reads them). The effect
+// chosen null. chosen is {definition, options, tint}: a module of
+// highlightEffects/index.js, the values of its options by name and the
+// background it draws itself, if any (surfaceEffectPlaces.js:
+// placeSurfaceEffect reads them); dominant gives the color of the icon to
+// that background, tint one already drawn (a copy). The effect
 // shows while active (the highlight is in a hover, pressed, focused or open
 // state) and fades with fade. blurRadius is the blur of the style the layer
 // draws, 0 for none. content is the actor the rim of a layer with children
@@ -969,7 +1044,8 @@ function removeMaterial(layer) {
 // under the gradient of the layer on every element, so a style looks the
 // same on all.
 export function syncHighlightEffect(layer, chosen, {
-    active = false, fade = false, blurRadius = 0, content = null,
+    active = false, fade = false, blurRadius = 0, content = null, dominant = null,
+    tint = drawnTint(chosen?.tint, dominant),
 } = {}) {
     let material = materials.get(layer);
     if (material && material.effect.definition !== chosen?.definition) {
@@ -1001,6 +1077,7 @@ export function syncHighlightEffect(layer, chosen, {
     syncRims(layer, material);
     material.effect.setBlur(blurRadius);
     material.effect.setOptions(options);
+    material.effect.setTint(tint, fade);
     material.effect.setActive(active, fade);
     syncShown(layer, material);
     syncCopies(layer);
@@ -1012,9 +1089,9 @@ export function syncHighlightEffect(layer, chosen, {
 // before fade out and then takes it away. chosen.rest (an effect that
 // paints near the pointer at rest, surfaceEffectPlaces.js:stateSurfaceEffect)
 // stays at strength 0 for that.
-export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, content = null} = {}) {
+export function syncStateEffect(layer, chosen, {fade = false, blurRadius = 0, content = null, dominant = null} = {}) {
     if (chosen) {
-        syncHighlightEffect(layer, chosen, {active: !chosen.rest, fade, blurRadius, content});
+        syncHighlightEffect(layer, chosen, {active: !chosen.rest, fade, blurRadius, content, dominant});
         return;
     }
     const material = materials.get(layer);

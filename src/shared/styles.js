@@ -33,6 +33,7 @@ import {
 } from './styleOptions.js';
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {normalizeHighlightEffect} from './highlightEffects/index.js';
+import {storedBlendMode} from './backgroundBlend.js';
 import {LEGACY_EFFECT_SETTING_KEYS, LEGACY_EFFECT_STATES, legacyHighlightEffect} from './legacyHighlightEffect.js';
 import {
     SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, drawnPlaceStyle, isOptionsOnlyStyle, isShapeOnlyStyle,
@@ -316,6 +317,7 @@ export function normalizeStyle(raw) {
         color: color(background.color, base.background.color),
         ...colorTransparency(background),
         transparency: integer(background.transparency, 0, 100, 0),
+        ...storedBlendMode(background),
         gradient: {
             enabled: gradient.enabled === true,
             source: choice(gradient.source, GRADIENT_SOURCES, COLOR_SOURCE.CUSTOM),
@@ -832,10 +834,9 @@ export function layeredBackgrounds(styles) {
     return owners;
 }
 
-// Gives the layered Backgrounds of styles stored before
-// WHOLE_BACKGROUND_REVISION a Transparency in their colors, but those of except:
-// what is below them stays unfaded. Without an effect or a blur both
-// meanings draw the same, so the value stays. A Background that is off
+// Moves the Transparency of the layered Backgrounds of styles stored before
+// WHOLE_BACKGROUND_REVISION into their colors, but of those of except.
+// Without an effect or a blur the value stays. A Background that is off
 // draws nothing and keeps its value too.
 export function fadeOnlyColors(styles, except = new Set()) {
     for (const id of layeredBackgrounds(styles)) {

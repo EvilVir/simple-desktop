@@ -7957,6 +7957,38 @@ msgstr "Wie stark die Kante den Inhalt dahinter bricht"
 msgid "Opacity of the whole effect"
 msgstr "Deckkraft des gesamten Effekts"
 
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr "Mischmodus"
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr "Wie er sich mit dem Oberflächeneffekt mischt"
+
+#: src/shared/backgroundBlend.js:20
+msgid "Multiply"
+msgstr "Multiplizieren"
+
+#: src/shared/backgroundBlend.js:21
+msgid "Screen"
+msgstr "Negativ multiplizieren"
+
+#: src/shared/backgroundBlend.js:22
+msgid "Overlay"
+msgstr "Ineinanderkopieren"
+
+#: src/shared/backgroundBlend.js:23
+msgid "Soft light"
+msgstr "Weiches Licht"
+
+#: src/shared/backgroundBlend.js:24
+msgid "Color dodge"
+msgstr "Farbig abwedeln"
+
+#: src/shared/backgroundBlend.js:25
+msgid "Color burn"
+msgstr "Farbig nachbelichten"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Chromatische Aberration"

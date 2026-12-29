@@ -379,10 +379,11 @@ class PanelButtonHighlightLayer extends St.Widget {
         this._setItemShown(entry, button.mapped &&
             (hoverShown || focusShown || elementShown || effectShown || materialActive), fade);
         syncButtonStateLayer(elementLayer, highlightBlur, surface, radiusStyle, {fade});
-        syncStateEffect(highlightLayer, showLegacy ? effect : null, {fade});
+        syncStateEffect(highlightLayer, showLegacy ? effect : null, {fade, dominant});
         syncStateEffect(elementLayer, showLegacy ? null : effect, {
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+            dominant,
         });
         const effectLayer = surface?.custom ? elementLayer : highlightLayer;
         syncStyleEffects(item, effects, effectLayer);

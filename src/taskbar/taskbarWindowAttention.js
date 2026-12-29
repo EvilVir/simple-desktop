@@ -522,6 +522,7 @@ export class TaskbarWindowAttentionController {
             : this._surfaceEffect(item, place), {
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
+            dominant: () => this._appearanceController.dominantColor(item),
         });
         this._syncOverlay(item);
 

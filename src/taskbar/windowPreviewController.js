@@ -2087,7 +2087,7 @@ export class WindowPreviewController {
                 iconShadow: elementEffects(this._settings, PREVIEW_ICON_PLACE).iconShadow ?? effects.iconShadow,
             });
             // The rim goes after the focus look of the button too.
-            syncHighlightMaterial(preview, this._settings, shapePlace, surface, content);
+            syncHighlightMaterial(preview, this._settings, shapePlace, surface, content, dominant);
             icon?.actor.set_style(placePaddingCss(this._settings, PREVIEW_ICON_PLACE) || null);
             const titlePlace = PREVIEW_TITLE_PLACES[stateName];
             // The hovered card's text is the hover place's, the others'

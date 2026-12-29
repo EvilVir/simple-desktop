@@ -126,6 +126,7 @@ src/shared/styleOptionPages/attention.js
 src/shared/styleOptionPages/otherButtons.js
 src/shared/styleOptionPages/startMenu.js
 src/shared/styleOptionPages/taskbar.js
+src/shared/backgroundBlend.js
 src/shared/highlightEffects/index.js
 src/shared/highlightEffects/glass.js
 src/shared/highlightEffects/frosted.js

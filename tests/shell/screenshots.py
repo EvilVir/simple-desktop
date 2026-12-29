@@ -380,6 +380,57 @@ def mica_blur(*paths):
         sys.exit(f'Mica at Strength 50 is not half of the effect: off by {off}')
 
 
+def mica_blend(sharp_path, none_path, *paths):
+    # The layer of mica_blur, its material of an alpha of 0.8 over the cover,
+    # and over it a gradient, mixed as the W3C compositing specification says.
+    def lum(c):
+        return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+    def with_lum(c, wanted):
+        c = [v + wanted - lum(c) for v in c]
+        low, high = min(c), max(c)
+        if low < 0:
+            c = [wanted + (v - wanted) * wanted / (wanted - low) for v in c]
+        if high > 1:
+            c = [wanted + (v - wanted) * (1 - wanted) / (high - wanted) for v in c]
+        return c
+
+    def soft(b, s):
+        curve = ((16 * b - 12) * b + 4) * b if b <= 0.25 else b ** 0.5
+        return b - (1 - 2 * s) * b * (1 - b) if s <= 0.5 else b + (2 * s - 1) * (curve - b)
+
+    each = {
+        'multiply': lambda b, s: b * s,
+        'screen': lambda b, s: b + s - b * s,
+        'overlay': lambda b, s: 2 * b * s if b < 0.5 else 1 - 2 * (1 - b) * (1 - s),
+        'soft-light': soft,
+        'color-dodge': lambda b, s: min(b / (1 - s), 1),
+        'color-burn': lambda b, s: 1 - min((1 - b) / s, 1),
+    }
+    whole = {'luminosity': lambda b, s: with_lum(b, lum(s)), 'color': lambda b, s: with_lum(s, lum(b))}
+    sharp, none = rgb(sharp_path), rgb(none_path)
+    for path in paths:
+        mode = path.split('mica-blend-')[1].removesuffix('.png')
+        image = rgb(path)
+        off = 0
+        for x in range(176, 360, 16):
+            t = (x + 0.5 - 140) / 240
+            start, end = (200, 60, 30), (40, 120, 220)
+            tint = [(a + (b - a) * t) / 255 for a, b in zip(start, end)]
+            alpha = 0.8 - 0.4 * t
+            cover = [v / 255 for v in none.getpixel((x, 176))]
+            drawn = [v / 255 for v in sharp.getpixel((x, 176))]
+            below = [min(max((d - 0.2 * c) / 0.8, 0), 1) for d, c in zip(drawn, cover)]
+            mixed = whole[mode](below, tint) if mode in whole else [each[mode](b, s) for b, s in zip(below, tint)]
+            # Over the part of the cover the material leaves, the tint is a plain color.
+            wanted = [(1 - alpha) * d + alpha * (0.8 * m + 0.2 * s) for d, m, s in zip(drawn, mixed, tint)]
+            got = image.getpixel((x, 176))
+            off = max(off, max(abs(g - 255 * w) for g, w in zip(got, wanted)))
+        print(f'Blend mode {mode} is off by {off:.1f}')
+        if off > 4:
+            sys.exit(f'Blend mode {mode} is not that of the W3C: off by {off:.1f}')
+
+
 def aurora(*paths):
     # Backdrop sits at 80,80 (240x140); layer sits at 130,110 (140x80).
     t1, t2, glow0 = map(rgb, paths)
@@ -899,6 +950,7 @@ CASES = {
     'frosted-edge': frosted_edge,
     'mica-wallpaper': mica_wallpaper,
     'mica-blur': mica_blur,
+    'mica-blend': mica_blend,
     'aurora': aurora,
     'sharp-shadow': sharp_shadow,
     'folder-shadow': folder_shadow,

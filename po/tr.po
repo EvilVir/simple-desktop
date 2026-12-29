@@ -7857,6 +7857,38 @@ msgstr "Kenarın arkadakini ne kadar güçlü bükeceği"
 msgid "Opacity of the whole effect"
 msgstr "Tüm efektin opaklığı"
 
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr "Karıştırma modu"
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr "Yüzey efektiyle nasıl karıştığı"
+
+#: src/shared/backgroundBlend.js:20
+msgid "Multiply"
+msgstr "Çoğalt"
+
+#: src/shared/backgroundBlend.js:21
+msgid "Screen"
+msgstr "Ekran"
+
+#: src/shared/backgroundBlend.js:22
+msgid "Overlay"
+msgstr "Kaplama"
+
+#: src/shared/backgroundBlend.js:23
+msgid "Soft light"
+msgstr "Yumuşak ışık"
+
+#: src/shared/backgroundBlend.js:24
+msgid "Color dodge"
+msgstr "Renk soldurma"
+
+#: src/shared/backgroundBlend.js:25
+msgid "Color burn"
+msgstr "Renk yakma"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Renk sapması"

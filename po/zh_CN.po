@@ -7667,6 +7667,38 @@ msgstr "边缘折射后方内容的强度"
 msgid "Opacity of the whole effect"
 msgstr "整个效果的不透明度"
 
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr "混合模式"
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr "它与表面效果的混合方式"
+
+#: src/shared/backgroundBlend.js:20
+msgid "Multiply"
+msgstr "正片叠底"
+
+#: src/shared/backgroundBlend.js:21
+msgid "Screen"
+msgstr "滤色"
+
+#: src/shared/backgroundBlend.js:22
+msgid "Overlay"
+msgstr "叠加"
+
+#: src/shared/backgroundBlend.js:23
+msgid "Soft light"
+msgstr "柔光"
+
+#: src/shared/backgroundBlend.js:24
+msgid "Color dodge"
+msgstr "颜色减淡"
+
+#: src/shared/backgroundBlend.js:25
+msgid "Color burn"
+msgstr "颜色加深"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "色差"

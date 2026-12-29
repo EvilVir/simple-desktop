@@ -144,6 +144,76 @@ export const EFFECT_SHARE = `
     cogl_color_out *= effect_share;
 `;
 
+// Draws the background of the style over a material in its Blend mode
+// (backgroundBlend.js:BLEND_MODES by number, 0 for none), as the compositing
+// specification of the W3C mixes a color over a translucent one. The fill of
+// the layer is transparent then.
+export const EFFECT_TINT_DECLARATIONS = `
+    uniform float effect_tint_mode;
+    uniform vec4 effect_tint_start;
+    uniform vec4 effect_tint_end;
+    uniform vec2 effect_tint_direction;
+    uniform float effect_tint_midpoint;
+
+    float effect_luminance(vec3 color) {
+        return dot(color, vec3(0.3, 0.59, 0.11));
+    }
+
+    // The color with another luminance, kept within what can be shown.
+    vec3 effect_with_luminance(vec3 color, float luminance) {
+        color += luminance - effect_luminance(color);
+        float low = min(color.r, min(color.g, color.b));
+        float high = max(color.r, max(color.g, color.b));
+        if (low < 0.0)
+            color = luminance + (color - luminance) * luminance / max(luminance - low, 1e-5);
+        if (high > 1.0)
+            color = luminance + (color - luminance) * (1.0 - luminance) / max(high - luminance, 1e-5);
+        return color;
+    }
+
+    vec3 effect_mixed(vec3 below, vec3 tint) {
+        if (effect_tint_mode < 1.5)
+            return below * tint;
+        if (effect_tint_mode < 2.5)
+            return below + tint - below * tint;
+        if (effect_tint_mode < 3.5)
+            return mix(2.0 * below * tint, 1.0 - 2.0 * (1.0 - below) * (1.0 - tint), step(0.5, below));
+        if (effect_tint_mode < 4.5) {
+            vec3 curve = mix(((16.0 * below - 12.0) * below + 4.0) * below, sqrt(below), step(0.25, below));
+            return mix(below - (1.0 - 2.0 * tint) * below * (1.0 - below),
+                below + (2.0 * tint - 1.0) * (curve - below), step(0.5, tint));
+        }
+        if (effect_tint_mode < 5.5)
+            return min(below / max(1.0 - tint, 1e-5), 1.0);
+        if (effect_tint_mode < 6.5)
+            return 1.0 - min((1.0 - below) / max(tint, 1e-5), 1.0);
+        if (effect_tint_mode < 7.5)
+            return effect_with_luminance(below, effect_luminance(tint));
+        return effect_with_luminance(tint, effect_luminance(below));
+    }
+`;
+
+export const EFFECT_TINT = `
+    if (effect_tint_mode > 0.5) {
+        vec2 tint_position = (cogl_tex_coord0_in.st - 0.5) * effect_size;
+        float tint_edge = effect_edge(tint_position, effect_size * 0.5);
+        float tint_aa = max(fwidth(tint_edge) * 0.5, 0.5);
+        // How much of the pixel the material covered, at least a trace.
+        float tinted = max((1.0 - smoothstep(-tint_aa, tint_aa, tint_edge)) * effect_opacity, 1e-4);
+        // The gradient of gradientPaint.js.
+        float t = clamp(0.5 + dot(tint_position, effect_tint_direction) /
+            dot(effect_size, abs(effect_tint_direction)), 0.0, 1.0);
+        vec4 tint = mix(effect_tint_start, effect_tint_end, t < effect_tint_midpoint
+            ? 0.5 * t / effect_tint_midpoint
+            : 0.5 + 0.5 * (t - effect_tint_midpoint) / (1.0 - effect_tint_midpoint));
+        vec4 below = cogl_color_out / tinted;
+        vec3 mixed = effect_mixed(clamp(below.rgb / max(below.a, 1e-4), 0.0, 1.0), tint.rgb);
+        cogl_color_out = tinted * vec4(
+            tint.a * (mix(tint.rgb, mixed, below.a)) + (1.0 - tint.a) * below.rgb,
+            tint.a + below.a - tint.a * below.a);
+    }
+`;
+
 export function effectGlsl(needs) {
     return BASE +
         (needs.backdrop ? BACKDROP : '') +

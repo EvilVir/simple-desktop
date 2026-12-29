@@ -27,12 +27,14 @@ import {
     NO_TEXT_COLOR,
     STYLE_PLACES,
     accentColor,
+    blendedStyle,
     drawnPlaceStyle,
     isOptionsOnlyStyle,
     panelTransparencyValues,
     placeHasDirection,
     styleFieldValue,
 } from './stylePlaces.js';
+import {SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
 
 const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
 
@@ -90,6 +92,12 @@ function interfaceSettings() {
     const schema = Gio.SettingsSchemaSource.get_default()?.lookup(INTERFACE_SCHEMA, true);
     return schema?.has_key('accent-color') ? newSettings({settings_schema: schema}) : null;
 }
+
+// The places of the styles that draw a surface effect. Not only those with
+// its key: the Start button and the clock have a second set of keys for the
+// same background.
+const EFFECT_STYLE_PLACES = new Set(GROUP_STYLES.filter(({places}) => places.some(id => SURFACE_EFFECT_KEYS[id]))
+    .flatMap(({places}) => places));
 
 // Answers the keys the style places draw with, like a Gio.Settings that
 // cannot be written. Each value is resolved from the style its place uses,
@@ -213,8 +221,15 @@ export class StyleKeyBackend {
         values.set(ACCENT_COLOR_KEY, context.accent);
         values.set(OPEN_STYLED_KEY, Boolean(assignments.iconOpen) &&
             !settings.get_boolean('windows-xp-theme-enabled'));
+        // The style a place draws, with its background in its surface effect
+        // where they mix. The Windows 10 theme draws no effect.
+        const blends = !settings.get_boolean('windows-10-theme-enabled');
+        const drawn = (id, style) => {
+            const own = drawnPlaceStyle(id, style);
+            return blends && EFFECT_STYLE_PLACES.has(id) ? blendedStyle(own) : own;
+        };
         for (const place of STYLE_PLACES) {
-            const style = drawnPlaceStyle(place.id,
+            const style = drawn(place.id,
                 styleOf(place.id) ?? (place.fallback ? styleOf(place.fallback) : null));
             const placeContext = {...context, axis: placeHasDirection(place)};
             for (const [key, field] of place.entries)
@@ -223,8 +238,8 @@ export class StyleKeyBackend {
         // The bar draws its transparency from these keys, so a Background
         // off reaches it as the full transparency of the drawn style.
         for (const keys of Object.values(PANEL_TRANSPARENCY_KEYS)) {
-            const transparency = panelTransparencyValues(keys, drawnPlaceStyle(keys.place, styleOf(keys.place)),
-                drawnPlaceStyle(keys.touched, styleOf(keys.touched)),
+            const transparency = panelTransparencyValues(keys, drawn(keys.place, styleOf(keys.place)),
+                drawn(keys.touched, styleOf(keys.touched)),
                 touching(assignments, keys, styleOf), {
                     enabled: STYLE_KEY_DEFAULTS.get(keys.enabled)[1],
                     level: STYLE_KEY_DEFAULTS.get(keys.level)[1],

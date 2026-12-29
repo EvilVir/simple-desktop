@@ -39,6 +39,7 @@ import {
     switchFoldRow,
 } from './styleEditorRows.js';
 import {addOptionPage} from './styleOptionRows.js';
+import {BLEND_MODES, NORMAL_BLEND, hasMaterial} from '../shared/backgroundBlend.js';
 import {surfaceEffectRow} from './surfaceEffectRow.js';
 
 const N_ = text => text;
@@ -180,6 +181,27 @@ function transparencyRow(title, style, pick, {connectSettings, queueSave, revert
         queueSave();
     }, connectSettings), () => pick(style).transparency, before => pick(before).transparency);
     return {row, setStored: value => row.set_value(value), stored: () => pick(style).transparency};
+}
+
+// How a background mixes with the material under it, shown while the state has
+// one. sync follows a change of its surface effect.
+function blendModeRow(style, {queueSave, revert}) {
+    const mode = of => of.background.blendMode ?? NORMAL_BLEND;
+    const row = comboRow(_('Blend mode'), BLEND_MODES, mode(style), chosen => {
+        if (chosen === mode(style))
+            return;
+        if (chosen === NORMAL_BLEND)
+            delete style.background.blendMode;
+        else
+            style.background.blendMode = chosen;
+        queueSave();
+    }, _('How it mixes with the surface effect'));
+    revert(row, before => mode(before) !== mode(style), before => selectChoice(row, BLEND_MODES, mode(before)));
+    const sync = () => {
+        row.visible = hasMaterial(style);
+    };
+    sync();
+    return {row, sync};
 }
 
 // A colour the theme draws until the switch of its unfolding row is on:
@@ -324,14 +346,17 @@ function getCompatibleClipboard(fieldNames) {
     return _styleClipboard;
 }
 
-// A pasted colour brings its Color transparency, or none.
-function mergeColorTransparency(target, value) {
+// A pasted colour brings its Color transparency and its Blend mode, or none:
+// both are left out while they change nothing.
+function mergeLeftOut(target, value) {
     if (!('source' in value))
         return;
-    if (value.colorTransparency)
-        target.colorTransparency = value.colorTransparency;
-    else
-        delete target.colorTransparency;
+    for (const field of ['colorTransparency', 'blendMode']) {
+        if (value[field])
+            target[field] = value[field];
+        else
+            delete target[field];
+    }
 }
 
 // Merges clipboard fields into the style in-place, only for sub-fields
@@ -361,12 +386,12 @@ function mergeStyleField(style, field, value) {
                     for (const [gk, gv] of Object.entries(val)) {
                         if (gk in style.background.gradient) style.background.gradient[gk] = gv;
                     }
-                    mergeColorTransparency(style.background.gradient, val);
+                    mergeLeftOut(style.background.gradient, val);
                 } else {
                     style[field][key] = val;
                 }
             }
-            mergeColorTransparency(style[field], value);
+            mergeLeftOut(style[field], value);
         }
     } else if (['shadow', 'glow', 'iconShadow', 'textShadow'].includes(field)) {
         style[field] = value;
@@ -477,6 +502,8 @@ function createStyleEditing(sink, {connectSettings, style, original, fields, onC
     const dominant = {offered: () => !fields.has('noDominant'), watch: () => {}};
     const {queue, flush} = delayedSave(onChanged, 150);
     const marks = [];
+    // Called after an edit in any section of the state.
+    const watchers = [];
     const syncMarks = () => marks.forEach(update => update());
     // A field restored to the value the original inherits is inherited
     // again; only the fields the row restored, so the other fields keep what
@@ -535,7 +562,7 @@ function createStyleEditing(sink, {connectSettings, style, original, fields, onC
     const colorOptions = {sources, dominant, revert, queueSave, connectSettings};
     const addGroup = (title, options) => sink.group(title, options);
     return {connectSettings, style, fields, sources, dominant, flush, queueSave, revert, edit, forcePaste, markInherit,
-        colorOptions, addGroup};
+        colorOptions, addGroup, watchers};
 }
 
 // The size of the status, tray and other symbolic icons of the state;
@@ -575,7 +602,7 @@ function addSurfaceEffectSection({connectSettings, style, queueSave, revert, for
 }
 
 function addBackgroundSection({connectSettings, style, fields, sources, dominant, queueSave, revert, edit, forcePaste,
-    markInherit, colorOptions, addGroup}) {
+    markInherit, colorOptions, addGroup, watchers}) {
     // It fades the colours and the gradient, not the blur or the surface
     // effect.
     const fade = draws(fields, 'transparency', 'opacity', 'bgAlpha')
@@ -614,6 +641,11 @@ function addBackgroundSection({connectSettings, style, fields, sources, dominant
     }
     if (transparency)
         background.add(transparency);
+    if (draws(fields, 'highlightEffect')) {
+        const blend = blendModeRow(style, {queueSave, revert});
+        background.add(blend.row);
+        watchers.push(blend.sync);
+    }
     if (draws(fields, 'hasGradient')) {
         background.add(gradientRow(style, {connectSettings, queueSave, revert, sources, dominant, edit}));
     }
@@ -787,18 +819,20 @@ function addTextSection({connectSettings, style, fields, queueSave, revert, edit
 // (styleEditorRows.js:rowGroups): the given sections of its look, or the
 // rows of an option page. Only the fields the places of the state draw with
 // are shown. onEdit runs after each change. onPaste is called after a paste
-// to rebuild the style UI. Returns a flush of the pending save.
+// to rebuild the style UI. Returns a flush of the pending save, and sync for
+// the rows that depend on an edit in another section.
 export function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
     sections = null, optionPage = null, bar, settings, storedSettings, setValue, ownsKey,
     marginShown = true, radiusShown = true, paddingSides = null, textAxes = null, fontSizeShown = true,
     onPaste = null, inheritance = null, lookTitles = {}, lookSubtitles = {}, textDominantKey = null}) {
     const editing = createStyleEditing(sink, {connectSettings, style, original, fields, onChanged, onEdit, onPaste,
         inheritance});
-    const {flush, queueSave, revert} = editing;
+    const {flush, queueSave, revert, watchers} = editing;
+    const editor = {flush, sync: () => watchers.forEach(update => update())};
     if (optionPage) {
         addOptionPage(sink, optionPage,
             {style, bar, connectSettings, queueSave, revert, settings, storedSettings, setValue, ownsKey});
-        return {flush};
+        return editor;
     }
     const want = section => !sections || sections.includes(section);
     if (want('surfaceEffect') && draws(fields, 'highlightEffect'))
@@ -820,7 +854,7 @@ export function addStyleSections(sink, {connectSettings, style, original, fields
             offered: () => settings.get_boolean(textDominantKey),
             watch: callback => connectSettings(settings, `changed::${textDominantKey}`, callback),
         }});
-    return {flush};
+    return editor;
 }
 
 function gradientRow(style, {connectSettings, queueSave, revert, edit, sources, dominant}) {

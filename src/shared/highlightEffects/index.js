@@ -168,22 +168,24 @@ export function chosenHighlightEffect(id) {
 }
 
 // The value of the style key of a place for the effect of its style. One of
-// Strength 0 draws nothing, so the place has none.
-export function highlightEffectText(value) {
+// Strength 0 draws nothing, so the place has none. tint is the background the
+// effect draws over itself (stylePlaces.js:blendedStyle), or null.
+export function highlightEffectText(value, tint = null) {
     const effect = normalizeHighlightEffect(value);
-    return effect && effect.options.strength !== 0 ? JSON.stringify(effect) : '';
+    return effect && effect.options.strength !== 0 ? JSON.stringify(tint ? {...effect, tint} : effect) : '';
 }
 
 // The effect a style key holds, as highlightEffectPaint.js:syncHighlightEffect
-// takes it ({definition, options}), or null.
+// takes it ({definition, options, tint}), or null.
 export function readHighlightEffect(text) {
     if (!text)
         return null;
-    let value;
+    let raw;
     try {
-        value = normalizeHighlightEffect(JSON.parse(text));
+        raw = JSON.parse(text);
     } catch {
         return null;
     }
-    return value ? {definition: highlightEffect(value.id), options: value.options} : null;
+    const value = normalizeHighlightEffect(raw);
+    return value ? {definition: highlightEffect(value.id), options: value.options, tint: raw.tint ?? null} : null;
 }
