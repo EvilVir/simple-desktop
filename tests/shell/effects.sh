@@ -1092,6 +1092,13 @@ surface_effects() {
         sleep 0.4  # frames
         screenshot mica-blur-$blur >/dev/null
     done
+    # The textures of radii no effect asks for any more go, but the last few.
+    for blur in 1 2 3; do
+        check "global.testMicaBlur.show({wallpaperBlur: $blur}); return true;"
+        sleep 0.4  # frames
+    done
+    check 'const count = global.testMicaBlur.sources.wallpaperTextureCount();
+        return count <= 3 || `${count} wallpaper textures are kept`;'
     check 'global.testMicaBlur.show({}); return true;'
     sleep 0.4  # frames
     screenshot mica-blur-default >/dev/null

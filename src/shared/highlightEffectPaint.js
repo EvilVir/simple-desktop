@@ -628,7 +628,7 @@ class HighlightEffect extends Clutter.Effect {
             return null;
         // Framebuffer pixels per stage pixel: the monitor scale, whatever
         // the zoom of the layer.
-        const wallpaper = wallpaperTexture(node, rect, scale * width / rect[2], blur);
+        const wallpaper = wallpaperTexture(node, rect, scale * width / rect[2], blur, this);
         if (!wallpaper)
             return null;
         const [x, y, monitorWidth, monitorHeight] = wallpaper.geometry;
