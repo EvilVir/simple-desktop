@@ -1092,6 +1092,11 @@ surface_effects() {
         sleep 0.4  # frames
         screenshot mica-blur-$blur >/dev/null
     done
+    # Under a gradient from an opaque color to None, half faded.
+    check 'global.testMicaBlur.show({tintStrength: 100, wallpaperBlur: 0},
+        {over: 0.5, alphas: [1, 0], angle: 90, midpoint: 50}); return true;'
+    sleep 0.4  # frames
+    screenshot mica-blur-faded >/dev/null
     # The textures of radii no effect asks for any more go, but the last few.
     for blur in 1 2 3; do
         check "global.testMicaBlur.show({wallpaperBlur: $blur}); return true;"
@@ -1105,7 +1110,7 @@ surface_effects() {
     check 'global.testMicaBlur.show(null); return true;'
     sleep 0.4  # frames
     screenshot mica-blur-none >/dev/null
-    python3 -I tests/shell/screenshots.py mica-blur "$OUT_DIR"/mica-blur-{0,24,200,default,none}.png || exit 1
+    python3 -I tests/shell/screenshots.py mica-blur "$OUT_DIR"/mica-blur-{0,24,200,default,none,faded}.png || exit 1
     check 'const state = global.testMicaBlur;
         state.show({});
         state.draws = state.sources.wallpaperDrawCount();
