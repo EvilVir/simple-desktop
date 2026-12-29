@@ -138,9 +138,14 @@ async () => {
             press(Clutter.ButtonState.PRESSED);
             await sleep(300);
             const opens = !["activities", "plain", "showDesktop"].includes(name);
-            expect("held", opens ? "active" : "pressed");
+            // The tray takes the icons of other extensions, which can be
+            // dragged into it, so their menus open with the release.
+            const opensOnRelease = name === "menu";
+            expect("held", opens && !opensOnRelease ? "active" : "pressed");
             press(Clutter.ButtonState.RELEASED);
-            await sleep(100);
+            await sleep(opensOnRelease ? 300 : 100);
+            if (opensOnRelease)
+                expect("released", "active");
             const opened = name === "tray" ? ext._trayOverflowController._menu : button.menu;
             if (opens)
                 opened.close();
