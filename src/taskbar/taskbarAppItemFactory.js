@@ -174,7 +174,10 @@ export class TaskbarAppItemFactory {
             x_expand: true,
             y_expand: true,
         });
-        iconContainer.add_child(iconClickTarget);
+        // The popup copy hides this face independently of the hover clone,
+        // which may itself use the icon container as its source.
+        const iconFace = new St.Bin({child: iconClickTarget, x_expand: true, y_expand: true});
+        iconContainer.add_child(iconFace);
         iconClickTarget.add_child(icon);
         const notificationBadgeLabel = new St.Label({
             x_align: Clutter.ActorAlign.CENTER,
@@ -309,6 +312,7 @@ export class TaskbarAppItemFactory {
             _taskbarButtonContent: buttonContent,
             _taskbarIcon: icon,
             _taskbarIconContainer: iconContainer,
+            _taskbarIconFace: iconFace,
             _taskbarIconClickTarget: iconClickTarget,
             _taskbarNotificationBadge: notificationBadge,
             _taskbarNotificationBadgeLabel: notificationBadgeLabel,

@@ -359,9 +359,8 @@ item_state() {
     done
     check_async "$(js item_state_1)"
 
-    # A magnified folder popup member already renders through its raised clone;
-    # opening its window preview must not create a second visible top-source copy.
-    test "Check that a magnified folder member icon is not duplicated while its preview is open"
+    # Only the icon and badge cross above the preview, once each.
+    test "Check that a magnified folder member icon and badge appear once above the preview"
     check_async "$(js item_state_2)"
 
     # Folder popup Magnify follows the pointer from the frame clock like the

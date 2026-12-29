@@ -35,6 +35,7 @@ class TaskbarItemContainer extends Dash.DashItemContainer {
         this._taskbarButtonContent = undefined;
         this._taskbarIcon = undefined;
         this._taskbarIconContainer = undefined;
+        this._taskbarIconFace = undefined;
         this._taskbarIconClickTarget = undefined;
         this._taskbarLabel = undefined;
         this._taskbarSlot = undefined;
@@ -103,7 +104,6 @@ class TaskbarItemContainer extends Dash.DashItemContainer {
         this._taskbarAppFolderBadgeOverlay = undefined;
         this._taskbarAppFolderAttachCopy = undefined;
         this._taskbarAppFolderIconRect = undefined;
-        this._taskbarAppFolderTopSource = undefined;
         this._taskbarAppFolderTooltipRect = undefined;
         this._taskbarAppFolderReleaseHover = undefined;
         this._taskbarAppFolderCopyInput = undefined;

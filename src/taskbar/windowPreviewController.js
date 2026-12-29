@@ -74,6 +74,7 @@ import {
 import {animatePopupIn, animatePopupOut} from './popupAnimation.js';
 import {WindowPreviewMenu} from './windowPreviewMenu.js';
 import {WindowPeekController} from './windowPeekController.js';
+import {createIconTop, destroyNeighbours, positionIconTop, syncNeighbours} from './taskbarIconTop.js';
 import {TaskbarTooltipController} from './taskbarTooltipController.js';
 import {
     alignCloseButton,
@@ -977,11 +978,11 @@ export class WindowPreviewController {
         fadeBlursWith(menu.actor);
         Main.uiGroup.add_child(menu.actor);
         menu.previewOffset = this._settings.get_boolean(PREVIEW_OFFSET_ENABLED_KEY);
-        if (menu.previewOffset) {
+        if (menu.previewOffset)
             menu.previewAnchor = this._createAnchor(menu);
-            this._syncAnchor(menu, item);
+        this._syncAnchor(menu, item);
+        if (menu.previewOffset)
             this._applyPreviewOffset(menu);
-        }
         menu.previewBox = previewBox;
         this._previewMenus.set(button, menu);
         this._previewMediaRow = mediaRow;
@@ -1069,10 +1070,8 @@ export class WindowPreviewController {
         });
         menu.previewBlur.enable();
         menu.previewBlur.sync(blur);
-        if (menu.previewOffset) {
-            this._stackPreview(menu, item);
-            this._queueAnchorFollow();
-        }
+        this._stackPreview(menu, item);
+        this._queueAnchorFollow();
     }
 
     hide(animate = false) {
@@ -1170,7 +1169,7 @@ export class WindowPreviewController {
     // clone draws it: the clones are not faded with the item.
     _syncClosingTopOpacity(top, item) {
         const icon = item._taskbarIconContainer;
-        if (item._taskbarAppFolderTopSource || !icon)
+        if (item._taskbarAppFolderPopupActor || !icon)
             return;
 
         top.opacity = this._getHoverAnimationIconRect(item) ? 255 : icon.get_paint_opacity();
@@ -1189,6 +1188,7 @@ export class WindowPreviewController {
         menu.previewItem = null;
         menu.previewAnchor = null;
         menu.previewTop = null;
+        destroyNeighbours(menu);
         menu.previewBlur?.destroy();
         menu.previewBlur = null;
         menu.destroy();
@@ -1229,22 +1229,24 @@ export class WindowPreviewController {
         return extentsRect(item._taskbarIconContainer ?? item._taskbarIcon);
     }
 
-    // The hovered icon is drawn again above its preview, which sits above the
-    // highlight (a bar item) or the popup background (a folder member), so
-    // the icon is never covered by the box.
     _syncTopClone(menu, item, rect) {
-        const member = Boolean(item._taskbarAppFolderTopSource);
-        const source = member ? item._taskbarAppFolderTopSource() : item._taskbarIconContainer;
+        const member = Boolean(item._taskbarAppFolderPopupActor);
+        const source = item._taskbarIconFace;
         let clone = menu.previewTop;
-        if (!source) {
+        if (!source?.mapped) {
             clone?.hide();
             return;
         }
 
         if (!clone) {
-            clone = new Clutter.Clone({reactive: true});
+            clone = createIconTop(item, true);
             this._topCloneItems.set(clone, item);
-            clone.connect('destroy', () => clone.source?.disconnectObject(clone));
+            source.connectObject('notify::mapped', () => {
+                if (!source.mapped)
+                    clone.hide();
+                else if (this._previewItem === item)
+                    this._queueAnchorFollow();
+            }, clone);
             // The copy covers the item, so it handles the item's input.
             for (const signal of ['button-press-event', 'button-release-event', 'scroll-event']) {
                 clone.connect(signal, (_actor, event) => member
@@ -1263,7 +1265,6 @@ export class WindowPreviewController {
                     this.scheduleClose();
                 return Clutter.EVENT_PROPAGATE;
             });
-            Main.uiGroup.add_child(clone);
             if (member)
                 item._taskbarAppFolderAttachCopy?.(clone);
             else
@@ -1271,19 +1272,11 @@ export class WindowPreviewController {
             menu.previewTop = clone;
             this._stackPreview(menu, item);
         }
-        const {x1, y1, x2, y2} = rect;
-        if (clone.source !== source) {
-            clone.source?.disconnectObject(clone);
-            clone.set_source(source);
-            // A source that left the stage must not be allocated by the copy.
-            source.connectObject('notify::mapped', () => {
-                if (!source.mapped)
-                    clone.hide();
-            }, clone);
-        }
-        clone.set_position(x1, y1);
-        clone.set_size(x2 - x1, y2 - y1);
-        clone.show();
+        positionIconTop(clone, rect);
+        const popup = item._taskbarAppFolderPopupActor?.();
+        const peers = this._getTaskbarItems().filter(other =>
+            other !== item && other._taskbarAppFolderPopupActor?.() === popup);
+        syncNeighbours(menu, clone, menu.box, peers, other => this._enlargedIconRect(other));
     }
 
     _attachItemCopy(item, clone) {
@@ -1316,11 +1309,15 @@ export class WindowPreviewController {
 
     _syncAnchor(menu, item) {
         const anchor = menu.previewAnchor;
-        if (!anchor || !item.mapped)
+        if (!item.mapped)
             return false;
 
         const {x1, y1, x2, y2} = this._enlargedIconRect(item);
         this._syncTopClone(menu, item, {x1, y1, x2, y2});
+        // GNOME positions a default-distance preview against the button.
+        // Its icon can still overlap the box, especially in a folder.
+        if (!menu.previewOffset || !anchor)
+            return false;
         const last = menu.previewAnchorRect;
         if (last && Math.abs(last.x1 - x1) < 0.01 && Math.abs(last.y1 - y1) < 0.01 &&
             Math.abs(last.x2 - x2) < 0.01 && Math.abs(last.y2 - y2) < 0.01)
@@ -1355,7 +1352,7 @@ export class WindowPreviewController {
     syncPreviewPosition() {
         const item = this._previewItem;
         const menu = this._previewMenus.get(item?._taskbarButton);
-        if (!menu?.isOpen || !menu.previewOffset || !this._syncAnchor(menu, item))
+        if (!menu?.isOpen || !this._syncAnchor(menu, item))
             return;
 
         menu.actor.queue_relayout();
@@ -1364,7 +1361,7 @@ export class WindowPreviewController {
 
     followPreviewPosition() {
         const menu = this._previewMenus.get(this._previewItem?._taskbarButton);
-        if (menu?.isOpen && menu.previewOffset)
+        if (menu?.isOpen)
             this._queueAnchorFollow();
     }
 
@@ -1724,12 +1721,8 @@ export class WindowPreviewController {
 
     raiseOverlays() {
         const menu = this._previewMenus.get(this._previewItem?._taskbarButton);
-        if (menu?.previewOffset) {
+        if (menu)
             this._stackPreview(menu, this._previewItem);
-        } else if (menu) {
-            Main.uiGroup.set_child_above_sibling(menu.actor, null);
-            menu.previewBlur?.surface?.restack();
-        }
         this._volumeStrip?.volumePopover.raise();
         this._tooltipController.raise();
     }

@@ -14,6 +14,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {dispatchItemButtonPress, eventIsOn} from '../inputUtils.js';
 import {
     closePopupMenu,
+    extentsRect,
     pinnedPopupSource,
     popupActorContains,
     restingStagePosition,
@@ -34,6 +35,7 @@ import {holdShapeRedraws} from '../panel/nativeBlurClipEffect.js';
 import {connectElementStyles} from '../shared/elementStyle.js';
 import {followIconClickTarget} from './taskbarClickAnimation.js';
 import {TaskbarCloneHighlight} from './taskbarCloneHighlight.js';
+import {createIconTop, destroyNeighbours, positionIconTop, syncNeighbours} from './taskbarIconTop.js';
 import {FOLDER_ITEM_PLACES} from './taskbarIconStyles.js';
 import {connectPanelThemeChanged, disconnectPanelThemeChanged} from '../themeUtils.js';
 import {POPUP_SPACING_KEYS} from '../shared/popupSpacing.js';
@@ -857,42 +859,27 @@ export class TaskbarAppFolderPopupController {
     // the popup like above a window preview, while its highlight stays below.
     _syncIconTop(surface) {
         const item = surface.sourceItem;
-        const source = item._taskbarIconContainer ?? item._taskbarIcon;
-        if (!source)
+        if (!item._taskbarIconFace)
             return;
 
-        const top = new Clutter.Clone({source, reactive: false});
+        const top = createIconTop(item, false);
         surface.iconTop = top;
-        Main.uiGroup.add_child(top);
         const sync = () => {
             // The folder button can go before the closing popup does.
-            if (!top.source?.mapped || !surface.wrapper?.get_stage()) {
+            if (!top.get_first_child()?.source?.mapped || !surface.wrapper?.get_stage()) {
                 top.hide();
                 return;
             }
             // The enlarged icon alone, as above a window preview: the hover
             // animation's visual rect also spans the item's slot.
-            let rect = this._taskbarController.getHoverAnimationEnlargedIconRect(item);
-            if (!rect) {
-                const bounds = source.get_transformed_extents();
-                rect = {
-                    x1: bounds.get_x(),
-                    y1: bounds.get_y(),
-                    x2: bounds.get_x() + bounds.get_width(),
-                    y2: bounds.get_y() + bounds.get_height(),
-                };
-            }
-            // In another box of the panel the icon has no place until the
-            // next layout: mutter gives NaN for it.
-            if (!Object.values(rect).every(Number.isFinite))
-                return;
-
-            top.set_position(rect.x1, rect.y1);
-            top.set_size(rect.x2 - rect.x1, rect.y2 - rect.y1);
+            const iconRect = target => this._taskbarController.getHoverAnimationEnlargedIconRect(target) ??
+                extentsRect(target._taskbarIconContainer);
+            positionIconTop(top, iconRect(item));
             const children = Main.uiGroup.get_children();
             if (children.indexOf(top) < children.indexOf(surface.wrapper))
                 Main.uiGroup.set_child_above_sibling(top, surface.wrapper);
-            top.show();
+            syncNeighbours(surface, top, surface.wrapper,
+                this._taskbarController.getOrderedApplicationItems(), iconRect);
         };
         // It moves with the icon whenever the popup follows the icon, and on
         // every drawn frame, since the icon animates and the popup can be
@@ -907,6 +894,7 @@ export class TaskbarAppFolderPopupController {
             global.stage.disconnect(surface.iconTopUpdateId);
         surface.iconTopUpdateId = 0;
         surface.syncIconTop = null;
+        destroyNeighbours(surface);
         surface.iconTop?.destroy();
         surface.iconTop = null;
     }
@@ -1318,6 +1306,7 @@ export class TaskbarAppFolderPopupController {
         if (settled && !surface.hoverPending)
             this._stopHoverFrames(surface);
         this._getPreviewController().followTooltip();
+        this._getPreviewController().followPreviewPosition();
     }
 
     // Moves a member part of the way to its target; true once it is there.
@@ -1408,6 +1397,7 @@ export class TaskbarAppFolderPopupController {
             onComplete: () => this._lowerMember(surface, item, entry),
         });
         this._getPreviewController().followTooltip();
+        this._getPreviewController().followPreviewPosition();
     }
 
     // The slot is replaced by a clone in the overlay while it animates: the
@@ -1939,7 +1929,6 @@ export class TaskbarAppFolderPopupController {
             item._taskbarAppFolderIconRect = null;
             item._taskbarAppFolderAttachCopy = null;
             item._taskbarAppFolderCopyInput = null;
-            item._taskbarAppFolderTopSource = null;
             item._taskbarAppFolderReleaseHover = null;
             item._taskbarAppFolderTooltipRect = null;
             this._taskbarController.destroyAppFolderMemberItem(item);

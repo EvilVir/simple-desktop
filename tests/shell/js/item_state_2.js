@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /* global Main */
-// Check that a magnified folder member icon is not duplicated while its preview is open
+// Check that a magnified folder member icon and badge appear once above the preview
 async () => {
     const {Clutter, Gio, GLib} = imports.gi;
     const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {
@@ -36,6 +36,14 @@ async () => {
         settings.set_int("window-preview-offset", -16);
         settings.set_int("show-window-previews-timeout", 150);
         const apps = ["org.gnome.TextEditor.desktop", "org.gnome.Calculator.desktop"];
+        settings.set_boolean("show-notification-badges", true);
+        settings.set_value("style-assignments", new GLib.Variant("a{ss}", {
+            notificationBadges: "builtin:darkAcrylic/appButtons-badges-normal",
+        }));
+        ext._overlayModel._handleLauncherUpdate("member-preview", new GLib.Variant("(sa{sv})", [
+            "application://" + apps[0],
+            {"count": new GLib.Variant("x", 5), "count-visible": new GLib.Variant("b", true)},
+        ]));
         global.settings.set_strv("favorite-apps", apps);
         await sleep(400);
         folderId = model.createFolder(apps[0], apps[1]);
@@ -66,16 +74,34 @@ async () => {
             return "folder member preview did not open";
         const countDrawers = () => {
             const raised = surface.raised.get(member.item);
-            const top = menu.previewTop;
-            const raisedClone = Boolean(raised?.clone?.mapped && raised.clone.visible && raised.clone.opacity > 0);
-            const slotVisible = Boolean(member.item._taskbarSlot.mapped &&
-                member.item._taskbarSlot.visible && member.item._taskbarSlot.opacity > 0);
-            const topCopy = Boolean(top?.mapped && top.visible && top.opacity > 0);
+            const top = menu.previewTop?.get_first_child();
+            const ui = Main.uiGroup.get_children();
+            const order = actor => ui.findIndex(child => actor && child.contains(actor));
+            const visible = actor => actor?.mapped && actor.get_paint_opacity() > 0;
+            // A raised slot still draws the highlight and dot. Count it as
+            // an icon only if the icon inside it is still painted there.
+            const lowerIcon = visible(raised?.clone) && top?.source?.opacity !== 0;
+            const labels = [];
+            const findLabels = actor => {
+                if (actor instanceof Clutter.Clone && actor.source === member.item._taskbarNotificationBadgeLabel &&
+                    visible(actor))
+                    labels.push(actor);
+                actor.get_children().forEach(findLabels);
+            };
+            findLabels(Main.uiGroup);
+            const label = labels[0];
+            const badge = label?.get_previous_sibling();
+            const centreX = actor => actor.get_transformed_position()[0] + actor.get_transformed_size()[0] / 2;
             return {
-                raisedClone,
-                slotVisible,
-                topCopy,
-                count: [raisedClone, slotVisible, topCopy].filter(Boolean).length,
+                raisedBelow: visible(raised?.clone) && order(raised.clone) < order(menu.actor),
+                slotHidden: !visible(member.item._taskbarSlot),
+                icons: [lowerIcon, visible(top)].filter(Boolean).length,
+                iconAbove: order(top) > order(menu.actor) && top.source.contains(member.item._taskbarIcon) &&
+                    !top.source.contains(member.item._taskbarHighlight) && !top.source.contains(member.item._taskbarIndicator),
+                badgeAbove: labels.length === 1 && order(label) > order(menu.actor) &&
+                    visible(badge) && Math.abs(centreX(label) - centreX(badge)) < 3 &&
+                    member.item._taskbarNotificationBadge.get_opacity_override() === 0 &&
+                    !visible(taskbar._overlayController._raisedBadges.get(member.item)),
             };
         };
         const onMember = countDrawers();
@@ -84,12 +110,13 @@ async () => {
         await move(Math.round(bx + bw / 2), Math.round(by + bh / 2));
         await sleep(300);
         const onPreview = countDrawers();
-        const expected = {raisedClone: true, slotVisible: false, topCopy: false, count: 1};
+        const expected = {raisedBelow: true, slotHidden: true, icons: 1, iconAbove: true, badgeAbove: true};
         const ok = JSON.stringify(onMember) === JSON.stringify(expected) &&
             JSON.stringify(onPreview) === JSON.stringify(expected);
         return ok || JSON.stringify({onMember, onPreview});
     } finally {
         ext._core.windowPreviews.hide();
+        ext._overlayModel._removeLauncherSender("member-preview");
         popup.close(false);
         await sleep(250);
         if (folderId)
@@ -97,7 +124,7 @@ async () => {
         global.settings.set_strv("favorite-apps", favorites);
         for (const key of ["app-folder-popup-appicon-hover-animation-type",
             "window-preview-offset-enabled", "window-preview-offset",
-            "show-window-previews-timeout"])
+            "show-window-previews-timeout", "show-notification-badges", "style-assignments"])
             settings.reset(key);
         desktop.set_boolean("enable-hot-corners", hotCorners);
     }

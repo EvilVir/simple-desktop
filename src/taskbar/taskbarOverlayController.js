@@ -747,8 +747,12 @@ export class TaskbarOverlayController {
         const anchor = item._taskbarIconContainer;
         const previewSibling = this._getPreviewBadgeSibling?.(item) ?? null;
         const overlay = previewSibling?.get_parent() ?? this._getBadgeOverlay(item);
+        // The top copy hides the icon face. Keep an already offset badge
+        // above it until a hover clone takes over. Once the copy carries
+        // the badge, leave it there through the last frame of the preview.
         const hasSource = badge.mapped && badge.has_allocation() && overlay?.mapped &&
-            bin.get_parent()?.get_paint_opacity() > 0;
+            (previewSibling ? bin.opacity === 0 && anchor.get_paint_opacity() > 0
+                : bin.get_parent()?.get_paint_opacity() > 0);
         // A badge restyled for this frame is laid out after this update, which
         // must then run once more: nothing else may draw another frame.
         if (!hasSource && badge.mapped && !badge.has_allocation())

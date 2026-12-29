@@ -28,6 +28,7 @@ export class WindowPreviewMenu extends PopupMenu.PopupMenu {
         this.previewAnchorRect = undefined;
         // The copy of the hovered icon drawn above the popup.
         this.previewTop = undefined;
+        this.iconNeighbours = undefined;
         this.previewTopLaterId = undefined;
         // The enhanced close buttons, in a layer above the cards, and what
         // places them again when the cards move.

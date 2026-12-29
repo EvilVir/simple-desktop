@@ -92,7 +92,8 @@ function mixLooks(from, to, progress) {
 // at its configured width and the corner radius scaled with the zoom. The
 // copies sit on whole pixels, so the border stays sharp while the clone moves.
 export class TaskbarCloneHighlight {
-    constructor({clone, container, source, layers = [], badge = null, deferToExisting = false}) {
+    constructor({clone, container, source, layers = [], badge = null, deferToExisting = false, abovePopup = false}) {
+        this._abovePopup = abovePopup;
         this._clone = clone;
         this._container = container;
         this._source = source;
@@ -209,6 +210,8 @@ export class TaskbarCloneHighlight {
         const previousTop = owners.at(-1) ?? null;
         if (deferToExisting)
             owners.unshift(this);
+        else if (!this._abovePopup && previousTop?._abovePopup)
+            owners.splice(-1, 0, this);
         else
             owners.push(this);
         if (previousTop && previousTop !== owners.at(-1))

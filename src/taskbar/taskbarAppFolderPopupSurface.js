@@ -134,16 +134,6 @@ export function buildSurface(controller, surface) {
             controller._attachMemberCopy(surface, item, clone);
         item._taskbarAppFolderIconRect = () =>
             controller._memberIconRect(surface, item);
-        item._taskbarAppFolderTopSource = () => {
-            const entry = surface.raised.get(item);
-            // The raised clone already shows the icon in the overlay; a
-            // separate top clone would duplicate it.
-            if (entry)
-                return null;
-
-            const source = item._taskbarIconContainer;
-            return surface === controller._surface && source?.get_stage() ? source : null;
-        };
         item._taskbarAppFolderTooltipRect = () =>
             controller._memberTooltipRect(surface, item);
         item._taskbarAppFolderReleaseHover = () => {
