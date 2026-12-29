@@ -21,6 +21,8 @@ import {FOLDER_TITLE_RADIUS_KEY} from '../shared/cornerRadius.js';
 import {FOLDER_TITLE_PADDING_KEY} from '../shared/stylePadding.js';
 import {syncTitleStyle} from '../windowSwitching/windowThumbnailStyle.js';
 import {panelUsesLightTheme} from '../themeUtils.js';
+import {shadowRoom, syncPaintRoom, watchShadowReach} from '../shared/shadowRoom.js';
+import {FOLDER_POPUP_PLACES} from './taskbarIconStyles.js';
 import {
     gridSpacing,
     POPUP_SPACING_KEYS,
@@ -167,6 +169,7 @@ export function buildSurface(controller, surface) {
             actor.connect('notify::allocation', queueRaisedSync);
         cell.connect('notify::allocation', queueRaisedSync);
     }
+    watchItemShadows(controller, surface, list);
     surface.wrapper.connectObject('notify::allocation', () => {
         queueRaisedSync();
         const box = surface.wrapper.allocation;
@@ -362,6 +365,37 @@ export function arrangeGrid(controller, surface, columns) {
         }
         row.add_child(cell);
     });
+}
+
+// The shadows of the outer items show past the scroll view, but not at an end
+// the list scrolls past (shadowRoom.js).
+function watchItemShadows(controller, surface, list) {
+    const {scrollView} = surface;
+    let reach = 0;
+    const sync = () => {
+        if (!reach) {
+            if (scrollView.has_clip)
+                scrollView.remove_clip();
+            return;
+        }
+        const [width, height] = scrollView.get_allocation_box().get_size();
+        const {left, right, top, bottom} = shadowRoom(scrollView, reach);
+        scrollView.set_clip(-left, -top, width + left + right, height + top + bottom);
+    };
+    watchShadowReach(controller._settings, FOLDER_POPUP_PLACES, value => {
+        reach = value;
+        list.clip_to_view = reach === 0;
+        for (const actor of [scrollView, list])
+            syncPaintRoom(actor, reach);
+        sync();
+    }, surface.wrapper);
+    surface.wrapper.connect('destroy', () => controller._settings?.disconnectObject(surface.wrapper));
+    scrollView.connect('notify::allocation', sync);
+    // Plain connections, which end with the adjustments of the view.
+    for (const adjustment of [scrollView.hadjustment, scrollView.vadjustment]) {
+        for (const property of ['value', 'upper', 'page-size'])
+            adjustment.connect(`notify::${property}`, sync);
+    }
 }
 
 export function syncStyle(controller, surface) {

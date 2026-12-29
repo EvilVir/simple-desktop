@@ -193,6 +193,7 @@ folder_popup_look() {
     done
     check_async 'return await global.testFolderLook.pressed();' 60
     check_async 'return await global.testFolderLook.openState();' 90
+    check_async 'return await global.testFolderLook.outerShadows();' 30
     # A press on the enlarged icon started its application wherever the
     # pointer was let go.
     check_async 'return await global.testFolderLook.release();' 30
