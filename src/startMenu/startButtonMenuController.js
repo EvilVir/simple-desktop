@@ -19,7 +19,7 @@ import {setStylePseudoClass} from '../shared/styleUtils.js';
 export class StartButtonMenuController {
     constructor({settings, actor, previewController, openPreferences, openFileManager,
         closeApp, getInterestingWindows, getPanelEdgeGap, getMonitor, getPanelHeight,
-        toggleFromShortcut, toggleDesktop, onMenuOpenStateChanged, powerGIcon, settingsGIcon, windowsXpArtworkDir}) {
+        toggleFromShortcut, toggleDesktop, onMenuOpenStateChanged, powerGIcon, settingsGIcon}) {
         this._settings = settings;
         this.actor = actor;
         this._previews = previewController;
@@ -35,7 +35,6 @@ export class StartButtonMenuController {
         this._onMenuOpenStateChanged = onMenuOpenStateChanged;
         this._powerGIcon = powerGIcon;
         this._settingsGIcon = settingsGIcon;
-        this._windowsXpArtworkDir = windowsXpArtworkDir;
         this._startOpenedOverview = false;
         this._startMenuController = null;
         this._spotlightController = null;
@@ -88,7 +87,6 @@ export class StartButtonMenuController {
         this._onMenuOpenStateChanged = null;
         this._powerGIcon = null;
         this._settingsGIcon = null;
-        this._windowsXpArtworkDir = null;
     }
 
     get startMenu() {
@@ -242,7 +240,6 @@ export class StartButtonMenuController {
 
         this._windowsXpStartMenu ??= this._createStartMenu(WindowsXpStartMenu, {
             ...params,
-            artworkDir: this._windowsXpArtworkDir,
             openFileManager: () => this._openFileManager(),
             openSearch: text => this.ensureSpotlightController().search(text),
         });

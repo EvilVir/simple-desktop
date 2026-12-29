@@ -83,11 +83,10 @@ export function stateTitle(part, state) {
 // The active state of an application is its focus.
 const FOCUSED_APP = Object.freeze({active: N_('Focused app')});
 
-// An open button keeps the shape of the state it was in: the Open style
-// draws only its highlight (startButtonController.js:_elementPlace,
-// panelButtonHighlightLayer.js:_elementPlace), so the shape rows the first
-// place of each state gets (styleStateKeys.js) are hidden there.
-const OPEN_SHAPELESS = Object.freeze({open: ['radius', 'padding', 'margin', 'iconSize']});
+// Neither button the Open state draws, the Start button and a folder, has a
+// text, so its text rows would do nothing.
+const OPEN_TEXTLESS = Object.freeze({open: ['text', 'hasText', 'textSource', 'themeTextTransparency', 'font',
+    'textAlign', 'textHalign', 'textValign', 'textShadow']});
 const SHOW_DESKTOP_LINE_FIELDS = Object.freeze(['hasBorder', 'border', 'borderSource', 'borderTransparency',
     'borderWidth', 'themeBorder']);
 
@@ -124,6 +123,15 @@ function joinStates(...parts) {
     }
     return states;
 }
+
+// The state of an open Start menu or folder popup, and its place that drew
+// the only thing the state had before: the highlight of the Start button.
+export const OPEN_STYLE_ID = 'appButtons-buttons-open';
+export const OPEN_HIGHLIGHT_PLACE = 'startButtonHighlightOpen';
+// The style key that says whether that state has a style of its own which
+// draws in full (styleKeyBackend.js). Without one an open folder draws Hover
+// or Focused hover, and the open Start button the look of its highlight.
+export const OPEN_STYLED_KEY = 'app-button-open-styled';
 
 const startMenuApps = appStates('startMenuPinned', 'startMenuApp', 'spotlightResult');
 const startMenuAppPrefixes = ['startMenuPinned', 'startMenuApp', 'spotlightResult'];
@@ -176,13 +184,15 @@ export const STYLE_GROUPS = Object.freeze([
                 // The open Start button keeps the look of its highlight, as
                 // the original extension drew it.
                 active: ['highlight', 'defaultPanelHighlight'],
-                // A focused button under the pointer, and a folder with its
-                // popup open.
+                // A focused button under the pointer.
                 focusedHover: ['highlightFocusHover', 'defaultPanelHighlightFocusHover'],
-                // The highlight of the Start button while its menu is open.
-                open: ['startButtonHighlightOpen'],
+                // The Start button while its menu is open and a folder while
+                // its popup is. A style of before folders drew it stays on
+                // the highlight of the Start button until it is edited
+                // (styles.js:keepOpenLook).
+                open: [OPEN_HIGHLIGHT_PLACE, 'iconOpen', 'topPanelIconOpen'],
                 attention: ['attention'],
-            }), stateHiddenFields: OPEN_SHAPELESS},
+            }), stateHiddenFields: OPEN_TEXTLESS},
         {id: 'folderIcons', title: N_('Folder icons'), states: {normal: ['folderIcon']}},
         {id: 'indicators', title: N_('Indicators'), stateTitles: FOCUSED_APP, states: {
             running: ['indicatorRunning'],
@@ -205,7 +215,7 @@ export const STYLE_GROUPS = Object.freeze([
             stateTitles: {active: N_('Menu open')}, states: joinStates(
             pointerStates('menuButton', 'plainButton'),
             {active: openStates('menuButton')},
-            scopeHighlightStates('clock', 'system', 'tray', 'folderMenu')), stateHiddenFields: OPEN_SHAPELESS},
+            scopeHighlightStates('clock', 'system', 'tray', 'folderMenu'))},
         // The line beside the button is its border; the active state shows
         // while the desktop is shown.
         {id: 'showDesktop', title: N_('Show desktop button'), stateTitles: {active: N_('Desktop shown')},

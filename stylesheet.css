@@ -2634,7 +2634,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 .simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp
     .popup-menu-content {
     background-color: #1941a5 !important;
-    background-image: url('icons/taskbar/xp/xp-panel-gradient.svg') !important;
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/xp-panel-gradient.svg') !important;
     background-repeat: repeat !important;
     background-position: 0 0 !important;
     background-size: 1px 30px !important;
@@ -2659,7 +2659,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 
 .simple-taskbar-application-overflow-menu.simple-taskbar-application-overflow-xp
     .popup-menu-content.simple-taskbar-application-overflow-taskbar-content.simple-taskbar-application-overflow-taskbar-scrollbar {
-    background-image: url('icons/taskbar/xp/xp-overflow-gradient.svg') !important;
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/xp-overflow-gradient.svg') !important;
     background-repeat: repeat !important;
     background-position: 0 0 !important;
     background-size: 1px 39px !important;
@@ -2883,7 +2883,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 #panel.simple-taskbar-windows-xp-theme.gradient-panel,
 #panel.simple-taskbar-windows-xp-theme.gradient-panel-reverse {
     background-color: #1941a5 !important;
-    background-image: url('icons/taskbar/xp/xp-panel-gradient.svg') !important;
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/xp-panel-gradient.svg') !important;
     background-repeat: repeat !important;
     background-position: 0 0 !important;
     background-size: 1px 30px !important;
@@ -2934,7 +2934,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     .simple-taskbar-show-desktop:hover
     .simple-taskbar-show-desktop-texture {
     opacity: 1;
-    background-image: url('icons/taskbar/xp/taskband_button_body.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_body.png');
     background-repeat: no-repeat;
     background-position: 0 0;
 }
@@ -2946,7 +2946,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     border-style: solid;
     border-width: 2px;
     border-color: transparent;
-    border-image: url('icons/taskbar/xp/taskband_button_border.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_border.png') 2 2 2 2;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -2968,7 +2968,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     .simple-taskbar-show-desktop:checked
     .simple-taskbar-show-desktop-texture {
     opacity: 1;
-    background-image: url('icons/taskbar/xp/taskband_button_press_body.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_body.png');
     background-repeat: no-repeat;
     background-position: 0 0;
 }
@@ -2983,7 +2983,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     border-style: solid;
     border-width: 2px;
     border-color: transparent;
-    border-image: url('icons/taskbar/xp/taskband_button_press_border.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_border.png') 2 2 2 2;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3003,7 +3003,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-show-desktop:checked:hover
     .simple-taskbar-show-desktop-texture {
-    background-image: url('icons/taskbar/xp/taskband_button_press_hover_body.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_hover_body.png');
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3012,7 +3012,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-show-desktop:checked:hover
     .simple-taskbar-show-desktop-border {
-    border-image: url('icons/taskbar/xp/taskband_button_press_hover_border.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_hover_border.png') 2 2 2 2;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme .simple-taskbar-start {
@@ -3045,7 +3045,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 }
 
 .simple-taskbar-xp-start-content {
-    background-image: url('icons/start/xp/start-button-normal.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/start-button-normal.png');
     background-position: 0 0;
     background-repeat: no-repeat;
     background-size: 100px 32px;
@@ -3055,7 +3055,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-start:hover .simple-taskbar-xp-start-content {
-    background-image: url('icons/start/xp/start-button-hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/start-button-hover.png');
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3066,7 +3066,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     .simple-taskbar-start:active:hover .simple-taskbar-xp-start-content,
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-start:checked:hover .simple-taskbar-xp-start-content {
-    background-image: url('icons/start/xp/start-button-pressed.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/start-button-pressed.png');
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3093,7 +3093,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-app-item.running .simple-taskbar-app-glass-texture {
     opacity: 1;
-    background-image: url('icons/taskbar/xp/taskband_button_body.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_body.png');
     background-repeat: no-repeat;
     background-position: 0 0;
 }
@@ -3104,7 +3104,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     border-style: solid;
     border-width: 2px;
     border-color: transparent;
-    border-image: url('icons/taskbar/xp/taskband_button_border.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_border.png') 2 2 2 2;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3116,12 +3116,12 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-app-item.running:hover .simple-taskbar-app-glass-texture {
-    background-image: url('icons/taskbar/xp/taskband_button_hover_body.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_hover_body.png');
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-app-item.running:hover .simple-taskbar-app-glass-border {
-    border-image: url('icons/taskbar/xp/taskband_button_hover_border.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_hover_border.png') 2 2 2 2;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3133,12 +3133,12 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-app-item.running.focused .simple-taskbar-app-glass-texture {
-    background-image: url('icons/taskbar/xp/taskband_button_press_body.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_body.png');
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-app-item.running.focused .simple-taskbar-app-glass-border {
-    border-image: url('icons/taskbar/xp/taskband_button_press_border.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_border.png') 2 2 2 2;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3150,12 +3150,12 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-app-item.running.focused:hover .simple-taskbar-app-glass-texture {
-    background-image: url('icons/taskbar/xp/taskband_button_press_hover_body.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_hover_body.png');
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-app-item.running.focused:hover .simple-taskbar-app-glass-border {
-    border-image: url('icons/taskbar/xp/taskband_button_press_hover_border.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_hover_border.png') 2 2 2 2;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3171,7 +3171,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     .simple-taskbar-app-item.simple-taskbar-app-launcher:hover
     .simple-taskbar-app-glass-texture {
     opacity: 1;
-    background-image: url('icons/taskbar/xp/taskband_button_body.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_body.png');
     background-repeat: no-repeat;
     background-position: 0 0;
 }
@@ -3183,7 +3183,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     border-style: solid;
     border-width: 2px;
     border-color: transparent;
-    border-image: url('icons/taskbar/xp/taskband_button_border.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_border.png') 2 2 2 2;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3199,7 +3199,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     .simple-taskbar-app-item.simple-taskbar-app-launcher
     .simple-taskbar-app-button:active .simple-taskbar-app-glass-texture {
     opacity: 1;
-    background-image: url('icons/taskbar/xp/taskband_button_press_body.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_body.png');
     background-repeat: no-repeat;
     background-position: 0 0;
 }
@@ -3211,7 +3211,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     border-style: solid;
     border-width: 2px;
     border-color: transparent;
-    border-image: url('icons/taskbar/xp/taskband_button_press_border.png') 2 2 2 2;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/taskband_button_press_border.png') 2 2 2 2;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3222,7 +3222,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     border-style: solid;
     border-width: 5px 0 3px 16px;
     border-color: transparent;
-    border-image: url('icons/taskbar/xp/notification-area/taskband_tray_horz.png') 5 0 3 16;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/notification-area/taskband_tray_horz.png') 5 0 3 16;
     box-shadow: none;
 }
 
@@ -3290,23 +3290,23 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
     .simple-taskbar-xp-tray-arrow {
     width: 20px;
     height: 20px;
-    background-image: url('icons/taskbar/xp/notification-area/tray_show.svg');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/notification-area/tray_show.svg');
     background-size: 20px 20px;
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-tray-overflow:hover .simple-taskbar-xp-tray-arrow {
-    background-image: url('icons/taskbar/xp/notification-area/tray_show_hover.svg');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/notification-area/tray_show_hover.svg');
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-xp-tray-arrow:checked {
-    background-image: url('icons/taskbar/xp/notification-area/tray_hide.svg');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/notification-area/tray_hide.svg');
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
     .simple-taskbar-tray-overflow:hover .simple-taskbar-xp-tray-arrow:checked {
-    background-image: url('icons/taskbar/xp/notification-area/tray_hide_hover.svg');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/taskbar/xp/notification-area/tray_hide_hover.svg');
 }
 
 #panel.simple-taskbar-panel.simple-taskbar-windows-xp-theme
@@ -3455,13 +3455,13 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 .simple-taskbar-xp-start-user-pane {
     height: 58px;
     padding: 5px 6px 0 6px;
-    border-image: url('icons/start/xp/menu/start_userpane_border.png') 5 6 0 6;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/menu/start_userpane_border.png') 5 6 0 6;
 }
 
 .simple-taskbar-xp-start-user-content {
     spacing: 8px;
     padding-left: 2px;
-    border-image: url('icons/start/xp/menu/start_userpane_body.png') 1 1 1 1;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/menu/start_userpane_body.png') 1 1 1 1;
 }
 
 .simple-taskbar-xp-start-user-tile {
@@ -3642,12 +3642,12 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 .simple-taskbar-xp-start-all-programs-arrow {
     width: 16px;
     height: 24px;
-    background-image: url('icons/start/xp/menu/all_programs_arrow.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/menu/all_programs_arrow.png');
 }
 
 .simple-taskbar-xp-start-all-programs:focus .simple-taskbar-xp-start-all-programs-arrow,
 .simple-taskbar-xp-start-all-programs:checked .simple-taskbar-xp-start-all-programs-arrow {
-    background-image: url('icons/start/xp/menu/all_programs_arrow_hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/menu/all_programs_arrow_hover.png');
 }
 
 .simple-taskbar-xp-start-log-off-pane {
@@ -3665,7 +3665,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 .simple-taskbar-xp-start-log-off-content {
     spacing: 4px;
     padding-right: 4px;
-    border-image: url('icons/start/xp/menu/start_logoffpane_body.png') 1 1 1 1;
+    border-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/menu/start_logoffpane_body.png') 1 1 1 1;
 }
 
 .simple-taskbar-xp-start-session-button {
@@ -3684,19 +3684,19 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 }
 
 .simple-taskbar-xp-start-log-off-icon {
-    background-image: url('icons/start/xp/menu/logoff_button.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/menu/logoff_button.png');
 }
 
 .simple-taskbar-xp-start-session-button:focus .simple-taskbar-xp-start-log-off-icon {
-    background-image: url('icons/start/xp/menu/logoff_button_hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/menu/logoff_button_hover.png');
 }
 
 .simple-taskbar-xp-start-shut-down-icon {
-    background-image: url('icons/start/xp/menu/shutdown_button.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/menu/shutdown_button.png');
 }
 
 .simple-taskbar-xp-start-session-button:focus .simple-taskbar-xp-start-shut-down-icon {
-    background-image: url('icons/start/xp/menu/shutdown_button_hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/menu/shutdown_button_hover.png');
 }
 
 .simple-taskbar-xp-start-flyout {
@@ -3752,7 +3752,7 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 .simple-taskbar-xp-exit-flag {
     width: 48px;
     height: 40px;
-    background-image: url('icons/start/xp/exit/gina_flag.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_flag.png');
 }
 
 .simple-taskbar-xp-exit-line {
@@ -3812,88 +3812,88 @@ StEntry.simple-taskbar-windows-start-search.simple-taskbar-windows-start-search-
 }
 
 .simple-taskbar-xp-exit-switch-user {
-    background-image: url('icons/start/xp/exit/gina_switch_user_button.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_switch_user_button.png');
 }
 
 .simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-switch-user,
 .simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-switch-user {
-    background-image: url('icons/start/xp/exit/gina_switch_user_button_hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_switch_user_button_hover.png');
 }
 
 .simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-switch-user {
-    background-image: url('icons/start/xp/exit/gina_switch_user_button_press.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_switch_user_button_press.png');
 }
 
 .simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-switch-user {
-    background-image: url('icons/start/xp/exit/gina_switch_user_button_inactive.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_switch_user_button_inactive.png');
 }
 
 .simple-taskbar-xp-exit-log-off {
-    background-image: url('icons/start/xp/exit/gina_log_off_button.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_log_off_button.png');
 }
 
 .simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-log-off,
 .simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-log-off {
-    background-image: url('icons/start/xp/exit/gina_log_off_button_hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_log_off_button_hover.png');
 }
 
 .simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-log-off {
-    background-image: url('icons/start/xp/exit/gina_log_off_button_press.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_log_off_button_press.png');
 }
 
 .simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-log-off {
-    background-image: url('icons/start/xp/exit/gina_log_off_button_inactive.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_log_off_button_inactive.png');
 }
 
 .simple-taskbar-xp-exit-standby {
-    background-image: url('icons/start/xp/exit/gina_standby_button.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_standby_button.png');
 }
 
 .simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-standby,
 .simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-standby {
-    background-image: url('icons/start/xp/exit/gina_standby_button_hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_standby_button_hover.png');
 }
 
 .simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-standby {
-    background-image: url('icons/start/xp/exit/gina_standby_button_press.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_standby_button_press.png');
 }
 
 .simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-standby {
-    background-image: url('icons/start/xp/exit/gina_standby_button_inactive.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_standby_button_inactive.png');
 }
 
 .simple-taskbar-xp-exit-shutdown {
-    background-image: url('icons/start/xp/exit/gina_shutdown_button.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_shutdown_button.png');
 }
 
 .simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-shutdown,
 .simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-shutdown {
-    background-image: url('icons/start/xp/exit/gina_shutdown_button_hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_shutdown_button_hover.png');
 }
 
 .simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-shutdown {
-    background-image: url('icons/start/xp/exit/gina_shutdown_button_press.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_shutdown_button_press.png');
 }
 
 .simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-shutdown {
-    background-image: url('icons/start/xp/exit/gina_shutdown_button_inactive.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_shutdown_button_inactive.png');
 }
 
 .simple-taskbar-xp-exit-restart {
-    background-image: url('icons/start/xp/exit/gina_restart_button.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_restart_button.png');
 }
 
 .simple-taskbar-xp-exit-option:hover .simple-taskbar-xp-exit-restart,
 .simple-taskbar-xp-exit-option:focus .simple-taskbar-xp-exit-restart {
-    background-image: url('icons/start/xp/exit/gina_restart_button_hover.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_restart_button_hover.png');
 }
 
 .simple-taskbar-xp-exit-option:active .simple-taskbar-xp-exit-restart {
-    background-image: url('icons/start/xp/exit/gina_restart_button_press.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_restart_button_press.png');
 }
 
 .simple-taskbar-xp-exit-option:insensitive .simple-taskbar-xp-exit-restart {
-    background-image: url('icons/start/xp/exit/gina_restart_button_inactive.png');
+    background-image: url('resource:///org/gnome/Shell/Extensions/simple-taskbar/icons/start/xp/exit/gina_restart_button_inactive.png');
 }
 
 .simple-taskbar-xp-exit .modal-dialog-button-box {

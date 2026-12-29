@@ -2103,7 +2103,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     const {StyleSetCapture} = await import('../src/shared/styleSetState.js');
     const {ORIGINAL_SETS} = await import('../src/shared/builtinOriginalSets.js');
     const {
-        applySet, builtinSetRef, duplicateSet, exportSet, isBuiltinSetChanged, librarySet, parseLibrary,
+        applySet, builtinSetRef, duplicateSet, editedStyle, exportSet, isBuiltinSetChanged, librarySet, parseLibrary,
         putSet, restoreSet, serializeLibrary,
     } = await import('../src/shared/styles.js');
     const dump = new GLib.KeyFile();
@@ -2285,6 +2285,47 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         !sameJson(bordered(11, border('dominant', 50)), ['appPopups-items-active', 'altTab-miniatures-normal']) ||
         bordered(SET_PARTS_REVISION, border('dominant', 50)).length !== 3)
         throw new Error('The replaced values of Dark Acrylic do not follow the set, or a chosen one went');
+
+    // The navy shadows the user had set in Light Acrylic follow the one black
+    // shadow of the set (2026-12-29); any other shadow stays.
+    const shaded = transparency => {
+        const shadow = {color: 'rgb(38,58,104)', transparency, size: 0, spread: 4, offset: 0, angle: 180};
+        const text = JSON.stringify({version: 2, sets: {}, builtinSets: {lightAcrylic:
+            {...changes({'appButtons-buttons-hover': {own: {shadow}}}), partsRevision: 12}}});
+        return isBuiltinSetChanged(parseLibrary(text), light);
+    };
+    if (shaded(75) || !shaded(74))
+        throw new Error('The replaced shadow of Light Acrylic does not follow the set, or a chosen one went');
+
+    // An Open style stored while only the Start button drew it, and only its
+    // Background and Border, keeps those and stays on the Start button, so an
+    // open folder keeps its Hover or Focused hover; an edit gives it to both.
+    const openId = 'appButtons-buttons-open';
+    const openShadow = {color: 'rgb(1,2,3)', transparency: 0, size: 1, spread: 1, offset: 0, angle: 180};
+    const openStyle = {background: {source: 'custom', color: 'rgb(9,9,9)', transparency: 0},
+        shadow: openShadow, radius: 20, inherit: ['border']};
+    const openPlaces = set => Object.keys(set.elements).filter(place => set.elements[place] === openId).sort();
+    const openSet = (style, partsRevision) => normalizeSet({name: 'Open', partsRevision, styles: {[openId]: style}});
+    const kept = openSet(openStyle, 12);
+    const keptStyle = kept.styles[openId];
+    if (!sameJson(openPlaces(kept), ['startButtonHighlightOpen']) || keptStyle.background.color !== 'rgb(9,9,9)' ||
+        !['border', 'shadow', 'radius'].every(field => keptStyle.inherit.includes(field)) ||
+        openId in openSet({shadow: openShadow, inherit: INHERIT_FIELDS.filter(field => field !== 'shadow')}, 12).styles)
+        throw new Error(`An Open style of before reads as ${JSON.stringify(keptStyle)} on ${openPlaces(kept)}`);
+    const editedOpen = editedStyle({...keptStyle, radius: 9, inherit: keptStyle.inherit.filter(field => field !== 'radius')},
+        keptStyle, null);
+    if (!sameJson(openPlaces(openSet(editedOpen, SET_PARTS_REVISION)),
+        ['iconOpen', 'startButtonHighlightOpen', 'topPanelIconOpen']) ||
+        !editedStyle(keptStyle, editedOpen, keptStyle).startOnly)
+        throw new Error('An edited Open style does not draw on folders, or one put back does');
+    const originalDark = builtinSetRef('originalDark');
+    const openChange = partsRevision => librarySet(parseLibrary(JSON.stringify({version: 2, sets: {}, builtinSets:
+        {originalDark: {...changes({[openId]: {own: {background: openStyle.background, shadow: openShadow,
+            ...partsRevision > 12 ? {startOnly: false} : {}}}}), partsRevision}}})), originalDark);
+    if (openPlaces(openChange(12)).length !== 1 || !openChange(12).styles[openId].inherit.includes('shadow') ||
+        openPlaces(openChange(SET_PARTS_REVISION)).length !== 3 ||
+        !openChange(SET_PARTS_REVISION).styles[openId].shadow)
+        throw new Error('The stored changes of the Open style of Original Dark read back wrong');
 
     // Applying the set as it ships and capturing the desktop into it keeps
     // it unchanged: nothing is stored.

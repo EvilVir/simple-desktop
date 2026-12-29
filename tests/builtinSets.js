@@ -219,8 +219,11 @@ const ICON_COLORS = [[0, 0, 0, 1], [255, 255, 255, 1]];
 const THEME_TEXT = {darkAcrylic: 'rgb(255,255,255)', lightAcrylic: 'rgb(36,36,39)'};
 // Dark Acrylic is the look the user chose, 1:1: over a bright wallpaper
 // these are below the limit (a tooltip a quarter opaque, a pressed row of the
-// Start menu, and a white icon's focused button on the dock).
+// Start menu, a white icon's focused button on the dock and, since the bar is
+// 35 % transparent, on the taskbar, and a selected tray icon of that colour,
+// whose text shadow is only a soft one, both chosen 2026-12-29).
 const USER_CHOICES = new Set(['tooltips-tooltips-normal on ', 'appButtons-buttons-active on dock-bar-normal',
+    'appButtons-buttons-active on taskbar-bar-normal', 'trayPopups-trayItems-active on trayPopups-popups-normal',
     'startMenu-apps-pressed on startMenu-popups-normal', 'startMenu-buttons-pressed on startMenu-popups-normal']
     .map(place => `darkAcrylic ${place}`));
 const BAR = ['taskbar-bar-normal', 'dock-bar-normal'];
@@ -331,12 +334,19 @@ for (const [styleId, field, stack] of [
     assert(mark.source === COLOR_SOURCE.CUSTOM && worst >= 3, `The ${field} of ${styleId} reaches ${worst.toFixed(2)}:1 on ${stack}`);
 }
 const RIM = {source: COLOR_SOURCE.CUSTOM, color: 'rgb(255,255,255)', width: 1, transparency: 80};
+const SHADOW = {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180};
 for (const [id, set] of Object.entries(SETS)) {
     for (const {id: styleId} of GROUP_STYLES) {
         const border = effectiveStyle(set.styles, styleId)?.border;
         const alert = id === 'lightAcrylic' && ALERTS.some(([attention]) => attention === styleId);
         assert(alert || !border || border.source === COLOR_SOURCE.THEME || border.transparency === 100 || sameValue(border, RIM),
             `${id} ${styleId} has the border ${JSON.stringify(border)}`);
+        // Every shadow that is on is the same black one (user decision
+        // 2026-12-29).
+        for (const field of ['shadow', 'iconShadow', 'textShadow']) {
+            const shadow = effectiveStyle(set.styles, styleId)?.[field];
+            assert(!shadow || sameValue(shadow, SHADOW), `${id} ${styleId} has the ${field} ${JSON.stringify(shadow)}`);
+        }
         const effect = effectiveStyle(set.styles, styleId)?.highlightEffect;
         assert(!effect?.options?.grain, `${id} ${styleId} has grain`);
     }

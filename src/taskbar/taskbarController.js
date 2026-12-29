@@ -2196,9 +2196,12 @@ export class TaskbarController {
         const locationEntries = this._settings.isDefaultPanelWindows
             ? [] : this._locationController.getEntries();
         const showLabels = this._showAppLabels();
+        const showDesktopLength = this._showDesktopItem
+            ? this.getItemLength(this._showDesktopItem)
+            : 0;
         const combinedAppIds = combinedAppsForLength({
             appIds: apps.map(app => app.get_id()),
-            availableLength: this._availableWidth,
+            availableLength: this._availableWidth - showDesktopLength,
             getWindowCount: index => apps[index]._simpleTaskbarAppFolder
                 ? 0
                 : this._getInterestingWindows(apps[index]).length,

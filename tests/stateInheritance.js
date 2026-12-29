@@ -16,7 +16,7 @@
 import Gio from 'gi://Gio';
 
 import {createRoutedSettings} from '../src/shared/routedSettings.js';
-import {GROUP_STYLES, parentStyleId} from '../src/shared/styleGroupData.js';
+import {GROUP_STYLES, OPEN_STYLED_KEY, parentStyleId} from '../src/shared/styleGroupData.js';
 import {groupStyleFields} from '../src/shared/styleGroups.js';
 import {GRID_ALT_TAB_THEME_BORDER_KEY, PANEL_TRANSPARENCY_KEYS, STYLE_PLACES, drawnPlaceStyle} from '../src/shared/stylePlaces.js';
 import {SURFACE_PLACES} from '../src/shared/surfaceEffectPlaces.js';
@@ -197,7 +197,8 @@ for (const {id} of GROUP_STYLES.filter(entry => parentStyleId(entry.id))) {
         const got = resolve({[id]: style({[marker]: FIELDS[marker][1]})});
         // The states below inherit the marker too.
         const compared = marker === shape
-            ? [...empty.keys()].filter(key => !MARKER_KEYS[marker].has(key) && !BAR_DYNAMIC_KEYS.includes(key))
+            ? [...empty.keys()].filter(key => !MARKER_KEYS[marker].has(key) && !BAR_DYNAMIC_KEYS.includes(key) &&
+                key !== OPEN_STYLED_KEY)
             : keys.filter(([, name]) => OWNER.has(name) && OWNER.get(name) !== marker).map(([key]) => key);
         check(differences(got, empty, compared), `${id} with an own ${marker} over states without a style`);
         if (marker === shape && id.endsWith('-touched')) {

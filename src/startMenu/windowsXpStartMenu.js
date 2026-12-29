@@ -18,6 +18,7 @@ import {centersStartMenuOnMonitor, placeStartMenuDummySource, syncMenuArrowSide}
 import {closePopupMenu, openPopupMenu} from '../popupMenuUtils.js';
 import {COMMON_FOLDERS, commonFolderPath} from '../shared/commonFolders.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {bundledIcon} from '../shared/startIcons.js';
 import {setStyleClass} from '../shared/styleUtils.js';
 import {SETTINGS_APP_ID, openSettingsPanel} from '../shared/systemApps.js';
 import {SourcePressGuard} from './sourcePressGuard.js';
@@ -62,7 +63,6 @@ export class WindowsXpStartMenu {
     constructor(sourceActor, settings, params) {
         this._sourceActor = sourceActor;
         this._settings = settings;
-        this._artworkDir = params.artworkDir;
         this._getMonitor = params.getMonitor;
         this._getPanelHeight = params.getPanelHeight;
         this._getPanelEdgeGap = params.getPanelEdgeGap;
@@ -170,7 +170,6 @@ export class WindowsXpStartMenu {
         this._getPanelEdgeGap = null;
         this._getPanelHeight = null;
         this._getMonitor = null;
-        this._artworkDir = null;
         this._settings = null;
         this._sourceActor = null;
     }
@@ -731,7 +730,7 @@ export class WindowsXpStartMenu {
 
     _createIcon(name, size) {
         return new St.Icon({
-            gicon: new Gio.FileIcon({file: this._artworkDir.get_child(name)}),
+            gicon: bundledIcon(`icons/start/xp/menu/${name}`),
             icon_size: size,
         });
     }

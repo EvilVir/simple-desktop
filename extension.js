@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Copyright (C) 2026 sultech
 
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Shell from 'gi://Shell';
 
@@ -89,6 +90,8 @@ import {
 
 export default class SimpleTaskbarExtension extends Extension {
     enable() {
+        this._resource = Gio.Resource.load(`${this.path}/simple-taskbar.gresource`);
+        Gio.resources_register(this._resource);
         this._rebuildId = 0;
         this._appSystem = Shell.AppSystem.get_default();
         this._tracker = Shell.WindowTracker.get_default();
@@ -186,7 +189,6 @@ export default class SimpleTaskbarExtension extends Extension {
         this._appGridHorizontalScroll = new AppGridHorizontalScroll(this._settings);
         this._showDesktopState = new ShowDesktopState();
         this._core = new PanelTaskbarCore({
-            extensionDir: this.dir,
             settings: this._applicationSettings,
             appSystem: this._appSystem,
             tracker: this._tracker,
@@ -289,7 +291,6 @@ export default class SimpleTaskbarExtension extends Extension {
         );
         this._quickSettingsIntegrations = new QuickSettingsIntegrations(
             this._settings,
-            this.dir,
             Main.panel.statusArea.quickSettings
         );
         this._quickSettingsIntegrations.enable();
@@ -305,7 +306,6 @@ export default class SimpleTaskbarExtension extends Extension {
 
     _enableAdditionalPanelsAndSwitching() {
         const panelManagerOptions = {
-            extensionDir: this.dir,
             settings: this._settings,
             appSystem: this._appSystem,
             tracker: this._tracker,
@@ -485,6 +485,8 @@ export default class SimpleTaskbarExtension extends Extension {
         // Last, once nothing uses the settings any more.
         this._settingsRegistry.destroy();
         this._settingsRegistry = null;
+        Gio.resources_unregister(this._resource);
+        this._resource = null;
     }
 
     _queueRebuild() {
@@ -554,7 +556,6 @@ export default class SimpleTaskbarExtension extends Extension {
         this._showDesktopButtonController =
             new ShowDesktopButtonController(
                 this._settings,
-                this.dir,
                 () => this._core.windowController.toggleDesktop(),
                 button => {
                     this._showDesktopButton = button;

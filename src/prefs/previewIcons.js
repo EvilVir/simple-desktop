@@ -2,14 +2,14 @@
 // Copyright (C) 2026 sultech
 
 import Gdk from 'gi://Gdk';
-import Gio from 'gi://Gio';
+import GdkPixbuf from 'gi://GdkPixbuf';
 import Gtk from 'gi://Gtk';
 
 import Cairo from 'cairo';
 
 import {iconDominantColor} from '../shared/iconColor.js';
 import {iconOutline} from '../shared/iconOutline.js';
-import {bundledStartIconFile, startButtonGIcon} from '../shared/startIcons.js';
+import {RESOURCE_PATH, bundledStartIcon, startButtonGIcon} from '../shared/startIcons.js';
 import {WINDOWS_XP_DEFAULT_COLOR_SCHEME} from '../shared/windowsXpTheme.js';
 
 const WINDOWS_XP_BLUE_IMAGES = {
@@ -19,7 +19,6 @@ const WINDOWS_XP_BLUE_IMAGES = {
     'user-pane': 'icons/start/xp/menu/start_userpane_body.png',
     'log-off-pane': 'icons/start/xp/menu/start_logoffpane_body.png',
 };
-const EXTENSION_DIR = Gio.File.new_for_uri(import.meta.url).get_parent().get_parent().get_parent();
 
 export const PREVIEW_APP_ICONS = {
     editor: ['org.gnome.TextEditor', ['accessories-text-editor']],
@@ -112,7 +111,7 @@ export function createStartIconLookup(area, connectSettings, settings) {
         if (image && image.size === size && image.scale === scale && image.color === color)
             return image;
 
-        const node = symbolicIconNode(theme, startButtonGIcon(settings, EXTENSION_DIR), size, scale, area.get_direction(), rgb);
+        const node = symbolicIconNode(theme, startButtonGIcon(settings), size, scale, area.get_direction(), rgb);
         image = {node, size, scale, color};
         return image;
     };
@@ -127,8 +126,7 @@ export function createStartImagePainter(area) {
             const pixels = Math.round(Math.abs(cr.userToDeviceDistance(size, 0)[0]));
             let image = symbolicImages.get(location);
             if (image?.size !== pixels) {
-                const gicon = new Gio.FileIcon({file: bundledStartIconFile(EXTENSION_DIR, location)});
-                image = {node: symbolicIconNode(theme, gicon, pixels, 1, area.get_direction(), [1, 1, 1]), size: pixels};
+                image = {node: symbolicIconNode(theme, bundledStartIcon(location), pixels, 1, area.get_direction(), [1, 1, 1]), size: pixels};
                 symbolicImages.set(location, image);
             }
             paintPreviewIcon(cr, image, {x, y, size});
@@ -138,12 +136,12 @@ export function createStartImagePainter(area) {
                 ? WINDOWS_XP_BLUE_IMAGES[name]
                 : `themes/windows-xp/${colorScheme}/${name}.png`;
             if (!windowsXpImages.has(path))
-                windowsXpImages.set(path, Cairo.ImageSurface.createFromPNG(EXTENSION_DIR.resolve_relative_path(path).get_path()));
+                windowsXpImages.set(path, GdkPixbuf.Pixbuf.new_from_resource(`${RESOURCE_PATH}/${path}`));
             const image = windowsXpImages.get(path);
             cr.save();
             cr.translate(x, y);
-            cr.scale(width / image.getWidth(), height / image.getHeight());
-            cr.setSourceSurface(image, 0, 0);
+            cr.scale(width / image.width, height / image.height);
+            Gdk.cairo_set_source_pixbuf(cr, image, 0, 0);
             cr.paint();
             cr.restore();
         },

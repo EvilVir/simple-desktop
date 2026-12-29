@@ -102,11 +102,9 @@ for (const id of Object.keys(ORIGINAL_SETS))
 
 // A state with a parent inherits every field it does not set itself, as the
 // editor stores a new state, so a change of Normal reaches it. The fields
-// kept own would change the look if inherited: an open application button
-// keeps its square corners under the Hover radius, and the Show desktop
-// hover draws no line and no margin of its own.
+// kept own would change the look if inherited: the Show desktop hover draws
+// no line and no margin of its own.
 const KEPT_OWN = {
-    'appButtons-buttons-open': ['radius'],
     'otherButtons-showDesktop-hover': ['border', 'margin'],
 };
 const blank = newStyle('');

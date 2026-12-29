@@ -8,6 +8,7 @@ import Gtk from 'gi://Gtk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+import {RESOURCE_PATH} from '../shared/startIcons.js';
 import {setButtonIcon} from './preferencesWidgets.js';
 
 const GITHUB_URL = 'https://github.com/Sultech/simple-desktop';
@@ -32,7 +33,7 @@ const CRYPTO_ADDRESSES = [
     },
 ];
 
-export function addAboutPage(window, extensionPath) {
+export function addAboutPage(window) {
     const page = new Adw.PreferencesPage({
         title: _('About'),
         icon_name: 'help-about-symbolic',
@@ -43,14 +44,14 @@ export function addAboutPage(window, extensionPath) {
         page,
     });
 
-    addHero(page, extensionPath);
+    addHero(page);
     addLinks(page, window);
     addCredits(page);
     addSupport(page, window);
     return page;
 }
 
-function addHero(page, extensionPath) {
+function addHero(page) {
     const group = new Adw.PreferencesGroup();
     page.add(group);
 
@@ -61,9 +62,7 @@ function addHero(page, extensionPath) {
         margin_top: 24,
         margin_bottom: 12,
     });
-    const logo = Gtk.Image.new_from_file(
-        `${extensionPath}/icons/simple-desktop-logo.png`
-    );
+    const logo = Gtk.Image.new_from_resource(`${RESOURCE_PATH}/icons/simple-desktop-logo.png`);
     logo.set_pixel_size(128);
     heroBox.append(logo);
     heroBox.append(new Gtk.Label({

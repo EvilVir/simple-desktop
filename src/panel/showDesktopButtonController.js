@@ -2,7 +2,6 @@
 // Copyright (C) 2026 sultech
 
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import St from 'gi://St';
@@ -15,6 +14,7 @@ import {placeRadius} from '../shared/cornerRadius.js';
 import {elementStyleKey} from '../shared/elementStylePlaces.js';
 import {syncStyleEffects} from '../shared/styleEffectPaint.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {bundledIcon} from '../shared/startIcons.js';
 import {placePadding, readMargin, SHOW_DESKTOP_MARGIN_KEY} from '../shared/stylePadding.js';
 import {cssRgba, INSET_BORDER_FILL} from '../shared/surfaceStyle.js';
 import {themedKey, withThemedSiblings} from '../shared/themedKeys.js';
@@ -134,9 +134,8 @@ function paddedCorner(corner, button, vertical) {
 }
 
 export class ShowDesktopButtonController {
-    constructor(settings, extensionDir, onClicked, onReplaced, onHoverChanged) {
+    constructor(settings, onClicked, onReplaced, onHoverChanged) {
         this._settings = settings;
-        this._extensionDir = extensionDir;
         this._onClicked = onClicked;
         this._onReplaced = onReplaced;
         this._onHoverChanged = onHoverChanged;
@@ -193,7 +192,6 @@ export class ShowDesktopButtonController {
         this._onReplaced = null;
         this._onClicked = null;
         this._onHoverChanged = null;
-        this._extensionDir = null;
         this._settings = null;
     }
 
@@ -262,13 +260,7 @@ export class ShowDesktopButtonController {
 
     _createButton() {
         const icon = new St.Icon({
-            gicon: new Gio.FileIcon({
-                file: this._extensionDir
-                    .get_child('icons')
-                    .get_child('taskbar')
-                    .get_child('xp')
-                    .get_child('desktop.png'),
-            }),
+            gicon: bundledIcon('icons/taskbar/xp/desktop.png'),
             icon_size: 16,
             x_align: Clutter.ActorAlign.CENTER,
             y_align: Clutter.ActorAlign.CENTER,

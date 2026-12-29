@@ -38,6 +38,9 @@ const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
 const iconColor = (color, transparency = 0) => ({source: 'dominant', color: rgb(color), transparency});
 const semibold = {weight: 600};
 const GLASS = acrylic(60, 60);
+// The one shadow of both sets, wherever a style draws one: on a surface, an
+// icon or a text (user decision 2026-12-29).
+const SHADOW = shade(BLACK, 75, 4);
 
 // What every set does besides its look, the behaviour of the user's set the
 // Acrylic sets were made of.
@@ -112,19 +115,18 @@ function acrylicStyles(look) {
     const {theme, text, state, popup} = look;
     const cardTitle = {font: semibold, textHalign: 'left'};
     return {
-        'taskbar-bar-normal': {...look.bar, highlightEffect: GLASS, radius: 12, padding: {top: 4, right: 0, bottom: 4, left: 16},
+        'taskbar-bar-normal': {highlightEffect: GLASS, ...look.bar, shadow: SHADOW, radius: 12, padding: {top: 4, right: 0, bottom: 4, left: 16},
             margin: pad(1), options: {'panel-height': 45, 'panel-height-follow-icon-size': true,
                 'panel-theme-follow-system': false, 'panel-theme': theme, 'locations-spacing': -1, 'panel-group-spacing': -1}},
-        'dock-bar-normal': {...look.dock, highlightEffect: GLASS,
+        'dock-bar-normal': {...look.dock, shadow: SHADOW, highlightEffect: GLASS,
             options: {'dock-panel-theme-follow-system': false, 'dock-panel-theme': theme}},
-        'appButtons-buttons-normal': {text, padding: pad(6), iconShadow: look.iconShadow, options: {'icon-size': 32,
+        'appButtons-buttons-normal': {text, padding: pad(6), iconShadow: SHADOW, options: {'icon-size': 32,
             'dock-min-icon-size': 30, 'normalize-icon-sizes': true, 'icon-spacing': 8, 'app-alignment': 'center',
             'show-start-button-separator': true}},
         'appButtons-buttons-running': look.running,
-        'appButtons-buttons-hover': {...state.hover, shadow: look.low, highlightEffect: GLASS},
+        'appButtons-buttons-hover': {...state.hover, ...look.hoverBlur, shadow: SHADOW, highlightEffect: GLASS},
         'appButtons-buttons-pressed': {background: state.pressed},
-        'appButtons-buttons-active': {...state.focus, shadow: look.low, highlightEffect: GLASS},
-        'appButtons-buttons-open': look.raised,
+        'appButtons-buttons-active': {...state.focus, shadow: SHADOW, highlightEffect: GLASS},
         'appButtons-buttons-attention': {...look.attention, options: {'app-attention-animation': 'hop', 'window-attention-spark-enabled': true,
             'window-attention-spark-trail': 100, 'window-attention-spark-color-source': 'dominant',
             'window-attention-spark-color': rgb(look.iconless), 'window-attention-border-width': 2}},
@@ -134,31 +136,28 @@ function acrylicStyles(look) {
         'appButtons-indicators-running': {background: look.indicator.running, options: {'running-indicator-style': 'dots',
             'running-indicator-size': 5, 'running-indicator-offset': 2}},
         'appButtons-indicators-active': {background: look.indicator.focused},
-        'appButtons-badges-normal': {background: bg([224, 27, 36], 0, [[122, 0, 16]]), text: ink(WHITE), font: bold, ...look.badge,
+        'appButtons-badges-normal': {background: bg([224, 27, 36], 0, [[122, 0, 16]]), text: ink(WHITE), font: bold, border: RIM, shadow: SHADOW,
             options: {'notification-badge-size': 150, 'notification-badge-offset-x': 6, 'notification-badge-offset-y': -10}},
         'appButtons-progress-normal': {options: {'show-progress-bars': true, ...look.progress}},
         'otherButtons-buttons-normal': {...look.themeText, options: {'quick-settings-icon-spacing': -1}},
-        'otherButtons-buttons-hover': {...look.other.hover, shadow: look.low, glow: null, highlightEffect: GLASS},
-        'otherButtons-buttons-pressed': {...look.other.pressed, shadow: null},
+        'otherButtons-buttons-hover': {...look.other.hover, shadow: SHADOW, glow: null, highlightEffect: GLASS},
+        'otherButtons-buttons-pressed': look.other.pressed,
         'otherButtons-buttons-active': look.other.open,
-        'otherButtons-showDesktop-normal': {border: line(look.edge, 100), options: {'show-desktop-button-width': 16}},
-        'otherButtons-showDesktop-hover': {background: look.showDesktop.hover},
-        'otherButtons-showDesktop-pressed': {background: look.showDesktop.pressed},
-        'otherButtons-showDesktop-active': {background: bg(WHITE, 100)},
-        'appPopups-popups-normal': {...popup, text, textShadow: look.textShadow, options: {'app-folder-popup-columns': 3,
+        ...look.showDesktop,
+        'appPopups-popups-normal': {...popup, ...look.folderPopup, text, textShadow: look.textShadow, options: {'app-folder-popup-columns': 3,
             'app-folder-popup-show-app-names': false, 'app-folder-popup-show-folder-name': false,
             'app-folder-popup-normalize-icon-sizes': true, 'app-folder-popup-gap': -14}},
-        'appPopups-items-normal': {text, iconShadow: look.iconShadow},
-        'appPopups-items-hover': {...state.hover, shadow: look.high, glow: null, highlightEffect: GLASS},
-        'appPopups-items-active': {...state.focus, ...look.folderFocus, shadow: look.high, glow: null, highlightEffect: GLASS},
+        'appPopups-items-normal': {text, iconShadow: SHADOW},
+        'appPopups-items-hover': {...state.hover, shadow: SHADOW, glow: null, highlightEffect: GLASS},
+        'appPopups-items-active': {...state.focus, ...look.folderFocus, shadow: SHADOW, glow: null, highlightEffect: GLASS},
         'appPopups-items-attention': {background: iconColor(look.tint, 75), border: look.rim, ...look.attention, highlightEffect: GLASS,
             options: {'folder-item-attention-spark-color': rgb(look.iconless), 'folder-item-attention-spark-color-source': 'dominant',
                 'folder-item-attention-spark-enabled': true, 'folder-item-attention-spark-path': 'button'}},
         'trayPopups-popups-normal': {...popup, text, textShadow: look.textShadow, options: {'tray-overflow-menu-icon-size': 20,
             'tray-overflow-menu-normalize-icon-sizes': true, 'tray-overflow-menu-spacing': 2,
             'tray-overflow-menu-spacing-vertical': -1}},
-        'trayPopups-trayItems-normal': {text, padding: pad(12)},
-        'trayPopups-trayItems-hover': {...look.menuHover, shadow: null, glow: null},
+        'trayPopups-trayItems-normal': {text, padding: pad(12), iconShadow: look.trayShadow},
+        'trayPopups-trayItems-hover': {...look.menuHover, shadow: look.trayShadow, glow: null},
         'trayPopups-trayItems-active': look.trayFocus,
         'windowPopups-popups-normal': {...popup, text, padding: pad(8), options: {'window-preview-enhanced-style': true,
             'window-preview-offset-enabled': true, 'window-preview-offset': -16, 'window-preview-spacing': 32}},
@@ -177,29 +176,29 @@ function acrylicStyles(look) {
         'altTab-titles-normal': cardTitle,
         'altTab-miniatures-normal': {border: look.rim, radius: 12, padding: {...pad(0), top: 4}},
         'altTab-cards-normal': {text, textHalign: 'left', textValign: 'center', padding: pad(12)},
-        'altTab-cards-hover': {...look.selected, shadow: look.high, glow: null, highlightEffect: GLASS},
+        'altTab-cards-hover': {...look.selected, shadow: SHADOW, glow: null, highlightEffect: GLASS},
         'altTab-cards-pressed': look.cardPressed,
         'altTab-closeButtons-normal': {...look.closeButton, options: {'grid-alt-tab-close-button-offset-x': -6,
             'grid-alt-tab-close-button-offset-y': 3, 'grid-alt-tab-close-button-visible': true}},
         ...look.closeButtonHover ? {'altTab-closeButtons-hover': look.closeButtonHover} : {},
         'tooltips-tooltips-normal': {...popup, background: look.tooltip, text, font: semibold},
-        'startMenu-popups-normal': {background: look.startMenu, border: look.rim, shadow: look.high, highlightEffect: GLASS,
+        'startMenu-popups-normal': {background: look.startMenu, border: look.rim, shadow: SHADOW, highlightEffect: GLASS,
             radius: null, ...look.themeText},
         'startMenu-apps-normal': {radius: 8, ...look.themeText},
-        'startMenu-apps-hover': {...look.menuHover, shadow: look.high},
+        'startMenu-apps-hover': {...look.menuHover, shadow: SHADOW},
         'startMenu-apps-pressed': {background: look.menuPressed},
         'startMenu-apps-attention': {background: bg(ACCENT, 75)},
         'startMenu-buttons-normal': {radius: 8, ...look.themeText},
-        'startMenu-buttons-hover': {...look.menuHover, shadow: look.high},
+        'startMenu-buttons-hover': {...look.menuHover, shadow: SHADOW},
         'startMenu-buttons-pressed': {background: look.menuPressed},
     };
 }
 
 // ---------------------------------------------------------- Dark Acrylic
-// The look of the user on 2026-12-28, copied 1:1, with every border the same
-// white hairline, as they asked that day: change a value only when the user
-// does. Smoked glass; the focused app is
-// tinted with the colour of its icon.
+// The look of the user on 2026-12-29, copied 1:1 but for the shadows, with
+// every border the same white hairline, as they asked the day before: change
+// a value only when the user does. Smoked glass; the focused app is tinted
+// with the colour of its icon.
 
 const RIM = line(WHITE, 80);
 // Values of a gradient, background or border that is off stay as the user's
@@ -207,32 +206,32 @@ const RIM = line(WHITE, 80);
 const smoke = (transparency, enabled = false) => ({...bg(BLACK, transparency),
     gradient: {enabled, source: 'custom', color: rgb(BLACK), angle: 180, midpoint: 5}});
 const inset = {shadow: null, glow: shade(BLACK, 25, 9, {size: 1})};
-const raised = {shadow: shade(BLACK, 42, 12, {offset: 4}), glow: shade(WHITE, 82, 2, {size: 1})};
-const high = shade(BLACK, 75, 8);
 const darkAcrylic = acrylicStyles({
-    theme: 'dark', text: ink(WHITE), themeText: {}, iconless: WHITE, tint: BLACK, edge: BLACK, rim: RIM,
-    low: shade(BLACK, 80, 4), high, raised, iconShadow: shade(BLACK, 80, 4), textShadow: shade(BLACK, 40, 4, {size: 1}),
-    bar: {background: smoke(20), border: RIM, shadow: shade(BLACK, 80, 16)},
+    theme: 'dark', text: ink(WHITE), themeText: {}, iconless: WHITE, tint: BLACK, rim: RIM,
+    textShadow: SHADOW, trayShadow: null,
+    bar: {background: smoke(35), border: RIM, highlightEffect: acrylic(60, 80)},
     dock: {background: bg([66, 74, 90], 25, [BLACK, 5]), border: RIM,
-        glow: shade(WHITE, 86, 1, {size: 1}), shadow: shade(BLACK, 35, 30, {offset: 3, angle: 0})},
+        glow: shade(WHITE, 86, 1, {size: 1})},
     state: {
         hover: {background: bg(BLACK, 60), border: RIM},
         pressed: bg(BLACK, 60),
         focus: {background: iconColor(WHITE, 75), border: RIM},
     },
+    hoverBlur: {blur: {enabled: false, radius: 30, mode: 'dynamic'}},
     running: {background: {source: 'theme', color: rgb(WHITE)}, border: {...RIM, source: 'theme'}},
     folderFocus: {},
     trayFocus: {background: iconColor(WHITE, 75)},
     indicator: {running: iconColor(WHITE), focused: iconColor(WHITE)},
-    badge: {border: RIM, shadow: shade(BLACK, 40, 5, {offset: 2})},
     progress: {'progress-bar-fill-border-color': '', 'progress-bar-track-color': '', 'progress-bar-corner-radius': -1},
     other: {
         hover: {background: bg(BLACK, 77), border: RIM},
-        pressed: {background: bg(BLACK, 55), border: RIM, ...inset},
-        open: {background: bg(WHITE, 90), border: RIM, ...raised},
+        pressed: {background: bg(BLACK, 55), border: RIM},
+        open: {background: bg(WHITE, 90), border: RIM},
     },
-    showDesktop: {hover: bg(WHITE, 90), pressed: bg(WHITE, 85)},
-    popup: {background: smoke(40), border: RIM, radius: 12, highlightEffect: GLASS, shadow: high},
+    // A strip of one pixel that shows nothing in any state.
+    showDesktop: {'otherButtons-showDesktop-normal': {background: bg(BLACK, 100),
+        border: {...line(BLACK, 100), source: 'theme'}, options: {'show-desktop-button-width': 1}}},
+    popup: {background: smoke(40), border: RIM, radius: 12, highlightEffect: GLASS, shadow: SHADOW},
     tooltip: smoke(75, true),
     cardHover: {background: bg(WHITE, 90), border: RIM},
     selected: {background: bg(WHITE, 90), border: RIM},
@@ -244,7 +243,8 @@ const darkAcrylic = acrylicStyles({
 // Milk glass: denser than the smoke, so ink reads on it over a black
 // wallpaper too. Every border is the white hairline of the dark set, as the
 // user asked, except on what asks for attention. So a state is told by its
-// fill: a tint of ink, which shows on white; the shadows are navy and soft.
+// fill: a tint of ink, which shows on white; the shadows are the black ones
+// of the dark set, in place of navy ones (user decision 2026-12-29).
 // No glow: it would only show on dark.
 
 const INK = [24, 32, 48], NAVY = [38, 58, 104], SLATE = [56, 70, 98], COOL = [224, 234, 250];
@@ -254,14 +254,11 @@ const FROST = [188, 200, 226], FROST_PRESSED = [160, 174, 206];
 // The edge of what asks for attention: shows on the glass and on a dark
 // wallpaper, and is no focus edge.
 const ALERT = [186, 50, 12];
-const softHigh = shade(NAVY, 72, 8);
-const lightRaised = {shadow: shade(NAVY, 70, 12, {offset: 4}), glow: null};
 const lightAcrylic = acrylicStyles({
-    theme: 'light', text: ink(INK), themeText: {text: ink(INK)}, iconless: SLATE, tint: SLATE, edge: NAVY, rim: RIM,
-    low: shade(NAVY, 78, 4), high: softHigh, raised: lightRaised, iconShadow: shade(NAVY, 72, 4), textShadow: null,
-    bar: {background: bg(WHITE, 20), border: RIM, shadow: shade(NAVY, 78, 16)},
-    dock: {background: bg(WHITE, 20, [COOL]), border: RIM, glow: null,
-        shadow: shade(NAVY, 65, 30, {offset: 3, angle: 0})},
+    theme: 'light', text: ink(INK), themeText: {text: ink(INK)}, iconless: SLATE, tint: SLATE, rim: RIM,
+    textShadow: null, trayShadow: SHADOW,
+    bar: {background: bg(WHITE, 20), border: RIM},
+    dock: {background: bg(WHITE, 20, [COOL]), border: RIM, glow: null},
     state: {
         hover: {background: bg(FROST, 25), border: RIM},
         pressed: bg(FROST_PRESSED, 20),
@@ -274,17 +271,22 @@ const lightAcrylic = acrylicStyles({
     // The colour of an icon can be as light as the bar: ink reads on every
     // ground.
     indicator: {running: bg(SLATE), focused: bg(INK)},
-    badge: {border: RIM, shadow: shade(NAVY, 55, 5, {offset: 2})},
     progress: {'progress-bar-follow-indicator-colors': true, 'progress-bar-track-color': rgb(WHITE),
         'progress-bar-track-border-color': rgb([82, 96, 122]), 'progress-bar-track-border-width': 1,
         'progress-bar-corner-radius': -1},
     other: {
         hover: {background: bg(NAVY, 90), border: RIM},
-        pressed: {background: bg(NAVY, 78), border: RIM, glow: null},
-        open: {background: bg(WHITE), border: RIM, ...lightRaised},
+        pressed: {background: bg(NAVY, 78), border: RIM, shadow: SHADOW, glow: null},
+        open: {background: bg(WHITE), border: RIM, glow: null},
     },
-    showDesktop: {hover: bg(NAVY, 85), pressed: bg(NAVY, 75)},
-    popup: {background: bg(WHITE, 22), border: RIM, radius: 12, highlightEffect: GLASS, shadow: softHigh},
+    showDesktop: {
+        'otherButtons-showDesktop-normal': {border: line(NAVY, 100), options: {'show-desktop-button-width': 16}},
+        'otherButtons-showDesktop-hover': {background: bg(NAVY, 85)},
+        'otherButtons-showDesktop-pressed': {background: bg(NAVY, 75)},
+        'otherButtons-showDesktop-active': {background: bg(WHITE, 100)},
+    },
+    popup: {background: bg(WHITE, 22), border: RIM, radius: 12, highlightEffect: GLASS, shadow: SHADOW},
+    folderPopup: {background: bg(WHITE, 25)},
     tooltip: bg(WHITE, 12),
     cardHover: {background: bg(NAVY, 91), border: RIM},
     selected: {background: bg(NAVY, 90), border: RIM},

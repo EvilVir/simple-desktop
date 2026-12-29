@@ -58,6 +58,17 @@ function fieldColor(source, value, dominant) {
     return source === 'dominant' ? withAlpha(dominant() ?? NEUTRAL_ICON_COLOR, color(value)[3]) : color(value);
 }
 
+// The blur of the style of a place, whatever else the style draws.
+export function elementBlur(settings, placeId) {
+    return {
+        enabled: field(settings, placeId, 'blurEnabled'),
+        mode: field(settings, placeId, 'blurMode'),
+        radius: field(settings, placeId, 'blurRadius'),
+        opacity: field(settings, placeId, 'blurOpacity') / 100,
+        unfilled: field(settings, placeId, 'bgSource') === 'none',
+    };
+}
+
 export function elementBorder(settings, placeId, dominant = () => null) {
     const get = name => field(settings, placeId, name);
     if (!placeDrawsField(placeId, 'hasBorder') || !get('hasBorder'))

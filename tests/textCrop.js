@@ -795,7 +795,7 @@ async function checkDialogs() {
             parent: window, symbolic, onChosen: () => {}}).present());
     }
     await checkDialog('Choose a Start Button Icon', () => new StartIconChooserDialog({
-        extensionPath: GLib.get_current_dir(), current: '', onChosen: () => {}, parent: window}).present());
+        current: '', onChosen: () => {}, parent: window}).present());
 
     // Each banner with each of its messages.
     const banners = [_('Some settings are set by the Windows XP style'),

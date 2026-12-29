@@ -2,8 +2,8 @@
 // Copyright (C) 2026 sultech
 
 // The Focused hover and Open states: a focused application button under the
-// pointer (and a folder with its popup open) draws the Focused hover style,
-// and a Start button or panel button with its menu open the Open style.
+// pointer draws the Focused hover style, and a Start button with its menu open
+// or a folder with its popup open the Open style.
 // While a set leaves them unstyled they inherit the look each drew before:
 // Hover, and Pressed for a panel button, which opens its menu on press.
 

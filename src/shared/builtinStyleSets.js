@@ -86,13 +86,13 @@ export const BUILTIN_SETS = Object.freeze({
         },
         styles: {
             'taskbar-bar-normal': {
-                background: {source: 'custom', color: 'rgba(0,0,0,0.8)', gradient: {color: 'rgba(0,0,0,0.8)', midpoint: 5}},
+                background: {source: 'custom', color: 'rgba(0,0,0,0.651)', gradient: {color: 'rgba(0,0,0,0.651)', midpoint: 5}},
                 border: {source: 'custom', transparency: 80},
                 radius: 12,
                 padding: {top: 4, right: 0, bottom: 4, left: 16},
                 margin: {top: 1, right: 1, bottom: 1, left: 1},
-                shadow: {color: 'rgb(0,0,0)', transparency: 80, size: 0, spread: 16, offset: 0, angle: 180},
-                highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
+                highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 80, grain: 0}},
                 options: {
                     'panel-height': 45,
                     'panel-height-follow-icon-size': true,
@@ -109,7 +109,7 @@ export const BUILTIN_SETS = Object.freeze({
                     gradient: {enabled: true, color: 'rgba(0,0,0,0.75)', midpoint: 5},
                 },
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 35, size: 0, spread: 30, offset: 3, angle: 0},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 glow: {color: 'rgb(255,255,255)', transparency: 86, size: 1, spread: 1, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {'dock-panel-theme-follow-system': false, 'dock-panel-theme': 'dark'},
@@ -117,7 +117,7 @@ export const BUILTIN_SETS = Object.freeze({
             'appButtons-buttons-normal': {
                 text: {source: 'custom'},
                 padding: {top: 6, right: 6, bottom: 6, left: 6},
-                iconShadow: {color: 'rgb(0,0,0)', transparency: 80, size: 0, spread: 4, offset: 0, angle: 180},
+                iconShadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 options: {
                     'icon-size': 32,
                     'dock-min-icon-size': 30,
@@ -137,12 +137,13 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appButtons-buttons-hover': {
                 background: {source: 'custom', color: 'rgba(0,0,0,0.4)'},
+                blur: {mode: 'dynamic'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 80, size: 0, spread: 4, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
-                    'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
-                    'iconShadow', 'textShadow',
+                    'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow', 'iconShadow',
+                    'textShadow',
                 ],
             },
             'appButtons-buttons-pressed': {
@@ -155,19 +156,11 @@ export const BUILTIN_SETS = Object.freeze({
             'appButtons-buttons-active': {
                 background: {source: 'dominant', color: 'rgba(255,255,255,0.251)', colorTransparency: 75},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 80, size: 0, spread: 4, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
                     'iconShadow', 'textShadow',
-                ],
-            },
-            'appButtons-buttons-open': {
-                shadow: {color: 'rgb(0,0,0)', transparency: 42, size: 0, spread: 12, offset: 4, angle: 180},
-                glow: {color: 'rgb(255,255,255)', transparency: 82, size: 1, spread: 2, offset: 0, angle: 180},
-                inherit: [
-                    'background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin',
-                    'iconSize', 'iconShadow', 'textShadow', 'highlightEffect',
                 ],
             },
             'appButtons-buttons-attention': {
@@ -209,7 +202,7 @@ export const BUILTIN_SETS = Object.freeze({
                 border: {source: 'custom', transparency: 80},
                 text: {source: 'custom'},
                 font: {family: 'Sans', weight: 700},
-                shadow: {color: 'rgb(0,0,0)', transparency: 40, size: 0, spread: 5, offset: 2, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 options: {
                     'notification-badge-size': 150,
                     'notification-badge-offset-x': 6,
@@ -228,7 +221,7 @@ export const BUILTIN_SETS = Object.freeze({
             'otherButtons-buttons-hover': {
                 background: {source: 'custom', color: 'rgba(0,0,0,0.232)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 80, size: 0, spread: 4, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -238,54 +231,31 @@ export const BUILTIN_SETS = Object.freeze({
             'otherButtons-buttons-pressed': {
                 background: {source: 'custom', color: 'rgba(0,0,0,0.451)'},
                 border: {source: 'custom', transparency: 80},
-                glow: {color: 'rgb(0,0,0)', transparency: 25, size: 1, spread: 9, offset: 0, angle: 180},
                 inherit: [
-                    'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
-                    'textShadow', 'highlightEffect',
+                    'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow',
+                    'glow', 'iconShadow', 'textShadow', 'highlightEffect',
                 ],
             },
             'otherButtons-buttons-active': {
                 background: {source: 'custom', color: 'rgba(255,255,255,0.099)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 42, size: 0, spread: 12, offset: 4, angle: 180},
-                glow: {color: 'rgb(255,255,255)', transparency: 82, size: 1, spread: 2, offset: 0, angle: 180},
                 inherit: [
-                    'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
-                    'textShadow', 'highlightEffect',
+                    'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow',
+                    'glow', 'iconShadow', 'textShadow', 'highlightEffect',
                 ],
             },
             'otherButtons-showDesktop-normal': {
-                border: {source: 'custom', color: 'rgb(0,0,0)', transparency: 100},
-                options: {'show-desktop-button-width': 16},
-            },
-            'otherButtons-showDesktop-hover': {
-                background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 90},
-                inherit: [
-                    'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
-                    'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect',
-                ],
-            },
-            'otherButtons-showDesktop-pressed': {
-                background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 85},
-                inherit: [
-                    'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
-                    'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect',
-                ],
-            },
-            'otherButtons-showDesktop-active': {
-                background: {source: 'custom', color: 'rgb(255,255,255)', transparency: 100},
-                inherit: [
-                    'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize',
-                    'shadow', 'glow', 'iconShadow', 'textShadow', 'highlightEffect',
-                ],
+                background: {source: 'custom', transparency: 100},
+                border: {color: 'rgb(0,0,0)', transparency: 100},
+                options: {'show-desktop-button-width': 1},
             },
             'appPopups-popups-normal': {
                 background: {source: 'custom', color: 'rgba(0,0,0,0.6)', gradient: {color: 'rgba(0,0,0,0.6)', midpoint: 5}},
                 border: {source: 'custom', transparency: 80},
                 text: {source: 'custom'},
                 radius: 12,
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
-                textShadow: {color: 'rgb(0,0,0)', transparency: 40, size: 1, spread: 4, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
+                textShadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {
                     'app-folder-popup-columns': 3,
@@ -297,12 +267,12 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appPopups-items-normal': {
                 text: {source: 'custom'},
-                iconShadow: {color: 'rgb(0,0,0)', transparency: 80, size: 0, spread: 4, offset: 0, angle: 180},
+                iconShadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
             },
             'appPopups-items-hover': {
                 background: {source: 'custom', color: 'rgba(0,0,0,0.4)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -312,7 +282,7 @@ export const BUILTIN_SETS = Object.freeze({
             'appPopups-items-active': {
                 background: {source: 'dominant', color: 'rgba(255,255,255,0.251)', colorTransparency: 75},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -339,8 +309,8 @@ export const BUILTIN_SETS = Object.freeze({
                 border: {source: 'custom', transparency: 80},
                 text: {source: 'custom'},
                 radius: 12,
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
-                textShadow: {color: 'rgb(0,0,0)', transparency: 40, size: 1, spread: 4, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
+                textShadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {
                     'tray-overflow-menu-icon-size': 20,
@@ -368,14 +338,14 @@ export const BUILTIN_SETS = Object.freeze({
             'startMenu-popups-normal': {
                 background: {source: 'custom', color: 'rgba(0,0,0,0.6)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
             },
             'startMenu-apps-normal': {radius: 8},
             'startMenu-apps-hover': {
                 background: {source: 'custom', transparency: 75},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
                     'iconShadow', 'textShadow', 'highlightEffect',
@@ -399,7 +369,7 @@ export const BUILTIN_SETS = Object.freeze({
             'startMenu-buttons-hover': {
                 background: {source: 'custom', transparency: 75},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
                     'iconShadow', 'textShadow', 'highlightEffect',
@@ -418,7 +388,7 @@ export const BUILTIN_SETS = Object.freeze({
                 text: {source: 'custom'},
                 radius: 12,
                 padding: {top: 8, right: 8, bottom: 8, left: 8},
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {
                     'window-preview-enhanced-style': true,
@@ -468,7 +438,7 @@ export const BUILTIN_SETS = Object.freeze({
                 text: {source: 'custom'},
                 font: {weight: 600},
                 padding: {top: 8, right: 8, bottom: 8, left: 8},
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
             },
             'altTab-titles-normal': {font: {weight: 600}, textHalign: 'left'},
@@ -486,7 +456,7 @@ export const BUILTIN_SETS = Object.freeze({
             'altTab-cards-hover': {
                 background: {source: 'custom', color: 'rgba(255,255,255,0.099)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -517,7 +487,7 @@ export const BUILTIN_SETS = Object.freeze({
                 text: {source: 'custom'},
                 font: {weight: 600},
                 radius: 12,
-                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
             },
         },
@@ -535,7 +505,7 @@ export const BUILTIN_SETS = Object.freeze({
                 radius: 12,
                 padding: {top: 4, right: 0, bottom: 4, left: 16},
                 margin: {top: 1, right: 1, bottom: 1, left: 1},
-                shadow: {color: 'rgb(38,58,104)', transparency: 78, size: 0, spread: 16, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {
                     'panel-height': 45,
@@ -553,14 +523,14 @@ export const BUILTIN_SETS = Object.freeze({
                     gradient: {enabled: true, color: 'rgba(224,234,250,0.8)'},
                 },
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 65, size: 0, spread: 30, offset: 3, angle: 0},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {'dock-panel-theme-follow-system': false, 'dock-panel-theme': 'light'},
             },
             'appButtons-buttons-normal': {
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 padding: {top: 6, right: 6, bottom: 6, left: 6},
-                iconShadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 4, offset: 0, angle: 180},
+                iconShadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 options: {
                     'icon-size': 32,
                     'dock-min-icon-size': 30,
@@ -579,7 +549,7 @@ export const BUILTIN_SETS = Object.freeze({
             'appButtons-buttons-hover': {
                 background: {source: 'custom', color: 'rgba(188,200,226,0.75)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 78, size: 0, spread: 4, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
@@ -596,18 +566,11 @@ export const BUILTIN_SETS = Object.freeze({
             'appButtons-buttons-active': {
                 background: {source: 'dominant', color: 'rgba(56,70,98,0.251)', colorTransparency: 75},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 78, size: 0, spread: 4, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
                     'iconShadow', 'textShadow',
-                ],
-            },
-            'appButtons-buttons-open': {
-                shadow: {color: 'rgb(38,58,104)', transparency: 70, size: 0, spread: 12, offset: 4, angle: 180},
-                inherit: [
-                    'background', 'blur', 'border', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin',
-                    'iconSize', 'iconShadow', 'textShadow', 'highlightEffect',
                 ],
             },
             'appButtons-buttons-attention': {
@@ -650,7 +613,7 @@ export const BUILTIN_SETS = Object.freeze({
                 border: {source: 'custom', transparency: 80},
                 text: {source: 'custom'},
                 font: {family: 'Sans', weight: 700},
-                shadow: {color: 'rgb(38,58,104)', transparency: 55, size: 0, spread: 5, offset: 2, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 options: {
                     'notification-badge-size': 150,
                     'notification-badge-offset-x': 6,
@@ -671,7 +634,7 @@ export const BUILTIN_SETS = Object.freeze({
             'otherButtons-buttons-hover': {
                 background: {source: 'custom', color: 'rgba(38,58,104,0.099)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 78, size: 0, spread: 4, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -681,6 +644,7 @@ export const BUILTIN_SETS = Object.freeze({
             'otherButtons-buttons-pressed': {
                 background: {source: 'custom', color: 'rgba(38,58,104,0.22)'},
                 border: {source: 'custom', transparency: 80},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
                     'textShadow', 'highlightEffect',
@@ -689,10 +653,9 @@ export const BUILTIN_SETS = Object.freeze({
             'otherButtons-buttons-active': {
                 background: {source: 'custom', color: 'rgb(255,255,255)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 70, size: 0, spread: 12, offset: 4, angle: 180},
                 inherit: [
-                    'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
-                    'textShadow', 'highlightEffect',
+                    'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'shadow',
+                    'iconShadow', 'textShadow', 'highlightEffect',
                 ],
             },
             'otherButtons-showDesktop-normal': {
@@ -721,11 +684,11 @@ export const BUILTIN_SETS = Object.freeze({
                 ],
             },
             'appPopups-popups-normal': {
-                background: {source: 'custom', color: 'rgba(255,255,255,0.781)'},
+                background: {source: 'custom', color: 'rgba(255,255,255,0.75)'},
                 border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 radius: 12,
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {
                     'app-folder-popup-columns': 3,
@@ -737,12 +700,12 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appPopups-items-normal': {
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
-                iconShadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 4, offset: 0, angle: 180},
+                iconShadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
             },
             'appPopups-items-hover': {
                 background: {source: 'custom', color: 'rgba(188,200,226,0.75)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -752,7 +715,7 @@ export const BUILTIN_SETS = Object.freeze({
             'appPopups-items-active': {
                 background: {source: 'dominant', color: 'rgba(56,70,98,0.251)', colorTransparency: 75},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -779,7 +742,7 @@ export const BUILTIN_SETS = Object.freeze({
                 border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 radius: 12,
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {
                     'tray-overflow-menu-icon-size': 20,
@@ -788,10 +751,15 @@ export const BUILTIN_SETS = Object.freeze({
                     'tray-overflow-menu-spacing-vertical': -1,
                 },
             },
-            'trayPopups-trayItems-normal': {text: {source: 'custom', color: 'rgb(24,32,48)'}, padding: {top: 12, right: 12, bottom: 12, left: 12}},
+            'trayPopups-trayItems-normal': {
+                text: {source: 'custom', color: 'rgb(24,32,48)'},
+                padding: {top: 12, right: 12, bottom: 12, left: 12},
+                iconShadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
+            },
             'trayPopups-trayItems-hover': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 90},
                 border: {source: 'custom', transparency: 80},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
                     'textShadow', 'highlightEffect',
@@ -809,14 +777,14 @@ export const BUILTIN_SETS = Object.freeze({
                 background: {source: 'custom', color: 'rgba(255,255,255,0.82)'},
                 border: {source: 'custom', transparency: 80},
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
             },
             'startMenu-apps-normal': {text: {source: 'custom', color: 'rgb(24,32,48)'}, radius: 8},
             'startMenu-apps-hover': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 90},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
                     'iconShadow', 'textShadow', 'highlightEffect',
@@ -840,7 +808,7 @@ export const BUILTIN_SETS = Object.freeze({
             'startMenu-buttons-hover': {
                 background: {source: 'custom', color: 'rgb(38,58,104)', transparency: 90},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'glow',
                     'iconShadow', 'textShadow', 'highlightEffect',
@@ -859,7 +827,7 @@ export const BUILTIN_SETS = Object.freeze({
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 radius: 12,
                 padding: {top: 8, right: 8, bottom: 8, left: 8},
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 options: {
                     'window-preview-enhanced-style': true,
@@ -922,7 +890,7 @@ export const BUILTIN_SETS = Object.freeze({
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 font: {weight: 600},
                 padding: {top: 8, right: 8, bottom: 8, left: 8},
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
             },
             'altTab-titles-normal': {font: {weight: 600}, textHalign: 'left'},
@@ -940,7 +908,7 @@ export const BUILTIN_SETS = Object.freeze({
             'altTab-cards-hover': {
                 background: {source: 'custom', color: 'rgba(38,58,104,0.099)'},
                 border: {source: 'custom', transparency: 80},
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
                 inherit: [
                     'blur', 'text', 'font', 'textAlign', 'radius', 'padding', 'margin', 'iconSize', 'iconShadow',
@@ -978,7 +946,7 @@ export const BUILTIN_SETS = Object.freeze({
                 text: {source: 'custom', color: 'rgb(24,32,48)'},
                 font: {weight: 600},
                 radius: 12,
-                shadow: {color: 'rgb(38,58,104)', transparency: 72, size: 0, spread: 8, offset: 0, angle: 180},
+                shadow: {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offset: 0, angle: 180},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 0}},
             },
         },

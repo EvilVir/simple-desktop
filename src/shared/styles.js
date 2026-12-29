@@ -10,7 +10,9 @@ import {shippedBefore} from './builtinSetHistory.js';
 import {CHOSEN_SIZE_KEYS, shownSizeRecord, writeSizeRecord} from './chosenSizes.js';
 import {newSettings, releaseSettings} from './settingsRegistry.js';
 import {writeChanges} from './settingsUtils.js';
-import {GROUP_STYLES, RENAMED_PARTS, SPLIT_PARTS, parentStyleId} from './styleGroupData.js';
+import {
+    GROUP_STYLES, OPEN_HIGHLIGHT_PLACE, OPEN_STYLE_ID, RENAMED_PARTS, SPLIT_PARTS, parentStyleId,
+} from './styleGroupData.js';
 import {MAX_MARGIN, MAX_PADDING} from './stylePadding.js';
 import {
     DEFAULT_ICON_SIZE,
@@ -31,7 +33,10 @@ import {
 import {EFFECT_FIELDS, normalizeEffect} from './styleEffects.js';
 import {normalizeHighlightEffect} from './highlightEffects/index.js';
 import {LEGACY_EFFECT_SETTING_KEYS, LEGACY_EFFECT_STATES, legacyHighlightEffect} from './legacyHighlightEffect.js';
-import {SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, isShapeOnlyStyle, withDrawnTransparency, withTransparency} from './stylePlaces.js';
+import {
+    SETTING_OVERRIDE_LOCKS, STYLE_PLACE_IDS, accentColor, isOptionsOnlyStyle, isShapeOnlyStyle, withDrawnTransparency,
+    withTransparency,
+} from './stylePlaces.js';
 import {parseColor} from './surfaceStyle.js';
 import {TEXT_HALIGNS, TEXT_VALIGNS} from './textAlign.js';
 import {ATTENTION_PLACE_KEYS, RETIRED_ANIMATION_MOTIONS, RETIRED_ATTENTION_SETTINGS} from './windowAttentionSettings.js';
@@ -240,6 +245,29 @@ export function setInheritableValue(style, field, value) {
     }
 }
 
+// Whether a field of a style switches anything on. A colour, width or
+// radius kept below a switch that is off is parked: it draws nothing.
+export function fieldOn(style, field) {
+    const value = inheritableValue(style, field);
+    switch (field) {
+    case 'background':
+    case 'text':
+        return value.source !== 'theme' || Boolean(value.transparency);
+    case 'border':
+        return value.source !== 'theme';
+    case 'blur':
+        return value.enabled;
+    case 'font':
+        return Boolean(value.family || value.size || value.weight || value.italic);
+    case 'textAlign':
+        return Boolean(value.textHalign || value.textValign);
+    case 'iconSize':
+        return value !== DEFAULT_ICON_SIZE;
+    default:
+        return value !== null && value !== undefined;
+    }
+}
+
 // The inherit list of a raw style: known fields in a fixed order, then
 // option keys.
 function inheritList(raw) {
@@ -339,6 +367,9 @@ export function normalizeStyle(raw) {
         delete parked[key];
     if (Object.keys(parked).length)
         style.parkedOptions = parked;
+    // Only an Open style of before keeps it (keepOpenLook).
+    if (raw.startOnly === true)
+        style.startOnly = true;
     style.font = {
         family: typeof font.family === 'string' && font.family.trim() ? font.family.trim() : null,
         size: typeof font.size === 'number' && font.size >= MIN_FONT_SIZE && font.size <= MAX_FONT_SIZE ? font.size : null,
@@ -596,6 +627,64 @@ function moveLegacyEffect(raw, styles) {
         giveStatesEffect(styles, effect);
 }
 
+// Until this revision the Open state of the application buttons drew only
+// the Background and Border of the Start button, and the editor showed only
+// those; an open folder drew Hover or, focused, Focused hover.
+const OPEN_STATE_REVISION = 13;
+const OPEN_STATE_FIELDS = Object.freeze(['background', 'border']);
+
+// Keeps what an Open style of before drew: its other fields, which never
+// showed, follow Hover, and with startOnly the style stays on the highlight
+// of the Start button (groupElements), so folders keep their look. The
+// first edit of the state takes startOnly away (editedStyle), and the style
+// then draws in full on the Start button and on open folders.
+function keepOpenLook(styles) {
+    const style = styles[OPEN_STYLE_ID];
+    if (!style)
+        return;
+    const kept = normalizeStyle({
+        name: style.name,
+        background: style.background,
+        border: style.border,
+        inherit: INHERIT_FIELDS.filter(field => !OPEN_STATE_FIELDS.includes(field) || style.inherit?.includes(field)),
+    });
+    // With both off, a style that switched on any other field of its look
+    // drew no highlight, where one that holds nothing else takes the look of
+    // the theme (stylePlaces.js:drawnPlaceStyle).
+    const switchedOn = field => !style.inherit?.includes(field) && fieldOn(style, field);
+    if (OPEN_STATE_FIELDS.every(field => !kept.inherit.includes(field) && !fieldOn(kept, field)) &&
+        INHERIT_FIELDS.some(switchedOn) && !isOptionsOnlyStyle(style))
+        Object.assign(kept.background, {source: COLOR_SOURCE.CUSTOM, transparency: 100});
+    if (drawsNothing(kept))
+        delete styles[OPEN_STYLE_ID];
+    else
+        styles[OPEN_STYLE_ID] = {...kept, startOnly: true};
+}
+
+// The same for the stored changes of a built-in set.
+function keepOpenChanges(styles) {
+    const changes = styles[OPEN_STYLE_ID];
+    if (!changes)
+        return;
+    const own = Object.fromEntries(Object.entries(object(changes.own))
+        .filter(([unit]) => unit === 'name' || OPEN_STATE_FIELDS.includes(unit)));
+    const inherit = (Array.isArray(changes.inherit) ? changes.inherit : [])
+        .filter(unit => OPEN_STATE_FIELDS.includes(unit));
+    if (OPEN_STATE_FIELDS.some(field => field in own))
+        own[START_ONLY_UNIT] = true;
+    styles[OPEN_STYLE_ID] = {own, inherit};
+}
+
+// A style of the editor as it is stored. An edit of an Open style of before
+// takes its startOnly away; a style left as it was stored, or put back to
+// the one the set ships, keeps what that one has.
+export function editedStyle(style, stored, original) {
+    const {startOnly: _startOnly, ...edited} = normalizeStyle(style);
+    const same = [original, stored].filter(Boolean).map(normalizeStyle)
+        .find(({startOnly: _kept, ...other}) => sameValue({...other, name: ''}, {...edited, name: ''}));
+    return same?.startOnly ? {...edited, startOnly: true} : edited;
+}
+
 // Values the user gave Dark Acrylic, which shipped as the set for a day before
 // the user replaced them (decisions of 2026-12-28): two borders by the white
 // hairline of the whole set, and the grain of a preview that asks for
@@ -604,6 +693,11 @@ function moveLegacyEffect(raw, styles) {
 // later, they stay.
 const ONE_BORDER_REVISION = 11;
 const NO_GRAIN_REVISION = 12;
+// One black shadow in both Acrylic sets (decision of 2026-12-29), in place of
+// the navy ones the user had set shortly before in Light Acrylic.
+const ONE_SHADOW_REVISION = 13;
+const navyShadow = spread =>
+    ({shadow: {color: 'rgb(38,58,104)', transparency: 75, size: 0, spread, offset: 0, angle: 180}});
 const dominantBorder = transparency => ({border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, transparency}});
 const REPLACED_VALUES = {
     darkAcrylic: [
@@ -612,16 +706,21 @@ const REPLACED_VALUES = {
         {revision: NO_GRAIN_REVISION, styleId: 'windowPopups-cards-attention',
             values: {highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}}}},
     ],
+    lightAcrylic: [
+        {revision: ONE_SHADOW_REVISION, styleId: 'appButtons-buttons-hover', values: navyShadow(4)},
+        {revision: ONE_SHADOW_REVISION, styleId: 'otherButtons-buttons-hover', values: navyShadow(4)},
+        {revision: ONE_SHADOW_REVISION, styleId: 'trayPopups-popups-normal', values: navyShadow(8)},
+    ],
 };
 
 // Until this revision the Transparency of a Background faded only its color.
-// It fades the surface effect and the blur too now (fadeOnlyColors). (13 and
-// 14 were never used.)
+// It fades the surface effect and the blur too now (fadeOnlyColors). (14 was
+// never used.)
 const WHOLE_BACKGROUND_REVISION = 15;
 
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
-    CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, WHOLE_BACKGROUND_REVISION,
-    ...SPLIT_PARTS.map(split => split.revision));
+    CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, OPEN_STATE_REVISION, ONE_SHADOW_REVISION,
+    WHOLE_BACKGROUND_REVISION, ...SPLIT_PARTS.map(split => split.revision));
 
 // The style of a set a state takes a field from: its own, or that of the
 // nearest state it inherits from; null where none has the field.
@@ -1016,9 +1115,9 @@ export function normalizeSet(raw, {groups = true, wholeBackgrounds = true} = {})
     for (const [id, style] of Object.entries(styles)) {
         if (style.inherit && !parentStyleId(id))
             delete style.inherit;
+        if (id !== OPEN_STYLE_ID)
+            delete style.startOnly;
     }
-    if (groups && wholeBackgrounds && revision < WHOLE_BACKGROUND_REVISION)
-        fadeOnlyColors(styles);
     const order = Object.keys(styles);
     const requestedOrder = Array.isArray(raw.order) ? raw.order.filter(id => id in styles) : [];
     const elements = {};
@@ -1035,7 +1134,15 @@ export function normalizeSet(raw, {groups = true, wholeBackgrounds = true} = {})
         partsRevision: groups ? SET_PARTS_REVISION : revision,
         ...SET_THEMES.includes(raw.theme) ? {theme: raw.theme} : {},
     };
-    return groups ? toGroupSet(withSettingOptions(toGroupSet(set), raw.settings)) : set;
+    if (!groups)
+        return set;
+    const grouped = withSettingOptions(toGroupSet(set), raw.settings);
+    if (revision < OPEN_STATE_REVISION)
+        keepOpenLook(grouped.styles);
+    // Last: the steps before it write the Transparency of before.
+    if (wholeBackgrounds && revision < WHOLE_BACKGROUND_REVISION)
+        fadeOnlyColors(grouped.styles);
+    return toGroupSet(grouped);
 }
 
 const GROUP_STYLE_IDS = new Set(GROUP_STYLES.map(entry => entry.id));
@@ -1052,7 +1159,7 @@ export function isEmptyStyle(style) {
 // every field from the state it inherits from and holds no option of its own
 // (parked values draw nothing).
 function drawsNothing(style) {
-    const {inherit, ...own} = normalizeStyle(style);
+    const {inherit, startOnly: _startOnly, ...own} = normalizeStyle(style);
     if (inherit)
         return INHERIT_FIELDS.every(field => inherit.includes(field)) && !Object.keys(own.options).length;
     return JSON.stringify({...own, name: ''}) === JSON.stringify(newStyle(''));
@@ -1065,7 +1172,7 @@ function groupElements(styles) {
         if (!styles[id] || drawsNothing(styles[id]))
             continue;
 
-        for (const placeId of places)
+        for (const placeId of styles[id].startOnly ? [OPEN_HIGHLIGHT_PLACE] : places)
             elements[placeId] = id;
     }
     return elements;
@@ -1214,11 +1321,13 @@ function unitNames(...styles) {
                 keys.add(key);
         }
     }
-    return ['name', ...INHERIT_FIELDS, ...[...keys].sort(), PARKED_UNIT];
+    return ['name', ...INHERIT_FIELDS, ...[...keys].sort(), PARKED_UNIT, START_ONLY_UNIT];
 }
 
 // The options a style keeps parked (newStyle), one unit of its changes.
 const PARKED_UNIT = 'parkedOptions';
+// Whether an Open style draws only as before (keepOpenLook), one too.
+export const START_ONLY_UNIT = 'startOnly';
 
 // A unit of a normalized style: {value}, INHERITED or, for an option the
 // style does not hold, ABSENT.
@@ -1229,6 +1338,8 @@ export function styleUnit(style, unit) {
         return {value: style.name};
     if (unit === PARKED_UNIT)
         return {value: style.parkedOptions ?? {}};
+    if (unit === START_ONLY_UNIT)
+        return {value: style.startOnly === true};
     if (INHERIT_FIELDS.includes(unit))
         return {value: inheritableValue(style, unit)};
     return unit in style.options ? {value: style.options[unit]} : ABSENT;
@@ -1265,6 +1376,8 @@ function withStyleChanges(base, changes) {
             style.name = value;
         else if (unit === PARKED_UNIT)
             style.parkedOptions = value;
+        else if (unit === START_ONLY_UNIT)
+            style.startOnly = value;
         else if (unit === 'textAlign')
             Object.assign(style, {textHalign: object(value).textHalign, textValign: object(value).textValign});
         else if (INHERIT_FIELDS.includes(unit) || isOptionKey(unit))
@@ -1381,6 +1494,8 @@ function upgradeChanges(raw) {
     relocateChanges(styles);
     for (const id of RETIRED_STYLE_IDS)
         delete styles[id];
+    if (revision < OPEN_STATE_REVISION)
+        keepOpenChanges(styles);
     return {...raw, styles};
 }
 
