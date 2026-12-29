@@ -91,30 +91,6 @@ const WALLPAPER = `
     }
 `;
 
-// The material of an effect under a gradient whose ends have different
-// alphas, on a background its Transparency fades: at each pixel it shows as
-// layerFade.js:fadedLayerOpacity gives for the alpha the gradient
-// (gradientPaint.js) has there.
-export const FILL_FADE_DECLARATIONS = `
-    uniform float effect_fade_over;
-    uniform vec2 effect_fade_alphas;
-    uniform vec2 effect_fade_direction;
-    uniform float effect_fade_midpoint;
-
-    float effect_fill_fade(vec2 position) {
-        float t = clamp(0.5 + dot(position, effect_fade_direction) /
-            dot(effect_size, abs(effect_fade_direction)), 0.0, 1.0);
-        float blend = t < effect_fade_midpoint
-            ? 0.5 * t / effect_fade_midpoint
-            : 0.5 + 0.5 * (t - effect_fade_midpoint) / (1.0 - effect_fade_midpoint);
-        float covered = mix(effect_fade_alphas.x, effect_fade_alphas.y, blend);
-        return effect_fade_over * (1.0 - covered) / max(1.0 - effect_fade_over * covered, 1e-4);
-    }
-`;
-export const FILL_FADE = `
-    cogl_color_out *= effect_fill_fade((cogl_tex_coord0_in.st - 0.5) * effect_size);
-`;
-
 // The texture layer of the wallpaper; layer 0 holds the backdrop copy.
 export const WALLPAPER_LAYER = 1;
 

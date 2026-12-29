@@ -4,9 +4,8 @@
 // The Aurora surface effect: a slowly rotating conic colour gradient of
 // soft northern-lights hues along the border of a highlight or surface,
 // animated with the base's clock (needs.clock). A subtle translucent wash
-// paints below the layer's own look (material), and the rotating border
-// with its soft inward glow paints over the look and before any child
-// content (rim). The base runs the clock only while an Aurora layer is
+// (material) and the rotating border with its soft inward glow (rim) paint
+// over the layer's own look and before any child content. The base runs the clock only while an Aurora layer is
 // visible and stops it otherwise.
 
 const N_ = text => text;
@@ -56,7 +55,7 @@ const DECLARATIONS = `
     }
 `;
 
-// Soft translucent aurora wash inside the shape, drawn below the layer's look.
+// Soft translucent aurora wash inside the shape.
 const MATERIAL = `
     vec2 half_size = effect_size * 0.5;
     vec2 position = cogl_tex_coord0_in.st * effect_size - half_size;
@@ -110,6 +109,7 @@ export default Object.freeze({
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_GLOW}),
     ]),
     needs: Object.freeze({clock: true}),
+    overFill: true,
     declarations: DECLARATIONS,
     material: MATERIAL,
     rim: RIM,

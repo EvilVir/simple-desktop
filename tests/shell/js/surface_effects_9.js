@@ -13,7 +13,9 @@ ext => {
     state.move = (x, y) => state.pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
     state.move(700, 360);
     state.cover = new St.Widget({x: 0, y: 0, width: 800, height: 300, style: "background-color: rgb(40,40,40);"});
-    state.layer = new St.Widget({x: 100, y: 100, width: 240, height: 60, style: "border-radius: 12px;"});
+    state.layer = new St.Widget({x: 100, y: 100, width: 240, height: 60,
+        // An opaque background: the sheen shows over it.
+        style: "border-radius: 12px; background-color: rgb(40,40,40);"});
     state.cover.add_child(state.layer);
     Main.layoutManager.uiGroup.add_child(state.cover);
     Promise.all(["src/shared/highlightEffectPaint.js", "src/shared/highlightEffects/index.js"].map(path =>

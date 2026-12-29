@@ -171,8 +171,8 @@ function colorTransparencyOf(field) {
     return field.colorTransparency ?? 0;
 }
 
-// The Transparency of a part of a style: of a whole background, or of a
-// border or a text on top of the alpha of its colour. pick gives the part.
+// The Transparency of a part of a style: of a background, a border
+// or a text on top of the alpha of its colour. pick gives the part.
 // setStored sets it from outside (the switch of the colour).
 function transparencyRow(title, style, pick, {connectSettings, queueSave, revert}) {
     const row = revertSlider(revert, sliderRow(title, pick(style).transparency, value => {
@@ -576,7 +576,7 @@ function addSurfaceEffectSection({connectSettings, style, queueSave, revert, for
 
 function addBackgroundSection({connectSettings, style, fields, sources, dominant, queueSave, revert, edit, forcePaste,
     markInherit, colorOptions, addGroup}) {
-    // The whole background fades: its colours, gradient, blur and surface
+    // It fades the colours and the gradient, not the blur or the surface
     // effect.
     const fade = draws(fields, 'transparency', 'opacity', 'bgAlpha')
         ? transparencyRow(_('Transparency'), style, target => target.background,

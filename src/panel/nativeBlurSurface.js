@@ -14,7 +14,6 @@ import {BeforeRedraw} from './panelLayoutUpdater.js';
 import {NativeBlurClipEffect} from './nativeBlurClipEffect.js';
 import {NativeBlurMaskEffect} from './nativeBlurMaskEffect.js';
 import {NativeBlurDamageEffect} from './nativeBlurDamageEffect.js';
-import {NativeBlurFadeEffect} from './nativeBlurFadeEffect.js';
 
 const MIRRORED_PROPERTIES = ['visible', 'opacity', 'translation-x', 'translation-y'];
 const CORNERS = Object.freeze({
@@ -57,14 +56,12 @@ export class NativeBlurSurface {
         this._bindings = null;
         this._mode = null;
         this._radius = 0;
-        this._opacity = 1;
         this._syncBeforeRedraw = new BeforeRedraw(() => this._sync());
         this._contentMode = null;
         this._monitor = null;
         this._content = null;
         this._wallpaper = null;
         this._blurEffect = null;
-        this._backdropFade = null;
         this._clipEffect = null;
         this._damageEffect = null;
         this._backgroundManager = null;
@@ -154,12 +151,9 @@ export class NativeBlurSurface {
         this._blurEffect?.queue_repaint();
     }
 
-    // opacity is how much the Transparency of the background leaves of the
-    // blur, from 0 to 1.
-    update({mode, radius, opacity = 1}) {
+    update({mode, radius}) {
         this._mode = mode;
         this._radius = radius;
-        this._opacity = opacity;
         this._sync();
         this._syncGeometry(true);
     }
@@ -224,7 +218,6 @@ export class NativeBlurSurface {
             return;
 
         this._syncRadius();
-        this._syncOpacity();
         this._syncCornerRadius();
     }
 
@@ -239,29 +232,6 @@ export class NativeBlurSurface {
             ? (this._fadeActor.opacity / 255) ** 2
             : 1;
         setBlurRadius(this._blurEffect, Math.round(this._radius * scale * fade));
-    }
-
-    // The static blur is painted with the opacity of its content, the dynamic
-    // one needs an effect around it.
-    _syncOpacity() {
-        if (this._contentMode !== 'dynamic') {
-            this._content.opacity = Math.round(this._opacity * 255);
-            return;
-        }
-        if (this._opacity >= 1) {
-            if (this._backdropFade)
-                this._content.remove_effect(this._backdropFade);
-            this._backdropFade = null;
-            return;
-        }
-        if (!this._backdropFade) {
-            this._backdropFade = new NativeBlurFadeEffect();
-            // Clutter paints the effects from the first one inwards.
-            this._content.remove_effect(this._blurEffect);
-            this._content.add_effect(this._backdropFade);
-            this._content.add_effect(this._blurEffect);
-        }
-        this._backdropFade.setOpacity(this._opacity);
     }
 
     // The static blur is masked offscreen, where the mask is cached with the
@@ -347,7 +317,6 @@ export class NativeBlurSurface {
         }
         this._wallpaper = null;
         this._blurEffect = null;
-        this._backdropFade = null;
         this._contentMode = null;
         this._monitor = null;
     }

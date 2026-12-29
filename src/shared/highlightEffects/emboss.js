@@ -45,9 +45,8 @@ export default Object.freeze({
             subtitle: N_('Reverse the light and shadow for a pressed-in look'),
             kind: 'bool', default: false}),
     ]),
+    overFill: true,
     declarations: DECLARATIONS,
-    // Draw the bevel over the fill and behind the content, even on an opaque surface.
-    material: 'cogl_color_out = vec4(0.0);',
     rim: RIM,
 
     uniforms({options}) {

@@ -328,7 +328,7 @@ export class DockController {
             syncSurfaceGradient(this._actor, null);
             syncDynamicPanelSurface(this._actor, this._settings, dynamicTransparencyStyle(this._settings,
                 this._settings.get_boolean('transparency-on-unmaximized'), this._monitor,
-                () => this.getGeometry()).touched, false);
+                () => this.getGeometry()).touched);
             const borderStyle = panelBorderStyle(
                 this._settings,
                 light,

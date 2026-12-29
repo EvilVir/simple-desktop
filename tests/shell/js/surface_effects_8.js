@@ -14,7 +14,9 @@ ext => {
     state.move(700, 360);
     state.cover = new St.Widget({x: 0, y: 0, width: 800, height: 300, style: "background-color: rgb(40,40,40);"});
     state.layers = [[100, 200], [310, 120], [600, 120]].map(([x, width]) => {
-        const layer = new St.Widget({x, y: 100, width, height: 60, style: "border-radius: 12px;"});
+        const layer = new St.Widget({x, y: 100, width, height: 60,
+            // An opaque background: the light shows over it.
+            style: "border-radius: 12px; background-color: rgb(40,40,40);"});
         state.cover.add_child(layer);
         return layer;
     });

@@ -64,7 +64,6 @@ export function elementBlur(settings, placeId) {
         enabled: field(settings, placeId, 'blurEnabled'),
         mode: field(settings, placeId, 'blurMode'),
         radius: field(settings, placeId, 'blurRadius'),
-        opacity: field(settings, placeId, 'blurOpacity') / 100,
         unfilled: field(settings, placeId, 'bgSource') === 'none',
     };
 }
@@ -124,14 +123,13 @@ export function elementSurface(settings, placeId, {dominant = null} = {}) {
         translucent,
         // A place whose renderer draws no blur has no blur keys.
         blur: placeDrawsField(placeId, 'blurEnabled') ? {
-            enabled: get('blurEnabled') && translucent && get('blurOpacity') > 0,
+            enabled: get('blurEnabled') && translucent,
             mode: get('blurMode'),
             radius: get('blurRadius'),
-            opacity: get('blurOpacity') / 100,
             // Drawn below a colour of None too, which paints nothing
             // (highlightBlur.js).
             unfilled: get('bgSource') === 'none',
-        } : {enabled: false, mode: 'static', radius: 0, opacity: 1},
+        } : {enabled: false, mode: 'static', radius: 0},
         text: elementText(settings, placeId, dominantColor),
     };
 }

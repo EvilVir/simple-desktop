@@ -93,7 +93,7 @@ function popupStyle(surface, important, {actor, borderWidth = false, shape = ''}
     return {
         style,
         blur: surface.blur.enabled
-            ? {mode: surface.blur.mode, radius: surface.blur.radius, opacity: surface.blur.opacity}
+            ? {mode: surface.blur.mode, radius: surface.blur.radius}
             : null,
         translucent: surface.translucent,
         surface,
@@ -101,8 +101,8 @@ function popupStyle(surface, important, {actor, borderWidth = false, shape = ''}
     };
 }
 
-// The surface effect of a popup place (surfaceEffectPlaces.js) under the
-// whole background of the actor that draws it, or none for a place without
+// The surface effect of a popup place (surfaceEffectPlaces.js) on the actor
+// that draws its background, or none for a place without
 // one. blur is the blur of the popup's style, which the effect's copy of
 // the backdrop takes.
 export function syncPopupSurfaceEffect(actor, settings, placeId, blur = null) {

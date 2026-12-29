@@ -3,8 +3,8 @@
 
 // The places that draw a surface effect (highlightEffects/index.js) from
 // the field highlightEffect of their style, each through a style key of its
-// own (stylePlaces.js adds it). The surfaces draw theirs under the whole
-// background; the elements draw the effect of the style of the state they
+// own (stylePlaces.js adds it). The surfaces draw theirs on the actor of
+// their background; the elements draw the effect of the style of the state they
 // are in, so each state chooses its own. No other place draws one, so the
 // style editor shows the row only for these.
 
@@ -17,7 +17,7 @@ const pointerPlaces = prefix => ['Rest', 'Hover', 'Pressed'].map(pointer => `${p
 const highlightPlaces = id => [id, `${id}Hover`, `${id}Pressed`, `${id}FocusHover`];
 
 const SURFACE_EFFECT_PLACES = Object.freeze({
-    // The bars and the popups, under their whole background. A bar a
+    // The bars and the popups. A bar a
     // window touches draws the effect of its Window touching state
     // (panelBackgroundStyle.js:syncPanelSurfaceEffects). The window
     // preview popup and the tooltips draw theirs on their box and label
@@ -48,8 +48,7 @@ const kebab = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}
 export const SURFACE_EFFECT_KEYS = Object.freeze(Object.fromEntries(
     Object.values(SURFACE_EFFECT_PLACES).flat().map(id => [id, `${kebab(id)}-surface-effect`])));
 
-// The bars and popups, which draw a surface effect under their whole
-// background (stylePlaces.js:drawnPlaceStyle).
+// The bars and popups (stylePlaces.js:drawnPlaceStyle).
 export const SURFACE_PLACES = SURFACE_EFFECT_PLACES.surfaces;
 
 // The style keys of every place, for change handlers.

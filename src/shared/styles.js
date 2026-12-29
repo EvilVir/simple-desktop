@@ -778,9 +778,9 @@ const REPLACED_VALUES = {
     ],
 };
 
-// Until this revision the Transparency of a Background faded only its color.
-// It fades the surface effect and the blur too now (fadeOnlyColors). (14 was
-// never used.)
+// Sets of before this revision had the Transparency of a Background over a
+// surface effect or a blur moved into its colors (fadeOnlyColors), which
+// draws the same. (14 was never used.)
 const WHOLE_BACKGROUND_REVISION = 15;
 const BADGE_STYLE = 'appButtons-badges-normal';
 
@@ -833,7 +833,7 @@ export function layeredBackgrounds(styles) {
 }
 
 // Gives the layered Backgrounds of styles stored before
-// WHOLE_BACKGROUND_REVISION the Transparency of now, but those of except:
+// WHOLE_BACKGROUND_REVISION a Transparency in their colors, but those of except:
 // what is below them stays unfaded. Without an effect or a blur both
 // meanings draw the same, so the value stays. A Background that is off
 // draws nothing and keeps its value too.

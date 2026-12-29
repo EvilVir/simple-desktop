@@ -53,7 +53,6 @@ export const SURFACE_KEYS = Object.freeze({
         blurEnabled: 'native-blur-enabled',
         blurMode: 'native-blur-mode',
         blurRadius: 'native-blur-radius',
-        blurOpacity: 'native-blur-opacity',
     }),
     folderPopup: Object.freeze({
         customEnabled: 'app-folder-popup-custom-color-enabled',
@@ -69,7 +68,6 @@ export const SURFACE_KEYS = Object.freeze({
         blurEnabled: 'app-folder-popup-blur-enabled',
         blurMode: 'app-folder-popup-blur-mode',
         blurRadius: 'app-folder-popup-blur-radius',
-        blurOpacity: 'app-folder-popup-blur-opacity',
     }),
     highlight: Object.freeze({
         customEnabled: 'highlight-custom-color-enabled',
@@ -84,7 +82,6 @@ export const SURFACE_KEYS = Object.freeze({
         borderWidth: 'highlight-border-width',
         blurEnabled: 'highlight-blur-enabled',
         blurRadius: 'highlight-blur-radius',
-        blurOpacity: 'highlight-blur-opacity',
     }),
     previewHighlight: Object.freeze({
         customEnabled: 'window-preview-highlight-custom-enabled',
@@ -221,7 +218,6 @@ export function resolveSurface(settings, surfaceKeys, {
         : null;
     const translucent = Math.min(start[3], end[3]) < 1;
     const radius = keys.blurRadius ? settings.get_int(keys.blurRadius) : 0;
-    const blurOpacity = keys.blurOpacity ? settings.get_int(keys.blurOpacity) / 100 : 1;
     const textColor = keys.textEnabled && settings.get_boolean(keys.textEnabled)
         ? settingsColor(settings, keys.text)
         : null;
@@ -239,11 +235,9 @@ export function resolveSurface(settings, surfaceKeys, {
             enabled: Boolean(keys.blurEnabled) &&
                 settings.get_boolean(keys.blurEnabled) &&
                 radius > 0 &&
-                blurOpacity > 0 &&
                 translucent,
             mode: keys.blurMode ? settings.get_string(keys.blurMode) : 'dynamic',
             radius,
-            opacity: blurOpacity,
         },
         text: {
             color: textColor,

@@ -2,9 +2,9 @@
 // Copyright (C) 2026 sultech
 
 // The Reveal light hover and focus effect: a soft light inside the
-// highlight that follows the pointer, below the layer's own look, and a
-// brighter light along the edge of the highlight near the pointer, over the
-// look (before the content of a layer with children). Highlights at rest
+// highlight that follows the pointer and a brighter light along the edge of
+// the highlight near the pointer, both over the layer's own look (before
+// the content of a layer with children). Highlights at rest
 // light their edge faintly while the pointer comes within reach, so the
 // light spills onto the neighbours of a hovered item. Nothing draws away
 // from the pointer, and the base redraws only when the pointer moves.
@@ -76,6 +76,7 @@ export default Object.freeze({
             kind: 'int', lower: 0, upper: 100, unit: '%', default: 60}),
     ]),
     needs: Object.freeze({pointer: Object.freeze({reach: REACH})}),
+    overFill: true,
     declarations: DECLARATIONS,
     material: MATERIAL,
     rim: RIM,

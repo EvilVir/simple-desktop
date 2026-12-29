@@ -59,7 +59,6 @@ function releaseRedirects(held) {
 
 function sameBlur(first, second) {
     return first.radius === second.radius && first.mode === second.mode &&
-        (first.opacity ?? 1) === (second.opacity ?? 1) &&
         Boolean(first.unfilled) === Boolean(second.unfilled);
 }
 
@@ -99,9 +98,8 @@ export class HighlightBlur {
     }
 
     enable() {
-        const watchedKeys = [this._keys.enabled, this._keys.radius, this._keys.opacity, this._keys.mode,
-            this._keys.source, 'windows-xp-theme-enabled']
-            .filter(Boolean);
+        const watchedKeys = [this._keys.enabled, this._keys.radius, this._keys.mode, this._keys.source,
+            'windows-xp-theme-enabled'].filter(Boolean);
         if (this._fillKeys) {
             const {transparency, color, gradientEnabled, gradientColor} = this._fillKeys;
             watchedKeys.push(transparency, color, gradientEnabled, gradientColor);
@@ -203,13 +201,12 @@ export class HighlightBlur {
             // The highlights of the buttons have no mode of their own.
             mode: this._keys.mode ? this._settings.get_string(this._keys.mode) : 'dynamic',
             unfilled: Boolean(this._keys.source) && this._settings.get_string(this._keys.source) === 'none',
-            opacity: this._keys.opacity ? this._settings.get_int(this._keys.opacity) / 100 : 1,
         };
     }
 
     _visibleOptions(target, fallback, xpTheme) {
         const options = this._overrides.get(target) ?? fallback;
-        return !xpTheme && options.enabled && options.radius > 0 && (options.opacity ?? 1) > 0 &&
+        return !xpTheme && options.enabled && options.radius > 0 &&
             highlightWantsBlur(target, Boolean(this._fillKeys || options.unfilled || target._highlightUnfilled))
             ? options : null;
     }

@@ -17,8 +17,7 @@ import {HIGHLIGHT_STATE_PREFIXES, HIGHLIGHT_STYLE_SCOPES, highlightStateKeys} fr
 import {GROUP_STYLES, STYLE_STATES} from '../src/shared/styleGroupData.js';
 import {elementText} from '../src/shared/elementStyle.js';
 import {parentStyleId} from '../src/shared/styleInheritance.js';
-import {fadedLayerOpacity} from '../src/shared/layerFade.js';
-import {readHighlightEffect} from '../src/shared/highlightEffects/index.js';
+import {highlightEffectText, readHighlightEffect} from '../src/shared/highlightEffects/index.js';
 import {readEffect} from '../src/shared/styleEffects.js';
 import {SURFACE_KEYS, parseColor, resolveSurface} from '../src/shared/surfaceStyle.js';
 import {INDICATOR_OPACITY_KEYS, STYLE_PLACES} from '../src/shared/stylePlaces.js';
@@ -177,7 +176,7 @@ const bar = resolveSurface(settings, SURFACE_KEYS.taskbar, {fallback: null});
 const {places: [clock]} = GROUP_STYLES.find(({id}) => id === 'otherButtons-buttons-normal');
 const text = Object.fromEntries(STYLE_PLACES.find(({id}) => id === clock).entries
     .map(([name, field]) => [field.replace('element:', ''), key(name)]));
-assert(bar.start[3] === 0 && bar.blur.enabled && bar.blur.opacity === 1 &&
+assert(bar.start[3] === 0 && bar.blur.enabled &&
     readHighlightEffect(key(SURFACE_EFFECT_KEYS.taskbar))?.definition.id === 'mica',
     `A bar of the color None draws ${JSON.stringify(bar)}`);
 assert(parseColor(text.gradient).join() === '10,20,30,0' && parseColor(text.border)[3] === 0 &&
@@ -203,21 +202,18 @@ for (const [border, ...look] of [[iconBorder, 'open', false], ['rgba(255, 0, 0, 
         `A Start button (${look.join()}) draws ${style}`);
 }
 
-// 7. Transparency fades a background as one piece: over what is behind it,
-// each layer shows as much as in the whole background, times the opacity.
-for (const [color, over] of [[none, 0.5], [{source: 'custom', color: 'rgba(1,2,3,0.6)'}, 0.3], [none, 1]]) {
+// 7. The Background is a layer of its own: whatever its color, alpha and
+// Transparency, only its own fill fades, and the surface effect and the blur
+// of the style stay whole (no blur draws below an opaque fill).
+const plainEffect = {...mica, options: {tintStrength: 100}};
+for (const [color, over, fill] of [[none, 0.5, 0], [{source: 'custom', color: 'rgba(1,2,3,0.6)'}, 0.3, 0.18],
+    [{source: 'custom', color: 'rgb(1,2,3)'}, 1, 1], [{source: 'custom', color: 'rgb(1,2,3)'}, 0, 0]]) {
     apply({'taskbar-bar-normal': {background: {...color, transparency: 100 - over * 100},
-        highlightEffect: {...mica, options: {tintStrength: 100}}, blur: {enabled: true, radius: 20}}},
-    SET_PARTS_REVISION);
-    const fill = resolveSurface(settings, SURFACE_KEYS.taskbar, {fallback: null, opacity: over}).start[3];
-    const {opacity} = readHighlightEffect(key(SURFACE_EFFECT_KEYS.taskbar));
-    const effect = 0.8 * fadedLayerOpacity(opacity.over, opacity.alphas[0]);
-    const blur = key('native-blur-opacity') / 100;
-    const picked = fill / over;
-    const drawn = [fill, effect * (1 - fill), blur * (1 - effect) * (1 - fill)];
-    const whole = [picked, 0.8 * (1 - picked), 0.2 * (1 - picked)];
-    assert(drawn.every((share, index) => Math.abs(share - over * whole[index]) < 0.005),
-        `A background at ${over} draws the shares ${drawn} of ${whole}`);
+        highlightEffect: plainEffect, blur: {enabled: true, radius: 20}}}, SET_PARTS_REVISION);
+    const surface = resolveSurface(settings, SURFACE_KEYS.taskbar, {fallback: null, opacity: over});
+    assert(Math.abs(surface.start[3] - fill) < 0.005 && surface.blur.enabled === fill < 1 &&
+        key(SURFACE_EFFECT_KEYS.taskbar) === highlightEffectText(plainEffect),
+    `A background at ${over} draws ${JSON.stringify(surface)} and ${key(SURFACE_EFFECT_KEYS.taskbar)}`);
 }
 
 // 8. A color of Icon Dominant takes its own Color transparency and the

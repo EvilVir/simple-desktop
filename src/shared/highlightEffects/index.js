@@ -31,11 +31,15 @@
 //             (highlightEffectGlsl.js lists the uniforms and helpers each
 //             gives); pointer may be {reach} to paint also at rest while
 //             the pointer is within reach logical pixels of the layer
+//   overFill  whether it is a light (Reveal light, Emboss, Aurora,
+//             Iridescent), which draws over the Background, also over an
+//             opaque one; a material (the others) draws under it, and the
+//             Background tints it
 //   declarations, material, rim
 //             GLSL: uniforms and functions of the effect, the body that
-//             draws below the layer's look, and an optional body that
-//             draws over the look (before the content of a layer with
-//             children)
+//             draws below the layer's look (over it with overFill), and an
+//             optional body that draws over the look (before the content of
+//             a layer with children); an effect has at least one of both
 //   metrics({side, unit, blurRadius, options})
 //             optional; framebuffer pixels from the smaller side of the
 //             shape; unit is framebuffer pixels per logical pixel. Its
@@ -59,13 +63,6 @@ import IRIDESCENT from './iridescent.js';
 const N_ = text => text;
 
 export const NO_HIGHLIGHT_EFFECT = 'none';
-
-// How much of an effect the Transparency of its background leaves: over what
-// is behind the background, and alphas of the color over the effect at both
-// ends of its gradient, with the angle and midpoint of one whose ends differ.
-// The effect draws below that color at layerFade.js:fadedLayerOpacity. This
-// is one no Transparency fades (highlightEffectText).
-export const WHOLE_EFFECT = Object.freeze({over: 1, alphas: Object.freeze([0, 0])});
 
 export const HIGHLIGHT_EFFECTS = Object.freeze([
     GLASS,
@@ -142,40 +139,22 @@ export function chosenHighlightEffect(id) {
     return normalizeHighlightEffect({id});
 }
 
-// How much of what is below it the effect of a style covers (0 to 1), for
-// the fade of a blur under it. An effect that draws what is behind it (a
-// needs.backdrop) covers it whole but shows the blur in its own copy, so it
-// counts as none, and so does a wash or a light that is not even.
-export function effectCoverage(value) {
+// The value of the style key of a place for the effect of its style.
+export function highlightEffectText(value) {
     const effect = normalizeHighlightEffect(value);
-    return effect ? highlightEffect(effect.id).coverage?.(effect.options) ?? 0 : 0;
-}
-
-// The value of the style key of a place for the effect of its style. opacity
-// is what the Transparency of the background leaves of it
-// (stylePlaces.js:backgroundOpacity).
-export function highlightEffectText(value, opacity = null) {
-    const effect = normalizeHighlightEffect(value);
-    if (!effect || opacity?.over === 0)
-        return '';
-    return JSON.stringify(opacity?.over < 1 ? {...effect, opacity} : effect);
+    return effect ? JSON.stringify(effect) : '';
 }
 
 // The effect a style key holds, as highlightEffectPaint.js:syncHighlightEffect
-// takes it ({definition, options, opacity}), or null.
+// takes it ({definition, options}), or null.
 export function readHighlightEffect(text) {
     if (!text)
         return null;
-    let raw;
+    let value;
     try {
-        raw = JSON.parse(text);
+        value = normalizeHighlightEffect(JSON.parse(text));
     } catch {
         return null;
     }
-    const value = normalizeHighlightEffect(raw);
-    return value ? {
-        definition: highlightEffect(value.id),
-        options: value.options,
-        opacity: raw.opacity ?? WHOLE_EFFECT,
-    } : null;
+    return value ? {definition: highlightEffect(value.id), options: value.options} : null;
 }

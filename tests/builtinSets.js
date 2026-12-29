@@ -128,9 +128,8 @@ for (const [id, set] of Object.entries(SETS)) {
         for (const styleId of Object.keys(before.styles)) {
             const [was, is] = [before, after].map(set => effectiveStyle(set.styles, styleId));
             assert(fill(was) === fill(is), `${id} ${styleId} drew ${fill(was)} and draws ${fill(is)}`);
-            assert(!is.blur.enabled || styleFieldValue(is, 'blurOpacity') === 100, `${id} ${styleId} fades its blur`);
             assert(styleFieldValue(is, 'highlightEffect') === highlightEffectText(was.highlightEffect),
-                `${id} ${styleId} fades its surface effect`);
+                `${id} ${styleId} changes its surface effect`);
             faded += Number(was.background.transparency !== is.background.transparency);
         }
     }

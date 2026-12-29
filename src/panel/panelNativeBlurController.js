@@ -16,7 +16,6 @@ const NATIVE_BLUR_KEYS = withThemedSiblings([
     'native-blur-enabled',
     'native-blur-mode',
     'native-blur-radius',
-    'native-blur-opacity',
     'transparency-enabled',
     'transparency-level',
     'transparency-on-unmaximized',
@@ -86,10 +85,9 @@ export class PanelNativeBlurController {
     _sync() {
         const settings = panelLookSettings(this._settings, this._touched);
         const radius = settings.get_int('native-blur-radius');
-        const opacity = settings.get_int('native-blur-opacity') / 100;
         if (!panelNativeBlurEnabled(settings) ||
             !panelBackgroundIsTranslucent(settings) ||
-            radius <= 0 || opacity <= 0) {
+            radius <= 0) {
             this._destroySurface();
             return;
         }
@@ -104,7 +102,6 @@ export class PanelNativeBlurController {
         this._surface.update({
             mode: settings.get_string('native-blur-mode'),
             radius,
-            opacity,
         });
     }
 

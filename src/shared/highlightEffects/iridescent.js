@@ -3,8 +3,8 @@
 
 // The Iridescent hover and focus effect: a thin-film sheen like a soap
 // bubble or holographic foil. A soft rainbow tint lies inside the
-// highlight, below the layer's own look, and a stronger one along its edge,
-// over the look (before the content of a layer with children). The hues
+// highlight and a stronger one along its edge, both over the layer's own
+// look (before the content of a layer with children). The hues
 // come from a film thickness that grows away from the pointer and toward
 // the edge, so they shift as the pointer moves across the highlight. The
 // base redraws only when the pointer moves.
@@ -83,13 +83,10 @@ export default Object.freeze({
             kind: 'int', lower: 25, upper: 300, unit: '%', default: 100}),
     ]),
     needs: Object.freeze({pointer: true}),
+    overFill: true,
     declarations: DECLARATIONS,
     material: MATERIAL,
     rim: RIM,
-
-    coverage(options) {
-        return MAX_BODY * options.strength / 100;
-    },
 
     uniforms({options}) {
         const strength = options.strength / 100;

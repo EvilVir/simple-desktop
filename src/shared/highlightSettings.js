@@ -71,7 +71,6 @@ const HIGHLIGHT_APPEARANCE_SETTINGS = Object.freeze({
 export const HIGHLIGHT_BLUR_SETTINGS = Object.freeze({
     enabled: 'highlight-blur-enabled',
     radius: 'highlight-blur-radius',
-    opacity: 'highlight-blur-opacity',
 });
 
 export const HIGHLIGHT_THEME = Object.freeze({

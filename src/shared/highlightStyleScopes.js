@@ -28,7 +28,6 @@ export const HIGHLIGHT_STYLE_FIELDS = Object.freeze({
     'highlight-border-width': 'border-width',
     'highlight-blur-enabled': 'blur-enabled',
     'highlight-blur-radius': 'blur-radius',
-    'highlight-blur-opacity': 'blur-opacity',
     // Whether a color comes from the icon: theme, custom, dominant or accent.
     'highlight-color-source': 'color-source',
     'highlight-gradient-color-source': 'gradient-color-source',

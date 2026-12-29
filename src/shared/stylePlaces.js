@@ -14,9 +14,7 @@ import {DEFAULT_ICON_SIZE, ICON_SIZE_KEYS} from './styleIconSize.js';
 import {EFFECT_FIELDS, effectText, STYLE_EFFECT_KEYS} from './styleEffects.js';
 import {gradientAxis, gradientGeometryKey} from './gradientAngle.js';
 import {textAlignText} from './textAlign.js';
-import {WHOLE_EFFECT, effectCoverage, highlightEffectText} from './highlightEffects/index.js';
-import {fadedLayerOpacity} from './layerFade.js';
-import {BLUR_OPACITY_FIELD, blurOpacityKey} from './blurOpacity.js';
+import {highlightEffectText} from './highlightEffects/index.js';
 import {SURFACE_EFFECT_KEYS, SURFACE_PLACES} from './surfaceEffectPlaces.js';
 import {isUntouchedStyle, unstyledFields} from './styleGroupData.js';
 
@@ -304,7 +302,7 @@ function place(id, title, entries,
         const [key, field] = entry;
         if (field === 'direction')
             return [entry, ...['angle', 'midpoint'].map(field => [gradientGeometryKey(key, field), field])];
-        return field === 'blurRadius' ? [entry, [blurOpacityKey(key), BLUR_OPACITY_FIELD]] : [entry];
+        return [entry];
     });
     return Object.freeze({id, title, entries, inherits, fallback, overrides, locked});
 }
@@ -478,7 +476,6 @@ export const STYLE_PLACES = Object.freeze([
         {overrides: indicatorOverrides('focused-indicator-color'), locked: true}),
     place('notificationBadges', N_('Notification badges'), [
         ['notification-badge-theme-text-transparency', 'themeTextTransparency'],
-        [blurOpacityKey('notification-badge-blur-radius'), BLUR_OPACITY_FIELD],
     ], {overrides: badgeOverrides()}),
     // The progress bars draw only their options (styleOptionPages/appButtons.js).
     place('progressBars', N_('Progress bars'), []),
@@ -637,29 +634,6 @@ function backgroundEnds({source, color, colorTransparency, gradient}, accent) {
     return source === 'none' ? [vanish(stop), stop] : [start, vanish(start)];
 }
 
-// What the Transparency of a style leaves of its background, as the surface
-// effect takes it (highlightEffects/index.js:WHOLE_EFFECT): over, and the
-// alphas of the color it is drawn under. Transparency fades the whole
-// background as one piece (layerFade.js). A Background left to the theme or
-// switched off (NO_FILL) fades nothing.
-function backgroundOpacity(style, accent) {
-    const {background} = style;
-    if (background.source === 'theme' || !background.transparency || style[NO_FILL] ||
-        unstyledFields(style).has('background'))
-        return WHOLE_EFFECT;
-    const over = 1 - background.transparency / 100;
-    const [start, end] = backgroundEnds(background, accent).map(({color}) => parseColor(color)?.[3] ?? 1);
-    const {enabled, angle, midpoint} = background.gradient;
-    return enabled && start !== end ? {over, alphas: [start, end], angle, midpoint} : {over, alphas: [start, start]};
-}
-
-// How much of the blur of a style shows, below its surface effect and its
-// color. A blur has one strength, so a gradient counts with its mean alpha.
-function blurOpacity(style, accent) {
-    const {over, alphas: [start, end]} = backgroundOpacity(style, accent);
-    return fadedLayerOpacity(over, 1 - (1 - (start + end) / 2) * (1 - effectCoverage(style.highlightEffect)));
-}
-
 // A color with a transparency on top of its alpha, given as an alpha that
 // draws as the two did. The theme engine and the keys hold 8 bits of alpha,
 // some rounded and some cut, so the alpha is the smallest of three decimals
@@ -727,9 +701,6 @@ const THEME_SURFACE_PLACES = /Title(?:Hover|Pressed|Attention)?$|^(preview|altTa
 // Marks a drawn style that keeps the theme's Background but draws a look of
 // its own (drawnPlaceStyle).
 const OWN_LOOK = Symbol('own look');
-// Marks a drawn style whose Background is switched off: it draws no fill, and
-// its surface effect and blur stay whole.
-const NO_FILL = Symbol('no fill');
 
 // The style a place draws. In a state the user styled, Background off draws
 // no background rather than the theme's, so the theme look shows only in a
@@ -742,7 +713,7 @@ const NO_FILL = Symbol('no fill');
 export function drawnPlaceStyle(placeId, style) {
     if (!style || style.background.source !== 'theme' || THEME_SURFACE_PLACES.test(placeId))
         return style;
-    // A bar or popup draws its surface effect under its whole background:
+    // A bar or popup draws its surface effect with its background:
     // with Background off it draws none over the effect, which then shows
     // (fix list F26 of 2026-12-24; the theme bar was opaque over it).
     if (isOptionsOnlyStyle(style) && !(style.highlightEffect && SURFACE_PLACES.includes(placeId)))
@@ -755,7 +726,6 @@ export function drawnPlaceStyle(placeId, style) {
     }
     return {
         ...style,
-        [NO_FILL]: true,
         background: {...style.background, source: 'custom', color: 'rgb(0,0,0)', transparency: 100,
             gradient: {...style.background.gradient, enabled: false}},
     };
@@ -805,7 +775,7 @@ const FIELD_OWNERS = Object.freeze(Object.fromEntries([
     ['border', ['hasBorder', 'hasBorderColor', 'borderSource', 'border', 'borderTransparency', 'borderAlpha',
         'borderWidth']],
     ['text', ['hasText', 'textSource', 'themeTextTransparency', 'text']],
-    ['blur', ['blurEnabled', 'blurRadius', 'blurMode', BLUR_OPACITY_FIELD]],
+    ['blur', ['blurEnabled', 'blurRadius', 'blurMode']],
     ['iconSize', ['iconSize']],
 ].flatMap(([owner, fields]) => fields.map(field => [field, owner]))));
 
@@ -915,8 +885,6 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
         return style.blur.radius;
     case 'blurMode':
         return style.blur.mode;
-    case BLUR_OPACITY_FIELD:
-        return Math.round(blurOpacity(style, accent) * 100);
     case 'radius':
         return style.radius ?? fallback;
     case 'barPadding':
@@ -933,7 +901,7 @@ export function styleFieldValue(style, field, fallback, {accent = ACCENT_COLORS.
     case 'textShadow':
         return style[field] ? effectText(style[field], accent) : fallback;
     case 'highlightEffect':
-        return highlightEffectText(style.highlightEffect, backgroundOpacity(style, accent));
+        return highlightEffectText(style.highlightEffect);
     default:
         return fallback;
     }
