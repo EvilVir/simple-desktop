@@ -12,12 +12,12 @@
 
 // From the bottom up; painters of one level stay in the order they came.
 export const PAINT_LEVEL = Object.freeze({
-    // The shadow and glow of a bar, a popup and an attention mark.
+    // The shadow and glow of an actor that may draw a surface effect: a
+    // bar, a popup, a window card and an attention mark.
     BOTTOM: 0,
-    EFFECT_UNDER_FILL: 1,
+    EFFECT: 1,
     // The gradient, and every other shadow and glow.
     FILL: 2,
-    EFFECT_OVER_FILL: 3,
 });
 
 // Adds a painter to the actor under those of a higher level. Clutter only

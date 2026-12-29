@@ -36,13 +36,14 @@
 //             draws below the layer's look, and an optional body that
 //             draws over the look (before the content of a layer with
 //             children)
-//   metrics({side, blurRadius, options})
+//   metrics({side, unit, blurRadius, options})
 //             optional; framebuffer pixels from the smaller side of the
-//             shape. Its margin is how far past the shape the backdrop is
-//             copied (0 without one); its wallpaperBlur how far the
-//             wallpaper (needs.wallpaper) is blurred (0 by default); its
-//             downsample (1, 2, 4 or 8; 1 by default) how much smaller the
-//             copy the material reads is, each texel the mean of its block
+//             shape; unit is framebuffer pixels per logical pixel. Its
+//             margin is how far past the shape the backdrop is copied (0
+//             without one); its wallpaperBlur how far the wallpaper
+//             (needs.wallpaper) is blurred (0 by default); its downsample
+//             (1, 2, 4 or 8; 1 by default) how much smaller the copy the
+//             material reads is, each texel the mean of its block
 //   uniforms({metrics, scale, options, blurRadius})
 //             optional; the effect's own uniform values
 

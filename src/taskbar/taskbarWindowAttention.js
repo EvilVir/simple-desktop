@@ -522,7 +522,6 @@ export class TaskbarWindowAttentionController {
             : this._surfaceEffect(item, place), {
             fade,
             blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
-            overFill: true,
         });
         this._syncOverlay(item);
 

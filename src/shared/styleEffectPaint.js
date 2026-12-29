@@ -295,7 +295,10 @@ function touch(actor) {
 // shape at the rounded end of a bar ({direction, radius, innerRadius, bar}: the
 // unit vector to that end, the radius of its two corners there and of the two
 // others, and the actor of the bar) counts only as far as its parent, which
-// clips it, shows it, and its shadow stays inside the bar. bottom puts them under the gradient of the actor.
+// clips it, shows it, and its shadow stays inside the bar. bottom puts the
+// shadow under the surface effect and the gradient of the actor, for an actor
+// that draws an effect: one that copies what is behind it then holds the
+// shadow, as on every element.
 export function syncStyleEffects(actor, {shadow = null, glow = null, bottom = false} = {}, shape = null, end = null) {
     if (!shadow && shadowRedirects.delete(actor))
         releaseCachingRedirect(actor);

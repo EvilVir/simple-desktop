@@ -681,7 +681,7 @@ class GridAltTabCard extends St.Button {
             ? readStyleEffects(settings, HOVER_EFFECT_KEYS)
             : thumbnailEffects(settings, ALT_TAB_ITEM_PLACES, this.window, state);
         this._blur.setTargetOverride(this, surface?.blur ?? fallback?.blur ?? NO_CARD_BLUR);
-        syncStyleEffects(this, effects);
+        syncStyleEffects(this, {...effects, bottom: true});
         syncHighlightMaterial(this, settings, shapePlace, surface);
         this._attentionAnimation ??= new AttentionActorAnimation(settings, this,
             ATTENTION_PLACE_KEYS.altTabItemAttention.animation);

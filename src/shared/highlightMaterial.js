@@ -16,7 +16,6 @@ export function syncHighlightMaterial(actor, settings, placeId, surface = null, 
         fade: true,
         blurRadius: surface?.blur?.enabled ? surface.blur.radius : 0,
         content,
-        overFill: true,
     });
 }
 

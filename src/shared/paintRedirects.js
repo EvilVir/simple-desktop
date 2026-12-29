@@ -6,6 +6,12 @@ import Clutter from 'gi://Clutter';
 const CACHING_REDIRECTS = Clutter.OffscreenRedirect.ALWAYS | Clutter.OffscreenRedirect.ON_IDLE;
 const redirectHolds = new WeakMap();
 
+// Whether the actor paints into a buffer of its own size first, which cuts
+// off whatever its effects draw past it (every St.Label does).
+export function hasCachingRedirect(actor) {
+    return Boolean(actor.offscreen_redirect & CACHING_REDIRECTS);
+}
+
 export function holdCachingRedirect(actor) {
     const hold = redirectHolds.get(actor);
     if (hold) {

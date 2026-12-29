@@ -7881,6 +7881,10 @@ msgstr "Szerokość załamania"
 msgid "Width of the band at the edge that bends what is behind"
 msgstr "Szerokość pasa przy krawędzi, który zagina to, co jest z tyłu"
 
+#: src/shared/highlightEffects/glass.js:155
+msgid "How strongly the edge bends what is behind"
+msgstr "Jak mocno krawędź zagina to, co jest z tyłu"
+
 #: src/shared/highlightEffects/glass.js:112
 msgid "Chromatic aberration"
 msgstr "Aberracja chromatyczna"
@@ -7906,6 +7910,7 @@ msgid "Size of the pebbles in the frosted glass texture"
 msgstr "Rozmiar ziaren w fakturze matowego szkła"
 
 #: src/shared/highlightEffects/frosted.js:114
+#: src/shared/highlightEffects/glass.js:154
 msgid "Distortion"
 msgstr "Zniekształcenie"
 

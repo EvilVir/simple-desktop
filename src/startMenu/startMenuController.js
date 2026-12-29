@@ -642,7 +642,7 @@ export class StartMenuController {
             ? (spotlightRadius >= 0 ? `border-radius: ${spotlightRadius}px; ` : '') +
                 stylePaddingCss(this._settings, SPOTLIGHT_PADDING_KEY) + textShadowCss(effects.textShadow)
             : '';
-        syncStyleEffects(box, effects);
+        syncStyleEffects(box, {...effects, bottom: true});
         // The surface effect of the popup or of Spotlight, under the whole
         // background; none while Blur My Shell owns the background.
         syncPopupSurfaceEffect(box, this._settings,

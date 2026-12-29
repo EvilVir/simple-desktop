@@ -107,7 +107,7 @@ function popupStyle(surface, important, {actor, borderWidth = false, shape = ''}
 // the backdrop takes.
 export function syncPopupSurfaceEffect(actor, settings, placeId, blur = null) {
     syncStateEffect(actor, placeId ? placeSurfaceEffect(settings, placeId) : null,
-        {blurRadius: blur?.enabled ? blur.radius : 0, overFill: true});
+        {blurRadius: blur?.enabled ? blur.radius : 0});
 }
 
 // A null scope follows only the global style. Without an override or a

@@ -1615,7 +1615,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         'dock-frosted-blur': 5}, true);
     const old = migrate({'taskbar-highlight-style': 'glass', 'dock-highlight-style': 'classic',
         'taskbar-glass-refraction-width': 40});
-    const glassEffect = JSON.stringify({id: 'liquid-glass', options: {refractionWidth: 40, chromaticAberration: 10}});
+    const glassEffect = JSON.stringify({id: 'liquid-glass', options: {refractionWidth: 40, distortion: 50, chromaticAberration: 10}});
     const problems = [];
     if (switches.some(Boolean))
         problems.push(`switches ${switches}`);
@@ -1703,7 +1703,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         'appButtons-buttons-hover': {background: {source: 'custom', color: 'rgb(1,2,3)', transparency: 0}},
         'appButtons-buttons-attention': {inherit: INHERIT_FIELDS.filter(field => field !== 'highlightEffect')},
     }});
-    const glass = {id: 'liquid-glass', options: {refractionWidth: 40, chromaticAberration: 50}};
+    const glass = {id: 'liquid-glass', options: {refractionWidth: 40, distortion: 50, chromaticAberration: 50}};
     if (ids(onBar) !== states || Object.values(effects(onBar)).some(effect =>
         JSON.stringify(effect) !== JSON.stringify(glass)))
         problems.push(`bar ${JSON.stringify(effects(onBar))}`);
