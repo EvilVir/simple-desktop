@@ -20,12 +20,12 @@ Source: `tools/builtin-sets.js` (one function for the shapes of both Acrylic set
 - Below 4.5:1 over a bright wallpaper, kept as the user's: the tooltip (a quarter opaque) and a pressed row of the Start menu (`tests/builtinSets.js:USER_CHOICES`).
 - 2026-12-28 (user): every border that is drawn is white at 80 % transparency (`tools/builtin-sets.js:RIM`): no accent, icon or grey border. An element without a border gets none; the line of Show desktop stays hidden. The user's stored copy held two older borders and a grain as own changes: `styles.js:REPLACED_VALUES` lets them follow the set once.
 - No grain anywhere, in both sets (user, 2026-12-28; `tests/builtinSets.js`). The preview card of a window that asks for attention has only its border left.
-- Attention is told by movement and colour: the icon hops and a spark in its colour runs round the button; folder items also get a fill and the border of the set, which stays below the spark (user, 2026-12-28). With animations off a still frame in the colour of the running dot stands round the app button (`taskbarWindowAttention.js:_syncHighlight`).
+- Attention is told by movement and colour: the icon hops and a spark in its colour runs round the button; folder items also get a fill and the border of the set, which stays below the spark (user, 2026-12-28), and since 2026-12-30 every Attention border does. With animations off a still frame in the colour of the running dot stands round the app button (`taskbarWindowAttention.js:_syncHighlight`).
 
 ## Light Acrylic
 - Milk glass, denser than the smoke, so ink text reads over a black wallpaper too. Its shadows are the black ones of Dark Acrylic (2026-12-29), and there is no glow.
 - Approved by the user on 2026-12-28: every border is the same white at 80 % as in Dark Acrylic, except on what asks for attention (`tests/builtinSets.js` checks both). It hardly shows on white, so a state is told by its fill: a tint of navy, or the colour of the icon for the focused app.
-- What asks for attention (app button, folder item, preview card) has an orange-red edge (`tools/builtin-sets.js:ALERT`), 3:1 on the glass: white and slate vanished there. On an app button it shows as the still frame with animations off; otherwise the spark in the icon's colour runs there.
+- What asks for attention (app button, folder item, preview card) has an orange-red edge (`tools/builtin-sets.js:ALERT`), 3:1 on the glass: white and slate vanished there. On an app button the spark in the icon's colour runs above it.
 - An app button in a magnified row stands half on the wallpaper, so its hovered and pressed tiles are frosted glass of their own (`tools/builtin-sets.js:FROST`): a tint turned black there.
 - The running dots are slate, ink when focused: the colour of an icon can be as light as the bar. They reach 3:1 on the glass, text 4.5:1 with every accent and icon colour.
 - Close buttons are styled white in the window previews and in Alt-Tab, since the Shell theme's own are dark on a dark desktop.
@@ -39,6 +39,6 @@ Source: `tools/builtin-sets.js` (one function for the shapes of both Acrylic set
 - An indicator cannot be switched off, and one at 100 % transparency falls back to grey (`runningIndicator.js:_resolveColors`); 99 % and 1 px hide it.
 - The highlight of an app button is as tall as icon, paddings and 5 px for the indicators: a circle needs 15 px of vertical and 20 px of horizontal padding.
 - Notification badges and preview close buttons have no corner radius, and the tray arrow has no padding.
-- With animations off the attention border stands still in the border colour of the Attention style, also at 100 % transparency: give it a colour that fits.
+- With animations off and the spark on, a still line in the colour of the running dot stands round an app button only when its Attention style draws no border (Border off, or the colour None).
 
 Change everywhere: taken out 2026-12-29 at the user's wish, kept in branch `change-everywhere`, to come back later as Basic and Advanced modes.

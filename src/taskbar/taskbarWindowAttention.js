@@ -445,8 +445,7 @@ export class TaskbarWindowAttentionController {
     }
 
     // The mark is the Attention style drawn on the icon: without a style, the
-    // highlight of the chosen highlight style. With the spark on, the border
-    // is drawn by the spark's layer.
+    // highlight of the chosen highlight style. The spark runs above its border.
     _syncHighlight(item) {
         // Off the stage, the item has no theme to take the colors from.
         if (!item.get_stage())
@@ -476,7 +475,8 @@ export class TaskbarWindowAttentionController {
         // The spark takes the color of the border of the style or, without
         // one or with the color None, that of the running indicator of the
         // icon.
-        const [red, green, blue] = surface?.border?.some(Boolean) ? surface.border
+        const hasBorder = Boolean(surface?.border?.some(Boolean));
+        const [red, green, blue] = hasBorder ? surface.border
             : this._appearanceController.resolvedIndicatorColor(item);
         const renderScale = hoverRenderScale(this._settings);
         const box = this._appearanceController.highlightRect(item);
@@ -491,20 +491,15 @@ export class TaskbarWindowAttentionController {
             `simple-taskbar-attention-mark${look ? ` ${look.styleClass}` : ''}`
         );
         let style = highlightCss(mark, look) || 'background-color: rgba(255, 255, 255, 0.35);';
-        // A folder item keeps the border of its own Attention style below the
-        // spark.
-        const drawn = surface && spark && !folderSurface?.border
-            ? {...surface, border: null, borderWidth: 0}
-            : surface;
-        if (drawn?.custom)
+        if (surface?.custom)
             style = `border-radius: ${radius * renderScale}px;` +
-                (drawn.border ? '' : 'border-width: 0;');
-        if (drawn)
-            style += iconSurfaceCss(drawn, renderScale,
-                drawn.custom && syncSurfaceGradient(mark, drawn));
+                (surface.border ? '' : 'border-width: 0;');
+        if (surface)
+            style += iconSurfaceCss(surface, renderScale,
+                surface.custom && syncSurfaceGradient(mark, surface));
         // A styled Attention state whose Border is off draws none over the
         // theme look, not the theme border.
-        if (drawn && !drawn.custom && !drawn.border && !drawn.themeBorder && !spark)
+        if (surface && !surface.custom && !surface.border && !surface.themeBorder && !spark)
             style += 'border-color: transparent;';
         mark.set_position(box.x, box.y);
         mark.set_size(box.width * renderScale, box.height * renderScale);
@@ -526,14 +521,15 @@ export class TaskbarWindowAttentionController {
         });
         this._syncOverlay(item);
 
-        if (!spark) {
+        // The spark is shown only while it runs its lap. While animations are
+        // off, a line stands still around the button instead, unless the
+        // style draws a border there.
+        const still = !St.Settings.get().enable_animations;
+        if (!spark || (still && hasBorder)) {
             hideAttentionLayer(border);
             return;
         }
 
-        // The spark is shown only while it runs its lap, and the border
-        // stands still, around the button, while animations are off.
-        const still = !St.Settings.get().enable_animations;
         // St scales the lengths in the style of the mark by the theme
         // scale factor, so the border does the same.
         const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;

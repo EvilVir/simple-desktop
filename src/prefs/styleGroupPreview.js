@@ -984,7 +984,7 @@ const PAINTERS = {
         let [x, y] = [rect.x + rect.width * 0.7, rect.y + width / 2];
         if (outline) {
             const at = ([left, top]) => [icon.x + left * icon.size, icon.y + top * icon.size];
-            paintElement(cr, rect, {...look, fill: null, border: null});
+            paintElement(cr, rect, {...look, fill: null});
             outline.points.forEach((point, index) => (index ? cr.lineTo(...at(point)) : cr.moveTo(...at(point))));
             cr.closePath();
             cr.setSourceRGBA(...color);
@@ -992,7 +992,7 @@ const PAINTERS = {
             cr.stroke();
             [x, y] = at(outlinePoint(outline, outline.length * 0.1));
         } else {
-            paintElement(cr, rect, {...look, fill: null, border: {color, width}});
+            paintElement(cr, rect, {...look, fill: null, border: look.border ?? {color, width}});
         }
         const spark = option(keys.sparkSize);
         const glow = option(keys.sparkGlow) / 100;

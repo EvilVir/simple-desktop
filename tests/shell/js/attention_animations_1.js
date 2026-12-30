@@ -66,7 +66,8 @@ async () => {
     await sleep(300);
     const none = !await plays(item, entry => moved(entry._taskbarIconClickTarget));
 
-    // The style draws the mark; with the spark its border runs the spark.
+    // The style draws the mark; its border shows below the running spark, which
+    // takes its color.
     settings.set_string("style-library", JSON.stringify({version: 2, sets: {att: {name: "Att", styles: {
         "appButtons-buttons-attention": {
             background: {source: "custom", color: "rgb(10,200,30)"},
@@ -89,7 +90,7 @@ async () => {
     const mark = item._taskbarAttentionMark;
     const markStyle = mark.get_style() ?? "";
     const app = {
-        mark: mark.visible && markStyle.includes("10, 200, 30") && !markStyle.includes("200, 10, 10"),
+        mark: mark.visible && markStyle.includes("10, 200, 30") && markStyle.includes("200, 10, 10"),
         spark: lapped && JSON.stringify(item._taskbarAttentionBorder._color) === "[200,10,10]",
     };
 
