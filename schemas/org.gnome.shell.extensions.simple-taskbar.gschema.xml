@@ -2800,6 +2800,40 @@
       <summary>Style set preview</summary>
       <description>The style set the preferences show on the desktop and the styles to put back afterwards, as JSON; empty when there is no preview</description>
     </key>
+    <key name="tray-overflow-hover-animation-type" type="s">
+      <choices>
+        <choice value="none"/>
+        <choice value="simple"/>
+        <choice value="ripple"/>
+        <choice value="magnify"/>
+      </choices>
+      <default>'none'</default>
+      <summary>Hover animation of the icons in the tray icon arrow menu</summary>
+    </key>
+    <key name="tray-overflow-hover-animation-convexity" type="a{sd}">
+      <default>{'ripple':2,'magnify':1}</default>
+      <summary>Tray icon arrow menu hover animation curve convexity</summary>
+    </key>
+    <key name="tray-overflow-hover-animation-duration" type="a{su}">
+      <default>{'simple':140,'ripple':130,'magnify':80}</default>
+      <summary>Tray icon arrow menu hover animation duration</summary>
+    </key>
+    <key name="tray-overflow-hover-animation-extent" type="a{si}">
+      <default>{'ripple':4,'magnify':4}</default>
+      <summary>Tray icon arrow menu hover animation extent</summary>
+    </key>
+    <key name="tray-overflow-hover-animation-rotation" type="a{si}">
+      <default>{'simple':0,'ripple':10,'magnify':0}</default>
+      <summary>Tray icon arrow menu hover animation rotation</summary>
+    </key>
+    <key name="tray-overflow-hover-animation-travel" type="a{sd}">
+      <default>{'simple':0,'ripple':0.4,'magnify':0}</default>
+      <summary>Tray icon arrow menu hover animation travel</summary>
+    </key>
+    <key name="tray-overflow-hover-animation-zoom" type="a{sd}">
+      <default>{'simple':1.2,'ripple':1.25,'magnify':1.6}</default>
+      <summary>Tray icon arrow menu hover animation zoom</summary>
+    </key>
     <key name="tray-overflow-popup-animation" type="s">
       <choices>
         <choice value="default"/>

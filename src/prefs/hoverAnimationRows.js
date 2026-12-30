@@ -10,6 +10,7 @@ import {APP_ICON_HOVER_ANIMATION, APP_ICON_HOVER_ANIMATION_SETTINGS} from '../sh
 import {addFeaturePreview, drawPreviewPointer} from './featurePreview.js';
 import {bindPanelLabels} from './panelLabels.js';
 import {addIcon} from './panelShapeRows.js';
+import {addComboExpanderRow} from './preferencesWidgets.js';
 import {PREVIEW_APP_ICONS, createPreviewIconLookup, paintPreviewIcon} from './previewIcons.js';
 import {createSliderRow} from './sliderRow.js';
 
@@ -251,4 +252,26 @@ export function addHoverAnimationRows(fold, settings, connectSettings, {
         shown = visible;
         sync();
     };
+}
+
+// The hover animation of the icons in a popup: its choice, with the options
+// folded under it. typeKey and keys name its settings.
+export function addPopupHoverAnimationRow(rows, settings, connectSettings, {typeKey, keys, subtitle}) {
+    const row = addComboExpanderRow(rows, settings, {
+        key: typeKey,
+        title: _('Hover Animation'),
+        subtitle,
+        choices: [
+            {value: APP_ICON_HOVER_ANIMATION.NONE, label: _('None')},
+            {value: APP_ICON_HOVER_ANIMATION.SIMPLE, label: _('Simple')},
+            {value: APP_ICON_HOVER_ANIMATION.RIPPLE, label: _('Ripple')},
+            {value: APP_ICON_HOVER_ANIMATION.MAGNIFY, label: _('Magnify')},
+        ],
+    }, connectSettings);
+    addHoverAnimationRows(row, settings, connectSettings, {
+        typeKey,
+        keys,
+        travelTooltip: _('Movement away from the panel or Dock as a percentage of icon size'),
+    })(true);
+    return row;
 }

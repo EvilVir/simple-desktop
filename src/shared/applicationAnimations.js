@@ -69,6 +69,18 @@ export const FOLDER_HOVER_ANIMATION_SETTINGS = {
     extent: 'app-folder-popup-appicon-hover-animation-extent',
 };
 
+// The icons in the menu of the tray arrow, with the same choices and options.
+export const TRAY_HOVER_ANIMATION_TYPE_KEY = 'tray-overflow-hover-animation-type';
+
+export const TRAY_HOVER_ANIMATION_SETTINGS = {
+    duration: 'tray-overflow-hover-animation-duration',
+    rotation: 'tray-overflow-hover-animation-rotation',
+    travel: 'tray-overflow-hover-animation-travel',
+    zoom: 'tray-overflow-hover-animation-zoom',
+    convexity: 'tray-overflow-hover-animation-convexity',
+    extent: 'tray-overflow-hover-animation-extent',
+};
+
 // The options of a hover animation type, where unset from their defaults.
 export function hoverAnimationProfile(settings, keys, type) {
     const profile = {};
@@ -95,10 +107,8 @@ export function appIconMagnifyAllowed(settings) {
         settings.get_boolean('hide-app-labels');
 }
 
-export function hoverRenderScale(settings) {
-    const hover = settings.get_string(
-        'animate-appicon-hover-animation-type'
-    );
+export function hoverRenderScale(settings, typeKey = 'animate-appicon-hover-animation-type') {
+    const hover = settings.get_string(typeKey);
     return hover === APP_ICON_HOVER_ANIMATION.NONE
         ? 1
         : APP_ICON_HOVER_RENDER_SCALE;

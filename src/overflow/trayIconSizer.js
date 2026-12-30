@@ -50,6 +50,7 @@ export class TrayIconSizer {
         this._indicator = indicator;
         this._size = 0;
         this._normalize = false;
+        this._renderScale = 1;
         this._icons = new Map();
     }
 
@@ -57,6 +58,12 @@ export class TrayIconSizer {
         this._normalize = normalize;
         for (const {normalized} of this._icons.values())
             normalized.setEnabled(normalize);
+    }
+
+    // How much larger than drawn the images load, to stay sharp while a hover
+    // animation enlarges them; setSize applies it.
+    setRenderScale(renderScale) {
+        this._renderScale = renderScale;
     }
 
     setSize(size) {
@@ -107,12 +114,13 @@ export class TrayIconSizer {
         normalized.setEnabled(this._normalize, false);
     }
 
-    // A normalized icon loads its image `scale` times as large and keeps
-    // the size it is drawn at.
+    // A normalized icon loads its image `scale` times as large, one that a
+    // hover animation enlarges `renderScale` times, and both keep the size
+    // they are drawn at.
     _sizeIcon(icon) {
         const original = this._icons.get(icon);
         const size = this._size || original.iconSize;
-        const scale = original.normalized.scaleFor(size);
+        const scale = original.normalized.scaleFor(size) * (size > 0 ? this._renderScale : 1);
         const raster = scale === 1 ? size : Math.ceil(size * scale);
         const pixels = size * scaleFactor();
         const width = scale === 1 ? original.width : pixels;

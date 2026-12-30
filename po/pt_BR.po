@@ -1611,6 +1611,10 @@ msgstr "Animação usada quando o menu da bandeja abre e fecha"
 msgid "How long the tray menu takes to open and close"
 msgstr "Quanto tempo o menu da bandeja leva para abrir e fechar"
 
+#: src/prefs/panelItemsPage.js:105
+msgid "Animation of the tray icons under the pointer"
+msgstr ""
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Adiciona controles de volume por aplicativo às Configurações rápidas"

@@ -58,8 +58,9 @@ check(openClose.enable_expansion && openClose.expanded, 'Choosing an open and cl
 // The folder popup and the taskbar each have a hover animation of their own.
 const hoverFolds = expanders('Hover Animation');
 const folderFold = hoverFolds.find(fold => fold.subtitle === 'Animation of the applications under the pointer');
-const taskbarFold = hoverFolds.find(fold => fold !== folderFold);
-check(folderFold && taskbarFold, 'Both hover animations are folds');
+const trayFold = hoverFolds.find(fold => fold.subtitle === 'Animation of the tray icons under the pointer');
+const taskbarFold = hoverFolds.find(fold => ![folderFold, trayFold].includes(fold));
+check(folderFold && trayFold && taskbarFold, 'The three hover animations are folds');
 settings.set_string('animate-appicon-hover-animation-type', 'ripple');
 settings.set_string('app-folder-popup-appicon-hover-animation-type', 'none');
 await wait(50);
@@ -76,6 +77,17 @@ await wait(50);
 check(settings.get_value('app-folder-popup-appicon-hover-animation-zoom').deepUnpack().magnify === 1.5 &&
     settings.get_value('animate-appicon-hover-animation-zoom').deepUnpack().magnify !== 1.5,
 'The zoom of the folder popup leaves the taskbar zoom alone');
+
+check(!trayFold.enable_expansion && settings.get_string('tray-overflow-hover-animation-type') === 'none',
+    'The tray icons have no hover animation until one is chosen');
+settings.set_string('tray-overflow-hover-animation-type', 'magnify');
+await wait(50);
+rowIn(trayFold, 'Zoom').set_value(180);
+await wait(50);
+check(trayFold.enable_expansion &&
+    settings.get_value('tray-overflow-hover-animation-zoom').deepUnpack().magnify === 1.8 &&
+    settings.get_value('app-folder-popup-appicon-hover-animation-zoom').deepUnpack().magnify === 1.5,
+'The zoom of the tray icons leaves the folder popup zoom alone');
 
 // The highlight transition comes before the folds of its card.
 const transition = rowIn(window, 'Highlight transition duration');

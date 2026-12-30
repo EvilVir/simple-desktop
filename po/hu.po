@@ -1598,6 +1598,10 @@ msgstr "A tálcaterület menü megnyitásakor és bezárásakor használt animá
 msgid "How long the tray menu takes to open and close"
 msgstr "Mennyi ideig tart a tálcaterület menü megnyitása és bezárása"
 
+#: src/prefs/panelItemsPage.js:105
+msgid "Animation of the tray icons under the pointer"
+msgstr ""
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Alkalmazásonkénti hangerőszabályzók hozzáadása a Gyorsbeállításokhoz"

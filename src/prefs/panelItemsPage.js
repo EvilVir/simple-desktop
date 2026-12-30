@@ -32,6 +32,8 @@ import {addItemOrderGroups, connectItemMoveButtons, syncItemOrderRows} from './p
 import {bindPanelLabels} from './panelLabels.js';
 import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
 import {addPopupAnimationRows} from './popupAnimationRows.js';
+import {addPopupHoverAnimationRow} from './hoverAnimationRows.js';
+import {TRAY_HOVER_ANIMATION_SETTINGS, TRAY_HOVER_ANIMATION_TYPE_KEY} from '../shared/applicationAnimations.js';
 import {addStyleBanner, setUnavailableReason} from './availabilityNotices.js';
 import {
     addClockOptionRows,
@@ -91,11 +93,17 @@ function addModulesGroup(page, settings, connectSettings, window, labels) {
         ...labels['tray-overflow'],
         iconName: 'pan-up-symbolic',
     }, connectSettings);
-    addPopupAnimationRows(expanderRows(trayModuleRow), settings, connectSettings, {
+    const trayRows = expanderRows(trayModuleRow);
+    addPopupAnimationRows(trayRows, settings, connectSettings, {
         key: 'tray-overflow-popup-animation',
         tooltip: _('Animation used when the tray menu opens and closes'),
         durationSubtitle: _('How long the tray menu takes to open and close'),
     });
+    addIcon(addPopupHoverAnimationRow(trayRows, settings, connectSettings, {
+        typeKey: TRAY_HOVER_ANIMATION_TYPE_KEY,
+        keys: TRAY_HOVER_ANIMATION_SETTINGS,
+        subtitle: _('Animation of the tray icons under the pointer'),
+    }), 'starred-symbolic');
     addCardSwitch(modules, settings, {
         key: 'volume-mixer-enabled',
         title: _('Application Volume Mixer'),

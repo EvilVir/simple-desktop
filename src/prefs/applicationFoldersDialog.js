@@ -22,11 +22,10 @@ import {addFolderIconChooser} from './folderIconChooser.js';
 import {folderIconPositionRow} from './folderIconPositionRow.js';
 import {addCardGroup, addIcon, expanderRows} from './panelShapeRows.js';
 import {
-    APP_ICON_HOVER_ANIMATION,
     FOLDER_HOVER_ANIMATION_SETTINGS,
     FOLDER_HOVER_ANIMATION_TYPE_KEY,
 } from '../shared/applicationAnimations.js';
-import {addHoverAnimationRows} from './hoverAnimationRows.js';
+import {addPopupHoverAnimationRow} from './hoverAnimationRows.js';
 import {
     addComboExpanderRow,
     addComboRow,
@@ -411,22 +410,11 @@ function addFolderPopupAnimationGroup(page, settings, connectSettings) {
         step: 10,
         unit: 'ms',
     }, connectSettings);
-    const hoverRow = addComboExpanderRow(animationGroup, settings, {
-        key: FOLDER_HOVER_ANIMATION_TYPE_KEY,
-        title: _('Hover Animation'),
-        subtitle: _('Animation of the applications under the pointer'),
-        choices: [
-            {value: APP_ICON_HOVER_ANIMATION.NONE, label: _('None')},
-            {value: APP_ICON_HOVER_ANIMATION.SIMPLE, label: _('Simple')},
-            {value: APP_ICON_HOVER_ANIMATION.RIPPLE, label: _('Ripple')},
-            {value: APP_ICON_HOVER_ANIMATION.MAGNIFY, label: _('Magnify')},
-        ],
-    }, connectSettings);
-    addHoverAnimationRows(hoverRow, settings, connectSettings, {
+    addPopupHoverAnimationRow(animationGroup, settings, connectSettings, {
         typeKey: FOLDER_HOVER_ANIMATION_TYPE_KEY,
         keys: FOLDER_HOVER_ANIMATION_SETTINGS,
-        travelTooltip: _('Movement away from the panel or Dock as a percentage of icon size'),
-    })(true);
+        subtitle: _('Animation of the applications under the pointer'),
+    });
 }
 
 // The Dock tab previews the folders on the Dock, the Panel tab on the panel.

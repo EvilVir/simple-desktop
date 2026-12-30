@@ -1545,6 +1545,10 @@ msgstr "系統匣選單開啟與關閉時使用的動畫"
 msgid "How long the tray menu takes to open and close"
 msgstr "系統匣選單開啟與關閉所需的時間"
 
+#: src/prefs/panelItemsPage.js:105
+msgid "Animation of the tray icons under the pointer"
+msgstr ""
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "在快速設定中新增一個按應用區分的音量控制器"
