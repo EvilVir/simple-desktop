@@ -57,6 +57,7 @@ const CORNERS = [St.Corner.TOPLEFT, St.Corner.TOPRIGHT, St.Corner.BOTTOMRIGHT, S
 const TOUCH_DURATION = 150;
 // The pointer of an effect whose reach it is past, or that has none.
 const FAR = Object.freeze([-1e5, -1e5]);
+const NO_FLAT_SIDES = Object.freeze([0, 0, 0, 0]);
 
 const templates = new Map();
 
@@ -255,6 +256,8 @@ class HighlightEffect extends Clutter.Effect {
         this.options = effectDefaults(definition);
         this.needs = effectNeeds(definition, this.options);
         this._blurRadius = 0;
+        // The sides without an edge (highlightEffectGlsl.js:effect_flat).
+        this.flat = NO_FLAT_SIDES;
         // How much of the effect shows: 1 while the highlight is in a
         // hover, pressed or focused state, fading to 0 when it leaves it.
         this.strength = 0;
@@ -834,6 +837,7 @@ class HighlightEffect extends Clutter.Effect {
         const theme = actor.get_theme_node();
         const values = {
             effect_size: [width, height],
+            effect_flat: this.flat,
             effect_radii: CORNERS.map(corner => Math.min(theme.get_border_radius(corner), width / 2, height / 2)),
             effect_opacity: [opacity * this.strength],
             effect_strength: [this.strength],
@@ -1106,7 +1110,8 @@ function returningMaterial(layer, definition) {
 // chosen null. chosen is {definition, options, tint}: a module of
 // highlightEffects/index.js, the values of its options by name and the
 // background it draws itself, if any (surfaceEffectPlaces.js:
-// placeSurfaceEffect reads them); dominant gives the color of the icon to
+// placeSurfaceEffect reads them), and flat its sides without an edge
+// (panelGeometry.js:panelFlatSides); dominant gives the color of the icon to
 // that background, tint one already drawn (for a copy, whose tint alone fades,
 // with fadeTint). The effect
 // shows while active (the highlight is in a hover, pressed, focused or open
@@ -1150,8 +1155,10 @@ export function syncHighlightEffect(layer, chosen, {
         if (active && before && !before.definition.overFill && !definition.overFill && (before._tint || tint))
             material.effect.takeOver(before);
     }
-    if (material.effect.content !== content) {
+    const flat = chosen.flat ?? NO_FLAT_SIDES;
+    if (material.effect.content !== content || material.effect.flat.some((side, i) => side !== flat[i])) {
         material.effect.content = content;
+        material.effect.flat = flat;
         material.effect.queue_repaint();
     }
     material.release = false;

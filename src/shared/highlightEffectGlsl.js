@@ -8,7 +8,8 @@
 //
 // Always:
 //   effect_size, effect_radii (top left, top right, bottom right, bottom
-//   left), effect_opacity (paint opacity × fade), effect_strength (the fade,
+//   left), effect_flat (top, right, bottom, left: 1 for a side without an
+//   edge, as those of a bar on the edge of the screen), effect_opacity (paint opacity × fade), effect_strength (the fade,
 //   0 at rest, 1 while hovered, pressed, focused or open),
 //   effect_paint_opacity, effect_scale;
 //   effect_edge(position, half_size): signed distance to the rounded shape
@@ -35,6 +36,7 @@
 
 const BASE = `
     uniform vec2 effect_size;
+    uniform vec4 effect_flat;
     uniform vec4 effect_radii;
     uniform float effect_opacity;
     uniform float effect_strength;
@@ -42,11 +44,28 @@ const BASE = `
     uniform float effect_scale;
     uniform float effect_share;
 
+    // Whether the side of the layer nearest to a position is flat: left or
+    // right in x, top or bottom in y.
+    vec2 effect_flat_sides(vec2 position) {
+        return vec2(position.x < 0.0 ? effect_flat.w : effect_flat.y,
+            position.y < 0.0 ? effect_flat.x : effect_flat.z);
+    }
+
     float effect_edge(vec2 position, vec2 half_size) {
         float radius = position.y < 0.0
             ? (position.x < 0.0 ? effect_radii.x : effect_radii.y)
             : (position.x < 0.0 ? effect_radii.w : effect_radii.z);
         vec2 corner = abs(position) - half_size + vec2(radius);
+        vec2 flat_sides = effect_flat_sides(position);
+        if (flat_sides.x + flat_sides.y > 0.5) {
+            // A flat side is as deep inside as the middle, up to where a
+            // free side or a round corner begins.
+            float middle = -min(half_size.x, half_size.y);
+            if (radius < 0.5 && flat_sides.x * flat_sides.y > 0.5)
+                return middle;
+            corner += flat_sides * min(corner.yx, 0.0);
+            return max(length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - radius, middle);
+        }
         return length(max(corner, 0.0)) + min(max(corner.x, corner.y), 0.0) - radius;
     }
 
@@ -68,7 +87,7 @@ const BASE = `
             ? (position.x < 0.0 ? effect_radii.x : effect_radii.y)
             : (position.x < 0.0 ? effect_radii.w : effect_radii.z);
         float extent = min(max(radius, reach), min(half_size.x, half_size.y));
-        vec2 inset = half_size - abs(position);
+        vec2 inset = max(half_size - abs(position), effect_flat_sides(position) * min(half_size.x, half_size.y));
         if (min(inset.x, inset.y) >= extent)
             return vec3(0.0, 0.0, min(inset.x, inset.y));
         // The curve |x|^power + |y|^power = 1 that meets a corner of the

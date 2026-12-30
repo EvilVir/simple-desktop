@@ -33,6 +33,8 @@ async ext => {
     const box = actor => [...actor.get_transformed_position(), ...actor.get_transformed_size()].map(Math.round).join(":");
     // The surface that shows and, with the bar, a button of each kind on it.
     global.testGlassEven = name => {
+        if (name === "full")
+            return `full:full:${box(Main.panel)}`;
         const boxes = [`${name}:${name}:${box(off.actors[name])}`];
         if (name === "bar") {
             const item = ext._core.taskbarController.getOrderedApplicationItems().find(actor => actor.mapped);

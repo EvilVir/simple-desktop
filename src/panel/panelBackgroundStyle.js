@@ -15,6 +15,7 @@ import {
     surfaceCss,
     withAlpha,
 } from '../shared/surfaceStyle.js';
+import {panelFlatSides} from './panelGeometry.js';
 import {syncPanelBlurClasses} from './panelStyleClasses.js';
 import {dynamicTransparencyStyle} from './dynamicTransparency.js';
 import {panelLookSettings, syncPanelTouchedClass} from '../shared/panelTouchedKeys.js';
@@ -42,8 +43,9 @@ export function clearPanelSurfaceEffects(actor) {
 }
 
 // filled says whether the bar draws the background of its style: Blur My Shell
-// draws one in its place, so its surface effect has none to mix with.
-export function syncPanelSurfaceEffects(actor, settings, touched = false, filled = true) {
+// draws one in its place, so its surface effect has none to mix with. edgeGap
+// is the gap the bar keeps to its screen edge now.
+export function syncPanelSurfaceEffects(actor, settings, touched = false, filled = true, edgeGap = 0) {
     const read = field => (touched && readEffect(settings.get_string(BAR_TOUCHED_EFFECT_KEYS[field]))) ||
         readEffect(settings.get_string(BAR_EFFECT_KEYS[field]));
     const shadow = read('shadow');
@@ -65,14 +67,19 @@ export function syncPanelSurfaceEffects(actor, settings, touched = false, filled
     // Window touching state (the key holds Normal's while that state inherits
     // it). The settings of the dock route the keys to the dock's.
     const effect = placeSurfaceEffect(settings, touched ? 'taskbarTouched' : 'taskbar');
-    syncStateEffect(actor, effect && !filled ? {...effect, tint: null} : effect, {
+    if (effect) {
+        effect.flat = panelFlatSides(settings, edgeGap);
+        if (!filled)
+            effect.tint = null;
+    }
+    syncStateEffect(actor, effect, {
         blurRadius: settings.get_boolean('native-blur-enabled') ? settings.get_int('native-blur-radius') : 0,
     });
 }
 
-export function syncDynamicPanelSurface(actor, settings, touched, filled = true) {
+export function syncDynamicPanelSurface(actor, settings, touched, filled = true, edgeGap = 0) {
     syncPanelTouchedClass(actor, touched);
-    syncPanelSurfaceEffects(actor, settings, touched, filled);
+    syncPanelSurfaceEffects(actor, settings, touched, filled, edgeGap);
 }
 
 function panelBorderColor(settings, light) {
@@ -180,11 +187,12 @@ export function dynamicPanelBackgroundStyle(settings, {
     baseStyle,
     fullBorder,
     borderWidth = 1,
+    edgeGap = 0,
 }) {
     const {dynamicOpacity, transitionDuration, touched} =
         dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry);
     if (actor)
-        syncDynamicPanelSurface(actor, settings, touched);
+        syncDynamicPanelSurface(actor, settings, touched, true, edgeGap);
     if (touched) {
         settings = panelLookSettings(settings, true);
         borderEnabled = settings.get_boolean(light ? 'panel-border-light-enabled' : 'panel-border-enabled');
@@ -203,6 +211,7 @@ export function panelSurfaceStyle(actor, settings, {
     nativeBlurActive = false,
     floating,
     radius,
+    edgeGap = 0,
     baseStyle = '',
 }) {
     blurActive = blurActive && !nativeBlurActive;
@@ -211,7 +220,7 @@ export function panelSurfaceStyle(actor, settings, {
         syncPanelBlurCornerRadius(actor, radius);
     if (blurActive) {
         syncSurfaceGradient(actor, null);
-        syncDynamicPanelSurface(actor, settings, dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry).touched, false);
+        syncDynamicPanelSurface(actor, settings, dynamicTransparencyStyle(settings, dynamic, monitor, getGeometry).touched, false, edgeGap);
         return floating
             ? [baseStyle, floatingBlurPanelStyle(settings, light, borderEnabled, radius)].filter(Boolean).join('; ')
             : blurPanelStyle(actor, settings, light, borderEnabled, baseStyle);
@@ -226,5 +235,6 @@ export function panelSurfaceStyle(actor, settings, {
         borderEnabled,
         baseStyle: [baseStyle, floating ? `border-radius: ${radius}px;` : ''].filter(Boolean).join('; '),
         fullBorder: floating,
+        edgeGap,
     });
 }

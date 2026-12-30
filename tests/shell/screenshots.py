@@ -134,6 +134,8 @@ def glass_even(folder, *elements):
                 for row in range(5)]
         rims[name] = [max(row[channel] for row in rows[:3]) - rows[4][channel] for channel in range(3)]
     print(f'Light of the Glass rim by element: {rims}')
+    if max(map(abs, rims.pop('full'))) > 2:
+        sys.exit('Glass drew a rim on the full-width bar')
     lights = [light for rim in rims.values() for light in rim]
     if len(rims) < 6 or min(lights) < 20 or max(lights) - min(lights) > 8:
         sys.exit(f'The Glass rim is not the same on every element: {rims}')
