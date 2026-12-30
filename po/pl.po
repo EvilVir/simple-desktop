@@ -1592,6 +1592,10 @@ msgstr "Animacja używana przy otwieraniu i zamykaniu menu zasobnika"
 msgid "How long the tray menu takes to open and close"
 msgstr "Czas otwierania i zamykania menu zasobnika"
 
+#: src/prefs/panelItemsPage.js:105
+msgid "Animation of the tray icons under the pointer"
+msgstr "Animacja ikon zasobnika pod kursorem"
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr ""

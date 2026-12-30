@@ -1538,6 +1538,10 @@ msgstr ""
 msgid "How long the tray menu takes to open and close"
 msgstr ""
 
+#: src/prefs/panelItemsPage.js:105
+msgid "Animation of the tray icons under the pointer"
+msgstr ""
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr ""

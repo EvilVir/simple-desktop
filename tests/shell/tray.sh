@@ -401,3 +401,57 @@ tray_menu_animation() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+tray_hover_animation() {
+    # The real icons of the tray menu are enlarged without moving or resizing
+    # anything around them, and clicks reach the part past an icon's cell.
+    # An icon keeps its size while its own menu is open, and gets the
+    # transform its extension gave it back when the menu closes and when the
+    # extension is turned off with an icon enlarged.
+    test "Check the hover animation of the icons in the tray menu"
+    toggle EnableExtension 1
+    check_async "$(js tray_hover_animation_1)"
+    wait_until 'return !Main.overview.visible && global.trayHover.ready();'
+    check 'const tray = ext._trayOverflowController;
+        tray._toggleMenuFrom(tray._button);
+        return tray._menu.isOpen;'
+    wait_until 'return global.trayHover.laidOut();'
+    sleep 0.3  # settle
+    local rest
+    rest=$(shell_value 'global.trayHover.layout()')
+    check 'global.trayHover.hover(1); return true;'
+    wait_until 'return global.trayHover.cell(1).hover;'
+    sleep 0.3  # frames
+    check 'return global.trayHover.atRest();'
+    check 'ext._settings.set_string("tray-overflow-hover-animation-type", "magnify"); return true;'
+    wait_until 'return global.trayHover.enlarged(1);'
+    check "return global.trayHover.layout() === '$rest' || global.trayHover.layout();"
+    # Past its cell, where only the enlarged icon is. Simple keeps the icon in
+    # place; magnify pushes it away from a pointer off its middle.
+    check 'ext._settings.set_string("tray-overflow-hover-animation-type", "simple"); return true;'
+    wait_until 'return global.trayHover.indicators.map(({container}) => container.scale_x.toFixed(2)).join() === "1.00,1.20,1.00";'
+    check 'return global.trayHover.toOverhang(1);'
+    wait_until 'return global.trayHover.cell(1).hover && !ext._trayOverflowController._hoverAnimation._frames.is_playing();'
+    check 'global.trayHover.click(); return true;'
+    wait_until 'return global.trayHover.clicks() === 1;'
+    echo "An icon with a menu"
+    check 'ext._settings.set_string("tray-overflow-hover-animation-type", "magnify"); return true;'
+    check 'global.trayHover.hover(0); return true;'
+    wait_until 'return global.trayHover.enlarged(0);'
+    check 'global.trayHover.click(); return true;'
+    wait_until 'return global.trayHover.indicators[0].menu.isOpen;'
+    sleep 0.3  # frames
+    check 'const kept = global.trayHover.enlarged(0);
+        global.trayHover.indicators[0].menu.close();
+        ext._trayOverflowController.close();
+        return kept && global.trayHover.atRest();'
+    echo "Turned off with an icon enlarged"
+    check 'const tray = ext._trayOverflowController;
+        tray._toggleMenuFrom(tray._button);
+        global.trayHover.hover(1);
+        return tray._menu.isOpen;'
+    wait_until 'return global.trayHover.enlarged(1);'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+    check 'return global.trayHover.atRest() && Main.modalCount === 0 && global.trayHover.cleanUp();'
+}

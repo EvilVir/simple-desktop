@@ -22,6 +22,7 @@ import {
     openPopupMenu,
     popupActorContains,
 } from '../popupMenuUtils.js';
+import {TRAY_HOVER_ANIMATION_TYPE_KEY, hoverRenderScale} from '../shared/applicationAnimations.js';
 import {dynamicTaskbarEnabled} from '../shared/panelModeSettings.js';
 import {gridSpacing, POPUP_SPACING_KEYS, popupLengthStyle, spacingStyle} from '../shared/popupSpacing.js';
 import {POPUP_STYLE_SCOPES} from '../shared/popupStyleSettings.js';
@@ -36,6 +37,7 @@ import {POINTER_STATES} from '../shared/elementStylePlaces.js';
 import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {itemLabels, itemSurfaceCss, pointerState, realBorderWidth, setItemStyle} from '../startMenu/menuItemStyle.js';
 import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
+import {TrayIconBox, TrayIconHoverAnimation} from './trayIconHoverAnimation.js';
 import {TrayIconSizer} from './trayIconSizer.js';
 import {TrayOverflowMenu} from './trayOverflowMenu.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
@@ -114,6 +116,7 @@ export class TrayOverflowController {
         this._menu = null;
         this._styler = null;
         this._grid = null;
+        this._hoverAnimation = null;
         this._button = null;
         this._icon = null;
         this._secondaryButtons = new Map();
@@ -159,7 +162,7 @@ export class TrayOverflowController {
         this._menu.actor.add_style_class_name('simple-taskbar-tray-overflow-menu');
 
         const section = new PopupMenu.PopupMenuSection();
-        this._grid = new St.BoxLayout({
+        this._grid = new TrayIconBox({
             style_class: 'simple-taskbar-tray-overflow-grid',
             orientation: Clutter.Orientation.VERTICAL,
             x_expand: true,
@@ -169,6 +172,13 @@ export class TrayOverflowController {
         this._menu.actor.hide();
         Main.uiGroup.add_child(this._menu.actor);
         this._menuManager.addMenu(this._menu);
+        this._hoverAnimation = new TrayIconHoverAnimation({
+            settings: this._settings,
+            menu: this._menu,
+            grid: this._grid,
+            getEntries: () => [...this._stashed.values()],
+            isBusy: () => Boolean(this._drag),
+        });
         // The stashed indicators keep the menus of their applications, so
         // only the menu of the arrow itself is styled.
         this._styler = new MenuPopupStyler({
@@ -183,6 +193,7 @@ export class TrayOverflowController {
         this._styler.enable();
 
         this._menu.connectObject('open-state-changed', (_menu, open) => {
+            this._hoverAnimation.sync();
             if (open) {
                 const source = this._menu.sourceActor ?? this._button;
                 this._activeMenuSource = source;
@@ -214,7 +225,11 @@ export class TrayOverflowController {
         }, this);
         this._menu.actor.connectObject(
             'captured-event',
-            (_actor, event) => this._switchToHoveredPanelMenu(event),
+            (_actor, event) => {
+                if (event.type() === Clutter.EventType.MOTION)
+                    this._hoverAnimation.sync();
+                return this._switchToHoveredPanelMenu(event);
+            },
             'destroy',
             () => this._onActorDestroyed(),
             this
@@ -236,6 +251,7 @@ export class TrayOverflowController {
             'changed::tray-overflow-enabled', () => this._sync(),
             `changed::${ICON_SIZE_KEY}`, () => this._syncIconSizes(),
             `changed::${NORMALIZE_ICONS_KEY}`, () => this._syncIconSizes(),
+            `changed::${TRAY_HOVER_ANIMATION_TYPE_KEY}`, () => this._syncIconSizes(),
             `changed::${POPUP_SPACING_KEYS.tray.spacing}`, () => this._queueRelayout(),
             `changed::${POPUP_SPACING_KEYS.tray.vertical}`, () => this._queueRelayout(),
             `changed::${VISIBLE_ICONS_KEY}`, () => this._sync(),
@@ -304,6 +320,7 @@ export class TrayOverflowController {
             this._outsideClickGesture.disconnectObject(this);
         this._outsideClickGesture = null;
 
+        this._hoverAnimation.destroy();
         this._releaseAll();
         this._unwatchAllKept();
 
@@ -316,6 +333,7 @@ export class TrayOverflowController {
         this._menu = null;
         this._menuManager = null;
         this._grid = null;
+        this._hoverAnimation = null;
         this._xpDrawer.destroy();
         this._xpDrawer = null;
         this._icon.destroy();
@@ -908,11 +926,15 @@ export class TrayOverflowController {
             this._menu.actor.get_transformed_position();
         const [overflowWidth, overflowHeight] =
             this._menu.actor.get_transformed_size();
-        const [indicatorX, indicatorY] = indicator.get_transformed_position();
-        const [indicatorWidth, indicatorHeight] = indicator.get_transformed_size();
+        // The icon at rest: a hover animation holds it there, along the
+        // panel, while its menu is open.
+        const {container} = indicator;
+        const [cellX, cellY] = container.get_parent().get_transformed_position();
+        const centerX = cellX + (container.allocation.x1 + container.allocation.x2) / 2;
+        const centerY = cellY + (container.allocation.y1 + container.allocation.y2) / 2;
         const sourceAlignment = panelIsVertical(this._settings)
-            ? (indicatorY + indicatorHeight / 2 - overflowY) / overflowHeight
-            : (indicatorX + indicatorWidth / 2 - overflowX) / overflowWidth;
+            ? (centerY - overflowY) / overflowHeight
+            : (centerX - overflowX) / overflowWidth;
         indicator.menu._boxPointer.setPosition(this._menu.actor, 0.5);
         indicator.menu.setSourceAlignment(sourceAlignment);
 
@@ -1220,6 +1242,7 @@ export class TrayOverflowController {
         closePopupMenu(indicator.menu, false);
         indicator.remove_style_pseudo_class('active');
         this._menu.settle();
+        this._hoverAnimation.reset();
 
         const [sourceX, sourceY] = indicator.get_transformed_position();
         const [width, height] = indicator.allocation.get_size();
@@ -1532,7 +1555,10 @@ export class TrayOverflowController {
         this._watchIdentity(indicator);
         this._queueRelayout();
 
-        cell.connect('notify::hover', () => this._syncItemStyle(entry));
+        cell.connect('notify::hover', () => {
+            this._syncItemStyle(entry);
+            this._hoverAnimation.sync();
+        });
         // The cell draws the frame, while the app indicator owns activation.
         // Events picked inside the indicator already take their normal path.
         const forwardFrameEvent = (_cell, event) => {
@@ -1589,6 +1615,7 @@ export class TrayOverflowController {
                 this._syncIndicatorMenuStacking(indicator, open);
                 setStylePseudoClass(cell, 'checked', open);
                 this._syncItemStyle(entry);
+                this._hoverAnimation.sync();
                 this._xpDrawer.restartCollapseTimeout();
             },
             'activate', () => closePopupMenu(this._menu),
@@ -1604,6 +1631,7 @@ export class TrayOverflowController {
         this._clickOnRelease(indicator);
         if (this._usesXpDrawer())
             return;
+        entry.iconSizer.setRenderScale(hoverRenderScale(this._settings, TRAY_HOVER_ANIMATION_TYPE_KEY));
         entry.iconSizer.setNormalized(this._settings.get_boolean(NORMALIZE_ICONS_KEY));
         entry.iconSizer.setSize(this._settings.get_int(ICON_SIZE_KEY));
         this._syncItemStyle(entry);
@@ -1614,7 +1642,9 @@ export class TrayOverflowController {
             return;
         const size = this._settings.get_int(ICON_SIZE_KEY);
         const normalize = this._settings.get_boolean(NORMALIZE_ICONS_KEY);
+        const renderScale = hoverRenderScale(this._settings, TRAY_HOVER_ANIMATION_TYPE_KEY);
         for (const {iconSizer} of this._stashed.values()) {
+            iconSizer.setRenderScale(renderScale);
             iconSizer.setNormalized(normalize);
             iconSizer.setSize(size);
         }
@@ -1717,7 +1747,7 @@ export class TrayOverflowController {
 
     _addGridRows(cells, spacing) {
         for (let index = 0; index < cells.length; index += GRID_MAX_COLUMNS) {
-            const row = new St.BoxLayout({
+            const row = new TrayIconBox({
                 style_class: 'simple-taskbar-tray-overflow-row',
                 style: spacingStyle(spacing.horizontal),
                 orientation: Clutter.Orientation.HORIZONTAL,

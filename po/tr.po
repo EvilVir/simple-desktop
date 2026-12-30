@@ -1589,6 +1589,10 @@ msgstr "Tepsi menüsü açılırken ve kapanırken kullanılan animasyon"
 msgid "How long the tray menu takes to open and close"
 msgstr "Tepsi menüsünün açılması ve kapanması ne kadar sürer"
 
+#: src/prefs/panelItemsPage.js:105
+msgid "Animation of the tray icons under the pointer"
+msgstr ""
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Hızlı Ayarlar'a uygulama başına ses denetimleri ekle"
