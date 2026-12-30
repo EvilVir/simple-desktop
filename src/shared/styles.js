@@ -83,7 +83,8 @@ export const COLOR_SOURCE = Object.freeze({
 const COLOR_SOURCES = Object.values(COLOR_SOURCE);
 const GRADIENT_SOURCES = COLOR_SOURCES.filter(source => source !== COLOR_SOURCE.THEME);
 // The sources without a color dialog, whose transparency is the
-// colorTransparency beside them. A custom color holds its own alpha.
+// colorTransparency beside them. A custom color holds its own alpha, which
+// the preferences show on the same slider (prefs/colorTransparency.js).
 export const FADED_COLOR_SOURCES = Object.freeze([COLOR_SOURCE.DOMINANT, COLOR_SOURCE.ACCENT]);
 const BLUR_MODES = ['static', 'dynamic'];
 
@@ -763,6 +764,9 @@ const NO_GRAIN_REVISION = 12;
 // One black shadow in both Acrylic sets (decision of 2026-12-29), in place of
 // the navy ones the user had set shortly before in Light Acrylic.
 const ONE_SHADOW_REVISION = 13;
+// Full color in every Acrylic of the built-in sets, the focused app button
+// included, which the user had set to gray (decision of 2026-12-30).
+const FULL_COLOR_REVISION = 17;
 const navyShadow = spread =>
     ({shadow: {color: 'rgb(38,58,104)', transparency: 75, size: 0, spread, offset: 0, angle: 180}});
 const dominantBorder = transparency => ({border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, transparency}});
@@ -771,7 +775,11 @@ const REPLACED_VALUES = {
         {revision: ONE_BORDER_REVISION, styleId: 'appPopups-items-active', values: dominantBorder(80)},
         {revision: ONE_BORDER_REVISION, styleId: 'altTab-miniatures-normal', values: dominantBorder(50)},
         {revision: NO_GRAIN_REVISION, styleId: 'windowPopups-cards-attention',
+            // As stored then: compared before anything reads it.
             values: {highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}}}},
+        // Stored so too, when 100 % was gray.
+        {revision: FULL_COLOR_REVISION, styleId: 'appButtons-buttons-active',
+            values: {highlightEffect: {id: 'acrylic', options: {blurStrength: 100, luminosity: 100, grain: 0}}}},
     ],
     lightAcrylic: [
         {revision: ONE_SHADOW_REVISION, styleId: 'appButtons-buttons-hover', values: navyShadow(4)},
@@ -783,12 +791,16 @@ const REPLACED_VALUES = {
 // Sets of before this revision had the Transparency of a Background over a
 // surface effect or a blur moved into its colors (fadeOnlyColors), which
 // draws the same. (14 was never used.)
-const WHOLE_BACKGROUND_REVISION = 15;
+export const WHOLE_BACKGROUND_REVISION = 15;
 const BADGE_STYLE = 'appButtons-badges-normal';
+// Until this revision a progress fill in the color of the running indicators
+// ignored the Color transparency an earlier choice of Icon Dominant left.
+const INDICATOR_FILL_REVISION = 16;
 
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
     CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, OPEN_STATE_REVISION, ONE_SHADOW_REVISION,
-    WHOLE_BACKGROUND_REVISION, ...SPLIT_PARTS.map(split => split.revision));
+    WHOLE_BACKGROUND_REVISION, INDICATOR_FILL_REVISION, FULL_COLOR_REVISION,
+    ...SPLIT_PARTS.map(split => split.revision));
 
 // The style of a set a state takes a field from: its own, or that of the
 // nearest state it inherits from; null where none has the field.
@@ -891,13 +903,22 @@ function dropIgnoredTransparency(styles) {
     }
 }
 
+// A Color transparency the progress fill ignored goes.
+function dropIgnoredFillTransparency(styles) {
+    const options = styles[PROGRESS_STYLE_ID]?.options;
+    if (options?.['progress-bar-fill-color-transparency'] && !options['progress-bar-fill-icon-color']) {
+        styles[PROGRESS_STYLE_ID] = {...styles[PROGRESS_STYLE_ID],
+            options: {...options, 'progress-bar-fill-color-transparency': 0}};
+    }
+}
+
 // Brings the styles of a set stored before WHOLE_BACKGROUND_REVISION to what
-// they mean now, drawn the same.
-export function takeWholeBackgrounds(styles) {
+// they mean now, drawn the same, but the Backgrounds of the styles of except.
+export function takeWholeBackgrounds(styles, except) {
     dropIgnoredTransparency(styles);
     hideUntouchedBorders(styles);
     dropHiddenBadgeBlur(styles);
-    fadeOnlyColors(styles);
+    fadeOnlyColors(styles, except);
 }
 
 // A hover card style stored before its text was drawn inherits the text,
@@ -1240,6 +1261,8 @@ export function normalizeSet(raw, {groups = true, wholeBackgrounds = true} = {})
             moveLegacyEffect(raw, styles);
         if (revision < CARD_HOVER_TEXT_REVISION)
             inheritCardHoverText(styles);
+        if (revision < INDICATOR_FILL_REVISION)
+            dropIgnoredFillTransparency(styles);
     }
     // Only a state that inherits from another takes fields from it.
     for (const [id, style] of Object.entries(styles)) {
@@ -1664,9 +1687,15 @@ function layBuiltinChanges(original, raw) {
             styles[styleId] = withStyleChanges(styles[styleId] ?? emptyStyle(styleId), object(changes));
     }
     // The changes hold the Transparency of the version that stored them; the
-    // original is that of now, which this leaves as it is.
-    if (!(raw.partsRevision >= WHOLE_BACKGROUND_REVISION))
-        takeWholeBackgrounds(styles);
+    // original is that of now: a Background it draws over an effect or a blur
+    // stays as it is unless the changes hold another.
+    if (!(raw.partsRevision >= WHOLE_BACKGROUND_REVISION)) {
+        const shipped = [...layeredBackgrounds(original.styles)]
+            .filter(id => sameValue(styles[id]?.background, original.styles[id].background));
+        takeWholeBackgrounds(styles, new Set(shipped));
+    }
+    if (!(raw.partsRevision >= INDICATOR_FILL_REVISION))
+        dropIgnoredFillTransparency(styles);
     const settings = {...original.settings};
     for (const [key, value] of Object.entries(object(raw.settings))) {
         if (typeof value === 'string')

@@ -92,8 +92,8 @@ export function generateSets() {
         for (const [styleId, style] of Object.entries(design.styles).filter(([, given]) => Object.keys(given).length))
             checkKept(`${id} ${styleId}`, style, set.styles[styleId]);
         // The transparency a design gives a background is that of its colour,
-        // also over an effect or a blur.
-        takeWholeBackgrounds(set.styles);
+        // also over an effect or a blur, but where it is given as stored.
+        takeWholeBackgrounds(set.styles, new Set(design.keepBackgrounds));
         return [id, set];
     }));
 }

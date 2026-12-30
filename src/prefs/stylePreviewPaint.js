@@ -91,9 +91,10 @@ export function sparkColor(option, keys, border, dominant) {
 // (taskbarOverlayController.js): that of the icon, of the indicators or its
 // own. theme stands in for the one of the stylesheet.
 export function progressFillColor(option, theme, dominant) {
-    if (option('fill-icon-color'))
-        return fade(dominant ?? theme, option('fill-color-transparency'));
-    return option('follow-indicator-colors') ? theme : cairoColor(option('color'), theme);
+    if (option('fill-icon-color') || option('follow-indicator-colors')) {
+        return fade(option('fill-icon-color') ? dominant ?? theme : theme, option('fill-color-transparency'));
+    }
+    return cairoColor(option('color'), theme);
 }
 
 function effectColor(effect) {

@@ -5,6 +5,7 @@
 // for the shape of a page): the animation that repeats while a window wants
 // attention, and on icons the spark that runs around the mark.
 
+import {colorTransparencyOption} from './sliderOption.js';
 import {ATTENTION_ANIMATION_CHOICES, ATTENTION_PLACE_KEYS, SPARK_PATH} from '../windowAttentionSettings.js';
 
 const N_ = text => text;
@@ -13,20 +14,19 @@ const N_ = text => text;
 // (styleSectionRows.js:COLOR_SOURCES).
 const SPARK_COLOR_SOURCES = [['custom', N_('Custom')], ['dominant', N_('Icon Dominant')],
     ['accent', N_('Accent')], ['none', N_('None')]];
-// Those without a color dialog, which take a transparency of their own.
-const FADED_SOURCES = ['dominant', 'accent'];
 
 const SPARK_PATHS = [[SPARK_PATH.BUTTON, N_('Button edge')], [SPARK_PATH.ICON, N_('Icon edge')]];
 
 function sparkOption(keys) {
+    const transparency = colorTransparencyOption({key: keys.sparkColorTransparency, title: N_('Color transparency')});
     return {key: keys.spark, title: N_('Spark'),
         subtitle: N_('A spark runs around the border each time the animation plays'), kind: 'switch', children: [
             {key: keys.sparkPath, title: N_('Spark path'), kind: 'choice', choices: SPARK_PATHS},
             {key: keys.sparkColor, title: N_('Spark color'), kind: 'color-source', choices: SPARK_COLOR_SOURCES,
+                transparency, automaticHidden: true,
                 relatedKeys: [{key: keys.sparkColorSource,
                     valid: value => SPARK_COLOR_SOURCES.some(([source]) => source === value)}]},
-            {key: keys.sparkColorTransparency, title: N_('Color transparency'), kind: 'int', lower: 0, upper: 100,
-                unit: '%', visible: value => FADED_SOURCES.includes(value(keys.sparkColorSource))},
+            transparency,
             {key: keys.sparkSize, title: N_('Spark size'), kind: 'int', lower: 1, upper: 40, unit: 'px'},
             {key: keys.sparkTrail, title: N_('Trail length'), kind: 'int', lower: 0, upper: 200, unit: '%'},
             {key: keys.sparkGlow, title: N_('Spark glow'), kind: 'int', lower: 0, upper: 100, unit: '%'},

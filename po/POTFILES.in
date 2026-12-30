@@ -120,6 +120,7 @@ src/shared/elementStylePlaces.js
 src/prefs/styleEditorRows.js
 src/prefs/styleOptionRows.js
 src/prefs/styleSectionRows.js
+src/prefs/colorSourceRows.js
 src/shared/folderIconStyles.js
 src/shared/styleOptionPages/appButtons.js
 src/shared/styleOptionPages/appPopups.js

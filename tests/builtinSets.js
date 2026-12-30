@@ -24,6 +24,7 @@ import {
     COLOR_SOURCE,
     INHERIT_FIELDS,
     SET_PARTS_REVISION,
+    WHOLE_BACKGROUND_REVISION,
     applySet,
     builtinSetRef,
     captureSettings,
@@ -94,7 +95,7 @@ for (const [id, set] of Object.entries(SETS)) {
 // designs are written in that meaning; a state with a blur of its own over
 // an inherited Background is added.
 {
-    const old = {partsRevision: SET_PARTS_REVISION - 1};
+    const old = {partsRevision: WHOLE_BACKGROUND_REVISION - 1};
     const oldSets = {
         ...Object.fromEntries(Object.entries(DESIGNS).map(([id, {styles}]) => [id, {...old, styles:
             Object.fromEntries(Object.entries(styles).map(([styleId, style]) => [styleId, parentStyleId(styleId)
@@ -140,6 +141,8 @@ for (const [id, set] of Object.entries(SETS)) {
 // sizes are those of the user's Dark Acrylic: the bar follows its icons.
 const SIZES = {'dock-min-icon-size': 30, 'icon-size': 32, 'panel-height': 45, 'panel-height-follow-icon-size': true,
     'tray-overflow-menu-icon-size': 20};
+// The user's own size in Dark Acrylic (2026-12-30).
+const DARK_SIZES = {...SIZES, 'tray-overflow-menu-icon-size': 18};
 for (const [id, set] of Object.entries(SETS)) {
     const option = (styleId, key) => effectiveStyle(set.styles, styleId)?.options[key];
     // The folder icon shows only its member icons, the popup no names.
@@ -153,7 +156,7 @@ for (const [id, set] of Object.entries(SETS)) {
     `${id} does not normalize icon sizes`);
     const sizes = Object.fromEntries(Object.values(set.styles).flatMap(style => Object.entries(style.options))
         .filter(([key]) => /(^|-)icon-size$|^(dock-)?panel-height/.test(key)));
-    assert(sameValue(sizes, SIZES), `${id} has the sizes ${JSON.stringify(sizes)}`);
+    assert(sameValue(sizes, id === 'darkAcrylic' ? DARK_SIZES : SIZES), `${id} has the sizes ${JSON.stringify(sizes)}`);
     // The sizes of the tray menu (user decision 2026-12-29).
     const paddings = ['popups-normal', 'trayItems-normal'].map(part => set.styles[`trayPopups-${part}`].padding);
     assert(sameValue(paddings, [8, 6].map(side => ({top: side, right: side, bottom: side, left: side}))) &&
@@ -261,9 +264,9 @@ const painted = (field, {accent, icon}) => {
 // middle third of the bar's gradient.
 function shown(style, below, colorsOf, onBar) {
     let colors = below;
-    const luminosity = style.highlightEffect?.id === 'acrylic' ? style.highlightEffect.options.luminosity / 100 : 0;
-    if (luminosity)
-        colors = colors.map(c => over(Array(3).fill(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]), c, luminosity));
+    const gray = style.highlightEffect?.id === 'acrylic' ? 1 - style.highlightEffect.options.saturation / 100 : 0;
+    if (gray)
+        colors = colors.map(c => over(Array(3).fill(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]), c, gray));
     const {background} = style;
     if (background.source === COLOR_SOURCE.THEME)
         return colors;
@@ -340,7 +343,10 @@ const SHADOW = {color: 'rgb(0,0,0)', transparency: 75, size: 0, spread: 4, offse
 for (const [id, set] of Object.entries(SETS)) {
     for (const {id: styleId} of GROUP_STYLES) {
         const border = effectiveStyle(set.styles, styleId)?.border;
-        const alert = id === 'lightAcrylic' && ALERTS.some(([attention]) => attention === styleId);
+        // The app button asking for attention in Dark Acrylic has the user's
+        // own, in the color of its icon (2026-12-30).
+        const alert = id === 'lightAcrylic' ? ALERTS.some(([attention]) => attention === styleId)
+            : styleId === 'appButtons-buttons-attention';
         assert(alert || !border || border.source === COLOR_SOURCE.THEME || border.transparency === 100 || sameValue(border, RIM),
             `${id} ${styleId} has the border ${JSON.stringify(border)}`);
         // Every shadow that is on is the same black one (user decision
@@ -351,6 +357,7 @@ for (const [id, set] of Object.entries(SETS)) {
         }
         const effect = effectiveStyle(set.styles, styleId)?.highlightEffect;
         assert(!effect?.options?.grain, `${id} ${styleId} has grain`);
+        assert(effect?.id !== 'acrylic' || effect.options.saturation === 100, `${id} ${styleId} grays what is behind`);
     }
 }
 for (const id of Object.keys(SETS)) {

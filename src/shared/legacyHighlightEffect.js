@@ -22,9 +22,12 @@ export const LEGACY_EFFECT_KEYS = Object.freeze({
 
 const kebab = text => text.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
 
+// The option as it was called then.
+const nameThen = option => option.before?.name ?? option.name;
+
 // The key an option of an effect had on a bar.
 function legacyOptionKey(definition, option, bar) {
-    return `${bar}-${definition.name}-${kebab(option.name)}`;
+    return `${bar}-${definition.name}-${kebab(nameThen(option))}`;
 }
 
 // Every key of before, the options of every effect on both bars and the
@@ -57,7 +60,7 @@ export function legacyHighlightEffect(read, bars = ['taskbar', 'dock']) {
         return normalizeHighlightEffect({
             id: definition.id,
             options: Object.fromEntries(definition.options.map(option =>
-                [option.name, read(legacyOptionKey(definition, option, bar))])),
+                [nameThen(option), read(legacyOptionKey(definition, option, bar))])),
         });
     }
     return null;

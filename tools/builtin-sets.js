@@ -11,7 +11,8 @@
 // state inherits every field it does not name; a Normal state leaves it to the
 // theme. Transparency is in percent; that of a background is the transparency
 // of its colour alone, which the generator puts into the colour where an effect
-// or a blur draws below it (styles.js:takeWholeBackgrounds).
+// or a blur draws below it (styles.js:takeWholeBackgrounds); a style listed
+// in keepBackgrounds holds its background as it is stored.
 
 const rgb = color => `rgb(${color.join(',')})`;
 // The system accent colour.
@@ -28,7 +29,7 @@ const ink = color => ({source: 'custom', color: rgb(color), transparency: 0});
 // spread pixels of fade. A glow is the same on all sides.
 const shade = (color, transparency, spread, {size = 0, offset = 0, angle = 180} = {}) =>
     ({...color === ACCENT ? {source: ACCENT} : {color: rgb(color)}, transparency, size, spread, offset, angle});
-const acrylic = (blurStrength, luminosity, grain = 0) => ({id: 'acrylic', options: {blurStrength, luminosity, grain}});
+const acrylic = (blurStrength, saturation, grain = 0) => ({id: 'acrylic', options: {blurStrength, saturation, grain}});
 const pad = (vertical, horizontal = vertical) =>
     ({top: vertical, right: horizontal, bottom: vertical, left: horizontal});
 const bold = {family: 'Sans', weight: 700};
@@ -37,7 +38,8 @@ const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
 // The main colour of the icon, or color where it has none.
 const iconColor = (color, transparency = 0) => ({source: 'dominant', color: rgb(color), transparency});
 const semibold = {weight: 600};
-const GLASS = acrylic(60, 60);
+// All Acrylic keeps the full color of what is behind (user decision 2026-12-30).
+const GLASS = acrylic(60, 100);
 // The one shadow of both sets, wherever a style draws one: on a surface, an
 // icon or a text (user decision 2026-12-29).
 const SHADOW = shade(BLACK, 75, 4);
@@ -124,10 +126,10 @@ function acrylicStyles(look) {
             'dock-min-icon-size': 30, 'normalize-icon-sizes': true, 'icon-spacing': 8, 'app-alignment': 'center',
             'show-start-button-separator': true}},
         'appButtons-buttons-running': look.running,
-        'appButtons-buttons-hover': {...state.hover, ...look.hoverBlur, shadow: SHADOW, highlightEffect: GLASS},
+        'appButtons-buttons-hover': {...state.hover, ...look.hoverBlur, shadow: SHADOW, highlightEffect: look.appGlass ?? GLASS},
         'appButtons-buttons-pressed': {background: state.pressed},
-        'appButtons-buttons-active': {...state.focus, ...look.appFocus, shadow: SHADOW, highlightEffect: GLASS},
-        'appButtons-buttons-attention': {...look.attention, options: {'app-attention-animation': 'hop', 'window-attention-spark-enabled': true,
+        'appButtons-buttons-active': {...state.focus, ...look.appFocus, shadow: SHADOW, highlightEffect: look.appGlass ?? GLASS},
+        'appButtons-buttons-attention': {...look.attention, ...look.appAttention, options: {'app-attention-animation': 'hop', 'window-attention-spark-enabled': true,
             'window-attention-spark-trail': 100, 'window-attention-spark-color-source': 'dominant',
             'window-attention-spark-color': rgb(look.iconless), 'window-attention-border-width': 2}},
         // Only the member icons, no tile.
@@ -153,7 +155,7 @@ function acrylicStyles(look) {
         'appPopups-items-attention': {background: iconColor(look.tint, 75), border: look.rim, ...look.attention, highlightEffect: GLASS,
             options: {'folder-item-attention-spark-color': rgb(look.iconless), 'folder-item-attention-spark-color-source': 'dominant',
                 'folder-item-attention-spark-enabled': true, 'folder-item-attention-spark-path': 'button'}},
-        'trayPopups-popups-normal': {...popup, text, textShadow: look.textShadow, padding: pad(8), options: {'tray-overflow-menu-icon-size': 20,
+        'trayPopups-popups-normal': {...popup, text, textShadow: look.textShadow, padding: pad(8), options: {'tray-overflow-menu-icon-size': look.trayIconSize,
             'tray-overflow-menu-normalize-icon-sizes': true, 'tray-overflow-menu-spacing': 12,
             'tray-overflow-menu-spacing-vertical': -1}},
         'trayPopups-trayItems-normal': {text, padding: pad(6), iconShadow: look.trayShadow},
@@ -195,9 +197,10 @@ function acrylicStyles(look) {
 }
 
 // ---------------------------------------------------------- Dark Acrylic
-// The look of the user on 2026-12-29, copied 1:1 but for the shadows, with
-// every border the same white hairline, as they asked the day before: change
-// a value only when the user does. Smoked glass; the focused app is tinted
+// The look of the user on 2026-12-30, copied 1:1 but for the shadows and the
+// luminosity, with every border the same white hairline, as they asked, but
+// that of an app button asking for attention: change a value only when the
+// user does. Smoked glass; the focused app is tinted
 // with the colour of its icon.
 
 const RIM = line(WHITE, 80);
@@ -205,11 +208,16 @@ const RIM = line(WHITE, 80);
 // set holds them, or that set would count as changed.
 const smoke = (transparency, enabled = false) => ({...bg(BLACK, transparency),
     gradient: {enabled, source: 'custom', color: rgb(BLACK), angle: 180, midpoint: 5}});
+// The bar and the app buttons blur more than the rest.
+const APP_GLASS = acrylic(100, 100);
+const iconTint = {source: 'dominant', color: rgb(WHITE), colorTransparency: 83, transparency: 0};
 const inset = {shadow: null, glow: shade(BLACK, 25, 9, {size: 1})};
 const darkAcrylic = acrylicStyles({
     theme: 'dark', text: ink(WHITE), themeText: {}, iconless: WHITE, tint: BLACK, rim: RIM,
     textShadow: SHADOW, trayShadow: null,
-    bar: {background: smoke(35), border: RIM, highlightEffect: acrylic(60, 80)},
+    bar: {background: {...smoke(20), gradient: {...smoke(20).gradient, color: 'rgba(0,0,0,0.651)'}}, border: RIM,
+        highlightEffect: APP_GLASS},
+    appGlass: APP_GLASS, trayIconSize: 18,
     dock: {background: bg([66, 74, 90], 25, [BLACK, 5]), border: RIM,
         glow: shade(WHITE, 86, 1, {size: 1})},
     state: {
@@ -223,6 +231,7 @@ const darkAcrylic = acrylicStyles({
     // White text on the tint of a white icon reaches 4.5:1 over a bright
     // wallpaper only with this little of it (the user's wish, 2026-12-29).
     appFocus: {background: iconColor(WHITE, 83)},
+    appAttention: {background: iconTint, border: {...iconTint, width: 1}, highlightEffect: APP_GLASS},
     trayFocus: {background: iconColor(WHITE, 90)},
     indicator: {running: iconColor(WHITE), focused: iconColor(WHITE)},
     progress: {'progress-bar-fill-border-color': '', 'progress-bar-track-color': '', 'progress-bar-corner-radius': -1},
@@ -259,7 +268,7 @@ const FROST = [188, 200, 226], FROST_PRESSED = [160, 174, 206];
 const ALERT = [186, 50, 12];
 const lightAcrylic = acrylicStyles({
     theme: 'light', text: ink(INK), themeText: {text: ink(INK)}, iconless: SLATE, tint: SLATE, rim: RIM,
-    textShadow: null, trayShadow: SHADOW,
+    textShadow: null, trayShadow: SHADOW, trayIconSize: 20,
     bar: {background: bg(WHITE, 20), border: RIM},
     dock: {background: bg(WHITE, 20, [COOL]), border: RIM, glow: null},
     state: {
@@ -301,6 +310,6 @@ const lightAcrylic = acrylicStyles({
 
 // In the order the preferences list them.
 export const DESIGNS = Object.freeze({
-    darkAcrylic: {name: 'Dark Acrylic', styles: darkAcrylic, settings: BEHAVIOUR},
+    darkAcrylic: {name: 'Dark Acrylic', styles: darkAcrylic, settings: BEHAVIOUR, keepBackgrounds: ['taskbar-bar-normal']},
     lightAcrylic: {name: 'Light Acrylic', styles: lightAcrylic, settings: BEHAVIOUR},
 });

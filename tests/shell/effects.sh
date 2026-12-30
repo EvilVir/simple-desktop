@@ -510,8 +510,8 @@ surface_effects() {
     # Acrylic lays a fine grain over the blurred backdrop that shows also over
     # an even one, and stays the same from frame to frame (no shimmer): at the
     # default the inside of the shape varies, after a repaint every pixel is
-    # the same, and at Grain 0 it is even. Luminosity draws the colour of a
-    # dark blue backdrop toward grey and keeps its brightness.
+    # the same, and at Grain 0 it is even. A Luminosity of 40 % draws the
+    # colour of a dark blue backdrop toward grey and keeps its brightness.
     test "Check that Acrylic grain shows over an even backdrop and stays the same between frames"
     check "$(js surface_effects_6)"
     sleep 0.5  # settle
@@ -530,7 +530,7 @@ surface_effects() {
         return paints > state.paints || `No repaint: ${paints}`;'
     screenshot acrylic-grain-second >/dev/null
     check 'const state = global.testAcrylicGrain;
-        state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {grain: 0}},
+        state.module.syncHighlightEffect(state.layer, {definition: state.definition, options: {saturation: 40, grain: 0}},
             {active: true});
         return true;'
     sleep 0.4  # frames

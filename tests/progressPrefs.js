@@ -83,10 +83,12 @@ check(JSON.stringify(order) === JSON.stringify(sections), `The sections are ${JS
 const titlesIn = row => [...new Set(findAll(row, widget => widget instanceof Adw.PreferencesRow &&
     widget.title !== row.title && widget.title !== 'Color').map(widget => widget.title))];
 const [bars, track, border] = sectionRows;
-check(rowIn(bars, 'Show Progress Bars') && JSON.stringify(titlesIn(track)) === '["Track color"]',
+check(rowIn(bars, 'Show Progress Bars') && JSON.stringify(titlesIn(track)) === '["Track color","Color transparency"]',
     `Progress bars and Track hold ${titlesIn(bars)} and ${titlesIn(track)}`);
 const fill = rowIn(page, 'Fill');
 const borderRows = ['Track border color', 'Track border width', 'Track border transparency', 'Corner radius'];
+// A color without a transparency of its own in the settings has the slider of
+// its alpha right below it (once in the list: the fill has one too).
 const fillRows = ['Fill color', 'Color transparency', 'Gradient', 'Second color', 'Mid point', 'Fill border color', 'Fill border width',
     'Fill border transparency'];
 check(JSON.stringify(titlesIn(border)) === JSON.stringify(borderRows), `Border holds ${titlesIn(border)}`);
@@ -131,6 +133,22 @@ check(button(fillColor).visible && JSON.stringify(fillOptions) === JSON.stringif
     'follow-indicator-colors': false, 'fill-icon-color': false, 'color': 'rgb(255,0,0)', 'gradient-enabled': true,
     'gradient-color': 'rgb(0,0,255)', 'gradient-midpoint': 25,
 }), `The Fill rows wrote ${JSON.stringify(fillOptions)}`);
+// A picked alpha goes to the slider of the color: the alpha of the fill, the
+// Track border transparency of the track border.
+const sliderIn = (parent, title) => findAll(parent, widget => widget.title === title && 'get_adjustment' in widget)[0];
+button(fillColor).rgba = rgba('rgba(255,0,0,0.4)');
+const trackBorder = rowIn(border, 'Track border color');
+trackBorder.enable_expansion = true;
+button(trackBorder).rgba = rgba('rgba(0,255,0,0.3)');
+await wait(800);
+check(options()['progress-bar-color'] === 'rgba(255,0,0,0.4)' && sliderIn(fill, 'Color transparency').get_value() === 60 &&
+    options()['progress-bar-track-border-color'] === 'rgb(0,255,0)' &&
+    options()['progress-bar-track-border-transparency'] === 70 &&
+    sliderIn(border, 'Track border transparency').get_value() === 70,
+`The picked alphas wrote ${JSON.stringify(options())}`);
+sliderIn(fill, 'Color transparency').set_value(0);
+await wait(800);
+check(options()['progress-bar-color'] === 'rgb(255,0,0)', `No transparency wrote ${options()['progress-bar-color']}`);
 // None is a color that paints nothing; Custom brings the last one back.
 fillColor.selected = 3;
 await wait(400);
