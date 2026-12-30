@@ -22,6 +22,19 @@ function createFixedHost(width, height) {
     });
 }
 
+function markEdgeChildren(actor) {
+    const children = actor.get_children();
+    const visibleChildren = children.filter(child => child.visible);
+    for (const [child, pseudoClass] of [
+        [visibleChildren.at(0), 'first-child'],
+        [visibleChildren.at(-1), 'last-child'],
+    ]) {
+        if (child instanceof St.Widget)
+            child.add_style_pseudo_class(pseudoClass);
+    }
+    children.filter(child => child instanceof St.Widget).forEach(markEdgeChildren);
+}
+
 export class TaskbarAppItemFactory {
     constructor({
         activateItem,
@@ -318,6 +331,7 @@ export class TaskbarAppItemFactory {
         });
         this.bindWindow(item, window);
         this._syncLauncherIconPosition(item);
+        markEdgeChildren(item);
 
         item.connect('notify::hover', () => {
             this._handleHover(item, item.hover);

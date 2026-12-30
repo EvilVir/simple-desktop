@@ -274,6 +274,7 @@ export default class SimpleTaskbarExtension extends Extension {
         this._core.taskbarController.enable();
         this._windowMinimizeEffectController.enable();
         this._appGridLayout.enable();
+        Main.layoutManager._updateRegions();
     }
 
     _teardown() {
