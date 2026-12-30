@@ -9,6 +9,15 @@ function liveOverride(prototype, methodName) {
     return liveOverrides.get(prototype)?.get(methodName);
 }
 
+// GJS keeps a vfunc wrapper even after it is restored, so it is made outside
+// of overrideMethod() to keep the factory and its controller out of its scope.
+function dispatchOverride(prototype, methodName, override, originalMethod) {
+    return function (...args) {
+        const method = override.method ?? liveOverride(prototype, methodName)?.method ?? originalMethod;
+        return method?.apply(this, args);
+    };
+}
+
 export class SafeInjectionManager extends InjectionManager {
     constructor() {
         super();
@@ -19,10 +28,7 @@ export class SafeInjectionManager extends InjectionManager {
         const override = {method: null};
         super.overrideMethod(prototype, methodName, originalMethod => {
             override.method = createOverrideFunc(originalMethod);
-            return function (...args) {
-                const method = override.method ?? liveOverride(prototype, methodName)?.method ?? originalMethod;
-                return method?.apply(this, args);
-            };
+            return dispatchOverride(prototype, methodName, override, originalMethod);
         });
 
         let protoOverrides = this._overrides.get(prototype);

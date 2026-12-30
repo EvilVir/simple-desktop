@@ -157,6 +157,8 @@ export class PanelAutoHideController {
         this._fullscreenRevealController.captureTracking(this._trackedActorData);
         this._syncStrutTracking();
         this.syncPosition();
+        if (this._enabled() && !this._overviewSuspended && !this._pointerIsInsidePanel())
+            this._hide(false);
         this._syncEnabled();
     }
 
@@ -241,6 +243,7 @@ export class PanelAutoHideController {
 
     setDodgeState(enabled, active, pointerReveal) {
         const wasActive = this._dodgeActive;
+        const wasEnabled = this._dodgeEnabled;
         this._dodgeEnabled = enabled;
         this._dodgeActive = active;
         this._pointerReveal = pointerReveal;
@@ -284,7 +287,7 @@ export class PanelAutoHideController {
             if (wasActive)
                 this._scheduleHide();
             else
-                this._hide();
+                this._hide(wasEnabled);
         }
         if (pointerReveal) {
             const [x, y] = global.get_pointer();
