@@ -211,8 +211,9 @@ export class PrimaryPanelThemeController {
         const windowsXpThemeEnabled = this._settings.get_boolean('windows-xp-theme-enabled');
         const dynamic = !windowsXpThemeEnabled && this._settings.get_boolean('transparency-on-unmaximized');
         const getGeometry = () => this._getPanelGeometry(monitor);
+        const edgeGap = this._getPanelEdgeGap();
         const radius = floating
-            ? floatingPanelCornerRadius(this._settings, this._getPanelEdgeGap(),
+            ? floatingPanelCornerRadius(this._settings, edgeGap,
                 dynamicTransparencyStyle(this._settings, dynamic, monitor, getGeometry).touched)
             : 0;
         if (floating)
@@ -231,6 +232,7 @@ export class PrimaryPanelThemeController {
             nativeBlurActive,
             floating,
             radius,
+            edgeGap,
             baseStyle: this._oldPanelStyle,
         }));
     }

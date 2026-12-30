@@ -1356,7 +1356,12 @@ background_off_surfaces() {
     test "Check that Glass draws the same rim on every element over an even backdrop"
     check_async "$(js glass_even_1)"
     sleep 1  # settle
-    local rims=
+    # A full-width bar has no rim. Keep the comparison with the other
+    # elements on a floating bar, whose edges are free.
+    screenshot glass-even-full >/dev/null
+    local rims
+    rims=$(shell_eval "global.testGlassEven('full')" | tr -d "(),'\"" | sed 's/^true //')
+    check 'ext._settings.set_boolean("taskbar-floating", true); return true;'
     for surface in bar folderPopup tray tooltip; do
         check_async "return await global.testBgOff.surfaces.$surface.show();"
         sleep 0.5  # frames
@@ -1366,7 +1371,7 @@ background_off_surfaces() {
         check "global.testBgOff.surfaces.$surface.hide(); return true;"
         sleep 0.4  # settle
     done
-    check 'return global.testGlassEven.acrylic();'
+    check 'ext._settings.reset("taskbar-floating"); return global.testGlassEven.acrylic();'
     sleep 1  # settle
     local middles=
     for surface in bar tooltip; do
@@ -1416,6 +1421,8 @@ acrylic_set_surfaces() {
             check_async "return await global.testAcrylicSurfaces.check(\"$surface\");"
         done
     done
+    test "Check that removing a highlight keeps the Acrylic bar on the stage"
+    check_async "$(js acrylic_set_surfaces_2)"
     # A tooltip follows a magnified icon by translation in each frame; its
     # material copies what is behind it where it is drawn now.
     test "Check that the Acrylic of a tooltip shows what is behind it where it moves"

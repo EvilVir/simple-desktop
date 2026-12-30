@@ -1144,6 +1144,7 @@ export class ExtensionPanelController {
         }
 
         const floating = Boolean(this._geometryController);
+        const edgeGap = this._geometryController?.getPanelEdgeGap() ?? 0;
         const getGeometry = () => this._panelGeometry();
         const dynamic = this._settings.get_boolean('transparency-on-unmaximized');
         const touched = floating && dynamicTransparencyStyle(this._settings, dynamic, this._monitor, getGeometry).touched;
@@ -1156,7 +1157,8 @@ export class ExtensionPanelController {
             blurActive,
             nativeBlurActive,
             floating,
-            radius: floating ? floatingPanelCornerRadius(this._settings, this._geometryController.getPanelEdgeGap(), touched) : 0,
+            radius: floating ? floatingPanelCornerRadius(this._settings, edgeGap, touched) : 0,
+            edgeGap,
         }));
         this._syncShowDesktopPanelCorner();
     }

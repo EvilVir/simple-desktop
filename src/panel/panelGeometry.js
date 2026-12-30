@@ -104,6 +104,23 @@ export function floatingPanelEdgeGap(settings, monitor, thickness, length) {
     return gap;
 }
 
+// The sides of a bar on which its surface effect draws no edge
+// (highlightEffectGlsl.js:effect_flat), top, right, bottom, left: those on
+// the edge of the screen, and all four of a bar that fills its screen edge.
+// A dock that does not fill it keeps every edge.
+export function panelFlatSides(settings, edgeGap) {
+    const {edge, inner, ends} = barSides(panelPosition(settings));
+    const fitsContent = settings.isDock
+        ? !settings.get_boolean('dock-panel-mode')
+        : dynamicTaskbarEnabled(settings);
+    const endGaps = floatingPanelEndGaps(settings) ?? [edgeGap, edgeGap];
+    const flat = {[edge]: edgeGap === 0};
+    ends.forEach((side, i) => (flat[side] = !fitsContent && endGaps[i] === 0));
+    flat[inner] = Object.values(flat).every(Boolean);
+    const none = settings.isDock && !flat[inner];
+    return ['top', 'right', 'bottom', 'left'].map(side => flat[side] && !none ? 1 : 0);
+}
+
 // The radius of the taskbar while it floats or fits its contents, in the
 // state of its style: touched while a window touches it.
 export function floatingPanelCornerRadius(settings, edgeGap, touched = false) {
