@@ -37,6 +37,7 @@ import {surfaceTextCss} from '../shared/surfaceStyle.js';
 import {itemLabels, itemSurfaceCss, pointerState, realBorderWidth, setItemStyle} from '../startMenu/menuItemStyle.js';
 import {stateFadeCss} from '../windowSwitching/windowThumbnailStyle.js';
 import {TrayIconSizer} from './trayIconSizer.js';
+import {TrayOverflowMenu} from './trayOverflowMenu.js';
 import {IconDominantColorCache} from '../taskbar/iconDominantColor.js';
 import {WindowsXpTrayDrawer} from './windowsXpTrayDrawer.js';
 
@@ -148,7 +149,8 @@ export class TrayOverflowController {
         this._menuManager = new PopupMenu.PopupMenuManager(this._button);
         this._overrideOutsideClicks();
 
-        this._menu = new PopupMenu.PopupMenu(
+        this._menu = new TrayOverflowMenu(
+            this._settings,
             this._button,
             0.5,
             panelArrowSide(this._settings)
@@ -901,6 +903,7 @@ export class TrayOverflowController {
         if (this._usesXpDrawer())
             return;
 
+        this._menu.settle();
         const [overflowX, overflowY] =
             this._menu.actor.get_transformed_position();
         const [overflowWidth, overflowHeight] =
@@ -1216,6 +1219,7 @@ export class TrayOverflowController {
         indicator._waitDoubleClickPromise?.cancel();
         closePopupMenu(indicator.menu, false);
         indicator.remove_style_pseudo_class('active');
+        this._menu.settle();
 
         const [sourceX, sourceY] = indicator.get_transformed_position();
         const [width, height] = indicator.allocation.get_size();

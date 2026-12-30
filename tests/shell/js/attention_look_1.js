@@ -49,7 +49,7 @@ async () => {
     // and surface effect off.
     const off = {background: {...OFF, gradient: fill(GREEN).gradient}, border: {...OFF, width: 4},
         highlightEffect: null, inherit: ["radius", "padding", "margin", "iconSize", "text", "font"]};
-    // The same with the spark on, whose still line covers only the outer pixel.
+    // The same with the spark on.
     const spark = {...own, options: {"folder-item-attention-spark-enabled": true,
         "folder-item-attention-border-width": 1}};
     const userSet = (part, attention) => styles.normalizeSet({name: "Att", partsRevision: styles.SET_PARTS_REVISION,

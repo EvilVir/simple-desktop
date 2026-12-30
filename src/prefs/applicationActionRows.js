@@ -7,6 +7,7 @@ import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions
 
 import {CLICK_ACTION, HOVER_ACTION, normalizeLegacyMiddleClickAction} from '../shared/interactionActions.js';
 import {addCardGroup, addCardSwitch, addIcon, expanderRows} from './panelShapeRows.js';
+import {addPopupAnimationRows} from './popupAnimationRows.js';
 import {addComboRow} from './preferencesWidgets.js';
 import {addSliderRow} from './sliderRow.js';
 import {setUnavailableReason} from './availabilityNotices.js';
@@ -145,30 +146,11 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
         tooltip: _('Show playback controls and volume under previews of apps that play media'),
         iconName: 'media-playback-start-symbolic',
     });
-    const animationRow = addComboRow(rows, settings, {
+    addPopupAnimationRows(rows, settings, connectSettings, {
         key: 'window-preview-animation',
-        title: _('Open and Close Animation'),
-        choices: [
-            {value: 'default', label: _('Default')},
-            {value: 'none', label: _('None')},
-            {value: 'fade', label: _('Fade')},
-            {value: 'zoom', label: _('Zoom')},
-            {value: 'slide', label: _('Slide')},
-            {value: 'pop', label: _('Pop')},
-        ],
-    }, connectSettings);
-    animationRow.tooltip_text = _('Animation used when the window preview opens and closes');
-    addIcon(animationRow, 'media-playback-start-symbolic');
-    const animationDurationRow = addSliderRow(rows, settings, {
-        key: 'window-preview-animation-duration',
-        title: _('Animation Duration'),
-        subtitle: _('How long the window preview takes to open and close'),
-        lower: 0,
-        upper: 1000,
-        step: 10,
-        unit: 'ms',
-    }, connectSettings);
-    addIcon(animationDurationRow, 'preferences-system-time-symbolic');
+        tooltip: _('Animation used when the window preview opens and closes'),
+        durationSubtitle: _('How long the window preview takes to open and close'),
+    });
     addCardSwitch(rows, settings, {
         key: 'peek-mode',
         title: _('Window Peeking'),
@@ -201,13 +183,11 @@ export function addPreviewOptionsRow(card, settings, connectSettings) {
         options.visible = settings.get_string('application-hover-action') === HOVER_ACTION.SHOW_PREVIEWS;
         if (!options.visible)
             options.expanded = false;
-        const animation = settings.get_string('window-preview-animation');
-        animationDurationRow.visible = !['default', 'none'].includes(animation);
         const peeking = settings.get_boolean('peek-mode');
         peekDelay.visible = peeking;
         opacity.visible = peeking;
     };
-    for (const key of ['application-hover-action', 'peek-mode', 'window-preview-animation'])
+    for (const key of ['application-hover-action', 'peek-mode'])
         connectSettings(settings, `changed::${key}`, sync);
     sync();
     return options;

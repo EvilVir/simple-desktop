@@ -1590,6 +1590,14 @@ msgstr "Modulok"
 msgid "Application Volume Mixer"
 msgstr "Alkalmazások hangerőkeverője"
 
+#: src/prefs/panelItemsPage.js:96
+msgid "Animation used when the tray menu opens and closes"
+msgstr "A tálcaterület menü megnyitásakor és bezárásakor használt animáció"
+
+#: src/prefs/panelItemsPage.js:97
+msgid "How long the tray menu takes to open and close"
+msgstr "Mennyi ideig tart a tálcaterület menü megnyitása és bezárása"
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Alkalmazásonkénti hangerőszabályzók hozzáadása a Gyorsbeállításokhoz"

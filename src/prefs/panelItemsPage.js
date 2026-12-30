@@ -30,7 +30,8 @@ import {panelIsVertical} from '../shared/panelPositionUtils.js';
 import {axisPanelPositions} from './panelPositionChoices.js';
 import {addItemOrderGroups, connectItemMoveButtons, syncItemOrderRows} from './panelItemOrderRows.js';
 import {bindPanelLabels} from './panelLabels.js';
-import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon} from './panelShapeRows.js';
+import {addCardGroup, addCardSwitch, addCardSwitchExpander, addIcon, expanderRows} from './panelShapeRows.js';
+import {addPopupAnimationRows} from './popupAnimationRows.js';
 import {addStyleBanner, setUnavailableReason} from './availabilityNotices.js';
 import {
     addClockOptionRows,
@@ -85,10 +86,15 @@ function moduleLabels() {
 // The Modules card. Returns the rows other cards follow.
 function addModulesGroup(page, settings, connectSettings, window, labels) {
     const modules = addCardGroup(page, {title: _('Modules')});
-    const trayModuleRow = addCardSwitch(modules, settings, {
+    const trayModuleRow = addCardSwitchExpander(modules, settings, {
         key: 'tray-overflow-enabled',
         ...labels['tray-overflow'],
         iconName: 'pan-up-symbolic',
+    }, connectSettings);
+    addPopupAnimationRows(expanderRows(trayModuleRow), settings, connectSettings, {
+        key: 'tray-overflow-popup-animation',
+        tooltip: _('Animation used when the tray menu opens and closes'),
+        durationSubtitle: _('How long the tray menu takes to open and close'),
     });
     addCardSwitch(modules, settings, {
         key: 'volume-mixer-enabled',

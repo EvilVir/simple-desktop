@@ -1581,6 +1581,14 @@ msgstr "Modüller"
 msgid "Application Volume Mixer"
 msgstr "Uygulama Ses Mikseri"
 
+#: src/prefs/panelItemsPage.js:96
+msgid "Animation used when the tray menu opens and closes"
+msgstr "Tepsi menüsü açılırken ve kapanırken kullanılan animasyon"
+
+#: src/prefs/panelItemsPage.js:97
+msgid "How long the tray menu takes to open and close"
+msgstr "Tepsi menüsünün açılması ve kapanması ne kadar sürer"
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Hızlı Ayarlar'a uygulama başına ses denetimleri ekle"

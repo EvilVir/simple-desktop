@@ -11,13 +11,19 @@ import {usesPanelName} from './shared/panelModeSettings.js';
 
 const SHELL_VERSION = parseInt(Config.PACKAGE_VERSION);
 
-function popupAnimation(animate) {
+// The parameter of the open and close of a menu, which Shell 51 changed.
+export function popupAnimation(animate) {
     if (SHELL_VERSION >= 51)
         return {animate};
 
     return animate
         ? BoxPointer.PopupAnimation.FULL
         : BoxPointer.PopupAnimation.NONE;
+}
+
+// Whether a menu opened or closed with this parameter animates.
+export function popupAnimates(params) {
+    return SHELL_VERSION >= 51 ? params?.animate !== false : Boolean(params);
 }
 
 export function addBarSettingsAction(menu, settings, openPreferences) {

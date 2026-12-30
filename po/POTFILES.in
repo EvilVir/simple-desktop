@@ -18,6 +18,7 @@ src/prefs/locationsPreview.js
 src/prefs/panelPositionChoices.js
 src/prefs/panelItemOrderRows.js
 src/prefs/panelItemsPage.js
+src/prefs/popupAnimationRows.js
 src/prefs/panelItemOptionRows.js
 src/prefs/panelItemsPreview.js
 src/prefs/dockItemsPage.js

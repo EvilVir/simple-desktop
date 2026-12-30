@@ -2,7 +2,7 @@
 attention_animations() {
     # The Attention style of an icon is its mark and picks its animation: every
     # click animation and the old motions play on application buttons, the spark
-    # runs around the mark in the border color of the style, and a folder popup
+    # runs above the border of the style, in its color, and a folder popup
     # member plays the animation of the folder items' Attention style. Window
     # cards and Start menu apps play through the same player.
     test "Check the Attention animations, spark and mark on app buttons and folder items"
@@ -67,9 +67,9 @@ attention_look() {
     # While its mark shows, an item at rest draws the look of the Attention
     # style in place of the look of its state: an own fill, border and round
     # corners, and nothing of the state for an own Background or Border off
-    # (also with the surface effect of Dark Acrylic turned off). A folder item
-    # keeps that border while the spark is on. Application
-    # buttons, folder icons on the bar and folder popup items alike.
+    # (also with the surface effect of Dark Acrylic turned off). The border
+    # stays while the spark is on. Application buttons, folder icons on the bar
+    # and folder popup items alike.
     test "Check that a marked app button, folder icon and folder item draw the Attention look in place of their state"
     toggle EnableExtension 1
     check_async "$(js attention_look_1)"
