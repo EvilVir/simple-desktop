@@ -4,7 +4,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
-import {cachedSettings} from './settingsUtils.js';
+import {cachedSettings, extensionDirectories} from './settingsUtils.js';
 
 export const BLUR_MY_SHELL_UUID = 'blur-my-shell@aunetx';
 export const BLUR_MY_SHELL_PANEL_STYLES = [
@@ -40,18 +40,8 @@ export function getBlurMyShellSettings() {
 
 function createBlurMyShellSettings() {
     const defaultSource = Gio.SettingsSchemaSource.get_default();
-    const dataDirectories = [
-        GLib.get_user_data_dir(),
-        ...GLib.get_system_data_dirs(),
-    ];
-    for (const dataDirectory of dataDirectories) {
-        const schemaDirectory = GLib.build_filenamev([
-            dataDirectory,
-            'gnome-shell',
-            'extensions',
-            BLUR_MY_SHELL_UUID,
-            'schemas',
-        ]);
+    for (const directory of extensionDirectories(BLUR_MY_SHELL_UUID)) {
+        const schemaDirectory = GLib.build_filenamev([directory, 'schemas']);
         const compiledSchema = Gio.File.new_for_path(
             GLib.build_filenamev([schemaDirectory, 'gschemas.compiled'])
         );

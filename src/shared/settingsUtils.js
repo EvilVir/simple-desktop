@@ -25,12 +25,14 @@ export function clearSettingsCache() {
     settingsCache.clear();
 }
 
-// GNOME keeps an uninstalled extension in the enabled list, so the list alone
-// is not enough.
+export function extensionDirectories(uuid) {
+    return [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()]
+        .map(directory => GLib.build_filenamev([directory, 'gnome-shell', 'extensions', uuid]));
+}
+
 function extensionInstalled(uuid) {
-    return [GLib.get_user_data_dir(), ...GLib.get_system_data_dirs()].some(dir =>
-        GLib.file_test(GLib.build_filenamev([dir, 'gnome-shell', 'extensions', uuid, 'metadata.json']),
-            GLib.FileTest.EXISTS));
+    return extensionDirectories(uuid).some(directory =>
+        GLib.file_test(GLib.build_filenamev([directory, 'metadata.json']), GLib.FileTest.EXISTS));
 }
 
 export function extensionEnabled(shellSettings, uuid) {
