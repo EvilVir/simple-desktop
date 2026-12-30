@@ -1628,6 +1628,14 @@ msgstr "Modules"
 msgid "Application Volume Mixer"
 msgstr "Mélangeur de volume des applications"
 
+#: src/prefs/panelItemsPage.js:96
+msgid "Animation used when the tray menu opens and closes"
+msgstr "Animation à l’ouverture et à la fermeture du menu de la zone de notification"
+
+#: src/prefs/panelItemsPage.js:97
+msgid "How long the tray menu takes to open and close"
+msgstr "Durée d’ouverture et de fermeture du menu de la zone de notification"
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr "Ajoute le contrôle du volume par application aux paramètres rapides"

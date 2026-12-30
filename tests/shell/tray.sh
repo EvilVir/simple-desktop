@@ -346,3 +346,58 @@ tray_drag() {
     toggle DisableExtension 2
     [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
 }
+
+tray_menu_animation() {
+    # The tray menu grows out of its arrow and shrinks back into it, with its
+    # icons at rest for an icon's own menu; opened again while it closes, it
+    # stays, and turning the extension off while it closes leaves nothing.
+    test "Check the open and close animation of the tray menu"
+    toggle EnableExtension 1
+    check 'Main.overview.hide();
+        const {St} = imports.gi;
+        St.Settings.get().uninhibit_animations();
+        const tray = ext._trayOverflowController;
+        const indicator = global.testTrayAnimation = global.testStatusIcon(tray._button.constructor, "Test tray indicator", true);
+        indicator.add_child(new St.Icon({icon_name: "starred-symbolic", style_class: "system-status-icon"}));
+        Main.panel.addToStatusArea("appindicator-animation-test", indicator);
+        ext._settings.set_boolean("tray-overflow-enabled", true);
+        ext._settings.set_string("tray-overflow-popup-animation", "zoom");
+        ext._settings.set_int("tray-overflow-popup-animation-duration", 1000);
+        return true;'
+    wait_until 'return !Main.overview.visible && ext._trayOverflowController._button.mapped &&
+        ext._trayOverflowController._grid.contains(global.testTrayAnimation);'
+    check 'const tray = ext._trayOverflowController;
+        tray._toggleMenuFrom(tray._button);
+        const {actor} = tray._menu;
+        const grows = actor.scale_x < 0.1 && actor.opacity === 0;
+        tray._menu.settle();
+        return (grows && actor.scale_x === 1 && actor.opacity === 255) || actor.scale_x;'
+    check 'const tray = ext._trayOverflowController;
+        const {_menu: menu} = tray;
+        tray._toggleMenuFrom(tray._button);
+        const leaves = !menu.isOpen && menu.actor.visible;
+        tray._toggleMenuFrom(tray._button);
+        return leaves && menu.isOpen;'
+    wait_until 'const {actor, isOpen} = ext._trayOverflowController._menu;
+        return isOpen && actor.visible && actor.scale_x === 1 && actor.opacity === 255;'
+    check 'const tray = ext._trayOverflowController;
+        tray._toggleMenuFrom(tray._button);
+        return tray._menu.actor.visible;'
+    wait_until 'return !ext._trayOverflowController._menu.actor.visible;'
+    check 'const tray = ext._trayOverflowController;
+        tray._toggleMenuFrom(tray._button);
+        tray._menu.settle();
+        tray._toggleMenuFrom(tray._button);
+        return tray._menu.actor.visible;'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+    toggle EnableExtension 1
+    check 'global.testTrayAnimation.destroy();
+        delete global.testTrayAnimation;
+        imports.gi.St.Settings.get().inhibit_animations();
+        for (const key of ["tray-overflow-enabled", "tray-overflow-popup-animation", "tray-overflow-popup-animation-duration"])
+            ext._settings.reset(key);
+        return Main.modalCount === 0;'
+    toggle DisableExtension 2
+    [[ $(extension_call "$UUID" GetExtensionErrors) == '(@as [],)' ]]
+}

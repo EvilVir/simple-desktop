@@ -2800,6 +2800,24 @@
       <summary>Style set preview</summary>
       <description>The style set the preferences show on the desktop and the styles to put back afterwards, as JSON; empty when there is no preview</description>
     </key>
+    <key name="tray-overflow-popup-animation" type="s">
+      <choices>
+        <choice value="default"/>
+        <choice value="none"/>
+        <choice value="fade"/>
+        <choice value="zoom"/>
+        <choice value="slide"/>
+        <choice value="pop"/>
+      </choices>
+      <default>'default'</default>
+      <summary>Open and close animation of the tray icon arrow menu</summary>
+      <description>Default keeps the animation GNOME gives menus.</description>
+    </key>
+    <key name="tray-overflow-popup-animation-duration" type="i">
+      <range min="0" max="1000"/>
+      <default>150</default>
+      <summary>Duration in milliseconds of the tray icon arrow menu open and close animation</summary>
+    </key>
     <key name="tray-overflow-visible-icons" type="as">
       <default>[]</default>
       <summary>Tray icons kept on the panel instead of behind the arrow</summary>

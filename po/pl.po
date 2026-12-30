@@ -1584,6 +1584,14 @@ msgstr "Moduły"
 msgid "Application Volume Mixer"
 msgstr "Mikser głośności programów"
 
+#: src/prefs/panelItemsPage.js:96
+msgid "Animation used when the tray menu opens and closes"
+msgstr "Animacja używana przy otwieraniu i zamykaniu menu zasobnika"
+
+#: src/prefs/panelItemsPage.js:97
+msgid "How long the tray menu takes to open and close"
+msgstr "Czas otwierania i zamykania menu zasobnika"
+
 #: src/prefs/panelItemsPage.js:96 src/prefs/systemMenuOptionRows.js:242
 msgid "Add per-application volume controls to Quick Settings"
 msgstr ""
