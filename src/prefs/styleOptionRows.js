@@ -6,14 +6,13 @@
 // stored setting, which the part keeps.
 
 import Adw from 'gi://Adw';
-import Gdk from 'gi://Gdk';
 
 import {gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 import {addFolderIconChooser} from './folderIconChooser.js';
 import {folderIconPositionRow} from './folderIconPositionRow.js';
 import {barOption, barShows, optionKeys} from '../shared/styleOptions.js';
-import {colorButton, colorChoiceRow, comboRow, defaultSliderRow, selectChoice, sliderRow, switchFoldRow} from './styleEditorRows.js';
+import {comboRow, defaultSliderRow, selectChoice, sliderRow, switchFoldRow} from './styleEditorRows.js';
 import {OPTION_ROW_KINDS as BAR_KINDS} from './styleOptionKinds/bars.js';
 import {OPTION_ROW_KINDS as COLOR_KINDS} from './styleOptionKinds/colors.js';
 import {OPTION_ROW_KINDS as POPUP_KINDS} from './styleOptionKinds/popups.js';
@@ -27,11 +26,15 @@ const THEME_CHOICES = [['system', N_('System')], ['light', N_('Light')], ['dark'
 // key back on the row, adjustment is the slider an option range narrows and
 // parts lists the rows inside row with the keys each sets.
 // The context has title, shown(), shownOf(key), write(value),
-// writeAll({key: value}) and connectSettings.
+// writeAll({key: value}) and connectSettings. A kind that returns ownReverts
+// adds the Restore Default buttons itself, with revert(row, changed, restore),
+// valueIn(before, key), what a style of before showed, writeKeys({key: value})
+// and putBack(before, keys), which restores the keys that show again what they
+// did. after lists rows that follow the row.
 const CUSTOM_KINDS = {...BAR_KINDS, ...COLOR_KINDS, ...POPUP_KINDS};
 
 // The rows of the kinds every option page can use, with the shape of
-// CUSTOM_KINDS; their context also has bar and childRow(option), the row of
+// CUSTOM_KINDS; their context also has bar and childRows(option), the rows of
 // an option folded inside.
 const BUILT_IN_KINDS = {
     bool: (option, {title, shown, write}) => {
@@ -41,9 +44,9 @@ const BUILT_IN_KINDS = {
             row.active = shown();
         }};
     },
-    switch: (option, {title, shown, write, bar, childRow}) => {
+    switch: (option, {title, shown, write, bar, childRows}) => {
         const row = switchFoldRow({title, enable_expansion: shown()});
-        const children = (option.children ?? []).filter(child => barShows(child, bar)).map(childRow);
+        const children = (option.children ?? []).filter(child => barShows(child, bar)).flatMap(childRows);
         children.forEach(child => row.add_row(child));
         row.connect('notify::enable-expansion', () => write(row.enable_expansion));
         return {row, show: () => {
@@ -85,66 +88,6 @@ const BUILT_IN_KINDS = {
         const row = sliderRow(title, shown(), write, connectSettings,
             {lower: option.lower, upper: option.upper, unit: option.unit, step: option.step});
         return {row, show: value => row.set_value(value), adjustment: row.get_adjustment()};
-    },
-    color: (option, {title, shown, write}) => {
-        const automatic = '';
-        const row = switchFoldRow({title});
-        const color = colorChoiceRow(_('Color'), shown(), write);
-        row.add_row(color.row);
-        const show = value => {
-            if (value)
-                color.show(value);
-            row.enable_expansion = value !== automatic;
-        };
-        row.enable_expansion = shown() !== automatic;
-        row.connect('notify::enable-expansion',
-            () => write(row.enable_expansion ? color.color() : automatic));
-        return {row, show, parts: [[color.row, [option.key]]]};
-    },
-    // A color row with a source: off is the automatic color (empty, source
-    // Custom), on takes the color of the source the style picks, shown
-    // beside the color while it is Custom. The source is the setting of
-    // relatedKeys[0].
-    'color-source': (option, {title, shown, shownOf, write, writeAll}) => {
-        const sourceKey = option.relatedKeys[0].key;
-        const custom = option.choices[0][0];
-        const automatic = '';
-        const own = () => shown() !== automatic || shownOf(sourceKey) !== custom;
-        let lastSource = shownOf(sourceKey);
-        const row = switchFoldRow({title, enable_expansion: own()});
-        const button = colorButton(title, shown() || 'rgb(255,255,255)', color => write(color));
-        const colorRow = new Adw.ActionRow({title: _('Color')});
-        colorRow.add_suffix(button);
-        colorRow.activatable_widget = button;
-        const sourceRow = comboRow(_('Source'), option.choices, lastSource, source => {
-            lastSource = source;
-            colorRow.visible = source === custom;
-            writeAll({[sourceKey]: source, [option.key]: button.rgba.to_string()});
-        });
-        colorRow.visible = lastSource === custom;
-        row.add_row(sourceRow);
-        row.add_row(colorRow);
-        const show = value => {
-            if (value) {
-                const color = new Gdk.RGBA();
-                color.parse(value);
-                button.rgba = color;
-            }
-            const source = shownOf(sourceKey);
-            if (source !== custom || value)
-                lastSource = source;
-            selectChoice(sourceRow, option.choices, lastSource);
-            colorRow.visible = lastSource === custom;
-            row.enable_expansion = own();
-        };
-        row.connect('notify::enable-expansion', () => {
-            if (row.enable_expansion === own())
-                return;
-            writeAll(row.enable_expansion
-                ? {[option.key]: button.rgba.to_string(), [sourceKey]: lastSource}
-                : {[option.key]: automatic, [sourceKey]: custom});
-        });
-        return {row, show, parts: [[sourceRow, [sourceKey]], [colorRow, [option.key]]]};
     },
     // The leftmost position is the automatic value.
     'auto-int': (option, {title, shown, write, connectSettings}) => {
@@ -189,7 +132,8 @@ function connectOptionRange(option, adjustment, context, {shown, write, resync, 
     });
 }
 
-export function optionRow(style, option, context) {
+// The row of an option and those that follow it.
+export function optionRows(style, option, context) {
     const {connectSettings, queueSave, revert, settings, storedSettings} = context;
     const {key, kind} = option;
     const keys = optionKeys(option);
@@ -212,15 +156,35 @@ export function optionRow(style, option, context) {
         queueSave();
     };
     const write = value => writeAll({[key]: value});
+    const writeKeys = values => {
+        if (syncing)
+            return;
+        Object.assign(style.options, values);
+        queueSave();
+    };
+    const valueIn = (before, name) => before.options?.[name] ?? stored(name);
+    const restoreKeys = (before, names) => {
+        for (const name of names) {
+            if (before.options && name in before.options)
+                style.options[name] = before.options[name];
+            else
+                delete style.options[name];
+        }
+    };
+    const putBack = (before, names) => {
+        restoreKeys(before, names.filter(name => shownOf(name) === valueIn(before, name)));
+        queueSave();
+    };
     const build = BUILT_IN_KINDS[kind] ?? CUSTOM_KINDS[kind];
     if (!build)
         throw new Error(`Unknown option kind ${kind}`);
     const bar = context.bar ?? 'taskbar';
     // parts: the rows inside an unfolding row, each with the keys it sets,
     // so each can be put back on its own.
-    const {row, show, adjustment = null, parts = []} = build(option, {
+    const {row, show, adjustment = null, parts = [], after = [], ownReverts = false} = build(option, {
         title, shown, shownOf, write, writeAll, connectSettings, settings, bar,
-        childRow: child => optionRow(style, barOption(child, bar), context),
+        revert, writeKeys, valueIn, putBack, onRefresh: refresher => context.onRefresh?.(() => quietly(refresher)),
+        childRows: child => optionRows(style, barOption(child, bar), context),
     });
     setOptionSubtitle(row, option, context);
     context.track?.(row, option.visible);
@@ -232,19 +196,15 @@ export function optionRow(style, option, context) {
         connectOptionRange(option, adjustment, context, {shown, write, resync, quietly});
     const changed = names => before => names.some(name => style.options[name] !== before.options?.[name]);
     const restore = names => before => {
-        for (const name of names) {
-            if (before.options && name in before.options)
-                style.options[name] = before.options[name];
-            else
-                delete style.options[name];
-        }
+        restoreKeys(before, names);
         resync();
         queueSave();
     };
-    revert(row, changed(keys), restore(keys));
+    if (!ownReverts)
+        revert(row, changed(keys), restore(keys));
     for (const [part, names] of parts)
         revert(part, changed(names), restore(names));
-    return row;
+    return [row, ...after];
 }
 
 // A view of the options of a set, read like a Gio.Settings, for the ranges
@@ -365,7 +325,7 @@ export function addOptionPage(sink, optionPage, {style, bar, ...context}) {
         };
         for (const option of shownOptions) {
             const shown = barOption(option, bar);
-            group.add(optionRow(style, shown, {...context, track}));
+            optionRows(style, shown, {...context, track}).forEach(row => group.add(row));
             // A mode chosen on another page while this one is open.
             for (const key of shown.visibleKeys ?? [])
                 context.connectSettings(context.settings, `changed::${key}`, refresh);

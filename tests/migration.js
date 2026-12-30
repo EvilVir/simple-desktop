@@ -1634,6 +1634,20 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         throw new Error(`The Luminosity of before: ${problems.join('; ')}`);
 }
 
+// A progress fill in the color of the running indicators takes the Color
+// transparency since parts revision 16: one it ignored before goes, one of
+// Icon Dominant and one set since stay.
+{
+    const {parseLibrary} = await import('../src/shared/styles.js');
+    const key = 'progress-bar-fill-color-transparency';
+    const read = (partsRevision, icon) => parseLibrary(JSON.stringify({version: 2, sets: {own: {name: 'Own', partsRevision,
+        styles: {'appButtons-progress-normal': {options: {[key]: 50, 'progress-bar-fill-icon-color': icon}}}}}}))
+        .sets.own.styles['appButtons-progress-normal'].options[key];
+    const found = [read(15, false), read(15, true), read(16, false)];
+    if (found.join() !== '0,50,50')
+        throw new Error(`The Color transparency of the progress fill reads ${found}`);
+}
+
 // The retired Match Application Highlight switch is reset. The Hover and
 // Focus Effect of the taskbar and the dock (with the options of its effect)
 // moves to the states that drew it, in the set in use: the bar in use
@@ -2420,7 +2434,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
 // What the Transparency of a Background meant before parts revision 15 is
 // converted once, however the value was stored (review of 2026-12-29).
 {
-    const {SET_PARTS_REVISION, builtinSetChanges, builtinSetRef,
+    const {SET_PARTS_REVISION, WHOLE_BACKGROUND_REVISION, builtinSetChanges, builtinSetRef,
         importSet, librarySet, normalizeSet, parseLibrary} = await import('../src/shared/styles.js');
     const {STYLE_OPTIONS_MIGRATED_KEY} = await import('../src/shared/styleOptions.js');
     const {drawnPlaceStyle, styleFieldValue} = await import('../src/shared/stylePlaces.js');
@@ -2445,11 +2459,11 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     // had it, and with a radius of its own: its Background is the shipped one
     // of its version, and no edit.
     const bar = 'taskbar-bar-normal';
-    const shipped = normalizeSet({...BUILTIN_SETS.darkAcrylic, partsRevision: SET_PARTS_REVISION - 1, styles:
+    const shipped = normalizeSet({...BUILTIN_SETS.darkAcrylic, partsRevision: WHOLE_BACKGROUND_REVISION - 1, styles:
         {...BUILTIN_SETS.darkAcrylic.styles, [bar]: DESIGNS.darkAcrylic.styles[bar]}}, {wholeBackgrounds: false});
     Object.assign(shipped.styles[bar], {highlightEffect: null, radius: 77});
     const copied = parseLibrary(JSON.stringify({version: 2, sets: {}, builtinSets:
-        {darkAcrylic: {...shipped, partsRevision: SET_PARTS_REVISION - 1}}}));
+        {darkAcrylic: {...shipped, partsRevision: WHOLE_BACKGROUND_REVISION - 1}}}));
     expect('The edits of a full copy', Object.fromEntries(Object.entries(builtinSetChanges('darkAcrylic',
         librarySet(copied, builtinSetRef('darkAcrylic')))?.styles ?? {}).map(([id, {own}]) => [id, Object.keys(own)])),
     {[bar]: ['radius']});
@@ -2533,7 +2547,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         return [...['text', 'background'].map(field => effectiveStyle(styles, 'appButtons-buttons-pressed')[field].transparency),
             ...[running, active].map(id => styleFieldValue(effectiveStyle(styles, id), 'dominantOpacity', null))];
     };
-    expect('Icon Dominant of before', iconColors(SET_PARTS_REVISION - 1), [0, 60, 100, 100]);
+    expect('Icon Dominant of before', iconColors(WHOLE_BACKGROUND_REVISION - 1), [0, 60, 100, 100]);
     expect('Icon Dominant of now', iconColors(SET_PARTS_REVISION), [60, 60, 40, 40]);
     reset();
     if (problems.length)

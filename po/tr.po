@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 03:49+0100\n"
+"POT-Creation-Date: 2026-12-30 18:27+0100\n"
 "PO-Revision-Date: 2026-11-01 12:00+0300\n"
 "Last-Translator: resittv55 <250952342+resittv55@users.noreply.github.com>\n"
 "Language-Team: Turkish\n"
@@ -33,17 +33,17 @@ msgstr "Menüleri seç ve Başlat düğmesini ayarla"
 
 #: prefs.js:251 src/prefs/panelShapeRows.js:316
 #: src/prefs/clockMenuLayoutGroup.js:63 src/prefs/clockMenuLayoutGroup.js:64
-#: src/prefs/styleSectionRows.js:1211
-#: src/shared/styleOptionPages/appButtons.js:48
-#: src/shared/styleOptionPages/appButtons.js:186
+#: src/prefs/styleSectionRows.js:1059
+#: src/shared/styleOptionPages/appButtons.js:55
+#: src/shared/styleOptionPages/appButtons.js:193
 #: src/shared/styleOptionPages/otherButtons.js:39
 #: src/shared/styleOptionPages/windowPopups.js:72
 msgid "Left"
 msgstr "Sol"
 
-#: prefs.js:252 src/prefs/styleSectionRows.js:1211
-#: src/prefs/styleSectionRows.js:1212
-#: src/shared/styleOptionPages/appButtons.js:48
+#: prefs.js:252 src/prefs/styleSectionRows.js:1059
+#: src/prefs/styleSectionRows.js:1060
+#: src/shared/styleOptionPages/appButtons.js:55
 #: src/shared/styleOptionPages/otherButtons.js:39
 #: src/shared/styleOptionPages/windowPopups.js:62
 msgid "Center"
@@ -51,8 +51,8 @@ msgstr "Orta"
 
 #: prefs.js:253 src/prefs/panelShapeRows.js:316
 #: src/prefs/clockMenuLayoutGroup.js:63 src/prefs/clockMenuLayoutGroup.js:64
-#: src/prefs/styleSectionRows.js:1211
-#: src/shared/styleOptionPages/appButtons.js:187
+#: src/prefs/styleSectionRows.js:1059
+#: src/shared/styleOptionPages/appButtons.js:194
 #: src/shared/styleOptionPages/otherButtons.js:39
 #: src/shared/styleOptionPages/windowPopups.js:72
 msgid "Right"
@@ -315,9 +315,9 @@ msgstr "Açma ve Kapatma Animasyonu"
 #: src/prefs/applicationFoldersDialog.js:265
 #: src/taskbar/taskbarAppFolderMenu.js:25
 #: src/taskbar/taskbarAppFolderMenu.js:42
-#: src/taskbar/taskbarAppFolderMenu.js:144 src/prefs/styleEditorRows.js:132
-#: src/prefs/styleOptionRows.js:153 src/prefs/styleSectionRows.js:1211
-#: src/prefs/styleSectionRows.js:1212
+#: src/taskbar/taskbarAppFolderMenu.js:144 src/prefs/styleEditorRows.js:143
+#: src/prefs/styleOptionRows.js:96 src/prefs/styleSectionRows.js:1059
+#: src/prefs/styleSectionRows.js:1060
 #: src/shared/styleOptionPages/appPopups.js:56
 msgid "Default"
 msgstr "Varsayılan"
@@ -329,13 +329,13 @@ msgstr "Varsayılan"
 #: src/shared/systemMenuControls/appearance.js:202
 #: src/prefs/applicationFoldersDialog.js:398
 #: src/prefs/applicationFoldersDialog.js:419
-#: src/shared/windowAttentionSettings.js:64 src/prefs/styleEditorRows.js:85
+#: src/shared/windowAttentionSettings.js:64 src/prefs/styleEditorRows.js:96
 #: src/prefs/styleSectionRows.js:52
-#: src/shared/styleOptionPages/appButtons.js:127
-#: src/shared/styleOptionPages/appButtons.js:152
-#: src/shared/styleOptionPages/attention.js:15
+#: src/shared/styleOptionPages/appButtons.js:134
+#: src/shared/styleOptionPages/appButtons.js:159
+#: src/shared/styleOptionPages/attention.js:16
 #: src/shared/highlightEffects/index.js:103
-#: src/prefs/styleOptionKinds/colors.js:18
+#: src/prefs/styleOptionKinds/colors.js:28
 msgid "None"
 msgstr "Yok"
 
@@ -742,7 +742,7 @@ msgstr "Jöle"
 
 #: src/prefs/applicationInteractionGroup.js:65
 #: src/shared/windowAttentionSettings.js:71
-#: src/shared/styleOptionPages/appButtons.js:129
+#: src/shared/styleOptionPages/appButtons.js:136
 msgid "Spin"
 msgstr "Dönme"
 
@@ -771,7 +771,7 @@ msgid "Squeeze"
 msgstr "Sıkma"
 
 #: src/prefs/applicationInteractionGroup.js:89
-#: src/prefs/styleSectionRows.js:699 src/shared/highlightEffects/aurora.js:112
+#: src/prefs/styleSectionRows.js:578 src/shared/highlightEffects/aurora.js:112
 msgid "Glow"
 msgstr "Parlama"
 
@@ -1068,7 +1068,7 @@ msgid "Placement"
 msgstr "Yerleşim"
 
 #: src/prefs/panelShapeRows.js:309 src/prefs/startMenuPage.js:110
-#: src/shared/styleOptionPages/appButtons.js:183
+#: src/shared/styleOptionPages/appButtons.js:190
 #: src/shared/styleOptionPages/windowPopups.js:69
 #: src/shared/styleOptionPages/windowPopups.js:85
 msgid "Position"
@@ -1087,15 +1087,15 @@ msgid "Screen edge the panel sits on"
 msgstr "Panelin bulunduğu ekran kenarı"
 
 #: src/prefs/panelShapeRows.js:316 src/prefs/panelPositionChoices.js:13
-#: src/prefs/styleSectionRows.js:1212
-#: src/shared/styleOptionPages/appButtons.js:184
+#: src/prefs/styleSectionRows.js:1060
+#: src/shared/styleOptionPages/appButtons.js:191
 #: src/shared/styleOptionPages/windowPopups.js:73
 msgid "Top"
 msgstr "Üst"
 
 #: src/prefs/panelShapeRows.js:316 src/prefs/panelPositionChoices.js:15
-#: src/prefs/styleSectionRows.js:1212
-#: src/shared/styleOptionPages/appButtons.js:185
+#: src/prefs/styleSectionRows.js:1060
+#: src/shared/styleOptionPages/appButtons.js:192
 #: src/shared/styleOptionPages/windowPopups.js:73
 msgid "Bottom"
 msgstr "Alt"
@@ -1133,7 +1133,7 @@ msgid "Leave a gap between the panel and the screen edge"
 msgstr "Panel ile ekran kenarı arasında boşluk bırak"
 
 #: src/prefs/panelShapeRows.js:357
-#: src/shared/styleOptionPages/appButtons.js:260
+#: src/shared/styleOptionPages/appButtons.js:267
 msgid "Length"
 msgstr "Uzunluk"
 
@@ -1746,9 +1746,9 @@ msgid "Windows"
 msgstr "Windows"
 
 #: src/prefs/panelItemOptionRows.js:48 src/prefs/appGridGroup.js:84
-#: src/prefs/styleEditorRows.js:85 src/prefs/styleSectionRows.js:49
-#: src/shared/styleOptionPages/attention.js:14
-#: src/prefs/styleOptionKinds/colors.js:18
+#: src/prefs/styleEditorRows.js:96 src/prefs/styleSectionRows.js:49
+#: src/shared/styleOptionPages/attention.js:15
+#: src/prefs/styleOptionKinds/colors.js:28
 msgid "Custom"
 msgstr "Özel"
 
@@ -1832,8 +1832,8 @@ msgstr "Menü Düzeni"
 msgid "Padding of the folder menu"
 msgstr "Klasör menüsünün dolgusu"
 
-#: src/prefs/panelItemOptionRows.js:241 src/prefs/styleSectionRows.js:1011
-#: src/shared/styleOptionPages/appButtons.js:139
+#: src/prefs/panelItemOptionRows.js:241 src/prefs/styleSectionRows.js:859
+#: src/shared/styleOptionPages/appButtons.js:146
 msgid "Padding"
 msgstr "Dolgu"
 
@@ -2267,7 +2267,7 @@ msgstr "Aşağı Taşı"
 msgid "Start Button Alignment"
 msgstr "Başlat Düğmesi Hizalaması"
 
-#: src/prefs/startMenuPage.js:79 src/shared/styleOptionPages/appButtons.js:104
+#: src/prefs/startMenuPage.js:79 src/shared/styleOptionPages/appButtons.js:111
 msgid "Start Button Appearance"
 msgstr "Başlat Düğmesi Görünümü"
 
@@ -2309,7 +2309,7 @@ msgstr "Başlat Düğmesi uçlardan birindeyken panel kenarı ile arasındaki bo
 
 #: src/prefs/startMenuPage.js:139 src/prefs/systemMenuControlsGroups.js:192
 #: src/shared/styleGroupData.js:152
-#: src/shared/styleOptionPages/appButtons.js:105
+#: src/shared/styleOptionPages/appButtons.js:112
 #: src/shared/styleOptionPages/windowPopups.js:64
 #: src/shared/styleOptionPages/windowPopups.js:65
 msgid "Icon"
@@ -2550,7 +2550,7 @@ msgstr "Sistem günlüklerini aç"
 #: src/prefs/startMenuPage.js:405 src/startMenu/startMenuAppModel.js:53
 #: src/startMenu/startButtonContextMenuController.js:90
 #: src/shared/systemMenuControls/shortcuts.js:29
-#: src/shared/systemMenuControls/system.js:919 src/prefs/styleOptionRows.js:23
+#: src/shared/systemMenuControls/system.js:919 src/prefs/styleOptionRows.js:22
 msgid "System"
 msgstr "Sistem"
 
@@ -3844,7 +3844,7 @@ msgid "Font Antialiasing"
 msgstr "Yazı tipi yumuşatma"
 
 #: src/shared/systemMenuControls/appearance.js:190
-#: src/shared/styleOptionPages/appButtons.js:153
+#: src/shared/styleOptionPages/appButtons.js:160
 msgid "Grayscale"
 msgstr "Gri tonlama"
 
@@ -5076,7 +5076,7 @@ msgid "Image…"
 msgstr "Görsel…"
 
 #: src/prefs/applicationFoldersDialog.js:323
-#: src/shared/styleOptionPages/appButtons.js:118
+#: src/shared/styleOptionPages/appButtons.js:125
 msgid "Icon position"
 msgstr "Simge konumu"
 
@@ -6293,7 +6293,7 @@ msgstr "Alt-Tab değiştirici vurgusu"
 msgid "Other Menus and Popups"
 msgstr "Diğer Menüler ve Açılır Pencereler"
 
-#: src/shared/stylePlaces.js:472 src/prefs/styleOptionKinds/colors.js:18
+#: src/shared/stylePlaces.js:472 src/prefs/styleOptionKinds/colors.js:36
 msgid "Running indicators"
 msgstr "Çalışan uygulama göstergeleri"
 
@@ -6305,8 +6305,8 @@ msgstr "Odaktaki çalışan uygulama göstergeleri"
 msgid "Notification badges"
 msgstr "Bildirim rozetleri"
 
-#: src/shared/stylePlaces.js:482 src/shared/styleOptionPages/appButtons.js:243
-#: src/shared/styleOptionPages/appButtons.js:244
+#: src/shared/stylePlaces.js:482 src/shared/styleOptionPages/appButtons.js:250
+#: src/shared/styleOptionPages/appButtons.js:251
 msgid "Progress bars"
 msgstr "İlerleme çubukları"
 
@@ -6366,8 +6366,8 @@ msgid "Taskbar app, folder and Start menu buttons"
 msgstr "Görev çubuğu uygulama, klasör ve Başlat menüsü düğmeleri"
 
 #: src/shared/styleGroupData.js:196
-#: src/shared/styleOptionPages/appButtons.js:137
-#: src/shared/styleOptionPages/appButtons.js:138
+#: src/shared/styleOptionPages/appButtons.js:144
+#: src/shared/styleOptionPages/appButtons.js:145
 msgid "Folder icons"
 msgstr "Klasör simgeleri"
 
@@ -6376,8 +6376,8 @@ msgid "Indicators"
 msgstr "Göstergeler"
 
 #: src/shared/styleGroupData.js:201
-#: src/shared/styleOptionPages/appButtons.js:214
-#: src/shared/styleOptionPages/appButtons.js:215
+#: src/shared/styleOptionPages/appButtons.js:221
+#: src/shared/styleOptionPages/appButtons.js:222
 msgid "Badges"
 msgstr "Rozetler"
 
@@ -6449,8 +6449,8 @@ msgid "Window previews"
 msgstr "Pencere önizlemeleri"
 
 #: src/shared/styleGroupData.js:290 src/shared/styleGroupData.js:306
-#: src/shared/styleOptionPages/appButtons.js:41
-#: src/shared/styleOptionPages/appButtons.js:42
+#: src/shared/styleOptionPages/appButtons.js:48
+#: src/shared/styleOptionPages/appButtons.js:49
 msgid "Icons"
 msgstr "Simgeler"
 
@@ -6615,7 +6615,7 @@ msgid "GNOME top panel application"
 msgstr "GNOME üst paneli uygulaması"
 
 #: src/shared/elementStylePlaces.js:115
-#: src/shared/styleOptionPages/appButtons.js:103
+#: src/shared/styleOptionPages/appButtons.js:110
 msgid "Start button"
 msgstr "Başlat düğmesi"
 
@@ -6743,31 +6743,21 @@ msgstr "Alt-Tab kapatma düğmesi"
 msgid "Spotlight result"
 msgstr "Spotlight sonucu"
 
-#: src/prefs/styleOptionRows.js:23 src/prefs/styleSectionRows.js:62
+#: src/prefs/styleOptionRows.js:22 src/prefs/styleSectionRows.js:62
 #: src/shared/styleOptionPages/startMenu.js:13
 msgid "Light"
 msgstr "Açık"
 
-#: src/prefs/styleOptionRows.js:23 src/shared/styleOptionPages/startMenu.js:13
+#: src/prefs/styleOptionRows.js:22 src/shared/styleOptionPages/startMenu.js:13
 msgid "Dark"
 msgstr "Koyu"
 
-#: src/prefs/styleOptionRows.js:79
+#: src/prefs/styleOptionRows.js:82
 msgid "Browse…"
 msgstr "Göz at…"
 
-#: src/prefs/styleOptionRows.js:92 src/prefs/styleOptionRows.js:116
-#: src/prefs/styleSectionRows.js:762 src/prefs/styleSectionRows.js:959
-#: src/shared/backgroundBlend.js:27
-msgid "Color"
-msgstr "Renk"
-
-#: src/prefs/styleOptionRows.js:119
-msgid "Source"
-msgstr "Kaynak"
-
-#: src/prefs/styleSectionRows.js:48 src/prefs/styleSectionRows.js:1146
-#: src/prefs/styleSectionRows.js:1188
+#: src/prefs/styleSectionRows.js:48 src/prefs/styleSectionRows.js:994
+#: src/prefs/styleSectionRows.js:1036
 #: src/shared/styleOptionPages/startMenu.js:17
 #: src/shared/styleOptionPages/startMenu.js:18
 #: src/shared/styleOptionPages/taskbar.js:26
@@ -6776,12 +6766,12 @@ msgstr "Kaynak"
 msgid "Theme"
 msgstr "Tema"
 
-#: src/prefs/styleSectionRows.js:50 src/shared/styleOptionPages/attention.js:14
-#: src/prefs/styleOptionKinds/colors.js:19
+#: src/prefs/styleSectionRows.js:50 src/shared/styleOptionPages/attention.js:15
+#: src/prefs/styleOptionKinds/colors.js:36
 msgid "Icon Dominant"
 msgstr "Simgenin Baskın Rengi"
 
-#: src/prefs/styleSectionRows.js:51 src/shared/styleOptionPages/attention.js:15
+#: src/prefs/styleSectionRows.js:51 src/shared/styleOptionPages/attention.js:16
 msgid "Accent"
 msgstr "Vurgu Rengi"
 
@@ -6813,241 +6803,246 @@ msgstr "Ekstra Kalın"
 msgid "Black"
 msgstr "Siyah"
 
-#: src/prefs/styleSectionRows.js:163
-#: src/shared/styleOptionPages/appButtons.js:299
-#: src/shared/styleOptionPages/attention.js:28
-msgid "Color transparency"
-msgstr "Renk saydamlığı"
-
-#: src/prefs/styleSectionRows.js:190
+#: src/prefs/styleSectionRows.js:96
 msgid "Blend mode"
 msgstr "Karıştırma modu"
 
-#: src/prefs/styleSectionRows.js:198
+#: src/prefs/styleSectionRows.js:104
 msgid "How it mixes with the surface effect"
 msgstr "Yüzey efektiyle nasıl karıştığı"
 
-#: src/prefs/styleSectionRows.js:270
+#: src/prefs/styleSectionRows.js:155
 msgid "Restore Default"
 msgstr "Varsayılanı geri yükle"
 
-#: src/prefs/styleSectionRows.js:484
+#: src/prefs/styleSectionRows.js:364
 msgid "Copy"
 msgstr "Kopyala"
 
-#: src/prefs/styleSectionRows.js:485
+#: src/prefs/styleSectionRows.js:365
 msgid "Paste"
 msgstr "Yapıştır"
 
-#: src/prefs/styleSectionRows.js:548
+#: src/prefs/styleSectionRows.js:428
 msgid "Inherited"
 msgstr "Devralınmış"
 
-#: src/prefs/styleSectionRows.js:550
+#: src/prefs/styleSectionRows.js:430
 msgid "Reset to inherited"
 msgstr "Devralınan değere sıfırla"
 
-#: src/prefs/styleSectionRows.js:572
+#: src/prefs/styleSectionRows.js:452
 msgid "Icon size"
 msgstr "Simge boyutu"
 
-#: src/prefs/styleSectionRows.js:609 src/prefs/styleSectionRows.js:995
-#: src/shared/styleOptionPages/appButtons.js:155
+#: src/prefs/styleSectionRows.js:489 src/prefs/styleSectionRows.js:833
+#: src/shared/styleOptionPages/appButtons.js:162
 #: src/shared/styleOptionPages/taskbar.js:73
 #: src/shared/styleOptionPages/taskbar.js:75
 msgid "Transparency"
 msgstr "Saydamlık"
 
-#: src/prefs/styleSectionRows.js:618
+#: src/prefs/styleSectionRows.js:498
 msgid "Background"
 msgstr "Arka Plan"
 
-#: src/prefs/styleSectionRows.js:618
+#: src/prefs/styleSectionRows.js:498
 msgid "Background Color"
 msgstr "Arka Plan Rengi"
 
-#: src/prefs/styleSectionRows.js:656
-#: src/shared/styleOptionPages/appButtons.js:273
-#: src/shared/styleOptionPages/appButtons.js:274
+#: src/prefs/styleSectionRows.js:537
+#: src/shared/styleOptionPages/appButtons.js:280
+#: src/shared/styleOptionPages/appButtons.js:281
 msgid "Border"
 msgstr "Kenarlık"
 
-#: src/prefs/styleSectionRows.js:656
+#: src/prefs/styleSectionRows.js:537
 msgid "Border Color"
 msgstr "Kenarlık Rengi"
 
-#: src/prefs/styleSectionRows.js:662
-msgid "Border Width"
-msgstr "Kenarlık Genişliği"
-
-#: src/prefs/styleSectionRows.js:669
+#: src/prefs/styleSectionRows.js:539
 msgid "Border Transparency"
 msgstr "Kenarlık Saydamlığı"
 
-#: src/prefs/styleSectionRows.js:687
+#: src/prefs/styleSectionRows.js:544
+msgid "Border Width"
+msgstr "Kenarlık Genişliği"
+
+#: src/prefs/styleSectionRows.js:566
 msgid "Shadow"
 msgstr "Gölge"
 
-#: src/prefs/styleSectionRows.js:688
+#: src/prefs/styleSectionRows.js:567
 msgid "Drawn outside the background of each state"
 msgstr "Her durumda arka planın dışına çizilir"
 
-#: src/prefs/styleSectionRows.js:699
+#: src/prefs/styleSectionRows.js:578
 msgid "Drawn inside the edge of each state"
 msgstr "Her durumda kenarın içine çizilir"
 
-#: src/prefs/styleSectionRows.js:710
+#: src/prefs/styleSectionRows.js:589
 msgid "Icon shadow"
 msgstr "Simge gölgesi"
 
-#: src/prefs/styleSectionRows.js:754
+#: src/prefs/styleSectionRows.js:633
 msgid "Margins"
 msgstr "Kenar boşlukları"
 
-#: src/prefs/styleSectionRows.js:761
+#: src/prefs/styleSectionRows.js:640
 msgid "Text Color"
 msgstr "Metin Rengi"
 
-#: src/prefs/styleSectionRows.js:778
+#: src/prefs/styleSectionRows.js:643 src/prefs/styleSectionRows.js:829
+#: src/shared/backgroundBlend.js:27 src/prefs/styleOptionKinds/colors.js:128
+#: src/prefs/styleOptionKinds/colors.js:196
+msgid "Color"
+msgstr "Renk"
+
+#: src/prefs/styleSectionRows.js:645
 msgid "Text Transparency"
 msgstr "Metin Saydamlığı"
 
-#: src/prefs/styleSectionRows.js:784
+#: src/prefs/styleSectionRows.js:661
 msgid "Font"
 msgstr "Yazı Tipi"
 
-#: src/prefs/styleSectionRows.js:785
+#: src/prefs/styleSectionRows.js:662
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "Tema olarak bırakılan kısımlar temanın yazı tipini korur"
 
-#: src/prefs/styleSectionRows.js:803
+#: src/prefs/styleSectionRows.js:680
 msgid "Text shadow"
 msgstr "Metin gölgesi"
 
-#: src/prefs/styleSectionRows.js:862
-#: src/shared/styleOptionPages/appButtons.js:301
+#: src/prefs/styleSectionRows.js:739
+#: src/shared/styleOptionPages/appButtons.js:307
 msgid "Gradient"
 msgstr "Gradyan"
 
-#: src/prefs/styleSectionRows.js:873 src/prefs/styleSectionRows.js:874
+#: src/prefs/styleSectionRows.js:751
 msgid "Second Color"
 msgstr "İkinci Renk"
 
-#: src/prefs/styleSectionRows.js:880 src/prefs/styleSectionRows.js:1002
+#: src/prefs/styleSectionRows.js:757 src/prefs/styleSectionRows.js:850
 msgid "Angle"
 msgstr "Açı"
 
-#: src/prefs/styleSectionRows.js:885
-#: src/shared/styleOptionPages/appButtons.js:303
+#: src/prefs/styleSectionRows.js:762
+#: src/shared/styleOptionPages/appButtons.js:309
 msgid "Mid point"
 msgstr "Orta nokta"
 
-#: src/prefs/styleSectionRows.js:889
+#: src/prefs/styleSectionRows.js:766
 msgid "Where the two colors meet"
 msgstr "İki rengin buluştuğu yer"
 
-#: src/prefs/styleSectionRows.js:900
-#: src/shared/styleOptionPages/appButtons.js:280
+#: src/prefs/styleSectionRows.js:777
+#: src/shared/styleOptionPages/appButtons.js:287
 msgid "Corner radius"
 msgstr "Köşe yarıçapı"
 
-#: src/prefs/styleSectionRows.js:996
+#: src/prefs/styleSectionRows.js:844
 msgctxt "shadow"
 msgid "Weight"
 msgstr "Kalınlık"
 
-#: src/prefs/styleSectionRows.js:997
+#: src/prefs/styleSectionRows.js:845
 msgctxt "shadow"
 msgid "Spread"
 msgstr "Bulanıklık"
 
-#: src/prefs/styleSectionRows.js:1001
+#: src/prefs/styleSectionRows.js:849
 msgid "Offset"
 msgstr "Kaydırma"
 
-#: src/prefs/styleSectionRows.js:1013
+#: src/prefs/styleSectionRows.js:861
 msgctxt "padding side"
 msgid "Top"
 msgstr "Üst"
 
-#: src/prefs/styleSectionRows.js:1014
+#: src/prefs/styleSectionRows.js:862
 msgctxt "padding side"
 msgid "Right"
 msgstr "Sağ"
 
-#: src/prefs/styleSectionRows.js:1015
+#: src/prefs/styleSectionRows.js:863
 msgctxt "padding side"
 msgid "Bottom"
 msgstr "Alt"
 
-#: src/prefs/styleSectionRows.js:1016
+#: src/prefs/styleSectionRows.js:864
 msgctxt "padding side"
 msgid "Left"
 msgstr "Sol"
 
-#: src/prefs/styleSectionRows.js:1034
+#: src/prefs/styleSectionRows.js:882
 msgid "Same on every side"
 msgstr "Her kenarda aynı"
 
-#: src/prefs/styleSectionRows.js:1115 src/shared/styleOptionPages/taskbar.js:32
+#: src/prefs/styleSectionRows.js:963 src/shared/styleOptionPages/taskbar.js:32
 #: src/shared/styleOptionPages/taskbar.js:33
 #: src/shared/highlightEffects/frosted.js:120
 msgid "Blur"
 msgstr "Bulanıklık"
 
-#: src/prefs/styleSectionRows.js:1116
+#: src/prefs/styleSectionRows.js:964
 msgid "Blurs what is behind a transparent background"
 msgstr "Saydam bir arka planın arkasındakini bulanıklaştırır"
 
-#: src/prefs/styleSectionRows.js:1126
+#: src/prefs/styleSectionRows.js:974
 msgid "Blur Radius"
 msgstr "Bulanıklık Yarıçapı"
 
-#: src/prefs/styleSectionRows.js:1133
+#: src/prefs/styleSectionRows.js:981
 msgid "Static"
 msgstr "Statik"
 
-#: src/prefs/styleSectionRows.js:1133
+#: src/prefs/styleSectionRows.js:981
 msgid "Dynamic"
 msgstr "Dinamik"
 
-#: src/prefs/styleSectionRows.js:1134
+#: src/prefs/styleSectionRows.js:982
 msgid "Blur Mode"
 msgstr "Bulanıklık Modu"
 
-#: src/prefs/styleSectionRows.js:1137
+#: src/prefs/styleSectionRows.js:985
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr ""
 "Statik duvar kâğıdını bulanıklaştırır; dinamik arkadaki her şeyi "
 "bulanıklaştırır"
 
-#: src/prefs/styleSectionRows.js:1145 src/prefs/styleSectionRows.js:1149
+#: src/prefs/styleSectionRows.js:993 src/prefs/styleSectionRows.js:997
 msgid "Font Family"
 msgstr "Yazı Tipi Ailesi"
 
-#: src/prefs/styleSectionRows.js:1172
+#: src/prefs/styleSectionRows.js:1020
 msgid "Font Size"
 msgstr "Yazı Tipi Boyutu"
 
-#: src/prefs/styleSectionRows.js:1173
+#: src/prefs/styleSectionRows.js:1021
 msgid "0 keeps the size of the theme"
 msgstr "0, temanın boyutunu korur"
 
-#: src/prefs/styleSectionRows.js:1189
+#: src/prefs/styleSectionRows.js:1037
 msgid "Font Weight"
 msgstr "Yazı Tipi Kalınlığı"
 
-#: src/prefs/styleSectionRows.js:1197
+#: src/prefs/styleSectionRows.js:1045
 msgid "Italic"
 msgstr "İtalik"
 
-#: src/prefs/styleSectionRows.js:1219
+#: src/prefs/styleSectionRows.js:1067
 msgid "Horizontal alignment"
 msgstr "Yatay hizalama"
 
-#: src/prefs/styleSectionRows.js:1219
+#: src/prefs/styleSectionRows.js:1067
 msgid "Vertical alignment"
 msgstr "Dikey hizalama"
+
+#: src/prefs/colorSourceRows.js:41 src/shared/styleOptionPages/appButtons.js:24
+#: src/shared/styleOptionPages/attention.js:21
+msgid "Color transparency"
+msgstr "Renk saydamlığı"
 
 #: src/shared/folderIconStyles.js:8
 msgid "Stack"
@@ -7137,19 +7132,27 @@ msgstr "Bölünmüş"
 msgid "Mosaic"
 msgstr "Mozaik"
 
-#: src/shared/styleOptionPages/appButtons.js:43
+#: src/shared/styleOptionPages/appButtons.js:22
+msgid "Track border transparency"
+msgstr "Yol kenarlık saydamlığı"
+
+#: src/shared/styleOptionPages/appButtons.js:26
+msgid "Fill border transparency"
+msgstr "Dolgu kenarlık saydamlığı"
+
+#: src/shared/styleOptionPages/appButtons.js:50
 #: src/shared/styleOptionPages/appPopups.js:33
 #: src/shared/styleOptionPages/appPopups.js:54
 msgid "Icon Size"
 msgstr "Simge Boyutu"
 
-#: src/shared/styleOptionPages/appButtons.js:45
+#: src/shared/styleOptionPages/appButtons.js:52
 #: src/shared/styleOptionPages/appPopups.js:36
 #: src/shared/styleOptionPages/appPopups.js:58
 msgid "Normalize icon sizes"
 msgstr "Simge boyutlarını eşitle"
 
-#: src/shared/styleOptionPages/appButtons.js:46
+#: src/shared/styleOptionPages/appButtons.js:53
 #: src/shared/styleOptionPages/appPopups.js:37
 #: src/shared/styleOptionPages/appPopups.js:59
 msgid "Draw icons with transparent margins larger, so each fills the icon size"
@@ -7157,20 +7160,20 @@ msgstr ""
 "Saydam kenar boşluğu olan simgeleri büyük çizerek her birinin simge boyutunu "
 "doldurmasını sağla"
 
-#: src/shared/styleOptionPages/appButtons.js:47
+#: src/shared/styleOptionPages/appButtons.js:54
 msgid "Icon Alignment"
 msgstr "Simge Hizalaması"
 
-#: src/shared/styleOptionPages/appButtons.js:52
+#: src/shared/styleOptionPages/appButtons.js:59
 msgid "Minimum Icon Size"
 msgstr "Minimum Simge Boyutu"
 
-#: src/shared/styleOptionPages/appButtons.js:53
+#: src/shared/styleOptionPages/appButtons.js:60
 msgid "Smallest application icon size used when space is limited"
 msgstr "Yer sınırlıyken kullanılan en küçük uygulama simgesi boyutu"
 
-#: src/shared/styleOptionPages/appButtons.js:58
-#: src/shared/styleOptionPages/appButtons.js:59
+#: src/shared/styleOptionPages/appButtons.js:65
+#: src/shared/styleOptionPages/appButtons.js:66
 #: src/shared/styleOptionPages/appPopups.js:44
 #: src/shared/styleOptionPages/appPopups.js:52
 #: src/shared/styleOptionPages/otherButtons.js:16
@@ -7184,224 +7187,224 @@ msgstr "Yer sınırlıyken kullanılan en küçük uygulama simgesi boyutu"
 msgid "Spacing"
 msgstr "Aralık"
 
-#: src/shared/styleOptionPages/appButtons.js:60
+#: src/shared/styleOptionPages/appButtons.js:67
 msgid "Icon Spacing"
 msgstr "Simge Aralığı"
 
-#: src/shared/styleOptionPages/appButtons.js:63
+#: src/shared/styleOptionPages/appButtons.js:70
 msgid "Highlight Edge Gap"
 msgstr "Vurgu Kenar Boşluğu"
 
-#: src/shared/styleOptionPages/appButtons.js:69
-#: src/shared/styleOptionPages/appButtons.js:81
-#: src/shared/styleOptionPages/appButtons.js:82
-#: src/shared/styleOptionPages/appButtons.js:87
+#: src/shared/styleOptionPages/appButtons.js:76
 #: src/shared/styleOptionPages/appButtons.js:88
+#: src/shared/styleOptionPages/appButtons.js:89
+#: src/shared/styleOptionPages/appButtons.js:94
+#: src/shared/styleOptionPages/appButtons.js:95
 msgid "Highlight"
 msgstr "Vurgu"
 
-#: src/shared/styleOptionPages/appButtons.js:72
+#: src/shared/styleOptionPages/appButtons.js:79
 msgid "Highlight size"
 msgstr "Vurgulama boyutu"
 
-#: src/shared/styleOptionPages/appButtons.js:73
+#: src/shared/styleOptionPages/appButtons.js:80
 msgid "Fit Highlight to Icon"
 msgstr "Vurgulamayı Simgeye Sığdır"
 
-#: src/shared/styleOptionPages/appButtons.js:75
+#: src/shared/styleOptionPages/appButtons.js:82
 msgid "Custom Highlight Thickness"
 msgstr "Özel Vurgulama Kalınlığı"
 
-#: src/shared/styleOptionPages/appButtons.js:77
+#: src/shared/styleOptionPages/appButtons.js:84
 msgid "Custom Highlight Length"
 msgstr "Özel Vurgulama Uzunluğu"
 
-#: src/shared/styleOptionPages/appButtons.js:83
+#: src/shared/styleOptionPages/appButtons.js:90
 msgid "Highlight Hovered Apps"
 msgstr "Üzerine Gelinen Uygulamaları Vurgula"
 
-#: src/shared/styleOptionPages/appButtons.js:84
+#: src/shared/styleOptionPages/appButtons.js:91
 msgid "Highlight application icons under the pointer"
 msgstr "İşaretçinin altındaki uygulama simgelerini vurgula"
 
-#: src/shared/styleOptionPages/appButtons.js:89
+#: src/shared/styleOptionPages/appButtons.js:96
 msgid "Highlight the Focused App"
 msgstr "Odaklanmış Uygulamayı Vurgula"
 
-#: src/shared/styleOptionPages/appButtons.js:90
+#: src/shared/styleOptionPages/appButtons.js:97
 msgid "Keep a highlight behind the application that owns the focused window"
 msgstr "Odaktaki pencerenin sahibi olan uygulamanın arkasında bir vurgu tut"
 
-#: src/shared/styleOptionPages/appButtons.js:94
-#: src/shared/styleOptionPages/appButtons.js:95
+#: src/shared/styleOptionPages/appButtons.js:101
+#: src/shared/styleOptionPages/appButtons.js:102
 msgid "Labels"
 msgstr "Etiketler"
 
-#: src/shared/styleOptionPages/appButtons.js:96
+#: src/shared/styleOptionPages/appButtons.js:103
 msgid "Maximum Label Width"
 msgstr "Maksimum Etiket Genişliği"
 
-#: src/shared/styleOptionPages/appButtons.js:97
+#: src/shared/styleOptionPages/appButtons.js:104
 msgid "Maximum application title width in pixels"
 msgstr "Maksimum uygulama başlığı genişliği (piksel)"
 
-#: src/shared/styleOptionPages/appButtons.js:99
+#: src/shared/styleOptionPages/appButtons.js:106
 msgid "Use Fixed Label Width"
 msgstr "Sabit Etiket Genişliği Kullan"
 
-#: src/shared/styleOptionPages/appButtons.js:100
+#: src/shared/styleOptionPages/appButtons.js:107
 msgid "Use the maximum label width for every application"
 msgstr "Her uygulama için maksimum etiket genişliğini kullan"
 
-#: src/shared/styleOptionPages/appButtons.js:106
+#: src/shared/styleOptionPages/appButtons.js:113
 msgid "Show Separator"
 msgstr "Ayırıcıyı Göster"
 
-#: src/shared/styleOptionPages/appButtons.js:107
+#: src/shared/styleOptionPages/appButtons.js:114
 msgid "Show a line between the Start button and applications"
 msgstr "Başlat düğmesi ile uygulamalar arasında bir çizgi göster"
 
-#: src/shared/styleOptionPages/appButtons.js:113
-#: src/shared/styleOptionPages/appButtons.js:114
-#: src/shared/styleOptionPages/appButtons.js:115
+#: src/shared/styleOptionPages/appButtons.js:120
+#: src/shared/styleOptionPages/appButtons.js:121
+#: src/shared/styleOptionPages/appButtons.js:122
 msgid "Arrangement"
 msgstr "Yerleşim"
 
-#: src/shared/styleOptionPages/appButtons.js:119
+#: src/shared/styleOptionPages/appButtons.js:126
 msgid "Which app the icon shows: 1 is the first, 2 the second, -1 the last"
 msgstr "Simgenin hangi uygulamayı göstereceği: 1 ilk, 2 ikinci, -1 son"
 
-#: src/shared/styleOptionPages/appButtons.js:123
+#: src/shared/styleOptionPages/appButtons.js:130
 msgid "Custom icon"
 msgstr "Özel simge"
 
-#: src/shared/styleOptionPages/appButtons.js:126
+#: src/shared/styleOptionPages/appButtons.js:133
 msgid "Hover motion"
 msgstr "Üzerine gelince hareket"
 
-#: src/shared/styleOptionPages/appButtons.js:128
+#: src/shared/styleOptionPages/appButtons.js:135
 msgid "Spread"
 msgstr "Yayılma"
 
-#: src/shared/styleOptionPages/appButtons.js:130
+#: src/shared/styleOptionPages/appButtons.js:137
 msgid "Lift"
 msgstr "Yükselme"
 
-#: src/shared/styleOptionPages/appButtons.js:131
+#: src/shared/styleOptionPages/appButtons.js:138
 msgid "Shuffle"
 msgstr "Karıştırma"
 
-#: src/shared/styleOptionPages/appButtons.js:132
+#: src/shared/styleOptionPages/appButtons.js:139
 msgid "Fan out"
 msgstr "Yelpaze açılışı"
 
-#: src/shared/styleOptionPages/appButtons.js:133
+#: src/shared/styleOptionPages/appButtons.js:140
 msgid "Pulse"
 msgstr "Nabız"
 
-#: src/shared/styleOptionPages/appButtons.js:140
+#: src/shared/styleOptionPages/appButtons.js:147
 msgid "Space between the folder icon edge and the applications"
 msgstr "Klasör simgesinin kenarı ile uygulamalar arasındaki boşluk"
 
-#: src/shared/styleOptionPages/appButtons.js:142
+#: src/shared/styleOptionPages/appButtons.js:149
 msgid "Outline Overlapping Icons"
 msgstr "Üst üste binen simgeleri çerçevele"
 
-#: src/shared/styleOptionPages/appButtons.js:143
+#: src/shared/styleOptionPages/appButtons.js:150
 msgid "Cut a transparent outline around front icons so the panel shows through"
 msgstr ""
 "Ön plandaki simgelerin çevresine şeffaf bir kontur keser, böylece panel "
 "görünür"
 
-#: src/shared/styleOptionPages/appButtons.js:145
+#: src/shared/styleOptionPages/appButtons.js:152
 msgid "Outline Width"
 msgstr "Kontur kalınlığı"
 
-#: src/shared/styleOptionPages/appButtons.js:146
+#: src/shared/styleOptionPages/appButtons.js:153
 msgid "Thickness of the transparent outline in pixels"
 msgstr "Şeffaf konturun piksel cinsinden kalınlığı"
 
-#: src/shared/styleOptionPages/appButtons.js:149
+#: src/shared/styleOptionPages/appButtons.js:156
 msgid "Mark Inactive Apps"
 msgstr "Etkin olmayan uygulamaları işaretle"
 
-#: src/shared/styleOptionPages/appButtons.js:150
+#: src/shared/styleOptionPages/appButtons.js:157
 msgid ""
 "How applications that are not running look while another one in the folder "
 "is running"
 msgstr ""
 "Klasördeki başka bir uygulama çalışırken çalışmayan uygulamaların görünümü"
 
-#: src/shared/styleOptionPages/appButtons.js:154
+#: src/shared/styleOptionPages/appButtons.js:161
 msgid "Hide"
 msgstr "Gizle"
 
-#: src/shared/styleOptionPages/appButtons.js:158
+#: src/shared/styleOptionPages/appButtons.js:165
 msgid "Inactive App Transparency"
 msgstr "Etkin Olmayan Uygulama Saydamlığı"
 
-#: src/shared/styleOptionPages/appButtons.js:159
+#: src/shared/styleOptionPages/appButtons.js:166
 msgid "How see-through applications that are not running are"
 msgstr "Çalışmayan uygulamaların ne kadar saydam olduğu"
 
-#: src/shared/styleOptionPages/appButtons.js:162
+#: src/shared/styleOptionPages/appButtons.js:169
 msgid "Reorder by Activity"
 msgstr "Etkinliğe Göre Sırala"
 
-#: src/shared/styleOptionPages/appButtons.js:163
+#: src/shared/styleOptionPages/appButtons.js:170
 msgid "Put the most recently used running app in front"
 msgstr "En son kullanılan çalışan uygulamayı öne al"
 
-#: src/shared/styleOptionPages/appButtons.js:165
+#: src/shared/styleOptionPages/appButtons.js:172
 msgid "Keep Folder Highlighted"
 msgstr "Klasörü Vurgulu Tut"
 
-#: src/shared/styleOptionPages/appButtons.js:166
+#: src/shared/styleOptionPages/appButtons.js:173
 msgid "Keep the folder icon highlighted while its popup is open"
 msgstr "Açılır penceresi açıkken klasör simgesini vurgulu tutar"
 
-#: src/shared/styleOptionPages/appButtons.js:171
-#: src/shared/styleOptionPages/appButtons.js:172
+#: src/shared/styleOptionPages/appButtons.js:178
+#: src/shared/styleOptionPages/appButtons.js:179
 msgid "Shape and position"
 msgstr "Şekil ve konum"
 
-#: src/shared/styleOptionPages/appButtons.js:173
+#: src/shared/styleOptionPages/appButtons.js:180
 msgid "Style"
 msgstr "Stil"
 
-#: src/shared/styleOptionPages/appButtons.js:174
+#: src/shared/styleOptionPages/appButtons.js:181
 msgid "Rounded"
 msgstr "Yuvarlak"
 
-#: src/shared/styleOptionPages/appButtons.js:175
+#: src/shared/styleOptionPages/appButtons.js:182
 msgid "Dots"
 msgstr "Noktalar"
 
-#: src/shared/styleOptionPages/appButtons.js:176
+#: src/shared/styleOptionPages/appButtons.js:183
 msgid "Squares"
 msgstr "Kareler"
 
-#: src/shared/styleOptionPages/appButtons.js:177
+#: src/shared/styleOptionPages/appButtons.js:184
 msgid "Dashes"
 msgstr "Tireler"
 
-#: src/shared/styleOptionPages/appButtons.js:178
+#: src/shared/styleOptionPages/appButtons.js:185
 msgid "Segmented"
 msgstr "Bölümlü"
 
-#: src/shared/styleOptionPages/appButtons.js:179
+#: src/shared/styleOptionPages/appButtons.js:186
 msgid "Solid"
 msgstr "Dolu"
 
-#: src/shared/styleOptionPages/appButtons.js:180
+#: src/shared/styleOptionPages/appButtons.js:187
 msgid "Ciliora"
 msgstr "Ciliora"
 
-#: src/shared/styleOptionPages/appButtons.js:181
+#: src/shared/styleOptionPages/appButtons.js:188
 msgid "Metro"
 msgstr "Metro"
 
-#: src/shared/styleOptionPages/appButtons.js:189
+#: src/shared/styleOptionPages/appButtons.js:196
 #: src/shared/styleOptionPages/taskbar.js:38
 #: src/shared/styleOptionPages/taskbar.js:39
 #: src/shared/styleOptionPages/windowPopups.js:48
@@ -7410,189 +7413,181 @@ msgstr "Metro"
 msgid "Size"
 msgstr "Boyut"
 
-#: src/shared/styleOptionPages/appButtons.js:190
+#: src/shared/styleOptionPages/appButtons.js:197
 msgid "Indicator Offset"
 msgstr "Gösterge kaydırması"
 
-#: src/shared/styleOptionPages/appButtons.js:193
+#: src/shared/styleOptionPages/appButtons.js:200
 msgid "Length and space"
 msgstr "Uzunluk ve boşluk"
 
-#: src/shared/styleOptionPages/appButtons.js:194
+#: src/shared/styleOptionPages/appButtons.js:201
 msgid "Stretch Indicators"
 msgstr "Göstergeleri Uzat"
 
-#: src/shared/styleOptionPages/appButtons.js:195
+#: src/shared/styleOptionPages/appButtons.js:202
 msgid "Run indicators the full length of the application icon"
 msgstr "Göstergeleri uygulama simgesinin tüm uzunluğu boyunca uzat"
 
-#: src/shared/styleOptionPages/appButtons.js:198
+#: src/shared/styleOptionPages/appButtons.js:205
 msgid "Reserve Space"
 msgstr "Alan Ayır"
 
-#: src/shared/styleOptionPages/appButtons.js:199
+#: src/shared/styleOptionPages/appButtons.js:206
 msgid "Add space beside indicators for Glass and Classic effects"
 msgstr "Cam ve Klasik efektler için göstergelerin yanına boşluk ekle"
 
-#: src/shared/styleOptionPages/appButtons.js:205
+#: src/shared/styleOptionPages/appButtons.js:212
 msgid "Symmetrical"
 msgstr "Simetrik"
 
-#: src/shared/styleOptionPages/appButtons.js:206
+#: src/shared/styleOptionPages/appButtons.js:213
 msgid "Add the same reserve to the opposite side"
 msgstr "Karşı tarafa aynı rezervi ekle"
 
-#: src/shared/styleOptionPages/appButtons.js:207
+#: src/shared/styleOptionPages/appButtons.js:214
 msgid "Reserve Size"
 msgstr "Rezerv Boyutu"
 
-#: src/shared/styleOptionPages/appButtons.js:208
+#: src/shared/styleOptionPages/appButtons.js:215
 msgid "Reserve in pixels"
 msgstr "Rezerv (piksel)"
 
-#: src/shared/styleOptionPages/appButtons.js:216
+#: src/shared/styleOptionPages/appButtons.js:223
 msgid "Show Notification Badges"
 msgstr "Bildirim Rozetlerini Göster"
 
-#: src/shared/styleOptionPages/appButtons.js:217
+#: src/shared/styleOptionPages/appButtons.js:224
 msgid "Display unread counts on application icons"
 msgstr "Okunmamış sayılarını uygulama simgelerinde göster"
 
-#: src/shared/styleOptionPages/appButtons.js:218
+#: src/shared/styleOptionPages/appButtons.js:225
 msgid "Badge Size"
 msgstr "Rozet Boyutu"
 
-#: src/shared/styleOptionPages/appButtons.js:219
+#: src/shared/styleOptionPages/appButtons.js:226
 msgid "Percentage of the automatic badge size"
 msgstr "Otomatik rozet boyutunun yüzdesi"
 
-#: src/shared/styleOptionPages/appButtons.js:221
+#: src/shared/styleOptionPages/appButtons.js:228
 msgid "Badge Position"
 msgstr "Rozet Konumu"
 
-#: src/shared/styleOptionPages/appButtons.js:223
+#: src/shared/styleOptionPages/appButtons.js:230
 #: src/shared/styleOptionPages/windowPopups.js:86
 msgid "Top Right"
 msgstr "Sağ Üst"
 
-#: src/shared/styleOptionPages/appButtons.js:224
+#: src/shared/styleOptionPages/appButtons.js:231
 #: src/shared/styleOptionPages/windowPopups.js:87
 msgid "Top Left"
 msgstr "Sol Üst"
 
-#: src/shared/styleOptionPages/appButtons.js:225
+#: src/shared/styleOptionPages/appButtons.js:232
 #: src/shared/styleOptionPages/windowPopups.js:88
 msgid "Bottom Right"
 msgstr "Sağ Alt"
 
-#: src/shared/styleOptionPages/appButtons.js:226
+#: src/shared/styleOptionPages/appButtons.js:233
 #: src/shared/styleOptionPages/windowPopups.js:89
 msgid "Bottom Left"
 msgstr "Sol Alt"
 
-#: src/shared/styleOptionPages/appButtons.js:228
+#: src/shared/styleOptionPages/appButtons.js:235
 #: src/shared/styleOptionPages/windowPopups.js:91
 msgid "X offset"
 msgstr "X kaydırma"
 
-#: src/shared/styleOptionPages/appButtons.js:230
+#: src/shared/styleOptionPages/appButtons.js:237
 #: src/shared/styleOptionPages/windowPopups.js:92
 msgid "Y offset"
 msgstr "Y kaydırma"
 
-#: src/shared/styleOptionPages/appButtons.js:233
+#: src/shared/styleOptionPages/appButtons.js:240
 msgid "Size in the folder popup"
 msgstr "Klasör açılır penceresindeki boyut"
 
-#: src/shared/styleOptionPages/appButtons.js:234
+#: src/shared/styleOptionPages/appButtons.js:241
 msgid "Off uses the badge size of the taskbar"
 msgstr "Kapalıyken görev çubuğunun rozet boyutu kullanılır"
 
-#: src/shared/styleOptionPages/appButtons.js:245
+#: src/shared/styleOptionPages/appButtons.js:252
 msgid "Show Progress Bars"
 msgstr "İlerleme Çubuklarını Göster"
 
-#: src/shared/styleOptionPages/appButtons.js:246
+#: src/shared/styleOptionPages/appButtons.js:253
 msgid "Display file transfer and install progress on application icons"
 msgstr "Dosya aktarımı ve kurulum ilerlemesini uygulama simgelerinde göster"
 
-#: src/shared/styleOptionPages/appButtons.js:251
+#: src/shared/styleOptionPages/appButtons.js:258
 msgid "Height on the taskbar"
 msgstr "Görev çubuğundaki yükseklik"
 
-#: src/shared/styleOptionPages/appButtons.js:252
+#: src/shared/styleOptionPages/appButtons.js:259
 msgid "Automatic scales the height with the icon size"
 msgstr "Otomatik, yüksekliği simge boyutuyla ölçekler"
 
-#: src/shared/styleOptionPages/appButtons.js:255
+#: src/shared/styleOptionPages/appButtons.js:262
 msgid "Height in the folder popup"
 msgstr "Klasör açılır penceresindeki yükseklik"
 
-#: src/shared/styleOptionPages/appButtons.js:256
+#: src/shared/styleOptionPages/appButtons.js:263
 msgid "Default uses the height of the taskbar"
 msgstr "Varsayılan, görev çubuğundaki yüksekliği kullanır"
 
-#: src/shared/styleOptionPages/appButtons.js:261
+#: src/shared/styleOptionPages/appButtons.js:268
 msgid "Percentage of the icon width"
 msgstr "Simge genişliğinin yüzdesi"
 
-#: src/shared/styleOptionPages/appButtons.js:263
+#: src/shared/styleOptionPages/appButtons.js:270
 msgid "Vertical position"
 msgstr "Dikey konum"
 
-#: src/shared/styleOptionPages/appButtons.js:264
+#: src/shared/styleOptionPages/appButtons.js:271
 msgid "Negative values move the bar up"
 msgstr "Negatif değerler çubuğu yukarı taşır"
 
-#: src/shared/styleOptionPages/appButtons.js:268
-#: src/shared/styleOptionPages/appButtons.js:269
+#: src/shared/styleOptionPages/appButtons.js:275
+#: src/shared/styleOptionPages/appButtons.js:276
 msgid "Track"
 msgstr "Yol"
 
-#: src/shared/styleOptionPages/appButtons.js:270
+#: src/shared/styleOptionPages/appButtons.js:277
 msgid "Track color"
 msgstr "Yol rengi"
 
-#: src/shared/styleOptionPages/appButtons.js:275
+#: src/shared/styleOptionPages/appButtons.js:282
 msgid "Track border color"
 msgstr "Yol kenarlık rengi"
 
-#: src/shared/styleOptionPages/appButtons.js:276
+#: src/shared/styleOptionPages/appButtons.js:284
 msgid "Track border width"
 msgstr "Yol kenarlık genişliği"
 
-#: src/shared/styleOptionPages/appButtons.js:278
-msgid "Track border transparency"
-msgstr "Yol kenarlık saydamlığı"
-
-#: src/shared/styleOptionPages/appButtons.js:287
-#: src/shared/styleOptionPages/appButtons.js:288
+#: src/shared/styleOptionPages/appButtons.js:294
+#: src/shared/styleOptionPages/appButtons.js:295
 msgid "Fill"
 msgstr "Dolgu"
 
-#: src/shared/styleOptionPages/appButtons.js:290
+#: src/shared/styleOptionPages/appButtons.js:297
 msgid "Fill color"
 msgstr "Dolgu rengi"
 
-#: src/shared/styleOptionPages/appButtons.js:297
+#: src/shared/styleOptionPages/appButtons.js:304
 msgid "Background of the Indicators, or blue while it is off"
 msgstr "Göstergelerin arka planı, kapalıyken mavi"
 
-#: src/shared/styleOptionPages/appButtons.js:302
+#: src/shared/styleOptionPages/appButtons.js:308
 msgid "Second color"
 msgstr "İkinci renk"
 
-#: src/shared/styleOptionPages/appButtons.js:306
+#: src/shared/styleOptionPages/appButtons.js:312
 msgid "Fill border color"
 msgstr "Dolgu kenarlık rengi"
 
-#: src/shared/styleOptionPages/appButtons.js:307
+#: src/shared/styleOptionPages/appButtons.js:315
 msgid "Fill border width"
 msgstr "Dolgu kenarlık genişliği"
-
-#: src/shared/styleOptionPages/appButtons.js:309
-msgid "Fill border transparency"
-msgstr "Dolgu kenarlık saydamlığı"
 
 #: src/shared/styleOptionPages/appPopups.js:26
 msgid "How applications are arranged in the folder popup"
@@ -7651,11 +7646,11 @@ msgstr "Tepsi oku menüsündeki simgeler arasındaki boşluk"
 msgid "Size of the icons in the tray icon arrow menu"
 msgstr "Tepsi oku menüsündeki simgelerin boyutu"
 
-#: src/shared/styleOptionPages/attention.js:19
+#: src/shared/styleOptionPages/attention.js:18
 msgid "Button edge"
 msgstr "Düğme kenarı"
 
-#: src/shared/styleOptionPages/attention.js:19
+#: src/shared/styleOptionPages/attention.js:18
 msgid "Icon edge"
 msgstr "Simge kenarı"
 
@@ -8223,6 +8218,10 @@ msgstr "Alt-Tab ızgarasındaki pencere kartları arasındaki boşluk"
 #: src/prefs/styleOptionKinds/bars.js:70
 msgid "Set by Match Thickness to Icon Size"
 msgstr "Kalınlığı Simge Boyutuyla Eşleştir tarafından ayarlanır"
+
+#: src/prefs/styleOptionKinds/colors.js:198
+msgid "Source"
+msgstr "Kaynak"
 
 #: src/prefs/styleOptionKinds/popups.js:106
 msgid "Same as horizontal"

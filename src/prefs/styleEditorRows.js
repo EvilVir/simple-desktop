@@ -70,6 +70,9 @@ export function selectChoice(row, choices, value) {
     row.selected = Math.max(choices.findIndex(([choice]) => choice === value), 0);
 }
 
+// A button of a color with its dialog. The swatch in it shows the color
+// opaque, as the alpha is shown by a slider beside it; the dialog starts from
+// the color with its alpha.
 export function colorButton(title, value, onChanged) {
     const color = new Gdk.RGBA();
     color.parse(value);
@@ -78,6 +81,14 @@ export function colorButton(title, value, onChanged) {
         valign: Gtk.Align.CENTER,
         rgba: color,
     });
+    const swatch = button.get_first_child()?.get_first_child() ?? null;
+    const showOpaque = () => {
+        const opaque = button.rgba.copy();
+        opaque.alpha = 1;
+        swatch?.set_property('rgba', opaque);
+    };
+    showOpaque();
+    button.connect('notify::rgba', showOpaque);
     button.connect('notify::rgba', () => onChanged(button.rgba.to_string()));
     return button;
 }

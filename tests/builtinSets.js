@@ -24,6 +24,7 @@ import {
     COLOR_SOURCE,
     INHERIT_FIELDS,
     SET_PARTS_REVISION,
+    WHOLE_BACKGROUND_REVISION,
     applySet,
     builtinSetRef,
     captureSettings,
@@ -94,7 +95,7 @@ for (const [id, set] of Object.entries(SETS)) {
 // designs are written in that meaning; a state with a blur of its own over
 // an inherited Background is added.
 {
-    const old = {partsRevision: SET_PARTS_REVISION - 1};
+    const old = {partsRevision: WHOLE_BACKGROUND_REVISION - 1};
     const oldSets = {
         ...Object.fromEntries(Object.entries(DESIGNS).map(([id, {styles}]) => [id, {...old, styles:
             Object.fromEntries(Object.entries(styles).map(([styleId, style]) => [styleId, parentStyleId(styleId)

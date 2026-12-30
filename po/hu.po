@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 03:49+0100\n"
+"POT-Creation-Date: 2026-12-30 18:27+0100\n"
 "PO-Revision-Date: 2026-08-10 16:41+0200\n"
 "Last-Translator: Kazmer GECZI-KULCSAR <info@szabad.eu>\n"
 "Language-Team: Hungarian\n"
@@ -32,17 +32,17 @@ msgstr "A menük kiválasztása és a Start gomb beállítása"
 
 #: prefs.js:251 src/prefs/panelShapeRows.js:316
 #: src/prefs/clockMenuLayoutGroup.js:63 src/prefs/clockMenuLayoutGroup.js:64
-#: src/prefs/styleSectionRows.js:1211
-#: src/shared/styleOptionPages/appButtons.js:48
-#: src/shared/styleOptionPages/appButtons.js:186
+#: src/prefs/styleSectionRows.js:1059
+#: src/shared/styleOptionPages/appButtons.js:55
+#: src/shared/styleOptionPages/appButtons.js:193
 #: src/shared/styleOptionPages/otherButtons.js:39
 #: src/shared/styleOptionPages/windowPopups.js:72
 msgid "Left"
 msgstr "Bal"
 
-#: prefs.js:252 src/prefs/styleSectionRows.js:1211
-#: src/prefs/styleSectionRows.js:1212
-#: src/shared/styleOptionPages/appButtons.js:48
+#: prefs.js:252 src/prefs/styleSectionRows.js:1059
+#: src/prefs/styleSectionRows.js:1060
+#: src/shared/styleOptionPages/appButtons.js:55
 #: src/shared/styleOptionPages/otherButtons.js:39
 #: src/shared/styleOptionPages/windowPopups.js:62
 msgid "Center"
@@ -50,8 +50,8 @@ msgstr "Közép"
 
 #: prefs.js:253 src/prefs/panelShapeRows.js:316
 #: src/prefs/clockMenuLayoutGroup.js:63 src/prefs/clockMenuLayoutGroup.js:64
-#: src/prefs/styleSectionRows.js:1211
-#: src/shared/styleOptionPages/appButtons.js:187
+#: src/prefs/styleSectionRows.js:1059
+#: src/shared/styleOptionPages/appButtons.js:194
 #: src/shared/styleOptionPages/otherButtons.js:39
 #: src/shared/styleOptionPages/windowPopups.js:72
 msgid "Right"
@@ -315,9 +315,9 @@ msgstr "Megnyitási és bezárási animáció"
 #: src/prefs/applicationFoldersDialog.js:265
 #: src/taskbar/taskbarAppFolderMenu.js:25
 #: src/taskbar/taskbarAppFolderMenu.js:42
-#: src/taskbar/taskbarAppFolderMenu.js:144 src/prefs/styleEditorRows.js:132
-#: src/prefs/styleOptionRows.js:153 src/prefs/styleSectionRows.js:1211
-#: src/prefs/styleSectionRows.js:1212
+#: src/taskbar/taskbarAppFolderMenu.js:144 src/prefs/styleEditorRows.js:143
+#: src/prefs/styleOptionRows.js:96 src/prefs/styleSectionRows.js:1059
+#: src/prefs/styleSectionRows.js:1060
 #: src/shared/styleOptionPages/appPopups.js:56
 msgid "Default"
 msgstr "Alapértelmezett"
@@ -329,13 +329,13 @@ msgstr "Alapértelmezett"
 #: src/shared/systemMenuControls/appearance.js:202
 #: src/prefs/applicationFoldersDialog.js:398
 #: src/prefs/applicationFoldersDialog.js:419
-#: src/shared/windowAttentionSettings.js:64 src/prefs/styleEditorRows.js:85
+#: src/shared/windowAttentionSettings.js:64 src/prefs/styleEditorRows.js:96
 #: src/prefs/styleSectionRows.js:52
-#: src/shared/styleOptionPages/appButtons.js:127
-#: src/shared/styleOptionPages/appButtons.js:152
-#: src/shared/styleOptionPages/attention.js:15
+#: src/shared/styleOptionPages/appButtons.js:134
+#: src/shared/styleOptionPages/appButtons.js:159
+#: src/shared/styleOptionPages/attention.js:16
 #: src/shared/highlightEffects/index.js:103
-#: src/prefs/styleOptionKinds/colors.js:18
+#: src/prefs/styleOptionKinds/colors.js:28
 msgid "None"
 msgstr "Nincs"
 
@@ -741,7 +741,7 @@ msgstr "Zselé"
 
 #: src/prefs/applicationInteractionGroup.js:65
 #: src/shared/windowAttentionSettings.js:71
-#: src/shared/styleOptionPages/appButtons.js:129
+#: src/shared/styleOptionPages/appButtons.js:136
 msgid "Spin"
 msgstr "Pörgetés"
 
@@ -770,7 +770,7 @@ msgid "Squeeze"
 msgstr "Összeszorítás"
 
 #: src/prefs/applicationInteractionGroup.js:89
-#: src/prefs/styleSectionRows.js:699 src/shared/highlightEffects/aurora.js:112
+#: src/prefs/styleSectionRows.js:578 src/shared/highlightEffects/aurora.js:112
 msgid "Glow"
 msgstr "Ragyogás"
 
@@ -1069,7 +1069,7 @@ msgid "Placement"
 msgstr "Elhelyezés"
 
 #: src/prefs/panelShapeRows.js:309 src/prefs/startMenuPage.js:110
-#: src/shared/styleOptionPages/appButtons.js:183
+#: src/shared/styleOptionPages/appButtons.js:190
 #: src/shared/styleOptionPages/windowPopups.js:69
 #: src/shared/styleOptionPages/windowPopups.js:85
 msgid "Position"
@@ -1088,15 +1088,15 @@ msgid "Screen edge the panel sits on"
 msgstr "A képernyő széle, ahol a panel található"
 
 #: src/prefs/panelShapeRows.js:316 src/prefs/panelPositionChoices.js:13
-#: src/prefs/styleSectionRows.js:1212
-#: src/shared/styleOptionPages/appButtons.js:184
+#: src/prefs/styleSectionRows.js:1060
+#: src/shared/styleOptionPages/appButtons.js:191
 #: src/shared/styleOptionPages/windowPopups.js:73
 msgid "Top"
 msgstr "Fent"
 
 #: src/prefs/panelShapeRows.js:316 src/prefs/panelPositionChoices.js:15
-#: src/prefs/styleSectionRows.js:1212
-#: src/shared/styleOptionPages/appButtons.js:185
+#: src/prefs/styleSectionRows.js:1060
+#: src/shared/styleOptionPages/appButtons.js:192
 #: src/shared/styleOptionPages/windowPopups.js:73
 msgid "Bottom"
 msgstr "Lent"
@@ -1134,7 +1134,7 @@ msgid "Leave a gap between the panel and the screen edge"
 msgstr "Távolság hagyása a panel és a képernyő széle között"
 
 #: src/prefs/panelShapeRows.js:357
-#: src/shared/styleOptionPages/appButtons.js:260
+#: src/shared/styleOptionPages/appButtons.js:267
 msgid "Length"
 msgstr "Hossz"
 
@@ -1755,9 +1755,9 @@ msgid "Windows"
 msgstr "Windows"
 
 #: src/prefs/panelItemOptionRows.js:48 src/prefs/appGridGroup.js:84
-#: src/prefs/styleEditorRows.js:85 src/prefs/styleSectionRows.js:49
-#: src/shared/styleOptionPages/attention.js:14
-#: src/prefs/styleOptionKinds/colors.js:18
+#: src/prefs/styleEditorRows.js:96 src/prefs/styleSectionRows.js:49
+#: src/shared/styleOptionPages/attention.js:15
+#: src/prefs/styleOptionKinds/colors.js:28
 msgid "Custom"
 msgstr "Egyéni"
 
@@ -1842,8 +1842,8 @@ msgstr "Menü elrendezése"
 msgid "Padding of the folder menu"
 msgstr "A mappamenü belső margója"
 
-#: src/prefs/panelItemOptionRows.js:241 src/prefs/styleSectionRows.js:1011
-#: src/shared/styleOptionPages/appButtons.js:139
+#: src/prefs/panelItemOptionRows.js:241 src/prefs/styleSectionRows.js:859
+#: src/shared/styleOptionPages/appButtons.js:146
 msgid "Padding"
 msgstr "Belső margó"
 
@@ -2286,7 +2286,7 @@ msgstr "Mozgatás le"
 msgid "Start Button Alignment"
 msgstr "Start gomb igazítása"
 
-#: src/prefs/startMenuPage.js:79 src/shared/styleOptionPages/appButtons.js:104
+#: src/prefs/startMenuPage.js:79 src/shared/styleOptionPages/appButtons.js:111
 msgid "Start Button Appearance"
 msgstr "A Start gomb megjelenése"
 
@@ -2328,7 +2328,7 @@ msgstr "Térköz a Start gomb és a panel széle között, ha valamelyik végén
 
 #: src/prefs/startMenuPage.js:139 src/prefs/systemMenuControlsGroups.js:192
 #: src/shared/styleGroupData.js:152
-#: src/shared/styleOptionPages/appButtons.js:105
+#: src/shared/styleOptionPages/appButtons.js:112
 #: src/shared/styleOptionPages/windowPopups.js:64
 #: src/shared/styleOptionPages/windowPopups.js:65
 msgid "Icon"
@@ -2576,7 +2576,7 @@ msgstr "Rendszernaplók megnyitása"
 #: src/prefs/startMenuPage.js:405 src/startMenu/startMenuAppModel.js:53
 #: src/startMenu/startButtonContextMenuController.js:90
 #: src/shared/systemMenuControls/shortcuts.js:29
-#: src/shared/systemMenuControls/system.js:919 src/prefs/styleOptionRows.js:23
+#: src/shared/systemMenuControls/system.js:919 src/prefs/styleOptionRows.js:22
 msgid "System"
 msgstr "Rendszer"
 
@@ -3878,7 +3878,7 @@ msgid "Font Antialiasing"
 msgstr "Betűsimítás"
 
 #: src/shared/systemMenuControls/appearance.js:190
-#: src/shared/styleOptionPages/appButtons.js:153
+#: src/shared/styleOptionPages/appButtons.js:160
 msgid "Grayscale"
 msgstr "Szürkeárnyalatos"
 
@@ -5108,7 +5108,7 @@ msgid "Image…"
 msgstr "Kép…"
 
 #: src/prefs/applicationFoldersDialog.js:323
-#: src/shared/styleOptionPages/appButtons.js:118
+#: src/shared/styleOptionPages/appButtons.js:125
 msgid "Icon position"
 msgstr "Ikon helyzete"
 
@@ -6332,7 +6332,7 @@ msgstr "Alt-Tab váltó kiemelése"
 msgid "Other Menus and Popups"
 msgstr "Egyéb menük és felugró ablakok"
 
-#: src/shared/stylePlaces.js:472 src/prefs/styleOptionKinds/colors.js:18
+#: src/shared/stylePlaces.js:472 src/prefs/styleOptionKinds/colors.js:36
 msgid "Running indicators"
 msgstr "Futásjelzők"
 
@@ -6344,8 +6344,8 @@ msgstr "A fókuszban lévő ablak futásjelzői"
 msgid "Notification badges"
 msgstr "Értesítési jelvények"
 
-#: src/shared/stylePlaces.js:482 src/shared/styleOptionPages/appButtons.js:243
-#: src/shared/styleOptionPages/appButtons.js:244
+#: src/shared/stylePlaces.js:482 src/shared/styleOptionPages/appButtons.js:250
+#: src/shared/styleOptionPages/appButtons.js:251
 msgid "Progress bars"
 msgstr "Folyamatjelzők"
 
@@ -6405,8 +6405,8 @@ msgid "Taskbar app, folder and Start menu buttons"
 msgstr "A tálca alkalmazás-, mappa- és Start menü gombjai"
 
 #: src/shared/styleGroupData.js:196
-#: src/shared/styleOptionPages/appButtons.js:137
-#: src/shared/styleOptionPages/appButtons.js:138
+#: src/shared/styleOptionPages/appButtons.js:144
+#: src/shared/styleOptionPages/appButtons.js:145
 msgid "Folder icons"
 msgstr "Mappaikonok"
 
@@ -6415,8 +6415,8 @@ msgid "Indicators"
 msgstr "Jelzők"
 
 #: src/shared/styleGroupData.js:201
-#: src/shared/styleOptionPages/appButtons.js:214
-#: src/shared/styleOptionPages/appButtons.js:215
+#: src/shared/styleOptionPages/appButtons.js:221
+#: src/shared/styleOptionPages/appButtons.js:222
 msgid "Badges"
 msgstr "Jelvények"
 
@@ -6488,8 +6488,8 @@ msgid "Window previews"
 msgstr "Ablakelőnézetek"
 
 #: src/shared/styleGroupData.js:290 src/shared/styleGroupData.js:306
-#: src/shared/styleOptionPages/appButtons.js:41
-#: src/shared/styleOptionPages/appButtons.js:42
+#: src/shared/styleOptionPages/appButtons.js:48
+#: src/shared/styleOptionPages/appButtons.js:49
 msgid "Icons"
 msgstr "Ikonok"
 
@@ -6656,7 +6656,7 @@ msgid "GNOME top panel application"
 msgstr "Alkalmazás a GNOME felső paneljén"
 
 #: src/shared/elementStylePlaces.js:115
-#: src/shared/styleOptionPages/appButtons.js:103
+#: src/shared/styleOptionPages/appButtons.js:110
 msgid "Start button"
 msgstr "Start gomb"
 
@@ -6784,31 +6784,21 @@ msgstr "Alt-Tab bezárás gomb"
 msgid "Spotlight result"
 msgstr "Spotlight találat"
 
-#: src/prefs/styleOptionRows.js:23 src/prefs/styleSectionRows.js:62
+#: src/prefs/styleOptionRows.js:22 src/prefs/styleSectionRows.js:62
 #: src/shared/styleOptionPages/startMenu.js:13
 msgid "Light"
 msgstr "Világos"
 
-#: src/prefs/styleOptionRows.js:23 src/shared/styleOptionPages/startMenu.js:13
+#: src/prefs/styleOptionRows.js:22 src/shared/styleOptionPages/startMenu.js:13
 msgid "Dark"
 msgstr "Sötét"
 
-#: src/prefs/styleOptionRows.js:79
+#: src/prefs/styleOptionRows.js:82
 msgid "Browse…"
 msgstr "Tallózás…"
 
-#: src/prefs/styleOptionRows.js:92 src/prefs/styleOptionRows.js:116
-#: src/prefs/styleSectionRows.js:762 src/prefs/styleSectionRows.js:959
-#: src/shared/backgroundBlend.js:27
-msgid "Color"
-msgstr "Szín"
-
-#: src/prefs/styleOptionRows.js:119
-msgid "Source"
-msgstr "Forrás"
-
-#: src/prefs/styleSectionRows.js:48 src/prefs/styleSectionRows.js:1146
-#: src/prefs/styleSectionRows.js:1188
+#: src/prefs/styleSectionRows.js:48 src/prefs/styleSectionRows.js:994
+#: src/prefs/styleSectionRows.js:1036
 #: src/shared/styleOptionPages/startMenu.js:17
 #: src/shared/styleOptionPages/startMenu.js:18
 #: src/shared/styleOptionPages/taskbar.js:26
@@ -6817,12 +6807,12 @@ msgstr "Forrás"
 msgid "Theme"
 msgstr "Téma"
 
-#: src/prefs/styleSectionRows.js:50 src/shared/styleOptionPages/attention.js:14
-#: src/prefs/styleOptionKinds/colors.js:19
+#: src/prefs/styleSectionRows.js:50 src/shared/styleOptionPages/attention.js:15
+#: src/prefs/styleOptionKinds/colors.js:36
 msgid "Icon Dominant"
 msgstr "Ikon domináns színe"
 
-#: src/prefs/styleSectionRows.js:51 src/shared/styleOptionPages/attention.js:15
+#: src/prefs/styleSectionRows.js:51 src/shared/styleOptionPages/attention.js:16
 msgid "Accent"
 msgstr "Kiemelőszín"
 
@@ -6854,240 +6844,245 @@ msgstr "Extra félkövér"
 msgid "Black"
 msgstr "Fekete"
 
-#: src/prefs/styleSectionRows.js:163
-#: src/shared/styleOptionPages/appButtons.js:299
-#: src/shared/styleOptionPages/attention.js:28
-msgid "Color transparency"
-msgstr "Szín átlátszósága"
-
-#: src/prefs/styleSectionRows.js:190
+#: src/prefs/styleSectionRows.js:96
 msgid "Blend mode"
 msgstr "Keverési mód"
 
-#: src/prefs/styleSectionRows.js:198
+#: src/prefs/styleSectionRows.js:104
 msgid "How it mixes with the surface effect"
 msgstr "Hogyan keveredik a felületi effektussal"
 
-#: src/prefs/styleSectionRows.js:270
+#: src/prefs/styleSectionRows.js:155
 msgid "Restore Default"
 msgstr "Alapértelmezés visszaállítása"
 
-#: src/prefs/styleSectionRows.js:484
+#: src/prefs/styleSectionRows.js:364
 msgid "Copy"
 msgstr "Másolás"
 
-#: src/prefs/styleSectionRows.js:485
+#: src/prefs/styleSectionRows.js:365
 msgid "Paste"
 msgstr "Beillesztés"
 
-#: src/prefs/styleSectionRows.js:548
+#: src/prefs/styleSectionRows.js:428
 msgid "Inherited"
 msgstr "Örökölt"
 
-#: src/prefs/styleSectionRows.js:550
+#: src/prefs/styleSectionRows.js:430
 msgid "Reset to inherited"
 msgstr "Visszaállítás az örökölt értékre"
 
-#: src/prefs/styleSectionRows.js:572
+#: src/prefs/styleSectionRows.js:452
 msgid "Icon size"
 msgstr "Ikonméret"
 
-#: src/prefs/styleSectionRows.js:609 src/prefs/styleSectionRows.js:995
-#: src/shared/styleOptionPages/appButtons.js:155
+#: src/prefs/styleSectionRows.js:489 src/prefs/styleSectionRows.js:833
+#: src/shared/styleOptionPages/appButtons.js:162
 #: src/shared/styleOptionPages/taskbar.js:73
 #: src/shared/styleOptionPages/taskbar.js:75
 msgid "Transparency"
 msgstr "Átlátszóság"
 
-#: src/prefs/styleSectionRows.js:618
+#: src/prefs/styleSectionRows.js:498
 msgid "Background"
 msgstr "Háttér"
 
-#: src/prefs/styleSectionRows.js:618
+#: src/prefs/styleSectionRows.js:498
 msgid "Background Color"
 msgstr "Háttérszín"
 
-#: src/prefs/styleSectionRows.js:656
-#: src/shared/styleOptionPages/appButtons.js:273
-#: src/shared/styleOptionPages/appButtons.js:274
+#: src/prefs/styleSectionRows.js:537
+#: src/shared/styleOptionPages/appButtons.js:280
+#: src/shared/styleOptionPages/appButtons.js:281
 msgid "Border"
 msgstr "Szegély"
 
-#: src/prefs/styleSectionRows.js:656
+#: src/prefs/styleSectionRows.js:537
 msgid "Border Color"
 msgstr "Szegély színe"
 
-#: src/prefs/styleSectionRows.js:662
-msgid "Border Width"
-msgstr "Szegélyszélesség"
-
-#: src/prefs/styleSectionRows.js:669
+#: src/prefs/styleSectionRows.js:539
 msgid "Border Transparency"
 msgstr "Szegély átlátszósága"
 
-#: src/prefs/styleSectionRows.js:687
+#: src/prefs/styleSectionRows.js:544
+msgid "Border Width"
+msgstr "Szegélyszélesség"
+
+#: src/prefs/styleSectionRows.js:566
 msgid "Shadow"
 msgstr "Árnyék"
 
-#: src/prefs/styleSectionRows.js:688
+#: src/prefs/styleSectionRows.js:567
 msgid "Drawn outside the background of each state"
 msgstr "Minden állapotban a háttéren kívül jelenik meg"
 
-#: src/prefs/styleSectionRows.js:699
+#: src/prefs/styleSectionRows.js:578
 msgid "Drawn inside the edge of each state"
 msgstr "Minden állapotban a szélen belül jelenik meg"
 
-#: src/prefs/styleSectionRows.js:710
+#: src/prefs/styleSectionRows.js:589
 msgid "Icon shadow"
 msgstr "Ikonárnyék"
 
-#: src/prefs/styleSectionRows.js:754
+#: src/prefs/styleSectionRows.js:633
 msgid "Margins"
 msgstr "Külső margók"
 
-#: src/prefs/styleSectionRows.js:761
+#: src/prefs/styleSectionRows.js:640
 msgid "Text Color"
 msgstr "Szöveg színe"
 
-#: src/prefs/styleSectionRows.js:778
+#: src/prefs/styleSectionRows.js:643 src/prefs/styleSectionRows.js:829
+#: src/shared/backgroundBlend.js:27 src/prefs/styleOptionKinds/colors.js:128
+#: src/prefs/styleOptionKinds/colors.js:196
+msgid "Color"
+msgstr "Szín"
+
+#: src/prefs/styleSectionRows.js:645
 msgid "Text Transparency"
 msgstr "Szöveg átlátszósága"
 
-#: src/prefs/styleSectionRows.js:784
+#: src/prefs/styleSectionRows.js:661
 msgid "Font"
 msgstr "Betűtípus"
 
-#: src/prefs/styleSectionRows.js:785
+#: src/prefs/styleSectionRows.js:662
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "A Témára hagyott részek a téma betűtípusát megtartják"
 
-#: src/prefs/styleSectionRows.js:803
+#: src/prefs/styleSectionRows.js:680
 msgid "Text shadow"
 msgstr "Szövegárnyék"
 
-#: src/prefs/styleSectionRows.js:862
-#: src/shared/styleOptionPages/appButtons.js:301
+#: src/prefs/styleSectionRows.js:739
+#: src/shared/styleOptionPages/appButtons.js:307
 msgid "Gradient"
 msgstr "Színátmenet"
 
-#: src/prefs/styleSectionRows.js:873 src/prefs/styleSectionRows.js:874
+#: src/prefs/styleSectionRows.js:751
 msgid "Second Color"
 msgstr "Második szín"
 
-#: src/prefs/styleSectionRows.js:880 src/prefs/styleSectionRows.js:1002
+#: src/prefs/styleSectionRows.js:757 src/prefs/styleSectionRows.js:850
 msgid "Angle"
 msgstr "Szög"
 
-#: src/prefs/styleSectionRows.js:885
-#: src/shared/styleOptionPages/appButtons.js:303
+#: src/prefs/styleSectionRows.js:762
+#: src/shared/styleOptionPages/appButtons.js:309
 msgid "Mid point"
 msgstr "Középpont"
 
-#: src/prefs/styleSectionRows.js:889
+#: src/prefs/styleSectionRows.js:766
 msgid "Where the two colors meet"
 msgstr "Ahol a két szín találkozik"
 
-#: src/prefs/styleSectionRows.js:900
-#: src/shared/styleOptionPages/appButtons.js:280
+#: src/prefs/styleSectionRows.js:777
+#: src/shared/styleOptionPages/appButtons.js:287
 msgid "Corner radius"
 msgstr "Sarokkerekítés sugara"
 
-#: src/prefs/styleSectionRows.js:996
+#: src/prefs/styleSectionRows.js:844
 msgctxt "shadow"
 msgid "Weight"
 msgstr "Vastagság"
 
-#: src/prefs/styleSectionRows.js:997
+#: src/prefs/styleSectionRows.js:845
 msgctxt "shadow"
 msgid "Spread"
 msgstr "Elmosás"
 
-#: src/prefs/styleSectionRows.js:1001
+#: src/prefs/styleSectionRows.js:849
 msgid "Offset"
 msgstr "Eltolás"
 
-#: src/prefs/styleSectionRows.js:1013
+#: src/prefs/styleSectionRows.js:861
 msgctxt "padding side"
 msgid "Top"
 msgstr "Fent"
 
-#: src/prefs/styleSectionRows.js:1014
+#: src/prefs/styleSectionRows.js:862
 msgctxt "padding side"
 msgid "Right"
 msgstr "Jobb"
 
-#: src/prefs/styleSectionRows.js:1015
+#: src/prefs/styleSectionRows.js:863
 msgctxt "padding side"
 msgid "Bottom"
 msgstr "Lent"
 
-#: src/prefs/styleSectionRows.js:1016
+#: src/prefs/styleSectionRows.js:864
 msgctxt "padding side"
 msgid "Left"
 msgstr "Bal"
 
-#: src/prefs/styleSectionRows.js:1034
+#: src/prefs/styleSectionRows.js:882
 msgid "Same on every side"
 msgstr "Minden oldalon azonos"
 
-#: src/prefs/styleSectionRows.js:1115 src/shared/styleOptionPages/taskbar.js:32
+#: src/prefs/styleSectionRows.js:963 src/shared/styleOptionPages/taskbar.js:32
 #: src/shared/styleOptionPages/taskbar.js:33
 #: src/shared/highlightEffects/frosted.js:120
 msgid "Blur"
 msgstr "Elmosás"
 
-#: src/prefs/styleSectionRows.js:1116
+#: src/prefs/styleSectionRows.js:964
 msgid "Blurs what is behind a transparent background"
 msgstr "Elmossa, ami az átlátszó háttér mögött van"
 
-#: src/prefs/styleSectionRows.js:1126
+#: src/prefs/styleSectionRows.js:974
 msgid "Blur Radius"
 msgstr "Elmosás sugara"
 
-#: src/prefs/styleSectionRows.js:1133
+#: src/prefs/styleSectionRows.js:981
 msgid "Static"
 msgstr "Statikus"
 
-#: src/prefs/styleSectionRows.js:1133
+#: src/prefs/styleSectionRows.js:981
 msgid "Dynamic"
 msgstr "Dinamikus"
 
-#: src/prefs/styleSectionRows.js:1134
+#: src/prefs/styleSectionRows.js:982
 msgid "Blur Mode"
 msgstr "Elmosás módja"
 
-#: src/prefs/styleSectionRows.js:1137
+#: src/prefs/styleSectionRows.js:985
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr ""
 "A statikus a háttérképet mossa el, a dinamikus mindent, ami mögötte van"
 
-#: src/prefs/styleSectionRows.js:1145 src/prefs/styleSectionRows.js:1149
+#: src/prefs/styleSectionRows.js:993 src/prefs/styleSectionRows.js:997
 msgid "Font Family"
 msgstr "Betűcsalád"
 
-#: src/prefs/styleSectionRows.js:1172
+#: src/prefs/styleSectionRows.js:1020
 msgid "Font Size"
 msgstr "Betűméret"
 
-#: src/prefs/styleSectionRows.js:1173
+#: src/prefs/styleSectionRows.js:1021
 msgid "0 keeps the size of the theme"
 msgstr "A 0 megtartja a téma méretét"
 
-#: src/prefs/styleSectionRows.js:1189
+#: src/prefs/styleSectionRows.js:1037
 msgid "Font Weight"
 msgstr "Betűvastagság"
 
-#: src/prefs/styleSectionRows.js:1197
+#: src/prefs/styleSectionRows.js:1045
 msgid "Italic"
 msgstr "Dőlt"
 
-#: src/prefs/styleSectionRows.js:1219
+#: src/prefs/styleSectionRows.js:1067
 msgid "Horizontal alignment"
 msgstr "Vízszintes igazítás"
 
-#: src/prefs/styleSectionRows.js:1219
+#: src/prefs/styleSectionRows.js:1067
 msgid "Vertical alignment"
 msgstr "Függőleges igazítás"
+
+#: src/prefs/colorSourceRows.js:41 src/shared/styleOptionPages/appButtons.js:24
+#: src/shared/styleOptionPages/attention.js:21
+msgid "Color transparency"
+msgstr "Szín átlátszósága"
 
 #: src/shared/folderIconStyles.js:8
 msgid "Stack"
@@ -7177,19 +7172,27 @@ msgstr "Osztott"
 msgid "Mosaic"
 msgstr "Mozaik"
 
-#: src/shared/styleOptionPages/appButtons.js:43
+#: src/shared/styleOptionPages/appButtons.js:22
+msgid "Track border transparency"
+msgstr "Sáv szegélyének átlátszósága"
+
+#: src/shared/styleOptionPages/appButtons.js:26
+msgid "Fill border transparency"
+msgstr "Kitöltés szegélyének átlátszósága"
+
+#: src/shared/styleOptionPages/appButtons.js:50
 #: src/shared/styleOptionPages/appPopups.js:33
 #: src/shared/styleOptionPages/appPopups.js:54
 msgid "Icon Size"
 msgstr "Ikonméret"
 
-#: src/shared/styleOptionPages/appButtons.js:45
+#: src/shared/styleOptionPages/appButtons.js:52
 #: src/shared/styleOptionPages/appPopups.js:36
 #: src/shared/styleOptionPages/appPopups.js:58
 msgid "Normalize icon sizes"
 msgstr "Ikonméretek egységesítése"
 
-#: src/shared/styleOptionPages/appButtons.js:46
+#: src/shared/styleOptionPages/appButtons.js:53
 #: src/shared/styleOptionPages/appPopups.js:37
 #: src/shared/styleOptionPages/appPopups.js:59
 msgid "Draw icons with transparent margins larger, so each fills the icon size"
@@ -7197,20 +7200,20 @@ msgstr ""
 "Az átlátszó margójú ikonok nagyobbra rajzolása, hogy mind kitöltse az "
 "ikonméretet"
 
-#: src/shared/styleOptionPages/appButtons.js:47
+#: src/shared/styleOptionPages/appButtons.js:54
 msgid "Icon Alignment"
 msgstr "Ikonok igazítása"
 
-#: src/shared/styleOptionPages/appButtons.js:52
+#: src/shared/styleOptionPages/appButtons.js:59
 msgid "Minimum Icon Size"
 msgstr "Minimális ikonméret"
 
-#: src/shared/styleOptionPages/appButtons.js:53
+#: src/shared/styleOptionPages/appButtons.js:60
 msgid "Smallest application icon size used when space is limited"
 msgstr "Korlátozott hely esetén használt legkisebb alkalmazásikon-méret"
 
-#: src/shared/styleOptionPages/appButtons.js:58
-#: src/shared/styleOptionPages/appButtons.js:59
+#: src/shared/styleOptionPages/appButtons.js:65
+#: src/shared/styleOptionPages/appButtons.js:66
 #: src/shared/styleOptionPages/appPopups.js:44
 #: src/shared/styleOptionPages/appPopups.js:52
 #: src/shared/styleOptionPages/otherButtons.js:16
@@ -7224,150 +7227,150 @@ msgstr "Korlátozott hely esetén használt legkisebb alkalmazásikon-méret"
 msgid "Spacing"
 msgstr "Térköz"
 
-#: src/shared/styleOptionPages/appButtons.js:60
+#: src/shared/styleOptionPages/appButtons.js:67
 msgid "Icon Spacing"
 msgstr "Ikontérköz"
 
-#: src/shared/styleOptionPages/appButtons.js:63
+#: src/shared/styleOptionPages/appButtons.js:70
 msgid "Highlight Edge Gap"
 msgstr "Kiemelés szegélytávolsága"
 
-#: src/shared/styleOptionPages/appButtons.js:69
-#: src/shared/styleOptionPages/appButtons.js:81
-#: src/shared/styleOptionPages/appButtons.js:82
-#: src/shared/styleOptionPages/appButtons.js:87
+#: src/shared/styleOptionPages/appButtons.js:76
 #: src/shared/styleOptionPages/appButtons.js:88
+#: src/shared/styleOptionPages/appButtons.js:89
+#: src/shared/styleOptionPages/appButtons.js:94
+#: src/shared/styleOptionPages/appButtons.js:95
 msgid "Highlight"
 msgstr "Kiemelés"
 
-#: src/shared/styleOptionPages/appButtons.js:72
+#: src/shared/styleOptionPages/appButtons.js:79
 msgid "Highlight size"
 msgstr "Kiemelés mérete"
 
-#: src/shared/styleOptionPages/appButtons.js:73
+#: src/shared/styleOptionPages/appButtons.js:80
 msgid "Fit Highlight to Icon"
 msgstr "Kiemelés igazítása az ikonhoz"
 
-#: src/shared/styleOptionPages/appButtons.js:75
+#: src/shared/styleOptionPages/appButtons.js:82
 msgid "Custom Highlight Thickness"
 msgstr "Egyéni kiemelésvastagság"
 
-#: src/shared/styleOptionPages/appButtons.js:77
+#: src/shared/styleOptionPages/appButtons.js:84
 msgid "Custom Highlight Length"
 msgstr "Egyéni kiemeléshossz"
 
-#: src/shared/styleOptionPages/appButtons.js:83
+#: src/shared/styleOptionPages/appButtons.js:90
 msgid "Highlight Hovered Apps"
 msgstr "Mutató alatti alkalmazások kiemelése"
 
-#: src/shared/styleOptionPages/appButtons.js:84
+#: src/shared/styleOptionPages/appButtons.js:91
 msgid "Highlight application icons under the pointer"
 msgstr "A mutató alatti alkalmazásikonok kiemelése"
 
-#: src/shared/styleOptionPages/appButtons.js:89
+#: src/shared/styleOptionPages/appButtons.js:96
 msgid "Highlight the Focused App"
 msgstr "A fókuszban lévő alkalmazás kiemelése"
 
-#: src/shared/styleOptionPages/appButtons.js:90
+#: src/shared/styleOptionPages/appButtons.js:97
 msgid "Keep a highlight behind the application that owns the focused window"
 msgstr ""
 "Kiemelés megtartása a fókuszban lévő ablakot birtokló alkalmazás mögött"
 
-#: src/shared/styleOptionPages/appButtons.js:94
-#: src/shared/styleOptionPages/appButtons.js:95
+#: src/shared/styleOptionPages/appButtons.js:101
+#: src/shared/styleOptionPages/appButtons.js:102
 msgid "Labels"
 msgstr "Feliratok"
 
-#: src/shared/styleOptionPages/appButtons.js:96
+#: src/shared/styleOptionPages/appButtons.js:103
 msgid "Maximum Label Width"
 msgstr "Felirat legnagyobb szélessége"
 
-#: src/shared/styleOptionPages/appButtons.js:97
+#: src/shared/styleOptionPages/appButtons.js:104
 msgid "Maximum application title width in pixels"
 msgstr "Az alkalmazáscím legnagyobb szélessége képpontban"
 
-#: src/shared/styleOptionPages/appButtons.js:99
+#: src/shared/styleOptionPages/appButtons.js:106
 msgid "Use Fixed Label Width"
 msgstr "Rögzített feliratszélesség használata"
 
-#: src/shared/styleOptionPages/appButtons.js:100
+#: src/shared/styleOptionPages/appButtons.js:107
 msgid "Use the maximum label width for every application"
 msgstr "A legnagyobb feliratszélesség használata minden alkalmazásnál"
 
-#: src/shared/styleOptionPages/appButtons.js:106
+#: src/shared/styleOptionPages/appButtons.js:113
 msgid "Show Separator"
 msgstr "Elválasztó megjelenítése"
 
-#: src/shared/styleOptionPages/appButtons.js:107
+#: src/shared/styleOptionPages/appButtons.js:114
 msgid "Show a line between the Start button and applications"
 msgstr "Vonal megjelenítése a Start gomb és az alkalmazások között"
 
-#: src/shared/styleOptionPages/appButtons.js:113
-#: src/shared/styleOptionPages/appButtons.js:114
-#: src/shared/styleOptionPages/appButtons.js:115
+#: src/shared/styleOptionPages/appButtons.js:120
+#: src/shared/styleOptionPages/appButtons.js:121
+#: src/shared/styleOptionPages/appButtons.js:122
 msgid "Arrangement"
 msgstr "Elrendezés"
 
-#: src/shared/styleOptionPages/appButtons.js:119
+#: src/shared/styleOptionPages/appButtons.js:126
 msgid "Which app the icon shows: 1 is the first, 2 the second, -1 the last"
 msgstr ""
 "Melyik alkalmazást mutatja az ikon: 1 az első, 2 a második, -1 az utolsó"
 
-#: src/shared/styleOptionPages/appButtons.js:123
+#: src/shared/styleOptionPages/appButtons.js:130
 msgid "Custom icon"
 msgstr "Egyéni ikon"
 
-#: src/shared/styleOptionPages/appButtons.js:126
+#: src/shared/styleOptionPages/appButtons.js:133
 msgid "Hover motion"
 msgstr "Mozgás rámutatáskor"
 
-#: src/shared/styleOptionPages/appButtons.js:128
+#: src/shared/styleOptionPages/appButtons.js:135
 msgid "Spread"
 msgstr "Szétterülés"
 
-#: src/shared/styleOptionPages/appButtons.js:130
+#: src/shared/styleOptionPages/appButtons.js:137
 msgid "Lift"
 msgstr "Felemelkedés"
 
-#: src/shared/styleOptionPages/appButtons.js:131
+#: src/shared/styleOptionPages/appButtons.js:138
 msgid "Shuffle"
 msgstr "Keverés"
 
-#: src/shared/styleOptionPages/appButtons.js:132
+#: src/shared/styleOptionPages/appButtons.js:139
 msgid "Fan out"
 msgstr "Legyezőnyitás"
 
-#: src/shared/styleOptionPages/appButtons.js:133
+#: src/shared/styleOptionPages/appButtons.js:140
 msgid "Pulse"
 msgstr "Lüktetés"
 
-#: src/shared/styleOptionPages/appButtons.js:140
+#: src/shared/styleOptionPages/appButtons.js:147
 msgid "Space between the folder icon edge and the applications"
 msgstr "Távolság a mappaikon széle és az alkalmazások között"
 
-#: src/shared/styleOptionPages/appButtons.js:142
+#: src/shared/styleOptionPages/appButtons.js:149
 msgid "Outline Overlapping Icons"
 msgstr "Átfedő ikonok körvonalazása"
 
-#: src/shared/styleOptionPages/appButtons.js:143
+#: src/shared/styleOptionPages/appButtons.js:150
 msgid "Cut a transparent outline around front icons so the panel shows through"
 msgstr ""
 "Átlátszó körvonalat vág az előtérben lévő ikonok köré, így látszik mögöttük "
 "a panel"
 
-#: src/shared/styleOptionPages/appButtons.js:145
+#: src/shared/styleOptionPages/appButtons.js:152
 msgid "Outline Width"
 msgstr "Körvonal vastagsága"
 
-#: src/shared/styleOptionPages/appButtons.js:146
+#: src/shared/styleOptionPages/appButtons.js:153
 msgid "Thickness of the transparent outline in pixels"
 msgstr "Az átlátszó körvonal vastagsága képpontban"
 
-#: src/shared/styleOptionPages/appButtons.js:149
+#: src/shared/styleOptionPages/appButtons.js:156
 msgid "Mark Inactive Apps"
 msgstr "Inaktív alkalmazások jelölése"
 
-#: src/shared/styleOptionPages/appButtons.js:150
+#: src/shared/styleOptionPages/appButtons.js:157
 msgid ""
 "How applications that are not running look while another one in the folder "
 "is running"
@@ -7375,76 +7378,76 @@ msgstr ""
 "Hogyan néznek ki a nem futó alkalmazások, amíg a mappa egy másik alkalmazása "
 "fut"
 
-#: src/shared/styleOptionPages/appButtons.js:154
+#: src/shared/styleOptionPages/appButtons.js:161
 msgid "Hide"
 msgstr "Elrejtés"
 
-#: src/shared/styleOptionPages/appButtons.js:158
+#: src/shared/styleOptionPages/appButtons.js:165
 msgid "Inactive App Transparency"
 msgstr "Inaktív alkalmazások átlátszósága"
 
-#: src/shared/styleOptionPages/appButtons.js:159
+#: src/shared/styleOptionPages/appButtons.js:166
 msgid "How see-through applications that are not running are"
 msgstr "Mennyire átlátszóak a nem futó alkalmazások"
 
-#: src/shared/styleOptionPages/appButtons.js:162
+#: src/shared/styleOptionPages/appButtons.js:169
 msgid "Reorder by Activity"
 msgstr "Rendezés aktivitás szerint"
 
-#: src/shared/styleOptionPages/appButtons.js:163
+#: src/shared/styleOptionPages/appButtons.js:170
 msgid "Put the most recently used running app in front"
 msgstr "A legutóbb használt futó alkalmazás kerüljön előre"
 
-#: src/shared/styleOptionPages/appButtons.js:165
+#: src/shared/styleOptionPages/appButtons.js:172
 msgid "Keep Folder Highlighted"
 msgstr "Mappa kiemelve tartása"
 
-#: src/shared/styleOptionPages/appButtons.js:166
+#: src/shared/styleOptionPages/appButtons.js:173
 msgid "Keep the folder icon highlighted while its popup is open"
 msgstr "A mappaikon kiemelve marad, amíg a felugró ablaka nyitva van"
 
-#: src/shared/styleOptionPages/appButtons.js:171
-#: src/shared/styleOptionPages/appButtons.js:172
+#: src/shared/styleOptionPages/appButtons.js:178
+#: src/shared/styleOptionPages/appButtons.js:179
 msgid "Shape and position"
 msgstr "Alak és helyzet"
 
-#: src/shared/styleOptionPages/appButtons.js:173
+#: src/shared/styleOptionPages/appButtons.js:180
 msgid "Style"
 msgstr "Stílus"
 
-#: src/shared/styleOptionPages/appButtons.js:174
+#: src/shared/styleOptionPages/appButtons.js:181
 msgid "Rounded"
 msgstr "Lekerekített"
 
-#: src/shared/styleOptionPages/appButtons.js:175
+#: src/shared/styleOptionPages/appButtons.js:182
 msgid "Dots"
 msgstr "Pontok"
 
-#: src/shared/styleOptionPages/appButtons.js:176
+#: src/shared/styleOptionPages/appButtons.js:183
 msgid "Squares"
 msgstr "Négyzetek"
 
-#: src/shared/styleOptionPages/appButtons.js:177
+#: src/shared/styleOptionPages/appButtons.js:184
 msgid "Dashes"
 msgstr "Vonások"
 
-#: src/shared/styleOptionPages/appButtons.js:178
+#: src/shared/styleOptionPages/appButtons.js:185
 msgid "Segmented"
 msgstr "Szegmentált"
 
-#: src/shared/styleOptionPages/appButtons.js:179
+#: src/shared/styleOptionPages/appButtons.js:186
 msgid "Solid"
 msgstr "Egyszínű"
 
-#: src/shared/styleOptionPages/appButtons.js:180
+#: src/shared/styleOptionPages/appButtons.js:187
 msgid "Ciliora"
 msgstr "Ciliora"
 
-#: src/shared/styleOptionPages/appButtons.js:181
+#: src/shared/styleOptionPages/appButtons.js:188
 msgid "Metro"
 msgstr "Metro"
 
-#: src/shared/styleOptionPages/appButtons.js:189
+#: src/shared/styleOptionPages/appButtons.js:196
 #: src/shared/styleOptionPages/taskbar.js:38
 #: src/shared/styleOptionPages/taskbar.js:39
 #: src/shared/styleOptionPages/windowPopups.js:48
@@ -7453,190 +7456,182 @@ msgstr "Metro"
 msgid "Size"
 msgstr "Méret"
 
-#: src/shared/styleOptionPages/appButtons.js:190
+#: src/shared/styleOptionPages/appButtons.js:197
 msgid "Indicator Offset"
 msgstr "Jelző eltolása"
 
-#: src/shared/styleOptionPages/appButtons.js:193
+#: src/shared/styleOptionPages/appButtons.js:200
 msgid "Length and space"
 msgstr "Hossz és hely"
 
-#: src/shared/styleOptionPages/appButtons.js:194
+#: src/shared/styleOptionPages/appButtons.js:201
 msgid "Stretch Indicators"
 msgstr "Jelzők nyújtása"
 
-#: src/shared/styleOptionPages/appButtons.js:195
+#: src/shared/styleOptionPages/appButtons.js:202
 msgid "Run indicators the full length of the application icon"
 msgstr "A jelzők a teljes alkalmazásikon hosszában jelenjenek meg"
 
-#: src/shared/styleOptionPages/appButtons.js:198
+#: src/shared/styleOptionPages/appButtons.js:205
 msgid "Reserve Space"
 msgstr "Hely fenntartása"
 
-#: src/shared/styleOptionPages/appButtons.js:199
+#: src/shared/styleOptionPages/appButtons.js:206
 msgid "Add space beside indicators for Glass and Classic effects"
 msgstr "Hely hozzáadása a jelzők mellett az Üveg és Klasszikus effektekhez"
 
-#: src/shared/styleOptionPages/appButtons.js:205
+#: src/shared/styleOptionPages/appButtons.js:212
 msgid "Symmetrical"
 msgstr "Szimmetrikus"
 
-#: src/shared/styleOptionPages/appButtons.js:206
+#: src/shared/styleOptionPages/appButtons.js:213
 msgid "Add the same reserve to the opposite side"
 msgstr "Ugyanakkora térköz hozzáadása az ellenkező oldalon"
 
-#: src/shared/styleOptionPages/appButtons.js:207
+#: src/shared/styleOptionPages/appButtons.js:214
 msgid "Reserve Size"
 msgstr "Térköz mérete"
 
-#: src/shared/styleOptionPages/appButtons.js:208
+#: src/shared/styleOptionPages/appButtons.js:215
 msgid "Reserve in pixels"
 msgstr "Térköz képpontban"
 
-#: src/shared/styleOptionPages/appButtons.js:216
+#: src/shared/styleOptionPages/appButtons.js:223
 msgid "Show Notification Badges"
 msgstr "Értesítési jelvények megjelenítése"
 
-#: src/shared/styleOptionPages/appButtons.js:217
+#: src/shared/styleOptionPages/appButtons.js:224
 msgid "Display unread counts on application icons"
 msgstr "Olvasatlan értesítések számának megjelenítése az alkalmazásikonokon"
 
-#: src/shared/styleOptionPages/appButtons.js:218
+#: src/shared/styleOptionPages/appButtons.js:225
 msgid "Badge Size"
 msgstr "Jelvény mérete"
 
-#: src/shared/styleOptionPages/appButtons.js:219
+#: src/shared/styleOptionPages/appButtons.js:226
 msgid "Percentage of the automatic badge size"
 msgstr "Az automatikus jelvényméret százaléka"
 
-#: src/shared/styleOptionPages/appButtons.js:221
+#: src/shared/styleOptionPages/appButtons.js:228
 msgid "Badge Position"
 msgstr "Jelvény pozíciója"
 
-#: src/shared/styleOptionPages/appButtons.js:223
+#: src/shared/styleOptionPages/appButtons.js:230
 #: src/shared/styleOptionPages/windowPopups.js:86
 msgid "Top Right"
 msgstr "Jobb felső"
 
-#: src/shared/styleOptionPages/appButtons.js:224
+#: src/shared/styleOptionPages/appButtons.js:231
 #: src/shared/styleOptionPages/windowPopups.js:87
 msgid "Top Left"
 msgstr "Bal felső"
 
-#: src/shared/styleOptionPages/appButtons.js:225
+#: src/shared/styleOptionPages/appButtons.js:232
 #: src/shared/styleOptionPages/windowPopups.js:88
 msgid "Bottom Right"
 msgstr "Jobb alsó"
 
-#: src/shared/styleOptionPages/appButtons.js:226
+#: src/shared/styleOptionPages/appButtons.js:233
 #: src/shared/styleOptionPages/windowPopups.js:89
 msgid "Bottom Left"
 msgstr "Bal alsó"
 
-#: src/shared/styleOptionPages/appButtons.js:228
+#: src/shared/styleOptionPages/appButtons.js:235
 #: src/shared/styleOptionPages/windowPopups.js:91
 msgid "X offset"
 msgstr "X eltolás"
 
-#: src/shared/styleOptionPages/appButtons.js:230
+#: src/shared/styleOptionPages/appButtons.js:237
 #: src/shared/styleOptionPages/windowPopups.js:92
 msgid "Y offset"
 msgstr "Y eltolás"
 
-#: src/shared/styleOptionPages/appButtons.js:233
+#: src/shared/styleOptionPages/appButtons.js:240
 msgid "Size in the folder popup"
 msgstr "Méret a mappa felugró ablakában"
 
-#: src/shared/styleOptionPages/appButtons.js:234
+#: src/shared/styleOptionPages/appButtons.js:241
 msgid "Off uses the badge size of the taskbar"
 msgstr "Kikapcsolva a tálca jelvényméretét használja"
 
-#: src/shared/styleOptionPages/appButtons.js:245
+#: src/shared/styleOptionPages/appButtons.js:252
 msgid "Show Progress Bars"
 msgstr "Folyamatjelzők megjelenítése"
 
-#: src/shared/styleOptionPages/appButtons.js:246
+#: src/shared/styleOptionPages/appButtons.js:253
 msgid "Display file transfer and install progress on application icons"
 msgstr ""
 "Fájlátvitel és telepítés folyamatának megjelenítése az alkalmazásikonokon"
 
-#: src/shared/styleOptionPages/appButtons.js:251
+#: src/shared/styleOptionPages/appButtons.js:258
 msgid "Height on the taskbar"
 msgstr "Magasság a tálcán"
 
-#: src/shared/styleOptionPages/appButtons.js:252
+#: src/shared/styleOptionPages/appButtons.js:259
 msgid "Automatic scales the height with the icon size"
 msgstr "Az Automatikus az ikonmérethez igazítja a magasságot"
 
-#: src/shared/styleOptionPages/appButtons.js:255
+#: src/shared/styleOptionPages/appButtons.js:262
 msgid "Height in the folder popup"
 msgstr "Magasság a mappa felugró ablakában"
 
-#: src/shared/styleOptionPages/appButtons.js:256
+#: src/shared/styleOptionPages/appButtons.js:263
 msgid "Default uses the height of the taskbar"
 msgstr "Az alapértelmezett a tálcán beállított magasságot használja"
 
-#: src/shared/styleOptionPages/appButtons.js:261
+#: src/shared/styleOptionPages/appButtons.js:268
 msgid "Percentage of the icon width"
 msgstr "Az ikonszélesség százaléka"
 
-#: src/shared/styleOptionPages/appButtons.js:263
+#: src/shared/styleOptionPages/appButtons.js:270
 msgid "Vertical position"
 msgstr "Függőleges helyzet"
 
-#: src/shared/styleOptionPages/appButtons.js:264
+#: src/shared/styleOptionPages/appButtons.js:271
 msgid "Negative values move the bar up"
 msgstr "A negatív értékek feljebb viszik a sávot"
 
-#: src/shared/styleOptionPages/appButtons.js:268
-#: src/shared/styleOptionPages/appButtons.js:269
+#: src/shared/styleOptionPages/appButtons.js:275
+#: src/shared/styleOptionPages/appButtons.js:276
 msgid "Track"
 msgstr "Sáv"
 
-#: src/shared/styleOptionPages/appButtons.js:270
+#: src/shared/styleOptionPages/appButtons.js:277
 msgid "Track color"
 msgstr "Sáv színe"
 
-#: src/shared/styleOptionPages/appButtons.js:275
+#: src/shared/styleOptionPages/appButtons.js:282
 msgid "Track border color"
 msgstr "Sáv szegélyszíne"
 
-#: src/shared/styleOptionPages/appButtons.js:276
+#: src/shared/styleOptionPages/appButtons.js:284
 msgid "Track border width"
 msgstr "Sáv szegélyszélessége"
 
-#: src/shared/styleOptionPages/appButtons.js:278
-msgid "Track border transparency"
-msgstr "Sáv szegélyének átlátszósága"
-
-#: src/shared/styleOptionPages/appButtons.js:287
-#: src/shared/styleOptionPages/appButtons.js:288
+#: src/shared/styleOptionPages/appButtons.js:294
+#: src/shared/styleOptionPages/appButtons.js:295
 msgid "Fill"
 msgstr "Kitöltés"
 
-#: src/shared/styleOptionPages/appButtons.js:290
+#: src/shared/styleOptionPages/appButtons.js:297
 msgid "Fill color"
 msgstr "Kitöltés színe"
 
-#: src/shared/styleOptionPages/appButtons.js:297
+#: src/shared/styleOptionPages/appButtons.js:304
 msgid "Background of the Indicators, or blue while it is off"
 msgstr "A jelzők háttere, vagy kék, ha az ki van kapcsolva"
 
-#: src/shared/styleOptionPages/appButtons.js:302
+#: src/shared/styleOptionPages/appButtons.js:308
 msgid "Second color"
 msgstr "Második szín"
 
-#: src/shared/styleOptionPages/appButtons.js:306
+#: src/shared/styleOptionPages/appButtons.js:312
 msgid "Fill border color"
 msgstr "Kitöltés szegélyszíne"
 
-#: src/shared/styleOptionPages/appButtons.js:307
+#: src/shared/styleOptionPages/appButtons.js:315
 msgid "Fill border width"
 msgstr "Kitöltés szegélyszélessége"
-
-#: src/shared/styleOptionPages/appButtons.js:309
-msgid "Fill border transparency"
-msgstr "Kitöltés szegélyének átlátszósága"
 
 #: src/shared/styleOptionPages/appPopups.js:26
 msgid "How applications are arranged in the folder popup"
@@ -7695,11 +7690,11 @@ msgstr "Térköz a tálcaterület nyílmenüjének ikonjai között"
 msgid "Size of the icons in the tray icon arrow menu"
 msgstr "Az ikonok mérete a tálcaterület nyílmenüjében"
 
-#: src/shared/styleOptionPages/attention.js:19
+#: src/shared/styleOptionPages/attention.js:18
 msgid "Button edge"
 msgstr "Gomb széle"
 
-#: src/shared/styleOptionPages/attention.js:19
+#: src/shared/styleOptionPages/attention.js:18
 msgid "Icon edge"
 msgstr "Ikon széle"
 
@@ -8263,6 +8258,10 @@ msgstr "Térköz az Alt-Tab rács ablakkártyái között"
 #: src/prefs/styleOptionKinds/bars.js:70
 msgid "Set by Match Thickness to Icon Size"
 msgstr "A Vastagság igazítása az ikonmérethez állítja be"
+
+#: src/prefs/styleOptionKinds/colors.js:198
+msgid "Source"
+msgstr "Forrás"
 
 #: src/prefs/styleOptionKinds/popups.js:106
 msgid "Same as horizontal"

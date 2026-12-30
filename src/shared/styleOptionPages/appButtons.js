@@ -13,10 +13,17 @@ import {appFolderStyleOverlaps} from '../pinnedItemFormat.js';
 import {runningIndicatorFillsLength, runningIndicatorReserveIsPossible} from '../runningIndicatorSettings.js';
 import {isBundledStartIcon} from '../startIcons.js';
 import {attentionPage} from './attention.js';
-import {sliderOption} from './sliderOption.js';
+import {colorTransparencyOption, sliderOption} from './sliderOption.js';
 import {iconSizeRange, minimumIconSizeRange, minimumIconSizeShown} from './sizeRules.js';
 
 const N_ = text => text;
+
+const TRACK_BORDER_TRANSPARENCY = colorTransparencyOption({key: 'progress-bar-track-border-transparency',
+    title: N_('Track border transparency'), whole: true});
+const FILL_TRANSPARENCY = colorTransparencyOption({key: 'progress-bar-fill-color-transparency',
+    title: N_('Color transparency')});
+const FILL_BORDER_TRANSPARENCY = colorTransparencyOption({key: 'progress-bar-fill-border-transparency',
+    title: N_('Fill border transparency'), whole: true});
 
 // The icons of the Start button a style can pick: the bundled ones. A
 // custom image file stays a stored setting.
@@ -272,11 +279,11 @@ export const PAGES = {
         ]},
         {id: 'border', title: N_('Border'), groups: [
             {title: N_('Border'), options: [
-                {key: 'progress-bar-track-border-color', title: N_('Track border color'), kind: 'color'},
+                {key: 'progress-bar-track-border-color', title: N_('Track border color'), kind: 'color',
+                    transparency: TRACK_BORDER_TRANSPARENCY},
                 sliderOption({key: 'progress-bar-track-border-width', title: N_('Track border width'),
                     lower: 0, upper: 16}),
-                sliderOption({key: 'progress-bar-track-border-transparency', title: N_('Track border transparency'),
-                    lower: 0, upper: 100, unit: '%'}),
+                TRACK_BORDER_TRANSPARENCY,
                 {key: 'progress-bar-corner-radius', title: N_('Corner radius'), kind: 'auto-int', auto: -1, lower: 0,
                     upper: 40, unit: 'px'},
             ]},
@@ -288,7 +295,7 @@ export const PAGES = {
             {title: N_('Fill'), options: [
                 {key: 'progress-bar-color', followKey: 'progress-bar-follow-indicator-colors',
                     iconKey: 'progress-bar-fill-icon-color', title: N_('Fill color'), kind: 'source-color',
-                    first: '#3584e4',
+                    first: '#3584e4', transparency: FILL_TRANSPARENCY,
                     // An indicator without a Background keeps the colour of
                     // the theme, which the fill does not take
                     // (taskbarAppearanceController.js:indicatorColor).
@@ -296,18 +303,18 @@ export const PAGES = {
                         !value('progress-bar-fill-icon-color')
                         ? N_('Background of the Indicators, or blue while it is off') : '',
                     relatedKeys: [{key: 'progress-bar-fill-icon-color', valid: value => typeof value === 'boolean'}]},
-                {key: 'progress-bar-fill-color-transparency', title: N_('Color transparency'), kind: 'int',
-                    lower: 0, upper: 100, unit: '%', visible: value => value('progress-bar-fill-icon-color')},
+                FILL_TRANSPARENCY,
                 {key: 'progress-bar-gradient-enabled', title: N_('Gradient'), kind: 'switch', children: [
                     {key: 'progress-bar-gradient-color', title: N_('Second color'), kind: 'plain-color'},
                     sliderOption({key: 'progress-bar-gradient-midpoint', title: N_('Mid point'),
                         lower: 1, upper: 99, unit: '%'}),
                 ]},
-                {key: 'progress-bar-fill-border-color', title: N_('Fill border color'), kind: 'color'},
+                {key: 'progress-bar-fill-border-color', title: N_('Fill border color'), kind: 'color',
+                    // Without a color the fill has no border.
+                    transparency: FILL_BORDER_TRANSPARENCY, automaticHidden: true},
                 sliderOption({key: 'progress-bar-fill-border-width', title: N_('Fill border width'),
                     lower: 0, upper: 16}),
-                sliderOption({key: 'progress-bar-fill-border-transparency', title: N_('Fill border transparency'),
-                    lower: 0, upper: 100, unit: '%'}),
+                FILL_BORDER_TRANSPARENCY,
             ]},
         ]},
     ],

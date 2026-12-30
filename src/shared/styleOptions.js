@@ -23,11 +23,16 @@
 // Each option: its setting key, a title, an optional subtitle, and a kind:
 // - choice: one of choices, each [value, label];
 // - int: an integer from lower to upper;
-// - color: '' for the automatic color, else a color;
+// - color: '' for the automatic color, else a color; its transparency may name
+//   an option of kind color-transparency listed after it, else the slider sets
+//   the alpha of the color. automaticHidden: the automatic color draws nothing
+//   the slider could fade;
 // - plain-color: a color;
 // - source-color: a color, used while the boolean option followKey is off;
 // - color-source: like color, with the choices of the source of the color
 //   in the setting of its first relatedKeys entry (the Spark color);
+// - color-transparency: the slider of a color with a transparency in a key
+//   of its own (sliderOption.js:colorTransparencyOption);
 // - auto-int: automatic (the value of auto) or an integer from lower to
 //   upper;
 // - bool: on or off;
@@ -204,6 +209,7 @@ function validOption(option, value) {
     case 'choice':
         return option.choices.some(([choice]) => choice === value);
     case 'int':
+    case 'color-transparency':
     case 'switch-int':
     case 'off-slider':
         return Number.isInteger(value) && value >= option.lower && value <= option.upper;

@@ -83,7 +83,8 @@ export const COLOR_SOURCE = Object.freeze({
 const COLOR_SOURCES = Object.values(COLOR_SOURCE);
 const GRADIENT_SOURCES = COLOR_SOURCES.filter(source => source !== COLOR_SOURCE.THEME);
 // The sources without a color dialog, whose transparency is the
-// colorTransparency beside them. A custom color holds its own alpha.
+// colorTransparency beside them. A custom color holds its own alpha, which
+// the preferences show on the same slider (prefs/colorTransparency.js).
 export const FADED_COLOR_SOURCES = Object.freeze([COLOR_SOURCE.DOMINANT, COLOR_SOURCE.ACCENT]);
 const BLUR_MODES = ['static', 'dynamic'];
 
@@ -784,12 +785,15 @@ const REPLACED_VALUES = {
 // Sets of before this revision had the Transparency of a Background over a
 // surface effect or a blur moved into its colors (fadeOnlyColors), which
 // draws the same. (14 was never used.)
-const WHOLE_BACKGROUND_REVISION = 15;
+export const WHOLE_BACKGROUND_REVISION = 15;
 const BADGE_STYLE = 'appButtons-badges-normal';
+// Until this revision a progress fill in the color of the running indicators
+// ignored the Color transparency an earlier choice of Icon Dominant left.
+const INDICATOR_FILL_REVISION = 16;
 
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
     CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, OPEN_STATE_REVISION, ONE_SHADOW_REVISION,
-    WHOLE_BACKGROUND_REVISION, ...SPLIT_PARTS.map(split => split.revision));
+    WHOLE_BACKGROUND_REVISION, INDICATOR_FILL_REVISION, ...SPLIT_PARTS.map(split => split.revision));
 
 // The style of a set a state takes a field from: its own, or that of the
 // nearest state it inherits from; null where none has the field.
@@ -889,6 +893,15 @@ function dropIgnoredTransparency(styles) {
             if (style[field]?.source === COLOR_SOURCE.DOMINANT && style[field].transparency)
                 styles[id] = {...styles[id], [field]: {...style[field], transparency: 0}};
         }
+    }
+}
+
+// A Color transparency the progress fill ignored goes.
+function dropIgnoredFillTransparency(styles) {
+    const options = styles[PROGRESS_STYLE_ID]?.options;
+    if (options?.['progress-bar-fill-color-transparency'] && !options['progress-bar-fill-icon-color']) {
+        styles[PROGRESS_STYLE_ID] = {...styles[PROGRESS_STYLE_ID],
+            options: {...options, 'progress-bar-fill-color-transparency': 0}};
     }
 }
 
@@ -1241,6 +1254,8 @@ export function normalizeSet(raw, {groups = true, wholeBackgrounds = true} = {})
             moveLegacyEffect(raw, styles);
         if (revision < CARD_HOVER_TEXT_REVISION)
             inheritCardHoverText(styles);
+        if (revision < INDICATOR_FILL_REVISION)
+            dropIgnoredFillTransparency(styles);
     }
     // Only a state that inherits from another takes fields from it.
     for (const [id, style] of Object.entries(styles)) {
@@ -1668,6 +1683,8 @@ function layBuiltinChanges(original, raw) {
     // original is that of now, which this leaves as it is.
     if (!(raw.partsRevision >= WHOLE_BACKGROUND_REVISION))
         takeWholeBackgrounds(styles);
+    if (!(raw.partsRevision >= INDICATOR_FILL_REVISION))
+        dropIgnoredFillTransparency(styles);
     const settings = {...original.settings};
     for (const [key, value] of Object.entries(object(raw.settings))) {
         if (typeof value === 'string')

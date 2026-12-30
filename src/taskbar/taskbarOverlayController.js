@@ -405,11 +405,12 @@ export class TaskbarOverlayController {
         // Icon Dominant fills with the colour of the item's icon (fix list
         // F9), a neutral one where it has none; Running indicators with
         // that of its running indicators.
+        const fillTransparency = this._settings.get_int(keys.fillColorTransparency);
         const color = this._settings.get_boolean(keys.fillIconColor)
             ? cssRgba(withAlpha(this._appearanceController.dominantColor(item) ?? NEUTRAL_ICON_COLOR,
-                1 - this._settings.get_int(keys.fillColorTransparency) / 100))
+                1 - fillTransparency / 100))
             : this._settings.get_boolean(keys.followIndicatorColors)
-                ? this._appearanceController.indicatorColor(item)
+                ? this._indicatorFill(item, fillTransparency)
                 : this._settings.get_string(keys.color);
         const trackColor = overlayColor(this._settings.get_string(keys.trackColor));
         const trackBorderColor = this._settings.get_string(keys.trackBorderColor);
@@ -451,6 +452,12 @@ export class TaskbarOverlayController {
             (fillBorder && fillBorderWidth > 0
                 ? `border: ${fillBorderWidth * renderScale}px solid ${fillBorder};` : '')
         );
+    }
+
+    // The color of the running indicators as a fill, null for the stylesheet's.
+    _indicatorFill(item, transparency) {
+        const color = this._appearanceController.indicatorColor(item);
+        return transparency ? overlayColor(color || PROGRESS_BAR_STYLESHEET_FILL, 1 - transparency / 100) : color;
     }
 
     // The background of the fill: its color, or with a gradient that color
