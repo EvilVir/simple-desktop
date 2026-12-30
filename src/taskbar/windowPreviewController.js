@@ -1125,7 +1125,9 @@ export class WindowPreviewController {
         // The box takes no input while it animates out, as it does while
         // GNOME closes it.
         Shell.util_set_hidden_from_pick(menu.actor, true);
+        menu.previewLeaving = true;
         animatePopupOut(menu.actor, options, () => {
+            menu.previewLeaving = false;
             if (!this._closingPreviewMenus.delete(menu))
                 return;
 
@@ -1186,6 +1188,7 @@ export class WindowPreviewController {
     }
 
     _destroyPreviewMenu(menu) {
+        menu.previewLeaving = false;
         this._stopClosingTopClone(menu);
         const anchor = menu.previewAnchor;
         const top = menu.previewTop;
