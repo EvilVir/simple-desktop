@@ -11,7 +11,7 @@
 const N_ = text => text;
 
 // The parts revision the styles below are written in (styles.js).
-const PARTS_REVISION = 17;
+const PARTS_REVISION = 18;
 
 // The settings every set carries besides its styles, as printed GVariants.
 // Keys left out return to their defaults when a set is applied.
@@ -165,7 +165,7 @@ export const BUILTIN_SETS = Object.freeze({
             },
             'appButtons-buttons-attention': {
                 background: {source: 'dominant', color: 'rgb(255,255,255)', colorTransparency: 83},
-                border: {source: 'dominant', colorTransparency: 83},
+                border: {source: 'dominant', colorTransparency: 40},
                 highlightEffect: {id: 'acrylic', options: {blurStrength: 100, saturation: 100, grain: 0}},
                 options: {
                     'app-attention-animation': 'hop',

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {dockFloatingEnabled, taskbarGeometryEnabled} from './panelModeSettings.js';
+import {panelPosition, positionIsVertical} from './panelPositionUtils.js';
 import {BAR_MARGIN_KEY, placePadding, readMargin} from './stylePadding.js';
 
 // The padding and the margins of the taskbar and dock bar, by screen side.
@@ -70,11 +71,26 @@ export function barUnstyledMargin(settings) {
     });
 }
 
+// A padding made for a bar at the bottom as a bar at a position draws it. At
+// the left or right its left side, the start of the bar, turns to the top and
+// its right side to the bottom, and across the bar the bottom, at the edge of
+// the screen, to that edge. A bar at the top or bottom keeps it.
+export function turnedPadding(padding, position) {
+    if (!positionIsVertical(position))
+        return padding;
+    const {edge, inner} = barSides(position);
+    return sides({top: padding.left, bottom: padding.right, [edge]: padding.bottom, [inner]: padding.top});
+}
+
 // The padding the bar draws in a state: its style, else none (null) so the
-// renderer keeps the padding it has without a style.
+// renderer keeps the padding it has without a style. That of a built-in set
+// turns with the bar (styleKeyBackend.js marks it); one the user entered is
+// per side of the screen.
 export function barPadding(settings, touched = false) {
-    return placePadding(settings, touched ? 'taskbarTouched' : 'taskbar') ??
-        (touched && !settings.isDock ? sides({}) : null);
+    const padding = placePadding(settings, touched ? 'taskbarTouched' : 'taskbar');
+    if (!padding)
+        return touched && !settings.isDock ? sides({}) : null;
+    return padding.turns ? turnedPadding(padding, panelPosition(settings)) : padding;
 }
 
 // The margins the bar keeps: its style, else null.

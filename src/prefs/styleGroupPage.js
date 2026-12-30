@@ -36,10 +36,10 @@ import {APP_HIGHLIGHT_SETTINGS} from '../shared/highlightSettings.js';
 import {partRadiusKey} from '../shared/cornerRadius.js';
 import {barShows, optionStyleId, partOptionPages, stateOptionPages} from '../shared/styleOptions.js';
 import {fitSetSizes} from '../shared/setSizeFit.js';
-import {barUnstyledMargin} from '../shared/barShape.js';
+import {barUnstyledMargin, turnedPadding} from '../shared/barShape.js';
 import {unstyledPadding} from '../shared/unstyledPadding.js';
 import {dockFloatingEnabled, floatingTaskbarEnabled, taskbarGeometryEnabled} from '../shared/panelModeSettings.js';
-import {panelIsVertical} from '../shared/panelPositionUtils.js';
+import {panelIsVertical, panelPosition} from '../shared/panelPositionUtils.js';
 import {
     GROUP_STYLES,
     STYLE_STATES,
@@ -580,6 +580,8 @@ export class GroupPage {
     // given sections or option page.
     _editStyle(sink, state, extra) {
         const id = groupStyleId(this._group.id, this._part.id, state);
+        // A state that inherits goes back to the fields it inherits.
+        const original = this._withInherited(id, originalStyle(this._setRef, id) ?? newEditedStyle(id));
         this._editors.push(addStyleSections(sink, {
             inherited: this._inherited(id),
             settings: this._settings,
@@ -588,8 +590,8 @@ export class GroupPage {
             ownsKey: key => optionStyleId(key) === id,
             connectSettings: (object, signal, callback) => this._rowSignals.connect(object, signal, callback),
             style: this._style(id),
-            // A state that inherits goes back to the fields it inherits.
-            original: this._withInherited(id, originalStyle(this._setRef, id) ?? newEditedStyle(id)),
+            original,
+            paddingTurn: this._paddingTurn(original),
             inheritance: this._inheritance(id),
             fields: groupStyleFields(id),
             marginShown: ['windowPopups', 'altTab'].includes(this._group.id) || this._barFloats(),
@@ -604,6 +606,13 @@ export class GroupPage {
             onPaste: () => { this._flush(); this._showStyle(); },
             ...extra,
         }));
+    }
+
+    // The bar padding a built-in set ships and how a taskbar at the left or
+    // right draws it, or null where the two are the same.
+    _paddingTurn({padding}) {
+        return this._group.id === 'taskbar' && isBuiltinRef(this._setRef) && padding && panelIsVertical(this._settings)
+            ? {shipped: padding, drawn: turnedPadding(padding, panelPosition(this._settings))} : null;
     }
 
     _unstyledMargin() {

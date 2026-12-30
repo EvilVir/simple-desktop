@@ -394,7 +394,8 @@ vertical_padding_sides() {
     # On a taskbar at the left the child of a panel button takes Top and
     # Bottom of its state in place of the bar padding (it took only the bar
     # padding), the System menu too; Left and Right, hidden there, draw
-    # nothing.
+    # nothing. The bar padding of a built-in set turns with the bar: at the
+    # right the System menu opened 10 px over it.
     test "Check that Top and Bottom of a Buttons padding move their side on a taskbar at the left"
     toggle EnableExtension 1
     check_async "$(js vertical_padding_sides_1)" 30

@@ -767,6 +767,9 @@ const ONE_SHADOW_REVISION = 13;
 // Full color in every Acrylic of the built-in sets, the focused app button
 // included, which the user had set to gray (decision of 2026-12-30).
 const FULL_COLOR_REVISION = 17;
+// A stronger border of the app button asking for attention in Dark Acrylic
+// (user, 2026-12-30).
+const ATTENTION_BORDER_REVISION = 18;
 const navyShadow = spread =>
     ({shadow: {color: 'rgb(38,58,104)', transparency: 75, size: 0, spread, offset: 0, angle: 180}});
 const dominantBorder = transparency => ({border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, transparency}});
@@ -780,6 +783,8 @@ const REPLACED_VALUES = {
         // Stored so too, when 100 % was gray.
         {revision: FULL_COLOR_REVISION, styleId: 'appButtons-buttons-active',
             values: {highlightEffect: {id: 'acrylic', options: {blurStrength: 100, luminosity: 100, grain: 0}}}},
+        {revision: ATTENTION_BORDER_REVISION, styleId: 'appButtons-buttons-attention',
+            values: {border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, colorTransparency: 83, transparency: 0}}},
     ],
     lightAcrylic: [
         {revision: ONE_SHADOW_REVISION, styleId: 'appButtons-buttons-hover', values: navyShadow(4)},
@@ -799,7 +804,7 @@ const INDICATOR_FILL_REVISION = 16;
 
 export const SET_PARTS_REVISION = Math.max(WINDOW_POPUP_PARITY_REVISION, MINIATURE_MARGIN_REVISION, SURFACE_EFFECT_REVISION,
     CARD_HOVER_TEXT_REVISION, ONE_BORDER_REVISION, NO_GRAIN_REVISION, OPEN_STATE_REVISION, ONE_SHADOW_REVISION,
-    WHOLE_BACKGROUND_REVISION, INDICATOR_FILL_REVISION, FULL_COLOR_REVISION,
+    WHOLE_BACKGROUND_REVISION, INDICATOR_FILL_REVISION, FULL_COLOR_REVISION, ATTENTION_BORDER_REVISION,
     ...SPLIT_PARTS.map(split => split.revision));
 
 // The style of a set a state takes a field from: its own, or that of the
