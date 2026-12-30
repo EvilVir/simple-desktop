@@ -231,7 +231,7 @@ const darkAcrylic = acrylicStyles({
     // White text on the tint of a white icon reaches 4.5:1 over a bright
     // wallpaper only with this little of it (the user's wish, 2026-12-29).
     appFocus: {background: iconColor(WHITE, 83)},
-    appAttention: {background: iconTint, border: {...iconTint, width: 1}, highlightEffect: APP_GLASS},
+    appAttention: {background: iconTint, border: {...iconTint, colorTransparency: 40, width: 1}, highlightEffect: APP_GLASS},
     trayFocus: {background: iconColor(WHITE, 90)},
     indicator: {running: iconColor(WHITE), focused: iconColor(WHITE)},
     progress: {'progress-bar-fill-border-color': '', 'progress-bar-track-color': '', 'progress-bar-corner-radius': -1},

@@ -89,17 +89,29 @@ export const paddingKeysOf = SHAPE_KEYS.keysOf;
 
 const SIDES = ['top', 'right', 'bottom', 'left'];
 
+// Ends the value of a bar padding that turns with the bar
+// (barShape.js:turnedPadding).
+const TURNS_MARK = 'turns';
+
 // The value of a padding or margin key for the sides of a style.
 export function paddingText(padding) {
     return padding ? SIDES.map(side => padding[side]).join(' ') : '';
 }
 
-// The sides a padding or margin key holds, or null.
+// The value of a padding key as one that turns with the bar.
+export function turningPaddingText(text) {
+    return text ? `${text} ${TURNS_MARK}` : text;
+}
+
+// The sides a padding or margin key holds, with turns set for a padding that
+// turns with the bar, or null.
 export function readSides(text) {
-    const values = text.trim().split(/\s+/).map(Number);
+    const words = text.trim().split(/\s+/);
+    const turns = words.at(-1) === TURNS_MARK;
+    const values = (turns ? words.slice(0, -1) : words).map(Number);
     if (values.length !== SIDES.length || !values.every(value => Number.isInteger(value) && value >= 0))
         return null;
-    return Object.fromEntries(SIDES.map((side, index) => [side, values[index]]));
+    return {...Object.fromEntries(SIDES.map((side, index) => [side, values[index]])), ...turns ? {turns} : {}};
 }
 
 // The padding a key holds, or null.

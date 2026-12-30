@@ -2378,6 +2378,19 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     if (!sameJson([100, 90].map(taken), [[false, 100], [true, 10]]))
         throw new Error(`The new values of Dark Acrylic left ${JSON.stringify([100, 90].map(taken))}`);
 
+    // The faint border of an app button asking for attention that the set
+    // shipped that day follows the stronger one; another, or the same chosen
+    // since, stays.
+    const attentionBorder = (partsRevision, colorTransparency) => {
+        const own = {border: {source: 'dominant', color: 'rgb(255,255,255)', width: 1, colorTransparency, transparency: 0}};
+        const text = JSON.stringify({version: 2, sets: {}, builtinSets: {darkAcrylic:
+            {...changes({'appButtons-buttons-attention': {own}}), partsRevision}}});
+        return librarySet(parseLibrary(text), dark).styles['appButtons-buttons-attention'].border.colorTransparency;
+    };
+    const borders = [attentionBorder(17, 83), attentionBorder(17, 60), attentionBorder(SET_PARTS_REVISION, 83)];
+    if (!sameJson(borders, [40, 60, 83]))
+        throw new Error(`The stored attention borders of Dark Acrylic are ${JSON.stringify(borders)}`);
+
     // The navy shadows the user had set in Light Acrylic follow the one black
     // shadow of the set (2026-12-29); any other shadow stays.
     const shaded = transparency => {

@@ -6,7 +6,7 @@ import GLib from 'gi://GLib';
 
 import {defaultPanelWindowSettingKey} from './defaultPanelWindowSettings.js';
 import {newSettings, releaseSettings} from './settingsRegistry.js';
-import {inheritedStyleRefs, isUntouchedStyle, libraryEffectiveStyle} from './styleInheritance.js';
+import {drawsShippedPadding, inheritedStyleRefs, isUntouchedStyle, libraryEffectiveStyle} from './styleInheritance.js';
 import {outlinedEffectText} from './styleEffects.js';
 import {GROUP_STYLES, OPEN_STYLED_KEY} from './styleGroupData.js';
 import {STYLE_KEY_DEFAULTS} from './styleKeyDefaults.js';
@@ -34,6 +34,7 @@ import {
     placeHasDirection,
     styleFieldValue,
 } from './stylePlaces.js';
+import {PADDING_KEYS, turningPaddingText} from './stylePadding.js';
 import {SURFACE_EFFECT_KEYS, WINDOWS_XP_PLAIN_PLACES} from './surfaceEffectPlaces.js';
 
 const INTERFACE_SCHEMA = 'org.gnome.desktop.interface';
@@ -239,6 +240,12 @@ export class StyleKeyBackend {
             const placeContext = {...context, axis: placeHasDirection(place)};
             for (const [key, field] of place.entries)
                 values.set(key, styleFieldValue(style, field, STYLE_KEY_DEFAULTS.get(key)[1], placeContext));
+        }
+        // The bar padding a built-in set ships turns with a bar at the left or
+        // right (barShape.js:turnedPadding). The Windows XP look never does.
+        for (const id of windowsXp ? [] : ['taskbar', 'taskbarTouched']) {
+            if (drawsShippedPadding(library, assignments[id] ?? inherited[id]))
+                values.set(PADDING_KEYS[id], turningPaddingText(values.get(PADDING_KEYS[id])));
         }
         // The bar draws its transparency from these keys, so a Background
         // off reaches it as the full transparency of the drawn style.

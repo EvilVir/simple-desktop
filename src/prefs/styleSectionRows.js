@@ -616,7 +616,7 @@ function addBlurSection({connectSettings, style, fields, queueSave, revert, forc
 }
 
 function addShapeSections({connectSettings, style, fields, queueSave, revert, forcePaste, markInherit, addGroup},
-    {want, inherited, radiusShown, marginShown, paddingSides, lookTitles}) {
+    {want, inherited, radiusShown, marginShown, paddingSides, paddingTurn, lookTitles}) {
     const shapeOptions = {connectSettings, queueSave, revert, inherited, forcePaste};
     const shapeRow = (field, row) => {
         markInherit(row, field);
@@ -626,7 +626,7 @@ function addShapeSections({connectSettings, style, fields, queueSave, revert, fo
     if (want('cornerRadius') && draws(fields, 'radius') && radiusShown)
         shapeRow('radius', radiusRow(style, shapeOptions));
     if (want('padding') && draws(fields, 'padding'))
-        shapeRow('padding', sidesRow(style, 'padding', {...shapeOptions, shownSides: paddingSides}));
+        shapeRow('padding', sidesRow(style, 'padding', {...shapeOptions, shownSides: paddingSides, turn: paddingTurn}));
     // Margins are the space a floating bar keeps around it.
     if (want('margin') && draws(fields, 'margin') && marginShown)
         shapeRow('margin', sidesRow(style, 'margin',
@@ -700,7 +700,7 @@ function addTextSection({connectSettings, style, fields, queueSave, revert, edit
 // the rows that depend on an edit in another section.
 export function addStyleSections(sink, {connectSettings, style, original, fields, onChanged, onEdit, inherited,
     sections = null, optionPage = null, bar, settings, storedSettings, setValue, ownsKey,
-    marginShown = true, radiusShown = true, paddingSides = null, textAxes = null, fontSizeShown = true,
+    marginShown = true, radiusShown = true, paddingSides = null, paddingTurn = null, textAxes = null, fontSizeShown = true,
     onPaste = null, inheritance = null, lookTitles = {}, lookSubtitles = {}, textDominantKey = null}) {
     const editing = createStyleEditing(sink, {connectSettings, style, original, fields, onChanged, onEdit, onPaste,
         inheritance});
@@ -723,7 +723,7 @@ export function addStyleSections(sink, {connectSettings, style, original, fields
     if (want('blur') && draws(fields, 'blurEnabled'))
         addBlurSection(editing);
     if (draws(fields, 'radius', 'padding', 'margin'))
-        addShapeSections(editing, {want, inherited, radiusShown, marginShown, paddingSides, lookTitles});
+        addShapeSections(editing, {want, inherited, radiusShown, marginShown, paddingSides, paddingTurn, lookTitles});
     if (want('iconSize') && draws(fields, 'iconSize'))
         addIconSizeSection(editing);
     if (want('text') && draws(fields, 'text', 'hasText', 'font', 'fontFace', 'fontSize', 'textShadow', 'textAlign'))
@@ -854,9 +854,12 @@ function effectRow(style, field, title, subtitle, {connectSettings, queueSave, r
 
 // The padding or the margins of a state, inherited like its corners until
 // it has its own. While the sides are linked one slider sets all four.
-// shownSides lists the sides an element pads, or null for all four.
+// shownSides lists the sides an element pads, or null for all four. turn
+// holds the padding a built-in set ships for its bar and how the bar in use
+// draws it ({shipped, drawn}, styleGroupPage.js:_paddingTurn): the rows show it as
+// drawn, and store it as shipped.
 function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, forcePaste, shownSides = null,
-    title = _('Padding')}) {
+    turn = null, title = _('Padding')}) {
     const SIDES = [
         ['top', pgettext('padding side', 'Top')],
         ['right', pgettext('padding side', 'Right')],
@@ -865,7 +868,9 @@ function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, 
     ];
     const upper = field === 'margin' ? MAX_MARGIN : MAX_PADDING;
     const row = new Adw.ExpanderRow({title});
-    const shown = () => style[field] ?? inherited[field];
+    const equal = (a, b) => SIDES.every(([side]) => a[side] === b[side]);
+    const asDrawn = padding => turn && equal(padding, turn.shipped) ? turn.drawn : padding;
+    const shown = () => asDrawn(style[field] ?? inherited[field]);
     const value = {...shown()};
     const same = sides => sides.every(side => sides[0] === side);
     let syncing = false;
@@ -873,7 +878,7 @@ function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, 
         row.subtitle = style[field] === null ? inherited[`${field}Label`] : '';
     };
     const write = () => {
-        style[field] = {...value};
+        style[field] = {...turn && equal(value, turn.drawn) ? turn.shipped : value};
         syncSubtitle();
         queueSave();
     };
@@ -931,7 +936,7 @@ function sidesRow(style, field, {connectSettings, queueSave, revert, inherited, 
     revert(row, changed, restore);
     // Each row puts back what it sets: the switch and the slider of all
     // sides every side, a side slider its side.
-    const originalSides = before => before[field] ?? inherited[field];
+    const originalSides = before => asDrawn(before[field] ?? inherited[field]);
     revert(linked, before => changed(before) && linked.active !== same(Object.values(originalSides(before))),
         restore);
     revert(all, changed, restore);

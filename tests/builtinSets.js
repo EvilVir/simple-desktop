@@ -11,6 +11,7 @@ import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
 import {ORIGINAL_SETS} from '../src/shared/builtinOriginalSets.js';
+import {barPadding} from '../src/shared/barShape.js';
 import {CHOSEN_SIZE_KEYS} from '../src/shared/chosenSizes.js';
 import {drawsSurfaceEffect} from '../src/shared/builtinSetUpgrade.js';
 import {BUILTIN_SETS} from '../src/shared/builtinStyleSets.js';
@@ -360,6 +361,9 @@ for (const [id, set] of Object.entries(SETS)) {
         assert(effect?.id !== 'acrylic' || effect.options.saturation === 100, `${id} ${styleId} grays what is behind`);
     }
 }
+const attention = SETS.darkAcrylic.styles['appButtons-buttons-attention'].border;
+assert(sameValue(attention, {...RIM, source: COLOR_SOURCE.DOMINANT, transparency: 0, colorTransparency: 40}),
+    `The app button asking for attention in Dark Acrylic has the border ${JSON.stringify(attention)}`);
 for (const id of Object.keys(SETS)) {
     for (const styleId of ['tooltips-tooltips-normal', 'appButtons-buttons-normal', 'appButtons-buttons-active',
         'appButtons-buttons-attention', 'appButtons-badges-normal', 'otherButtons-buttons-normal', 'otherButtons-buttons-active',
@@ -410,6 +414,23 @@ DARK.forEach((one, index) => {
         check(other, one);
     }
 });
+
+// 7. The bar padding of a set turns with a bar at the left or right of the
+// screen: its start and end go to the top and bottom. One the user entered
+// is per side of the screen and stays.
+const barSidesAt = (own = null) => {
+    settings.set_string('style-library', JSON.stringify({version: 2, sets: {}, builtinSets: own ? {darkAcrylic:
+        {changes: 1, partsRevision: SET_PARTS_REVISION, styles: {'taskbar-bar-normal': {own: {padding: own}}}}} : {}}));
+    return ['bottom', 'top', 'left', 'right'].map(position => {
+        settings.set_string('panel-position', position);
+        const {top, right, bottom, left} = barPadding(settings);
+        return [top, right, bottom, left].join(' ');
+    });
+};
+apply('darkAcrylic');
+const turned = [barSidesAt(), barSidesAt({top: 4, right: 2, bottom: 4, left: 16})];
+assert(sameValue(turned, [['4 0 4 16', '4 0 4 16', '16 4 0 4', '16 4 0 4'], Array(4).fill('4 2 4 16')]),
+    `The bar padding at the edges of the screen is ${JSON.stringify(turned)}`);
 reset();
 settings.destroy();
 

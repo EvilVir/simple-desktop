@@ -2,7 +2,7 @@
 // Copyright (C) 2026 sultech
 
 import {STYLE_GROUPS, isUntouchedStyle, parentState, parentStyleId, unstyledFields} from './styleGroupData.js';
-import {effectiveStyle, librarySet, libraryStyle, splitStyleRef} from './styles.js';
+import {effectiveStyle, isBuiltinRef, librarySet, libraryStyle, sameValue, splitStyleRef} from './styles.js';
 
 export {effectiveStyle, isUntouchedStyle, parentState, parentStyleId, unstyledFields};
 
@@ -12,6 +12,12 @@ export function libraryEffectiveStyle(library, ref) {
     const parts = splitStyleRef(ref);
     const styles = parts ? librarySet(library, parts.setRef)?.styles : null;
     return styles?.[parts.styleId] ? effectiveStyle(styles, parts.styleId) : null;
+}
+
+// Whether the padding a reference draws is the one its built-in set ships.
+export function drawsShippedPadding(library, ref) {
+    const padding = isBuiltinRef(ref) ? libraryEffectiveStyle(library, ref)?.padding : null;
+    return Boolean(padding) && sameValue(padding, libraryEffectiveStyle({}, ref)?.padding);
 }
 
 // Each place of the style groups, with the style id prefix of its part, its
