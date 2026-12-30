@@ -26,11 +26,13 @@
 //             sentence case)
 //   options   [{name, title, subtitle, kind ('int', 'bool', 'choice' with
 //             choices, 'color'), lower, upper, unit, default, leftOut,
-//             under}]: name
+//             under, before}]: name
 //             is the field of `options` the style stores and the paint gets;
 //             leftOut keeps the default out of the stored value; under names
 //             the switch ('bool') whose row holds this one, for an option
-//             that means nothing while that is off. Every effect
+//             that means nothing while that is off; before ({name, default,
+//             convert}) is the option it replaced: a stored effect without
+//             name holds that one, or its default. Every effect
 //             has an option strength, the opacity of all it draws: STRENGTH
 //             (strength.js), or one of its own with the same meaning
 //   needs     {backdrop, pointer, wallpaper, clock}: what the base provides
@@ -131,6 +133,15 @@ function optionValue(option, value) {
     }
 }
 
+// The value of an option in stored options, taken from the option it
+// replaced while they hold none of its own.
+function storedOption(option, options) {
+    const {before} = option;
+    if (!before || option.name in options)
+        return optionValue(option, options[option.name]);
+    return before.convert(optionValue({...option, default: before.default}, options[before.name]));
+}
+
 // The effect of a style (its field highlightEffect) holding only valid
 // values: {id, options} with every option of the effect but those left out
 // at their default, or null for None
@@ -142,7 +153,7 @@ export function normalizeHighlightEffect(raw) {
     const options = raw.options && typeof raw.options === 'object' ? raw.options : {};
     return {
         id: effect.id,
-        options: Object.fromEntries(effect.options.map(option => [option, optionValue(option, options[option.name])])
+        options: Object.fromEntries(effect.options.map(option => [option, storedOption(option, options)])
             .filter(([option, value]) => !option.leftOut || value !== option.default)
             .map(([option, value]) => [option.name, value])),
     };
@@ -164,7 +175,8 @@ export function effectShare(effect, options) {
 // A new value of the field for the effect of an id, with its default
 // options, or null for None.
 export function chosenHighlightEffect(id) {
-    return normalizeHighlightEffect({id});
+    const effect = highlightEffect(id);
+    return effect && normalizeHighlightEffect({id, options: effectDefaults(effect)});
 }
 
 // The value of the style key of a place for the effect of its style. One of

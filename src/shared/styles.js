@@ -771,6 +771,7 @@ const REPLACED_VALUES = {
         {revision: ONE_BORDER_REVISION, styleId: 'appPopups-items-active', values: dominantBorder(80)},
         {revision: ONE_BORDER_REVISION, styleId: 'altTab-miniatures-normal', values: dominantBorder(50)},
         {revision: NO_GRAIN_REVISION, styleId: 'windowPopups-cards-attention',
+            // As stored then: compared before anything reads it.
             values: {highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}}}},
     ],
     lightAcrylic: [

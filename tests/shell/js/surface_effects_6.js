@@ -13,7 +13,7 @@ ext => {
         import(extension.dir.get_child(path).get_uri()))).then(([module, effects]) => {
         state.module = module;
         state.definition = effects.highlightEffect("acrylic");
-        module.syncHighlightEffect(state.layer, {definition: state.definition}, {active: true});
+        module.syncHighlightEffect(state.layer, {definition: state.definition, options: {saturation: 40}}, {active: true});
     }).catch(error => {
         state.error = String(error);
     });

@@ -1534,7 +1534,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
 // Every place of surfaceEffectPlaces.js has a style key, with '' (None) as
 // its default.
 {
-    const {HIGHLIGHT_EFFECTS, effectDefaults, effectNeeds, highlightEffect, highlightEffectText, normalizeHighlightEffect,
+    const {HIGHLIGHT_EFFECTS, chosenHighlightEffect, effectDefaults, effectNeeds, highlightEffect, highlightEffectText, normalizeHighlightEffect,
         readHighlightEffect} = await import('../src/shared/highlightEffects/index.js');
     const {SURFACE_EFFECT_KEYS} = await import('../src/shared/surfaceEffectPlaces.js');
     const {STYLE_KEY_DEFAULTS} = await import('../src/shared/styleKeyDefaults.js');
@@ -1547,7 +1547,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         // The Strength of 100 %, and what follows the pointer or not as it did
         // before there was a switch, are left out, so an effect stored before
         // it had them reads the same.
-        const normal = normalizeHighlightEffect({id: effect.id});
+        const normal = chosenHighlightEffect(effect.id);
         const defaults = {...effectDefaults(effect)};
         if (effect.options[0].name !== 'strength' || effect.id !== 'iridescent' && defaults.strength !== 100)
             problems.push(`${effect.id} has no Strength of 100 % first`);
@@ -1585,6 +1585,53 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
     }
     if (problems.length)
         throw new Error(`The surface effect registry: ${problems.join('; ')}`);
+}
+
+// The Luminosity of Acrylic ran the other way until 2026-12-30: each stored
+// value converts once, wherever it is stored, and one left out was the
+// default of then; an Acrylic chosen now starts in full color.
+{
+    const {chosenHighlightEffect} = await import('../src/shared/highlightEffects/index.js');
+    const {addSet, builtinSetRef, exportSet, importSet, librarySet, parseLibrary, serializeLibrary, setWithChanges} =
+        await import('../src/shared/styles.js');
+    const {readShippedJson} = await import('../src/shared/builtinSetHistory.js');
+    const id = 'taskbar-bar-normal';
+    const style = options => ({highlightEffect: {id: 'acrylic', options}});
+    const kept = set => set.styles[id].highlightEffect?.options.saturation;
+    const own = options => ({name: 'Own', partsRevision: 15, styles: {[id]: style(options)}});
+    const changed = options => ({changes: 1, partsRevision: 15, styles: {[id]: {own: style(options)}}});
+    const twice = text => serializeLibrary(parseLibrary(serializeLibrary(parseLibrary(text))));
+    const problems = [];
+    for (const [options, expected] of [[{luminosity: 0}, 100], [{luminosity: 60}, 40], [{luminosity: 85}, 15],
+        [{luminosity: 100}, 0], [{blurStrength: 30}, 40], [{saturation: 60}, 60]]) {
+        const library = parseLibrary(twice(JSON.stringify(
+            {version: 2, sets: {own: own(options)}, builtinSets: {originalDark: changed(options)}})));
+        const file = JSON.parse(JSON.stringify({format: 'simple-taskbar-style-set', version: 2, ...own(options)}));
+        const imported = importSet(library, file);
+        const again = importSet(library, JSON.parse(JSON.stringify(exportSet(librarySet(imported.library, imported.ref)))));
+        const found = [librarySet(library, 'user:own'), librarySet(library, builtinSetRef('originalDark')),
+            librarySet(again.library, again.ref)].map(kept);
+        if (found.some(value => value !== expected))
+            problems.push(`${JSON.stringify(options)} reads ${found}`);
+    }
+    const {library, ref} = addSet(parseLibrary('{}'), setWithChanges({name: 'Air', partsRevision: 15,
+        styles: {[id]: style({luminosity: 60})}}, null));
+    if (kept(librarySet(library, ref)) !== 40)
+        problems.push('a removed set');
+    if (Object.values(readShippedJson('retiredBuiltinSets.json').sets).some(set =>
+        JSON.stringify(set).includes('"saturation"')))
+        problems.push('the removed sets are not as they shipped');
+    if (chosenHighlightEffect('acrylic').options.saturation !== 100)
+        problems.push('a new Acrylic is not in full color');
+    // The keys of the Hover and Focus Effect of before, one unset.
+    for (const [value, expected] of [[25, 75], [undefined, 40]]) {
+        const {legacyHighlightEffect} = await import('../src/shared/legacyHighlightEffect.js');
+        const stored = {'taskbar-highlight-style': 'acrylic', 'taskbar-acrylic-luminosity': value};
+        if (legacyHighlightEffect(key => stored[key]).options.saturation !== expected)
+            problems.push(`the key of before at ${value}`);
+    }
+    if (problems.length)
+        throw new Error(`The Luminosity of before: ${problems.join('; ')}`);
 }
 
 // The retired Match Application Highlight switch is reset. The Hover and
@@ -2132,7 +2179,7 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
             throw new Error(`${what}: ${JSON.stringify(stored()[id])}`);
     };
     const changes = styles => ({changes: 1, partsRevision: SET_PARTS_REVISION, styles});
-    const acrylic = {own: {highlightEffect: {id: 'acrylic', options: {blurStrength: 60, luminosity: 60, grain: 30}}}};
+    const acrylic = {own: {highlightEffect: {id: 'acrylic', options: {blurStrength: 60, saturation: 40, grain: 30}}}};
     expectStored('lightAcrylic', changes({'taskbar-bar-normal': acrylic}),
         'The stored Light Acrylic of the user kept more than the taskbar Acrylic');
     const footer = stored().originalLight?.styles?.['startMenu-footer-normal']?.own ?? {};

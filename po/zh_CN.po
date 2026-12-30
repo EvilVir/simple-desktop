@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: simple-taskbar 1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 02:56+0100\n"
+"POT-Creation-Date: 2026-12-30 03:49+0100\n"
 "PO-Revision-Date: 2026-08-08 22:01+0800\n"
 "Last-Translator: adogecheems <adogecheems@outlook.com>\n"
 "Language-Team: Chinese (simplified) <master@mmoe.work>\n"
@@ -17,23 +17,23 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: prefs.js:106 src/prefs/panelItemOptionRows.js:347
+#: prefs.js:108 src/prefs/panelItemOptionRows.js:347
 #: src/prefs/dockItemsPage.js:56 src/prefs/startMenuPreview.js:364
-#: src/shared/systemMenuControls/shortcuts.js:325 src/shared/stylePlaces.js:337
+#: src/shared/systemMenuControls/shortcuts.js:325 src/shared/stylePlaces.js:338
 msgid "Start Menu"
 msgstr "开始菜单"
 
-#: prefs.js:109
+#: prefs.js:111
 msgid "General"
 msgstr "常规"
 
-#: prefs.js:112
+#: prefs.js:114
 msgid "Choose the menus and set up the Start button"
 msgstr "选择菜单并设置开始按钮"
 
-#: prefs.js:250 src/prefs/panelShapeRows.js:316
+#: prefs.js:251 src/prefs/panelShapeRows.js:316
 #: src/prefs/clockMenuLayoutGroup.js:63 src/prefs/clockMenuLayoutGroup.js:64
-#: src/prefs/styleSectionRows.js:1174
+#: src/prefs/styleSectionRows.js:1211
 #: src/shared/styleOptionPages/appButtons.js:48
 #: src/shared/styleOptionPages/appButtons.js:186
 #: src/shared/styleOptionPages/otherButtons.js:39
@@ -41,65 +41,65 @@ msgstr "选择菜单并设置开始按钮"
 msgid "Left"
 msgstr "左侧"
 
-#: prefs.js:251 src/prefs/styleSectionRows.js:1174
-#: src/prefs/styleSectionRows.js:1175
+#: prefs.js:252 src/prefs/styleSectionRows.js:1211
+#: src/prefs/styleSectionRows.js:1212
 #: src/shared/styleOptionPages/appButtons.js:48
 #: src/shared/styleOptionPages/otherButtons.js:39
 #: src/shared/styleOptionPages/windowPopups.js:62
 msgid "Center"
 msgstr "居中"
 
-#: prefs.js:252 src/prefs/panelShapeRows.js:316
+#: prefs.js:253 src/prefs/panelShapeRows.js:316
 #: src/prefs/clockMenuLayoutGroup.js:63 src/prefs/clockMenuLayoutGroup.js:64
-#: src/prefs/styleSectionRows.js:1174
+#: src/prefs/styleSectionRows.js:1211
 #: src/shared/styleOptionPages/appButtons.js:187
 #: src/shared/styleOptionPages/otherButtons.js:39
 #: src/shared/styleOptionPages/windowPopups.js:72
 msgid "Right"
 msgstr "右侧"
 
-#: src/prefs/aboutPage.js:37
+#: src/prefs/aboutPage.js:38
 msgid "About"
 msgstr "关于"
 
-#: src/prefs/aboutPage.js:70 src/prefs/preferencesLayout.js:108
+#: src/prefs/aboutPage.js:69 src/prefs/preferencesLayout.js:108
 #: src/prefs/preferencesLayout.js:118
 msgid "Simple Desktop"
 msgstr "Simple Desktop"
 
-#: src/prefs/aboutPage.js:75
+#: src/prefs/aboutPage.js:74
 msgid "A configurable taskbar, GNOME panel, and Dock for GNOME Shell"
 msgstr "可配置的 GNOME Shell 任务栏、GNOME 面板和 Dock"
 
-#: src/prefs/aboutPage.js:82
+#: src/prefs/aboutPage.js:81
 msgid "GNOME Shell 48–51 • GPL-2.0-or-later"
 msgstr "GNOME Shell 48–51 • GPL-2.0-or-later"
 
-#: src/prefs/aboutPage.js:93
+#: src/prefs/aboutPage.js:92
 msgid "Links"
 msgstr "链接"
 
-#: src/prefs/aboutPage.js:100
+#: src/prefs/aboutPage.js:99
 msgid "GitHub Repository"
 msgstr "GitHub 仓库"
 
-#: src/prefs/aboutPage.js:108
+#: src/prefs/aboutPage.js:107
 msgid "Report an Issue"
 msgstr "报告问题"
 
-#: src/prefs/aboutPage.js:138
+#: src/prefs/aboutPage.js:137
 msgid "Credits"
 msgstr "致谢"
 
-#: src/prefs/aboutPage.js:144
+#: src/prefs/aboutPage.js:143
 msgid "Authors"
 msgstr "作者"
 
-#: src/prefs/aboutPage.js:148 src/prefs/featuresSection.js:20
+#: src/prefs/aboutPage.js:147 src/prefs/featuresSection.js:20
 msgid "Features"
 msgstr "功能"
 
-#: src/prefs/aboutPage.js:149
+#: src/prefs/aboutPage.js:148
 msgid ""
 "Configurable Taskbar, Default GNOME Panel, Dock and Windows XP Theme modes · "
 "Live window previews · Grid Alt-Tab · Start Menu · Multi-monitor support"
@@ -107,33 +107,33 @@ msgstr ""
 "可配置的任务栏、默认 GNOME 面板、Dock 和 Windows XP 主题模式 · 实时窗口预览 "
 "· 网格 Alt-Tab · 开始菜单 · 多显示器支持"
 
-#: src/prefs/aboutPage.js:153
+#: src/prefs/aboutPage.js:152
 msgid "License"
 msgstr "许可证"
 
-#: src/prefs/aboutPage.js:154
+#: src/prefs/aboutPage.js:153
 msgid "Simple Desktop is distributed under GPL-2.0-or-later"
 msgstr "Simple Desktop 根据 GPL-2.0-or-later 许可证发布"
 
-#: src/prefs/aboutPage.js:161
+#: src/prefs/aboutPage.js:160
 msgid "Support Development"
 msgstr "支持开发"
 
-#: src/prefs/aboutPage.js:162
+#: src/prefs/aboutPage.js:161
 msgid ""
 "If Simple Desktop is useful to you, consider supporting its development."
 msgstr "如果 Simple Desktop 对您有帮助，欢迎支持其开发。"
 
-#: src/prefs/aboutPage.js:169
+#: src/prefs/aboutPage.js:168
 msgid "Buy Me a Coffee"
 msgstr "Buy Me a Coffee"
 
-#: src/prefs/aboutPage.js:190
+#: src/prefs/aboutPage.js:189
 #, javascript-format
 msgid "Copy %s address"
 msgstr "复制 %s 地址"
 
-#: src/prefs/aboutPage.js:198
+#: src/prefs/aboutPage.js:197
 #, javascript-format
 msgid "%s address copied"
 msgstr "已复制 %s 地址"
@@ -312,8 +312,8 @@ msgstr "打开和关闭动画"
 #: src/taskbar/taskbarAppFolderMenu.js:25
 #: src/taskbar/taskbarAppFolderMenu.js:42
 #: src/taskbar/taskbarAppFolderMenu.js:144 src/prefs/styleEditorRows.js:132
-#: src/prefs/styleOptionRows.js:153 src/prefs/styleSectionRows.js:1174
-#: src/prefs/styleSectionRows.js:1175
+#: src/prefs/styleOptionRows.js:153 src/prefs/styleSectionRows.js:1211
+#: src/prefs/styleSectionRows.js:1212
 #: src/shared/styleOptionPages/appPopups.js:56
 msgid "Default"
 msgstr "默认"
@@ -326,11 +326,11 @@ msgstr "默认"
 #: src/prefs/applicationFoldersDialog.js:398
 #: src/prefs/applicationFoldersDialog.js:419
 #: src/shared/windowAttentionSettings.js:64 src/prefs/styleEditorRows.js:85
-#: src/prefs/styleSectionRows.js:51
+#: src/prefs/styleSectionRows.js:52
 #: src/shared/styleOptionPages/appButtons.js:127
 #: src/shared/styleOptionPages/appButtons.js:152
 #: src/shared/styleOptionPages/attention.js:15
-#: src/shared/highlightEffects/index.js:86
+#: src/shared/highlightEffects/index.js:103
 #: src/prefs/styleOptionKinds/colors.js:18
 msgid "None"
 msgstr "无"
@@ -753,7 +753,7 @@ msgid "Squeeze"
 msgstr "挤压"
 
 #: src/prefs/applicationInteractionGroup.js:89
-#: src/prefs/styleSectionRows.js:664 src/shared/highlightEffects/aurora.js:108
+#: src/prefs/styleSectionRows.js:699 src/shared/highlightEffects/aurora.js:112
 msgid "Glow"
 msgstr "发光"
 
@@ -1058,14 +1058,14 @@ msgid "Screen edge the panel sits on"
 msgstr "面板所在的屏幕边缘"
 
 #: src/prefs/panelShapeRows.js:316 src/prefs/panelPositionChoices.js:13
-#: src/prefs/styleSectionRows.js:1175
+#: src/prefs/styleSectionRows.js:1212
 #: src/shared/styleOptionPages/appButtons.js:184
 #: src/shared/styleOptionPages/windowPopups.js:73
 msgid "Top"
 msgstr "顶部"
 
 #: src/prefs/panelShapeRows.js:316 src/prefs/panelPositionChoices.js:15
-#: src/prefs/styleSectionRows.js:1175
+#: src/prefs/styleSectionRows.js:1212
 #: src/shared/styleOptionPages/appButtons.js:185
 #: src/shared/styleOptionPages/windowPopups.js:73
 msgid "Bottom"
@@ -1238,7 +1238,7 @@ msgstr "在所有显示器上展示 Dock"
 msgid "Show the Dock on every connected monitor"
 msgstr "在每个已连接的显示器上显示 Dock"
 
-#: src/prefs/barItems.js:149 src/prefs/applicationFoldersPreview.js:379
+#: src/prefs/barItems.js:149 src/prefs/applicationFoldersPreview.js:386
 msgid "Text Editor"
 msgstr "文本编辑器"
 
@@ -1307,7 +1307,7 @@ msgid "Add the Desktop folder"
 msgstr "添加桌面文件夹"
 
 #: src/prefs/locationsGroup.js:15 src/prefs/fileManagerGroup.js:52
-#: src/prefs/styleGroupPreview.js:265 src/prefs/styleGroupPreview.js:394
+#: src/prefs/styleGroupPreview.js:269 src/prefs/styleGroupPreview.js:398
 msgid "Documents"
 msgstr "文档"
 
@@ -1323,8 +1323,8 @@ msgstr "下载"
 msgid "Add the Downloads folder"
 msgstr "添加下载文件夹"
 
-#: src/prefs/locationsGroup.js:17 src/prefs/styleGroupPreview.js:265
-#: src/prefs/styleGroupPreview.js:394
+#: src/prefs/locationsGroup.js:17 src/prefs/styleGroupPreview.js:269
+#: src/prefs/styleGroupPreview.js:398
 msgid "Music"
 msgstr "音乐"
 
@@ -1333,7 +1333,7 @@ msgid "Add the Music folder"
 msgstr "添加音乐文件夹"
 
 #: src/prefs/locationsGroup.js:18 src/prefs/fileManagerGroup.js:52
-#: src/prefs/styleGroupPreview.js:265 src/prefs/styleGroupPreview.js:394
+#: src/prefs/styleGroupPreview.js:269 src/prefs/styleGroupPreview.js:398
 msgid "Pictures"
 msgstr "图片"
 
@@ -1402,9 +1402,9 @@ msgstr "显示最小化窗口预览"
 msgid "Show clickable window thumbnails before folders, drives, and Trash"
 msgstr "在文件夹、驱动器和回收站之前显示可点击的窗口缩略图"
 
-#: src/prefs/locationsGroup.js:106 src/prefs/styleGroupPage.js:285
-#: src/prefs/styleGroupPage.js:286 src/prefs/styleGroupPage.js:287
-#: src/prefs/styleGroupPage.js:288 src/shared/styleGroupData.js:234
+#: src/prefs/locationsGroup.js:106 src/prefs/styleGroupPage.js:286
+#: src/prefs/styleGroupPage.js:287 src/prefs/styleGroupPage.js:288
+#: src/prefs/styleGroupPage.js:289 src/shared/styleGroupData.js:244
 msgid "Items"
 msgstr "项目"
 
@@ -1488,8 +1488,8 @@ msgstr "居中项目"
 msgid "Right Items"
 msgstr "右侧项目"
 
-#: src/prefs/panelItemsPage.js:51 src/shared/styleGroupData.js:169
-#: src/shared/styleGroupData.js:202 src/shared/styleGroupData.js:266
+#: src/prefs/panelItemsPage.js:51 src/shared/styleGroupData.js:177
+#: src/shared/styleGroupData.js:212 src/shared/styleGroupData.js:276
 msgid "Buttons"
 msgstr "按钮"
 
@@ -1521,7 +1521,7 @@ msgid "Icon and name of the application in focus"
 msgstr "焦点应用程序的图标和名称"
 
 #: src/prefs/panelItemsPage.js:79 src/prefs/taskbarBehaviorGroup.js:194
-#: src/prefs/applicationFoldersDialog.js:104 src/shared/stylePlaces.js:336
+#: src/prefs/applicationFoldersDialog.js:104 src/shared/stylePlaces.js:337
 msgid "Folder Menu"
 msgstr "文件夹菜单"
 
@@ -1547,7 +1547,7 @@ msgstr "文件夹菜单位置"
 
 #: src/prefs/panelItemsPage.js:115 src/prefs/startMenuPage.js:146
 #: src/prefs/systemMenuControlsGroups.js:184
-#: src/prefs/styleOptionKinds/bars.js:119
+#: src/prefs/styleOptionKinds/bars.js:114
 msgid "Choose…"
 msgstr "选择…"
 
@@ -1601,7 +1601,7 @@ msgid "Taskbar applications"
 msgstr "任务栏应用"
 
 #: src/prefs/panelItemsPage.js:269 src/prefs/taskbarBehaviorGroup.js:206
-#: src/shared/stylePlaces.js:333
+#: src/shared/stylePlaces.js:334
 msgid "System Menu"
 msgstr "系统菜单"
 
@@ -1616,7 +1616,7 @@ msgid "Clock"
 msgstr "时钟"
 
 #: src/prefs/panelItemsPage.js:284 src/prefs/taskbarBehaviorGroup.js:214
-#: src/shared/stylePlaces.js:437
+#: src/shared/stylePlaces.js:438
 msgid "Show Desktop Button"
 msgstr "显示桌面按钮"
 
@@ -1693,7 +1693,7 @@ msgid "Clock Style"
 msgstr "时钟样式"
 
 #: src/prefs/panelItemOptionRows.js:46 src/prefs/startIconChooser.js:80
-#: src/prefs/startIconChooser.js:197
+#: src/prefs/startIconChooser.js:196
 msgid "GNOME"
 msgstr "GNOME"
 
@@ -1702,7 +1702,7 @@ msgid "Windows"
 msgstr "Windows"
 
 #: src/prefs/panelItemOptionRows.js:48 src/prefs/appGridGroup.js:84
-#: src/prefs/styleEditorRows.js:85 src/prefs/styleSectionRows.js:48
+#: src/prefs/styleEditorRows.js:85 src/prefs/styleSectionRows.js:49
 #: src/shared/styleOptionPages/attention.js:14
 #: src/prefs/styleOptionKinds/colors.js:18
 msgid "Custom"
@@ -1773,7 +1773,7 @@ msgstr "预览"
 msgid "Invalid pattern"
 msgstr "格式无效"
 
-#: src/prefs/panelItemOptionRows.js:223 src/prefs/styleGroupPage.js:779
+#: src/prefs/panelItemOptionRows.js:223 src/prefs/styleGroupPage.js:783
 msgid "Reset to Defaults"
 msgstr "恢复默认设置"
 
@@ -1785,7 +1785,7 @@ msgstr "菜单布局"
 msgid "Padding of the folder menu"
 msgstr "文件夹菜单的内边距"
 
-#: src/prefs/panelItemOptionRows.js:241 src/prefs/styleSectionRows.js:974
+#: src/prefs/panelItemOptionRows.js:241 src/prefs/styleSectionRows.js:1011
 #: src/shared/styleOptionPages/appButtons.js:139
 msgid "Padding"
 msgstr "内边距"
@@ -1903,7 +1903,7 @@ msgstr "需要将位置设为“Dock”"
 
 #: src/prefs/panelModeGroup.js:88
 #: src/shared/systemMenuControls/simpleTaskbar.js:22
-#: src/shared/stylePlaces.js:421 src/shared/styleGroupData.js:154
+#: src/shared/stylePlaces.js:422 src/shared/styleGroupData.js:162
 msgid "Taskbar"
 msgstr "任务栏"
 
@@ -1914,7 +1914,7 @@ msgstr "在任务栏中显示应用"
 #: src/prefs/panelModeGroup.js:94 src/prefs/startMenuPage.js:92
 #: src/prefs/panelSubpages.js:20
 #: src/shared/systemMenuControls/simpleTaskbar.js:23
-#: src/shared/stylePlaces.js:424 src/shared/styleGroupData.js:160
+#: src/shared/stylePlaces.js:425 src/shared/styleGroupData.js:168
 msgid "Dock"
 msgstr "Dock"
 
@@ -2053,8 +2053,8 @@ msgstr ""
 "这将恢复面板和开始菜单的设置。已固定的应用、面板文件夹和开始菜单项目（包括文"
 "件夹及其顺序）将被保留。"
 
-#: src/prefs/preferencesDialogs.js:30 src/prefs/startIconChooser.js:125
-#: src/prefs/stylesSetList.js:129 src/prefs/stylesSetList.js:345
+#: src/prefs/preferencesDialogs.js:30 src/prefs/startIconChooser.js:124
+#: src/prefs/stylesSetList.js:130 src/prefs/stylesSetList.js:346
 #: src/prefs/symbolicIconChooser.js:31 src/startMenu/windowsXpExitDialog.js:97
 msgid "Cancel"
 msgstr "取消"
@@ -2233,18 +2233,18 @@ msgid ""
 msgstr "开始按钮位于两端时与面板边缘之间的间距"
 
 #: src/prefs/startMenuPage.js:139 src/prefs/systemMenuControlsGroups.js:192
-#: src/shared/styleGroupData.js:144
+#: src/shared/styleGroupData.js:152
 #: src/shared/styleOptionPages/appButtons.js:105
 #: src/shared/styleOptionPages/windowPopups.js:64
 #: src/shared/styleOptionPages/windowPopups.js:65
 msgid "Icon"
 msgstr "图标"
 
-#: src/prefs/startMenuPage.js:141 src/prefs/styleOptionKinds/bars.js:117
+#: src/prefs/startMenuPage.js:141 src/prefs/styleOptionKinds/bars.js:112
 msgid "Use the built-in icon"
 msgstr "使用内置图标"
 
-#: src/prefs/startMenuPage.js:155 src/prefs/styleOptionKinds/bars.js:125
+#: src/prefs/startMenuPage.js:155 src/prefs/styleOptionKinds/bars.js:120
 msgid "Built-in icon"
 msgstr "内置图标"
 
@@ -2285,8 +2285,8 @@ msgstr "选择开始菜单打开时显示的内容"
 
 #: src/prefs/startMenuPage.js:225 src/prefs/startMenuPreview.js:42
 #: src/startMenu/startMenuController.js:956
-#: src/startMenu/startMenuController.js:1067 src/prefs/styleGroupPreview.js:342
-#: src/prefs/styleGroupPreview.js:377
+#: src/startMenu/startMenuController.js:1067 src/prefs/styleGroupPreview.js:346
+#: src/prefs/styleGroupPreview.js:381
 msgid "Pinned"
 msgstr "已固定"
 
@@ -2407,7 +2407,7 @@ msgstr "Windows XP 附加项"
 msgid "Choose which extras the Windows XP Start Menu shows"
 msgstr "选择 Windows XP 开始菜单显示哪些附加项"
 
-#: src/prefs/startMenuPage.js:352 src/startMenu/windowsXpStartMenu.js:588
+#: src/prefs/startMenuPage.js:352 src/startMenu/windowsXpStartMenu.js:587
 msgid "My Recent Documents"
 msgstr "我最近的文档"
 
@@ -2415,7 +2415,7 @@ msgstr "我最近的文档"
 msgid "List the files you opened recently"
 msgstr "列出最近打开的文件"
 
-#: src/prefs/startMenuPage.js:358 src/startMenu/windowsXpStartMenu.js:559
+#: src/prefs/startMenuPage.js:358 src/startMenu/windowsXpStartMenu.js:558
 msgid "My Network Places"
 msgstr "网上邻居"
 
@@ -2423,7 +2423,7 @@ msgstr "网上邻居"
 msgid "Open the network view in the file manager"
 msgstr "在文件管理器中打开网络视图"
 
-#: src/prefs/startMenuPage.js:364 src/startMenu/windowsXpStartMenu.js:521
+#: src/prefs/startMenuPage.js:364 src/startMenu/windowsXpStartMenu.js:520
 msgid "Set Program Access and Defaults"
 msgstr "设定程序访问和默认值"
 
@@ -2431,7 +2431,7 @@ msgstr "设定程序访问和默认值"
 msgid "Open the Apps page in Settings"
 msgstr "打开设置中的应用页面"
 
-#: src/prefs/startMenuPage.js:370 src/startMenu/windowsXpStartMenu.js:527
+#: src/prefs/startMenuPage.js:370 src/startMenu/windowsXpStartMenu.js:526
 msgid "Connect To"
 msgstr "连接到"
 
@@ -2546,7 +2546,7 @@ msgid "Start Menu Style"
 msgstr "开始菜单样式"
 
 #: src/prefs/startMenuPage.js:500 src/prefs/startIconChooser.js:82
-#: src/prefs/startIconChooser.js:202
+#: src/prefs/startIconChooser.js:201
 msgid "Eleven-style"
 msgstr "11 风格"
 
@@ -2601,8 +2601,8 @@ msgstr "打开“常规”"
 
 #: src/prefs/startMenuPreview.js:44 src/prefs/startMenuPreview.js:46
 #: src/prefs/startMenuPreview.js:78 src/startMenu/startMenuController.js:962
-#: src/startMenu/startMenuController.js:1162 src/prefs/styleGroupPreview.js:339
-#: src/prefs/styleGroupPreview.js:356
+#: src/startMenu/startMenuController.js:1162 src/prefs/styleGroupPreview.js:343
+#: src/prefs/styleGroupPreview.js:360
 msgid "All apps"
 msgstr "所有应用"
 
@@ -2998,7 +2998,7 @@ msgstr "需要“适应内容”形状或“悬浮”"
 msgid "Preview of the window switcher"
 msgstr "窗口切换器预览"
 
-#: src/prefs/windowSwitchingGroup.js:125 src/shared/stylePlaces.js:340
+#: src/prefs/windowSwitchingGroup.js:125 src/shared/stylePlaces.js:341
 msgid "Alt-Tab Switcher"
 msgstr "Alt-Tab 切换器"
 
@@ -3103,7 +3103,7 @@ msgid "Layout"
 msgstr "布局"
 
 #: src/prefs/appGridGroup.js:83 src/shared/styleOptionPages/appPopups.js:30
-#: src/prefs/styleOptionKinds/bars.js:104
+#: src/prefs/styleOptionKinds/bars.js:99
 msgid "Automatic"
 msgstr "自动"
 
@@ -3184,11 +3184,11 @@ msgstr "文件管理器快捷方式预览"
 
 #: src/prefs/fileManagerGroup.js:82
 #: src/shared/systemMenuControls/shortcuts.js:173
-#: src/prefs/applicationFoldersPreview.js:379
-#: src/prefs/styleGroupPreview.js:285 src/prefs/styleGroupPreview.js:366
-#: src/prefs/styleGroupPreview.js:394 src/prefs/styleGroupPreview.js:468
-#: src/prefs/styleGroupPreview.js:475 src/prefs/styleGroupPreview.js:1117
-#: src/prefs/styleGroupPreview.js:1123
+#: src/prefs/applicationFoldersPreview.js:386
+#: src/prefs/styleGroupPreview.js:289 src/prefs/styleGroupPreview.js:370
+#: src/prefs/styleGroupPreview.js:398 src/prefs/styleGroupPreview.js:472
+#: src/prefs/styleGroupPreview.js:479 src/prefs/styleGroupPreview.js:1125
+#: src/prefs/styleGroupPreview.js:1131
 msgid "Files"
 msgstr "文件"
 
@@ -3227,7 +3227,7 @@ msgstr "屏幕边缘、形状、长度和浮动"
 msgid "Appearance"
 msgstr "外观"
 
-#: src/prefs/panelSubpages.js:132 src/prefs/stylesSetList.js:101
+#: src/prefs/panelSubpages.js:132 src/prefs/stylesSetList.js:102
 msgid "Style Sets"
 msgstr "样式集"
 
@@ -3325,8 +3325,8 @@ msgstr "移除文件夹"
 msgid "Open All"
 msgstr "全部打开"
 
-#: src/startMenu/startMenuController.js:537 src/prefs/styleGroupPreview.js:365
-#: src/prefs/styleGroupPreview.js:1140 src/startMenu/windowsXpStartMenu.js:537
+#: src/startMenu/startMenuController.js:537 src/prefs/styleGroupPreview.js:369
+#: src/prefs/styleGroupPreview.js:1148 src/startMenu/windowsXpStartMenu.js:536
 msgid "Search"
 msgstr "搜索"
 
@@ -3376,12 +3376,12 @@ msgid "Delete Desktop Shortcut"
 msgstr "删除桌面快捷方式"
 
 #: src/startMenu/startMenuAppModel.js:13
-#: src/startMenu/windowsXpStartMenu.js:741
+#: src/startMenu/windowsXpStartMenu.js:740
 msgid "Internet"
 msgstr "互联网"
 
-#: src/startMenu/startMenuAppModel.js:18 src/prefs/styleGroupPreview.js:292
-#: src/prefs/styleGroupPreview.js:303
+#: src/startMenu/startMenuAppModel.js:18 src/prefs/styleGroupPreview.js:296
+#: src/prefs/styleGroupPreview.js:307
 msgid "Office"
 msgstr "办公"
 
@@ -3410,13 +3410,13 @@ msgid "Science"
 msgstr "科学"
 
 #: src/startMenu/startMenuAppModel.js:58
-#: src/prefs/applicationFoldersPreview.js:381
+#: src/prefs/applicationFoldersPreview.js:388
 msgid "Utilities"
 msgstr "实用工具"
 
 #: src/startMenu/startMenuFooterController.js:85
 #: src/shared/systemMenuControls/shortcuts.js:135
-#: src/prefs/applicationFoldersPreview.js:379
+#: src/prefs/applicationFoldersPreview.js:386
 #: src/prefs/systemMenuOptionRows.js:317
 msgid "Settings"
 msgstr "设置"
@@ -3427,7 +3427,7 @@ msgid "Suspend"
 msgstr "挂起"
 
 #: src/startMenu/startMenuPowerController.js:109
-#: src/startMenu/windowsXpStartMenu.js:482
+#: src/startMenu/windowsXpStartMenu.js:481
 msgid "Restart"
 msgstr "重新启动"
 
@@ -3445,7 +3445,7 @@ msgid "Log Out"
 msgstr "注销"
 
 #: src/startMenu/startMenuPowerController.js:141
-#: src/startMenu/windowsXpStartMenu.js:451
+#: src/startMenu/windowsXpStartMenu.js:450
 msgid "Switch User"
 msgstr "切换用户"
 
@@ -3740,7 +3740,7 @@ msgid "Slight"
 msgstr "轻微"
 
 #: src/shared/systemMenuControls/appearance.js:204
-#: src/prefs/styleSectionRows.js:63
+#: src/prefs/styleSectionRows.js:64
 msgid "Medium"
 msgstr "中等"
 
@@ -4476,7 +4476,7 @@ msgstr "清除所有通知"
 
 #: src/shared/systemMenuControls/shortcuts.js:294
 #: src/overflow/applicationOverflowItemController.js:152
-#: src/panel/showDesktopButtonController.js:343
+#: src/panel/showDesktopButtonController.js:335
 msgid "Show desktop"
 msgstr "展示桌面"
 
@@ -4698,28 +4698,28 @@ msgstr "新窗口居中"
 msgid "Center New Windows"
 msgstr "新窗口居中"
 
-#: src/integration/volumeMixerController.js:104
+#: src/integration/volumeMixerController.js:105
 msgid "Application"
 msgstr "应用程序"
 
-#: src/integration/volumeMixerController.js:138
+#: src/integration/volumeMixerController.js:139
 #, javascript-format
 msgid "%s volume"
 msgstr "%s 音量"
 
-#: src/integration/volumeMixerController.js:345
+#: src/integration/volumeMixerController.js:346
 msgid "Mixer"
 msgstr "混成器"
 
-#: src/integration/volumeMixerController.js:356
+#: src/integration/volumeMixerController.js:357
 msgid "Open application volume controls"
 msgstr "打开应用音量控制"
 
-#: src/integration/volumeMixerController.js:359
+#: src/integration/volumeMixerController.js:360
 msgid "Application Volume"
 msgstr "应用音量"
 
-#: src/integration/volumeMixerController.js:457
+#: src/integration/volumeMixerController.js:458
 msgid "No applications are playing audio"
 msgstr "没有应用正在播放音频"
 
@@ -4749,25 +4749,25 @@ msgstr "打开"
 
 #: src/locations/minimizedWindowLocation.js:106
 #: src/locations/minimizedWindowLocation.js:114
-#: src/taskbar/windowPreviewController.js:1955
-#: src/windowSwitching/gridAltTabPopup.js:506
-#: src/windowSwitching/gridAltTabPopup.js:620
+#: src/taskbar/windowPreviewController.js:2006
+#: src/windowSwitching/gridAltTabPopup.js:504
+#: src/windowSwitching/gridAltTabPopup.js:618
 msgid "Untitled Window"
 msgstr "无标题窗口"
 
-#: src/taskbar/taskbarAppearanceController.js:1096
+#: src/taskbar/taskbarAppearanceController.js:1102
 #: src/taskbar/taskbarController.js:1907 src/taskbar/taskbarController.js:1909
-#: src/shared/elementStylePlaces.js:65
+#: src/shared/elementStylePlaces.js:63
 msgid "running"
 msgstr "正在运行"
 
-#: src/startMenu/startButtonController.js:1099
+#: src/startMenu/startButtonController.js:1112
 msgid "Start"
 msgstr "开始"
 
-#: src/startMenu/startButtonController.js:1099
-#: src/prefs/styleGroupPreview.js:253 src/prefs/styleGroupPreview.js:1067
-#: src/shared/styleGroupData.js:257
+#: src/startMenu/startButtonController.js:1112
+#: src/prefs/styleGroupPreview.js:257 src/prefs/styleGroupPreview.js:1075
+#: src/shared/styleGroupData.js:267
 msgid "Applications"
 msgstr "应用程序"
 
@@ -4781,27 +4781,27 @@ msgstr "%s 备选"
 msgid "%s (Symbolic)"
 msgstr "%s（符号图标）"
 
-#: src/prefs/startIconChooser.js:78 src/prefs/startIconChooser.js:191
+#: src/prefs/startIconChooser.js:78 src/prefs/startIconChooser.js:190
 msgid "Default Icon"
 msgstr "默认图标"
 
-#: src/prefs/startIconChooser.js:84 src/prefs/startIconChooser.js:207
+#: src/prefs/startIconChooser.js:84 src/prefs/startIconChooser.js:206
 msgid "Ten-style"
 msgstr "10 风格"
 
-#: src/prefs/startIconChooser.js:103 src/prefs/startIconChooser.js:329
+#: src/prefs/startIconChooser.js:103 src/prefs/startIconChooser.js:310
 msgid "Choose a Start Button Icon"
 msgstr "选择开始按钮图标"
 
-#: src/prefs/startIconChooser.js:131
+#: src/prefs/startIconChooser.js:130
 msgid "Select"
 msgstr "选择"
 
-#: src/prefs/startIconChooser.js:151
+#: src/prefs/startIconChooser.js:150
 msgid "Search icons…"
 msgstr "搜索图标…"
 
-#: src/prefs/startIconChooser.js:313
+#: src/prefs/startIconChooser.js:294
 msgid "Image Files"
 msgstr "图像文件"
 
@@ -5067,15 +5067,15 @@ msgstr "选择图片"
 msgid "Remove the custom icon"
 msgstr "移除自定义图标"
 
-#: src/prefs/applicationFoldersPreview.js:379
+#: src/prefs/applicationFoldersPreview.js:386
 msgid "Mail"
 msgstr "邮件"
 
-#: src/prefs/applicationFoldersPreview.js:379
+#: src/prefs/applicationFoldersPreview.js:386
 msgid "Calculator"
 msgstr "计算器"
 
-#: src/prefs/applicationFoldersPreview.js:396
+#: src/prefs/applicationFoldersPreview.js:404
 msgid "Preview of a folder and its open popup"
 msgstr "文件夹及其已打开弹出窗口的预览"
 
@@ -5259,40 +5259,40 @@ msgstr "Super 或 Super+Tab 打开开始菜单时不使用"
 msgid "Needs Spotlight"
 msgstr "需要 Spotlight"
 
-#: src/prefs/styleGroupPage.js:268
+#: src/prefs/styleGroupPage.js:269
 msgid "Text"
 msgstr "文本"
 
-#: src/prefs/styleGroupPage.js:270
+#: src/prefs/styleGroupPage.js:271
 msgid "Effects"
 msgstr "效果"
 
-#: src/prefs/styleGroupPage.js:440
+#: src/prefs/styleGroupPage.js:441
 msgid "Same as Normal"
 msgstr "与“正常”相同"
 
-#: src/prefs/styleGroupPage.js:482
+#: src/prefs/styleGroupPage.js:483
 #, javascript-format
 msgid "Inherits from %s"
 msgstr "继承自%s"
 
-#: src/prefs/styleGroupPage.js:483
+#: src/prefs/styleGroupPage.js:484
 msgid "Uses the theme’s look until you change it"
 msgstr "在您更改之前使用主题的外观"
 
-#: src/prefs/styleGroupPage.js:741
+#: src/prefs/styleGroupPage.js:745
 msgid "Look"
 msgstr "外观"
 
-#: src/prefs/styleGroupPage.js:764
+#: src/prefs/styleGroupPage.js:768
 msgid "Options"
 msgstr "选项"
 
-#: src/prefs/styleGroupPage.js:779
+#: src/prefs/styleGroupPage.js:783
 msgid "Restore original"
 msgstr "恢复原样"
 
-#: src/prefs/styleGroupPreview.js:379
+#: src/prefs/styleGroupPreview.js:383
 msgid "User"
 msgstr "用户"
 
@@ -5300,203 +5300,203 @@ msgstr "用户"
 msgid "Unnamed Set"
 msgstr "未命名样式集"
 
-#: src/prefs/stylesSetList.js:91
+#: src/prefs/stylesSetList.js:92
 msgid "Style set exported"
 msgstr "样式集已导出"
 
-#: src/prefs/stylesSetList.js:94
+#: src/prefs/stylesSetList.js:95
 msgid "The style set could not be saved"
 msgstr "无法保存样式集"
 
-#: src/prefs/stylesSetList.js:121
+#: src/prefs/stylesSetList.js:122
 msgid "The style set could not be read"
 msgstr "无法读取样式集"
 
-#: src/prefs/stylesSetList.js:267
+#: src/prefs/stylesSetList.js:268
 msgid "In use: changes show on the desktop at once and are saved in this set"
 msgstr "使用中：更改会立即显示在桌面上，并保存到此样式集"
 
-#: src/prefs/stylesSetList.js:268
+#: src/prefs/stylesSetList.js:269
 msgid ""
 "The desktop shows the styles of this set while it is open. Apply it to keep "
 "it, with its settings."
 msgstr "此样式集打开时，桌面会显示它的样式。应用它即可保留，连同它的设置。"
 
-#: src/prefs/stylesSetList.js:273
+#: src/prefs/stylesSetList.js:274
 msgid "Set Name"
 msgstr "样式集名称"
 
-#: src/prefs/stylesSetList.js:292
+#: src/prefs/stylesSetList.js:293
 msgid "Apply Set"
 msgstr "应用样式集"
 
-#: src/prefs/stylesSetList.js:294
+#: src/prefs/stylesSetList.js:295
 msgid "Apply"
 msgstr "应用"
 
-#: src/prefs/stylesSetList.js:303
+#: src/prefs/stylesSetList.js:304
 msgid "Manage Set"
 msgstr "管理样式集"
 
-#: src/prefs/stylesSetList.js:304
+#: src/prefs/stylesSetList.js:305
 msgid "Duplicate"
 msgstr "复制"
 
-#: src/prefs/stylesSetList.js:305
+#: src/prefs/stylesSetList.js:306
 msgid "Export"
 msgstr "导出"
 
-#: src/prefs/stylesSetList.js:308
+#: src/prefs/stylesSetList.js:309
 msgid "Export Style Set"
 msgstr "导出样式集"
 
-#: src/prefs/stylesSetList.js:312
+#: src/prefs/stylesSetList.js:313
 msgid "Duplicate this set, export it to a file or delete it"
 msgstr "复制此样式集、导出到文件或删除"
 
-#: src/prefs/stylesSetList.js:313 src/prefs/stylesSetList.js:402
+#: src/prefs/stylesSetList.js:314 src/prefs/stylesSetList.js:403
 msgid "Delete"
 msgstr "删除"
 
-#: src/prefs/stylesSetList.js:315
+#: src/prefs/stylesSetList.js:316
 msgid ""
 "Duplicate this set, export it to a file or restore its original styles and "
 "settings"
 msgstr "复制此样式集、导出到文件或恢复其原始样式和设置"
 
-#: src/prefs/stylesSetList.js:316
+#: src/prefs/stylesSetList.js:317
 msgid "Restore Original"
 msgstr "恢复原始设置"
 
-#: src/prefs/stylesSetList.js:319
+#: src/prefs/stylesSetList.js:320
 msgid "Restore the Original Set?"
 msgstr "恢复原始样式集？"
 
-#: src/prefs/stylesSetList.js:320
+#: src/prefs/stylesSetList.js:321
 msgid "Your changes to the styles and settings of this set are lost."
 msgstr "您对此样式集的样式和设置所做的更改将会丢失。"
 
-#: src/prefs/stylesSetList.js:321
+#: src/prefs/stylesSetList.js:322
 msgid "Restore"
 msgstr "恢复"
 
-#: src/prefs/stylesSetList.js:325
+#: src/prefs/stylesSetList.js:326
 msgid "Duplicate this set or export it to a file"
 msgstr "复制此样式集或导出到文件"
 
-#: src/prefs/stylesSetList.js:341
+#: src/prefs/stylesSetList.js:342
 msgid "Apply the original set?"
 msgstr "应用原始样式集？"
 
-#: src/prefs/stylesSetList.js:342
+#: src/prefs/stylesSetList.js:343
 #, javascript-format
 msgid "Your changes to “%s” will be lost. You can keep them as a new set."
 msgstr "您对“%s”所做的更改将会丢失。您可以将其保留为新样式集。"
 
-#: src/prefs/stylesSetList.js:346
+#: src/prefs/stylesSetList.js:347
 msgid "Save as new set"
 msgstr "另存为新样式集"
 
-#: src/prefs/stylesSetList.js:347
+#: src/prefs/stylesSetList.js:348
 msgid "Apply original"
 msgstr "应用原始样式集"
 
-#: src/prefs/stylesSetList.js:367
+#: src/prefs/stylesSetList.js:368
 #, javascript-format
 msgid "Your changes are saved as “%s”; the original set is applied"
 msgstr "您的更改已保存为“%s”；已应用原始样式集"
 
-#: src/prefs/stylesSetList.js:368
+#: src/prefs/stylesSetList.js:369
 msgid "Style set applied"
 msgstr "已应用样式集"
 
-#: src/prefs/stylesSetList.js:376
+#: src/prefs/stylesSetList.js:377
 #, javascript-format
 msgid "%s (changed)"
 msgstr "%s（已更改）"
 
-#: src/prefs/stylesSetList.js:391
+#: src/prefs/stylesSetList.js:392
 #, javascript-format
 msgid "%s Copy"
 msgstr "%s 副本"
 
-#: src/prefs/stylesSetList.js:400
+#: src/prefs/stylesSetList.js:401
 #, javascript-format
 msgid "Delete “%s”?"
 msgstr "删除“%s”？"
 
-#: src/prefs/stylesSetList.js:401
+#: src/prefs/stylesSetList.js:402
 msgid "Elements that use its styles get their default look."
 msgstr "使用其样式的元素将恢复默认外观。"
 
-#: src/prefs/stylesSetList.js:419
+#: src/prefs/stylesSetList.js:420
 msgid "Style groups"
 msgstr "样式组"
 
-#: src/prefs/stylesSetList.js:420
+#: src/prefs/stylesSetList.js:421
 msgid ""
 "Each group styles one kind of thing on the desktop, in each of its states"
 msgstr "每个组为桌面上的一类元素在其各个状态下设置样式"
 
-#: src/prefs/stylesSetList.js:436
+#: src/prefs/stylesSetList.js:437
 #, javascript-format
 msgid "%d state styled"
 msgid_plural "%d states styled"
 msgstr[0] "已设置 %d 个状态的样式"
 
-#: src/prefs/stylesSetList.js:469 src/prefs/stylesSetList.js:530
+#: src/prefs/stylesSetList.js:470 src/prefs/stylesSetList.js:531
 msgid "In use"
 msgstr "使用中"
 
-#: src/prefs/stylesSetList.js:477
+#: src/prefs/stylesSetList.js:478
 msgid "Styles"
 msgstr "样式"
 
-#: src/prefs/stylesSetList.js:478
+#: src/prefs/stylesSetList.js:479
 msgid ""
 "A style set is a complete look: the style of each part of the desktop and "
 "every setting."
 msgstr "样式集是一套完整的外观：桌面各部分的样式和所有设置。"
 
-#: src/prefs/stylesSetList.js:481
+#: src/prefs/stylesSetList.js:482
 msgid "Import"
 msgstr "导入"
 
-#: src/prefs/stylesSetList.js:482
+#: src/prefs/stylesSetList.js:483
 msgid "Import Style Set"
 msgstr "导入样式集"
 
-#: src/prefs/stylesSetList.js:491
+#: src/prefs/stylesSetList.js:492
 msgid "This file is not a style set"
 msgstr "此文件不是样式集"
 
-#: src/prefs/stylesSetList.js:495
+#: src/prefs/stylesSetList.js:496
 msgid "Style set imported"
 msgstr "样式集已导入"
 
-#: src/prefs/stylesSetList.js:498
+#: src/prefs/stylesSetList.js:499
 msgid "New Set"
 msgstr "新建样式集"
 
-#: src/prefs/stylesSetList.js:499
+#: src/prefs/stylesSetList.js:500
 msgid "New Style Set"
 msgstr "新建样式集"
 
-#: src/prefs/stylesSetList.js:515
+#: src/prefs/stylesSetList.js:516
 msgid "Built-in, changed"
 msgstr "内置，已更改"
 
-#: src/prefs/stylesSetList.js:515
+#: src/prefs/stylesSetList.js:516
 msgid "Built-in"
 msgstr "内置"
 
-#: src/prefs/stylesSetList.js:538
+#: src/prefs/stylesSetList.js:539
 #, javascript-format
 msgid "%d style"
 msgid_plural "%d styles"
 msgstr[0] "%d 个样式"
 
-#: src/prefs/surfaceEffectRow.js:54
+#: src/prefs/surfaceEffectRow.js:61
 msgid "Surface effect"
 msgstr "表面效果"
 
@@ -5637,7 +5637,7 @@ msgid "Battery, Screenshot, Settings, Lock and Power Off"
 msgstr "电池、截图、设置、锁定和关机"
 
 #: src/prefs/systemMenuOptionRows.js:224 src/prefs/systemMenuOptionRows.js:265
-#: src/taskbar/previewMediaControls.js:142
+#: src/taskbar/previewMediaControls.js:150
 #: src/taskbar/previewVolumePopover.js:75
 msgid "Volume"
 msgstr "音量"
@@ -5872,7 +5872,7 @@ msgid ""
 "keeps its size"
 msgstr "“轻跳”“挤压”“抖动”和“摇摆”达到峰值时图标的大小，100% 表示保持大小"
 
-#: src/prefs/windowAttentionRows.js:113 src/shared/stylePlaces.js:436
+#: src/prefs/windowAttentionRows.js:113 src/shared/stylePlaces.js:437
 msgid "Window Attention"
 msgstr "窗口提醒"
 
@@ -5884,11 +5884,11 @@ msgstr "窗口请求关注时的行为"
 msgid "Changes are previewed on this window's taskbar icon"
 msgstr "更改会在此窗口的任务栏图标上预览"
 
-#: src/shared/builtinOriginalSets.js:1170
+#: src/shared/builtinOriginalSets.js:1171
 msgid "Original Dark"
 msgstr "原始深色"
 
-#: src/shared/builtinOriginalSets.js:1177
+#: src/shared/builtinOriginalSets.js:1178
 msgid "Original Light"
 msgstr "原始浅色"
 
@@ -5896,240 +5896,240 @@ msgstr "原始浅色"
 msgid "Dark Acrylic"
 msgstr "深色亚克力"
 
-#: src/shared/builtinStyleSets.js:526
+#: src/shared/builtinStyleSets.js:497
 msgid "Light Acrylic"
 msgstr "浅色亚克力"
 
-#: src/shared/stylePlaces.js:311
+#: src/shared/stylePlaces.js:312
 msgid "Folder Popup Icon Highlight"
 msgstr "文件夹弹出窗口图标高亮"
 
-#: src/shared/stylePlaces.js:312
+#: src/shared/stylePlaces.js:313
 msgid "Start Button Highlight"
 msgstr "开始按钮高亮"
 
-#: src/shared/stylePlaces.js:313
+#: src/shared/stylePlaces.js:314
 msgid "Clock Highlight"
 msgstr "时钟高亮"
 
-#: src/shared/stylePlaces.js:314
+#: src/shared/stylePlaces.js:315
 msgid "System Menu Highlight"
 msgstr "系统菜单高亮"
 
-#: src/shared/stylePlaces.js:315
+#: src/shared/stylePlaces.js:316
 msgid "Tray Icon Arrow Highlight"
 msgstr "托盘图标箭头高亮"
 
-#: src/shared/stylePlaces.js:316
+#: src/shared/stylePlaces.js:317
 msgid "Folder Menu Highlight"
 msgstr "文件夹菜单高亮"
 
-#: src/shared/stylePlaces.js:320
+#: src/shared/stylePlaces.js:321
 msgid "System Menu Buttons"
 msgstr "系统菜单按钮"
 
-#: src/shared/stylePlaces.js:321
+#: src/shared/stylePlaces.js:322
 msgid "System Menu Button Highlight"
 msgstr "系统菜单按钮高亮"
 
-#: src/shared/stylePlaces.js:322
+#: src/shared/stylePlaces.js:323
 msgid "System Menu Sliders"
 msgstr "系统菜单滑块"
 
-#: src/shared/stylePlaces.js:323
+#: src/shared/stylePlaces.js:324
 msgid "System Menu Slider Fill"
 msgstr "系统菜单滑块填充"
 
-#: src/shared/stylePlaces.js:324
+#: src/shared/stylePlaces.js:325
 msgid "Clock Menu Widgets"
 msgstr "时钟菜单小部件"
 
-#: src/shared/stylePlaces.js:325
+#: src/shared/stylePlaces.js:326
 msgid "Clock Menu Widget Highlight"
 msgstr "时钟菜单小部件高亮"
 
-#: src/shared/stylePlaces.js:326
+#: src/shared/stylePlaces.js:327
 msgid "Clock Menu Notifications"
 msgstr "时钟菜单通知"
 
-#: src/shared/stylePlaces.js:327
+#: src/shared/stylePlaces.js:328
 msgid "Clock Menu Notification Highlight"
 msgstr "时钟菜单通知高亮"
 
-#: src/shared/stylePlaces.js:331
+#: src/shared/stylePlaces.js:332
 msgid "Folder Popup"
 msgstr "文件夹弹窗"
 
-#: src/shared/stylePlaces.js:332
+#: src/shared/stylePlaces.js:333
 msgid "Clock Menu"
 msgstr "时钟菜单"
 
-#: src/shared/stylePlaces.js:334
+#: src/shared/stylePlaces.js:335
 msgid "Tray Icon Menu"
 msgstr "托盘图标菜单"
 
-#: src/shared/stylePlaces.js:335
+#: src/shared/stylePlaces.js:336
 msgid "Application Overflow Popup"
 msgstr "应用溢出弹出窗口"
 
-#: src/shared/stylePlaces.js:338
+#: src/shared/stylePlaces.js:339
 msgid "Window Preview Box"
 msgstr "窗口预览框"
 
-#: src/shared/stylePlaces.js:339 src/shared/styleGroupData.js:314
-#: src/shared/styleGroupData.js:317
+#: src/shared/stylePlaces.js:340 src/shared/styleGroupData.js:324
+#: src/shared/styleGroupData.js:327
 msgid "Tooltips"
 msgstr "工具提示"
 
-#: src/shared/stylePlaces.js:367
+#: src/shared/stylePlaces.js:368
 msgid "Application Icon Hover Highlight"
 msgstr "应用图标悬停高亮"
 
-#: src/shared/stylePlaces.js:367
+#: src/shared/stylePlaces.js:368
 msgid "Application Icon Pressed Highlight"
 msgstr "应用图标按下高亮"
 
-#: src/shared/stylePlaces.js:368
+#: src/shared/stylePlaces.js:369
 msgid "Application icon focused hover highlight"
 msgstr "焦点应用图标悬停高亮"
 
-#: src/shared/stylePlaces.js:369
+#: src/shared/stylePlaces.js:370
 msgid "GNOME top panel application hover highlight"
 msgstr "GNOME 顶栏应用悬停高亮"
 
-#: src/shared/stylePlaces.js:370
+#: src/shared/stylePlaces.js:371
 msgid "GNOME top panel application pressed highlight"
 msgstr "GNOME 顶栏应用按下高亮"
 
-#: src/shared/stylePlaces.js:371
+#: src/shared/stylePlaces.js:372
 msgid "GNOME top panel application focused hover highlight"
 msgstr "GNOME 顶栏焦点应用悬停高亮"
 
-#: src/shared/stylePlaces.js:372
+#: src/shared/stylePlaces.js:373
 msgid "Folder Popup Icon Hover Highlight"
 msgstr "文件夹弹出窗口图标悬停高亮"
 
-#: src/shared/stylePlaces.js:373
+#: src/shared/stylePlaces.js:374
 msgid "Folder Popup Icon Pressed Highlight"
 msgstr "文件夹弹出窗口图标按下高亮"
 
-#: src/shared/stylePlaces.js:373
+#: src/shared/stylePlaces.js:374
 msgid "Folder popup icon focused hover highlight"
 msgstr "文件夹弹出窗口焦点图标悬停高亮"
 
-#: src/shared/stylePlaces.js:374
+#: src/shared/stylePlaces.js:375
 msgid "Start Button Hover Highlight"
 msgstr "开始按钮悬停高亮"
 
-#: src/shared/stylePlaces.js:375
+#: src/shared/stylePlaces.js:376
 msgid "Start Button Pressed Highlight"
 msgstr "开始按钮按下高亮"
 
-#: src/shared/stylePlaces.js:375
+#: src/shared/stylePlaces.js:376
 msgid "Start button open highlight"
 msgstr "开始按钮打开时高亮"
 
-#: src/shared/stylePlaces.js:376
+#: src/shared/stylePlaces.js:377
 msgid "Clock Hover Highlight"
 msgstr "时钟悬停高亮"
 
-#: src/shared/stylePlaces.js:376
+#: src/shared/stylePlaces.js:377
 msgid "Clock Pressed Highlight"
 msgstr "时钟按下高亮"
 
-#: src/shared/stylePlaces.js:377
+#: src/shared/stylePlaces.js:378
 msgid "Clock open highlight"
 msgstr "时钟打开时高亮"
 
-#: src/shared/stylePlaces.js:378
+#: src/shared/stylePlaces.js:379
 msgid "System Menu Hover Highlight"
 msgstr "系统菜单悬停高亮"
 
-#: src/shared/stylePlaces.js:378
+#: src/shared/stylePlaces.js:379
 msgid "System Menu Pressed Highlight"
 msgstr "系统菜单按下高亮"
 
-#: src/shared/stylePlaces.js:379
+#: src/shared/stylePlaces.js:380
 msgid "System menu open highlight"
 msgstr "系统菜单打开时高亮"
 
-#: src/shared/stylePlaces.js:380
+#: src/shared/stylePlaces.js:381
 msgid "Tray Icon Arrow Hover Highlight"
 msgstr "托盘图标箭头悬停高亮"
 
-#: src/shared/stylePlaces.js:381
+#: src/shared/stylePlaces.js:382
 msgid "Tray Icon Arrow Pressed Highlight"
 msgstr "托盘图标箭头按下高亮"
 
-#: src/shared/stylePlaces.js:381
+#: src/shared/stylePlaces.js:382
 msgid "Tray icon arrow open highlight"
 msgstr "托盘图标箭头打开时高亮"
 
-#: src/shared/stylePlaces.js:382
+#: src/shared/stylePlaces.js:383
 msgid "Folder Menu Hover Highlight"
 msgstr "文件夹菜单悬停高亮"
 
-#: src/shared/stylePlaces.js:382
+#: src/shared/stylePlaces.js:383
 msgid "Folder Menu Pressed Highlight"
 msgstr "文件夹菜单按下高亮"
 
-#: src/shared/stylePlaces.js:383
+#: src/shared/stylePlaces.js:384
 msgid "Folder menu open highlight"
 msgstr "文件夹菜单打开时高亮"
 
-#: src/shared/stylePlaces.js:422
+#: src/shared/stylePlaces.js:423
 msgid "Taskbar while dynamic transparency is on"
 msgstr "动态透明开启时的任务栏"
 
-#: src/shared/stylePlaces.js:425
+#: src/shared/stylePlaces.js:426
 msgid "Dock while dynamic transparency is on"
 msgstr "动态透明开启时的程序坞"
 
-#: src/shared/stylePlaces.js:427
+#: src/shared/stylePlaces.js:428
 msgid "Application Icon Highlight"
 msgstr "应用图标高亮"
 
-#: src/shared/stylePlaces.js:430
+#: src/shared/stylePlaces.js:431
 msgid "GNOME top panel application highlight"
 msgstr "GNOME 顶栏应用高亮"
 
-#: src/shared/stylePlaces.js:433
+#: src/shared/stylePlaces.js:434
 msgid "Application Labels"
 msgstr "应用标签"
 
-#: src/shared/stylePlaces.js:434
+#: src/shared/stylePlaces.js:435
 msgid "GNOME top panel application labels"
 msgstr "GNOME 顶栏应用标签"
 
-#: src/shared/stylePlaces.js:438
+#: src/shared/stylePlaces.js:439
 msgid "Folder Icon"
 msgstr "文件夹图标"
 
-#: src/shared/stylePlaces.js:442
+#: src/shared/stylePlaces.js:443
 msgid "Folder Popup Icons"
 msgstr "文件夹弹窗图标"
 
-#: src/shared/stylePlaces.js:443
+#: src/shared/stylePlaces.js:444
 msgid "Window Preview Highlight"
 msgstr "窗口预览高亮"
 
-#: src/shared/stylePlaces.js:445
+#: src/shared/stylePlaces.js:446
 msgid "Alt-Tab Switcher Highlight"
 msgstr "Alt-Tab 切换器高亮"
 
-#: src/shared/stylePlaces.js:462
+#: src/shared/stylePlaces.js:463
 msgid "Other Menus and Popups"
 msgstr "其他菜单和弹出窗口"
 
-#: src/shared/stylePlaces.js:471 src/prefs/styleOptionKinds/colors.js:18
+#: src/shared/stylePlaces.js:472 src/prefs/styleOptionKinds/colors.js:18
 msgid "Running indicators"
 msgstr "运行指示器"
 
-#: src/shared/stylePlaces.js:474
+#: src/shared/stylePlaces.js:475
 msgid "Focused running indicators"
 msgstr "焦点窗口的运行指示器"
 
-#: src/shared/stylePlaces.js:477
+#: src/shared/stylePlaces.js:478
 msgid "Notification badges"
 msgstr "通知徽章"
 
@@ -6138,7 +6138,7 @@ msgstr "通知徽章"
 msgid "Progress bars"
 msgstr "进度条"
 
-#: src/shared/styleGroupData.js:66
+#: src/shared/styleGroupData.js:66 src/shared/backgroundBlend.js:19
 msgid "Normal"
 msgstr "常规"
 
@@ -6173,137 +6173,137 @@ msgstr "窗口接触"
 msgid "Focused app"
 msgstr "焦点应用"
 
-#: src/shared/styleGroupData.js:143
+#: src/shared/styleGroupData.js:151
 msgid "Close buttons"
 msgstr "关闭按钮"
 
-#: src/shared/styleGroupData.js:144
+#: src/shared/styleGroupData.js:152
 msgid "Icon colour"
 msgstr "图标颜色"
 
-#: src/shared/styleGroupData.js:144
+#: src/shared/styleGroupData.js:152
 msgid "Icon transparency"
 msgstr "图标透明度"
 
-#: src/shared/styleGroupData.js:155 src/shared/styleGroupData.js:163
+#: src/shared/styleGroupData.js:163 src/shared/styleGroupData.js:171
 msgid "Bar"
 msgstr "栏"
 
-#: src/shared/styleGroupData.js:168
+#: src/shared/styleGroupData.js:176
 msgid "Taskbar app, folder and Start menu buttons"
 msgstr "任务栏应用、文件夹和开始菜单按钮"
 
-#: src/shared/styleGroupData.js:186
+#: src/shared/styleGroupData.js:196
 #: src/shared/styleOptionPages/appButtons.js:137
 #: src/shared/styleOptionPages/appButtons.js:138
 msgid "Folder icons"
 msgstr "文件夹图标"
 
-#: src/shared/styleGroupData.js:187
+#: src/shared/styleGroupData.js:197
 msgid "Indicators"
 msgstr "指示器"
 
-#: src/shared/styleGroupData.js:191
+#: src/shared/styleGroupData.js:201
 #: src/shared/styleOptionPages/appButtons.js:214
 #: src/shared/styleOptionPages/appButtons.js:215
 msgid "Badges"
 msgstr "徽章"
 
-#: src/shared/styleGroupData.js:192
+#: src/shared/styleGroupData.js:202
 msgid "Progress"
 msgstr "进度"
 
-#: src/shared/styleGroupData.js:194
+#: src/shared/styleGroupData.js:204
 msgid "Taskbar other buttons"
 msgstr "任务栏其他按钮"
 
-#: src/shared/styleGroupData.js:205
+#: src/shared/styleGroupData.js:215
 msgid "Menu open"
 msgstr "菜单打开"
 
-#: src/shared/styleGroupData.js:211 src/shared/elementStylePlaces.js:118
+#: src/shared/styleGroupData.js:221 src/shared/elementStylePlaces.js:119
 msgid "Show desktop button"
 msgstr "显示桌面按钮"
 
-#: src/shared/styleGroupData.js:211
+#: src/shared/styleGroupData.js:221
 msgid "Desktop shown"
 msgstr "已显示桌面"
 
-#: src/shared/styleGroupData.js:227
+#: src/shared/styleGroupData.js:237
 msgid "Folder popups"
 msgstr "文件夹弹出窗口"
 
-#: src/shared/styleGroupData.js:228 src/shared/styleGroupData.js:246
-#: src/shared/styleGroupData.js:256 src/shared/styleGroupData.js:278
-#: src/shared/styleGroupData.js:294
+#: src/shared/styleGroupData.js:238 src/shared/styleGroupData.js:256
+#: src/shared/styleGroupData.js:266 src/shared/styleGroupData.js:288
+#: src/shared/styleGroupData.js:304
 msgid "Popups"
 msgstr "弹出窗口"
 
-#: src/shared/styleGroupData.js:231 src/shared/styleGroupData.js:279
-#: src/shared/styleGroupData.js:295
+#: src/shared/styleGroupData.js:241 src/shared/styleGroupData.js:289
+#: src/shared/styleGroupData.js:305
 msgid "Titles"
 msgstr "标题"
 
-#: src/shared/styleGroupData.js:245
+#: src/shared/styleGroupData.js:255
 msgid "Overflow and tray popups"
 msgstr "溢出和托盘弹出窗口"
 
-#: src/shared/styleGroupData.js:251
+#: src/shared/styleGroupData.js:261
 msgid "Tray items"
 msgstr "托盘项目"
 
-#: src/shared/styleGroupData.js:255
+#: src/shared/styleGroupData.js:265
 msgid "Start menu and Spotlight popups"
 msgstr "开始菜单和 Spotlight 弹出窗口"
 
-#: src/shared/styleGroupData.js:267
+#: src/shared/styleGroupData.js:277
 msgid "Moves the user button along the footer"
 msgstr "沿底栏移动用户按钮"
 
-#: src/shared/styleGroupData.js:269
+#: src/shared/styleGroupData.js:279
 msgid "Search box"
 msgstr "搜索框"
 
-#: src/shared/styleGroupData.js:274
+#: src/shared/styleGroupData.js:284
 msgid "Headings"
 msgstr "标题"
 
-#: src/shared/styleGroupData.js:275
+#: src/shared/styleGroupData.js:285
 msgid "Footer"
 msgstr "底栏"
 
-#: src/shared/styleGroupData.js:277
+#: src/shared/styleGroupData.js:287
 msgid "Window previews"
 msgstr "窗口预览"
 
-#: src/shared/styleGroupData.js:280 src/shared/styleGroupData.js:296
+#: src/shared/styleGroupData.js:290 src/shared/styleGroupData.js:306
 #: src/shared/styleOptionPages/appButtons.js:41
 #: src/shared/styleOptionPages/appButtons.js:42
 msgid "Icons"
 msgstr "图标"
 
-#: src/shared/styleGroupData.js:282 src/shared/styleGroupData.js:298
-#: src/shared/elementStylePlaces.js:143
+#: src/shared/styleGroupData.js:292 src/shared/styleGroupData.js:308
+#: src/shared/elementStylePlaces.js:144
 msgid "Window miniature"
 msgstr "窗口缩略图"
 
-#: src/shared/styleGroupData.js:283 src/shared/styleGroupData.js:303
+#: src/shared/styleGroupData.js:293 src/shared/styleGroupData.js:313
 msgid "Window cards"
 msgstr "窗口卡片"
 
-#: src/shared/styleGroupData.js:291
+#: src/shared/styleGroupData.js:301
 msgid "Alt-Tab"
 msgstr "Alt-Tab"
 
-#: src/shared/styleGroupData.js:304
+#: src/shared/styleGroupData.js:314
 msgid "Space between cards"
 msgstr "卡片间距"
 
-#: src/shared/styleGroupData.js:313
+#: src/shared/styleGroupData.js:323
 msgid "Volume popover"
 msgstr "音量弹出窗口"
 
-#: src/shared/styleGroupData.js:319
+#: src/shared/styleGroupData.js:329
 msgid "Separators"
 msgstr "分隔线"
 
@@ -6315,7 +6315,7 @@ msgstr "轻跳"
 msgid "Wiggle"
 msgstr "摇摆"
 
-#: src/startMenu/startButtonMenuController.js:290
+#: src/startMenu/startButtonMenuController.js:287
 msgid "Start Menu Settings"
 msgstr "开始菜单设置"
 
@@ -6327,20 +6327,20 @@ msgstr "选择“所有”，然后右键点击应用以将其固定"
 msgid "Type here to search"
 msgstr "在此输入以搜索"
 
-#: src/taskbar/previewMediaControls.js:126
+#: src/taskbar/previewMediaControls.js:134
 msgid "Previous"
 msgstr "上一个"
 
-#: src/taskbar/previewMediaControls.js:131
-#: src/taskbar/previewMediaControls.js:224
+#: src/taskbar/previewMediaControls.js:139
+#: src/taskbar/previewMediaControls.js:232
 msgid "Play"
 msgstr "播放"
 
-#: src/taskbar/previewMediaControls.js:136
+#: src/taskbar/previewMediaControls.js:144
 msgid "Next"
 msgstr "下一个"
 
-#: src/taskbar/previewMediaControls.js:224
+#: src/taskbar/previewMediaControls.js:232
 msgid "Pause"
 msgstr "暂停"
 
@@ -6400,177 +6400,178 @@ msgstr "移至左侧工作区"
 msgid "Move to Workspace on the Right"
 msgstr "移至右侧工作区"
 
-#: src/taskbar/windowPreviewController.js:2156
-#: src/windowSwitching/gridAltTabPopup.js:939
+#: src/taskbar/windowPreviewController.js:2207
+#: src/windowSwitching/gridAltTabPopup.js:937
 msgid "Close Window"
 msgstr "关闭窗口"
 
-#: src/shared/elementStylePlaces.js:65
+#: src/shared/elementStylePlaces.js:63
 msgid "not running"
 msgstr "未运行"
 
-#: src/shared/elementStylePlaces.js:65
+#: src/shared/elementStylePlaces.js:63
 msgid "focused"
 msgstr "已聚焦"
 
-#: src/shared/elementStylePlaces.js:66
+#: src/shared/elementStylePlaces.js:64
 msgid "at rest"
 msgstr "静止"
 
-#: src/shared/elementStylePlaces.js:66
+#: src/shared/elementStylePlaces.js:64
 msgid "hovered"
 msgstr "悬停"
 
-#: src/shared/elementStylePlaces.js:66
+#: src/shared/elementStylePlaces.js:64
 msgid "pressed"
 msgstr "按下"
 
-#: src/shared/elementStylePlaces.js:78 src/shared/elementStylePlaces.js:98
+#: src/shared/elementStylePlaces.js:76 src/shared/elementStylePlaces.js:96
 msgid "attention"
 msgstr "请求注意"
 
-#: src/shared/elementStylePlaces.js:91
+#: src/shared/elementStylePlaces.js:89 src/shared/elementStylePlaces.js:113
+#: src/shared/elementStylePlaces.js:114
 msgid "menu open"
 msgstr "菜单打开"
 
-#: src/shared/elementStylePlaces.js:110
+#: src/shared/elementStylePlaces.js:108 src/shared/elementStylePlaces.js:113
 msgid "Application icon"
 msgstr "应用图标"
 
-#: src/shared/elementStylePlaces.js:112
+#: src/shared/elementStylePlaces.js:110 src/shared/elementStylePlaces.js:114
 msgid "GNOME top panel application"
 msgstr "GNOME 顶栏应用"
 
-#: src/shared/elementStylePlaces.js:114
+#: src/shared/elementStylePlaces.js:115
 #: src/shared/styleOptionPages/appButtons.js:103
 msgid "Start button"
 msgstr "开始按钮"
 
-#: src/shared/elementStylePlaces.js:116
+#: src/shared/elementStylePlaces.js:117
 msgid "Panel menu button"
 msgstr "面板菜单按钮"
 
-#: src/shared/elementStylePlaces.js:117
+#: src/shared/elementStylePlaces.js:118
 msgid "Panel button"
 msgstr "面板按钮"
 
-#: src/shared/elementStylePlaces.js:119
+#: src/shared/elementStylePlaces.js:120
 msgid "Show desktop button, desktop shown"
 msgstr "显示桌面按钮，已显示桌面"
 
-#: src/shared/elementStylePlaces.js:120
+#: src/shared/elementStylePlaces.js:121
 msgid "Tray menu button"
 msgstr "托盘菜单按钮"
 
-#: src/shared/elementStylePlaces.js:121
+#: src/shared/elementStylePlaces.js:122
 msgid "Folder popup application"
 msgstr "文件夹弹出窗口中的应用"
 
-#: src/shared/elementStylePlaces.js:123
+#: src/shared/elementStylePlaces.js:124
 msgid "Window preview, at rest"
 msgstr "窗口预览，静止"
 
-#: src/shared/elementStylePlaces.js:124
+#: src/shared/elementStylePlaces.js:125
 msgid "Window preview, pressed"
 msgstr "窗口预览，按下"
 
-#: src/shared/elementStylePlaces.js:125
+#: src/shared/elementStylePlaces.js:126
 msgid "Window preview, attention"
 msgstr "窗口预览，请求注意"
 
-#: src/shared/elementStylePlaces.js:126
+#: src/shared/elementStylePlaces.js:127
 msgid "Alt-Tab window, at rest"
 msgstr "Alt-Tab 窗口，静止"
 
-#: src/shared/elementStylePlaces.js:127
+#: src/shared/elementStylePlaces.js:128
 msgid "Alt-Tab window, pressed"
 msgstr "Alt-Tab 窗口，按下"
 
-#: src/shared/elementStylePlaces.js:128
+#: src/shared/elementStylePlaces.js:129
 msgid "Alt-Tab window, attention"
 msgstr "Alt-Tab 窗口，请求注意"
 
-#: src/shared/elementStylePlaces.js:129
+#: src/shared/elementStylePlaces.js:130
 msgid "Start menu navigation button"
 msgstr "开始菜单导航按钮"
 
-#: src/shared/elementStylePlaces.js:130
+#: src/shared/elementStylePlaces.js:131
 msgid "Start menu bottom button"
 msgstr "开始菜单底部按钮"
 
-#: src/shared/elementStylePlaces.js:131
+#: src/shared/elementStylePlaces.js:132
 msgid "Start menu pinned application"
 msgstr "开始菜单已固定的应用"
 
-#: src/shared/elementStylePlaces.js:132
+#: src/shared/elementStylePlaces.js:133
 msgid "Start menu application"
 msgstr "开始菜单应用"
 
-#: src/shared/elementStylePlaces.js:133
+#: src/shared/elementStylePlaces.js:134
 msgid "Start menu category"
 msgstr "开始菜单分类"
 
-#: src/shared/elementStylePlaces.js:134
+#: src/shared/elementStylePlaces.js:135
 msgid "Spotlight"
 msgstr "Spotlight"
 
-#: src/shared/elementStylePlaces.js:135
+#: src/shared/elementStylePlaces.js:136
 msgid "Start menu search box, at rest"
 msgstr "开始菜单搜索框，静止"
 
-#: src/shared/elementStylePlaces.js:136
+#: src/shared/elementStylePlaces.js:137
 msgid "Start menu search box, hovered"
 msgstr "开始菜单搜索框，悬停"
 
-#: src/shared/elementStylePlaces.js:137
+#: src/shared/elementStylePlaces.js:138
 msgid "Start menu search box, focused"
 msgstr "开始菜单搜索框，聚焦"
 
-#: src/shared/elementStylePlaces.js:138
+#: src/shared/elementStylePlaces.js:139
 msgid "Start menu heading"
 msgstr "开始菜单标题"
 
-#: src/shared/elementStylePlaces.js:139
+#: src/shared/elementStylePlaces.js:140
 msgid "Start menu footer"
 msgstr "开始菜单底栏"
 
-#: src/shared/elementStylePlaces.js:140
+#: src/shared/elementStylePlaces.js:141
 msgid "Folder popup title"
 msgstr "文件夹弹窗标题"
 
-#: src/shared/elementStylePlaces.js:141
+#: src/shared/elementStylePlaces.js:142
 msgid "Window preview title"
 msgstr "窗口预览标题"
 
-#: src/shared/elementStylePlaces.js:142
+#: src/shared/elementStylePlaces.js:143
 msgid "Window preview icon"
 msgstr "窗口预览图标"
 
-#: src/shared/elementStylePlaces.js:144
+#: src/shared/elementStylePlaces.js:145
 msgid "Alt-Tab window title"
 msgstr "Alt-Tab 窗口标题"
 
-#: src/shared/elementStylePlaces.js:145
+#: src/shared/elementStylePlaces.js:146
 msgid "Alt-Tab window icon"
 msgstr "Alt-Tab 窗口图标"
 
-#: src/shared/elementStylePlaces.js:146
+#: src/shared/elementStylePlaces.js:147
 msgid "Alt-Tab window miniature"
 msgstr "Alt-Tab 窗口缩略图"
 
-#: src/shared/elementStylePlaces.js:147
+#: src/shared/elementStylePlaces.js:148
 msgid "Window preview close button"
 msgstr "窗口预览关闭按钮"
 
-#: src/shared/elementStylePlaces.js:148
+#: src/shared/elementStylePlaces.js:149
 msgid "Alt-Tab close button"
 msgstr "Alt-Tab 关闭按钮"
 
-#: src/shared/elementStylePlaces.js:149
+#: src/shared/elementStylePlaces.js:150
 msgid "Spotlight result"
 msgstr "Spotlight 结果"
 
-#: src/prefs/styleOptionRows.js:23 src/prefs/styleSectionRows.js:61
+#: src/prefs/styleOptionRows.js:23 src/prefs/styleSectionRows.js:62
 #: src/shared/styleOptionPages/startMenu.js:13
 msgid "Light"
 msgstr "浅色"
@@ -6584,7 +6585,8 @@ msgid "Browse…"
 msgstr "浏览…"
 
 #: src/prefs/styleOptionRows.js:92 src/prefs/styleOptionRows.js:116
-#: src/prefs/styleSectionRows.js:727 src/prefs/styleSectionRows.js:922
+#: src/prefs/styleSectionRows.js:762 src/prefs/styleSectionRows.js:959
+#: src/shared/backgroundBlend.js:27
 msgid "Color"
 msgstr "颜色"
 
@@ -6592,8 +6594,8 @@ msgstr "颜色"
 msgid "Source"
 msgstr "来源"
 
-#: src/prefs/styleSectionRows.js:47 src/prefs/styleSectionRows.js:1109
-#: src/prefs/styleSectionRows.js:1151
+#: src/prefs/styleSectionRows.js:48 src/prefs/styleSectionRows.js:1146
+#: src/prefs/styleSectionRows.js:1188
 #: src/shared/styleOptionPages/startMenu.js:17
 #: src/shared/styleOptionPages/startMenu.js:18
 #: src/shared/styleOptionPages/taskbar.js:26
@@ -6602,266 +6604,274 @@ msgstr "来源"
 msgid "Theme"
 msgstr "主题"
 
-#: src/prefs/styleSectionRows.js:49 src/shared/styleOptionPages/attention.js:14
+#: src/prefs/styleSectionRows.js:50 src/shared/styleOptionPages/attention.js:14
 #: src/prefs/styleOptionKinds/colors.js:19
 msgid "Icon Dominant"
 msgstr "图标主色"
 
-#: src/prefs/styleSectionRows.js:50 src/shared/styleOptionPages/attention.js:15
+#: src/prefs/styleSectionRows.js:51 src/shared/styleOptionPages/attention.js:15
 msgid "Accent"
 msgstr "强调色"
 
-#: src/prefs/styleSectionRows.js:59
+#: src/prefs/styleSectionRows.js:60
 msgid "Thin"
 msgstr "极细"
 
-#: src/prefs/styleSectionRows.js:60
+#: src/prefs/styleSectionRows.js:61
 msgid "Extra Light"
 msgstr "特细"
 
-#: src/prefs/styleSectionRows.js:62
+#: src/prefs/styleSectionRows.js:63
 msgid "Regular"
 msgstr "常规"
 
-#: src/prefs/styleSectionRows.js:64
+#: src/prefs/styleSectionRows.js:65
 msgid "Semi Bold"
 msgstr "半粗"
 
-#: src/prefs/styleSectionRows.js:65
+#: src/prefs/styleSectionRows.js:66
 msgid "Bold"
 msgstr "粗体"
 
-#: src/prefs/styleSectionRows.js:66
+#: src/prefs/styleSectionRows.js:67
 msgid "Extra Bold"
 msgstr "特粗"
 
-#: src/prefs/styleSectionRows.js:67
+#: src/prefs/styleSectionRows.js:68
 msgid "Black"
 msgstr "黑色"
 
-#: src/prefs/styleSectionRows.js:159
+#: src/prefs/styleSectionRows.js:163
 #: src/shared/styleOptionPages/appButtons.js:299
 #: src/shared/styleOptionPages/attention.js:28
 msgid "Color transparency"
 msgstr "颜色透明度"
 
-#: src/prefs/styleSectionRows.js:245
+#: src/prefs/styleSectionRows.js:190
+msgid "Blend mode"
+msgstr "混合模式"
+
+#: src/prefs/styleSectionRows.js:198
+msgid "How it mixes with the surface effect"
+msgstr "它与表面效果的混合方式"
+
+#: src/prefs/styleSectionRows.js:270
 msgid "Restore Default"
 msgstr "恢复默认值"
 
-#: src/prefs/styleSectionRows.js:456
+#: src/prefs/styleSectionRows.js:484
 msgid "Copy"
 msgstr "复制"
 
-#: src/prefs/styleSectionRows.js:457
+#: src/prefs/styleSectionRows.js:485
 msgid "Paste"
 msgstr "粘贴"
 
-#: src/prefs/styleSectionRows.js:518
+#: src/prefs/styleSectionRows.js:548
 msgid "Inherited"
 msgstr "已继承"
 
-#: src/prefs/styleSectionRows.js:520
+#: src/prefs/styleSectionRows.js:550
 msgid "Reset to inherited"
 msgstr "重置为继承值"
 
-#: src/prefs/styleSectionRows.js:542
+#: src/prefs/styleSectionRows.js:572
 msgid "Icon size"
 msgstr "图标尺寸"
 
-#: src/prefs/styleSectionRows.js:579 src/prefs/styleSectionRows.js:958
+#: src/prefs/styleSectionRows.js:609 src/prefs/styleSectionRows.js:995
 #: src/shared/styleOptionPages/appButtons.js:155
 #: src/shared/styleOptionPages/taskbar.js:73
 #: src/shared/styleOptionPages/taskbar.js:75
 msgid "Transparency"
 msgstr "透明度"
 
-#: src/prefs/styleSectionRows.js:588
+#: src/prefs/styleSectionRows.js:618
 msgid "Background"
 msgstr "背景"
 
-#: src/prefs/styleSectionRows.js:588
+#: src/prefs/styleSectionRows.js:618
 msgid "Background Color"
 msgstr "背景颜色"
 
-#: src/prefs/styleSectionRows.js:621
+#: src/prefs/styleSectionRows.js:656
 #: src/shared/styleOptionPages/appButtons.js:273
 #: src/shared/styleOptionPages/appButtons.js:274
 msgid "Border"
 msgstr "边框"
 
-#: src/prefs/styleSectionRows.js:621
+#: src/prefs/styleSectionRows.js:656
 msgid "Border Color"
 msgstr "边框颜色"
 
-#: src/prefs/styleSectionRows.js:627
+#: src/prefs/styleSectionRows.js:662
 msgid "Border Width"
 msgstr "边框宽度"
 
-#: src/prefs/styleSectionRows.js:634
+#: src/prefs/styleSectionRows.js:669
 msgid "Border Transparency"
 msgstr "边框透明度"
 
-#: src/prefs/styleSectionRows.js:652
+#: src/prefs/styleSectionRows.js:687
 msgid "Shadow"
 msgstr "阴影"
 
-#: src/prefs/styleSectionRows.js:653
+#: src/prefs/styleSectionRows.js:688
 msgid "Drawn outside the background of each state"
 msgstr "在每种状态下绘制于背景外侧"
 
-#: src/prefs/styleSectionRows.js:664
+#: src/prefs/styleSectionRows.js:699
 msgid "Drawn inside the edge of each state"
 msgstr "在每种状态下绘制于边缘内侧"
 
-#: src/prefs/styleSectionRows.js:675
+#: src/prefs/styleSectionRows.js:710
 msgid "Icon shadow"
 msgstr "图标阴影"
 
-#: src/prefs/styleSectionRows.js:719
+#: src/prefs/styleSectionRows.js:754
 msgid "Margins"
 msgstr "外边距"
 
-#: src/prefs/styleSectionRows.js:726
+#: src/prefs/styleSectionRows.js:761
 msgid "Text Color"
 msgstr "文本颜色"
 
-#: src/prefs/styleSectionRows.js:743
+#: src/prefs/styleSectionRows.js:778
 msgid "Text Transparency"
 msgstr "文字透明度"
 
-#: src/prefs/styleSectionRows.js:749
+#: src/prefs/styleSectionRows.js:784
 msgid "Font"
 msgstr "字体"
 
-#: src/prefs/styleSectionRows.js:750
+#: src/prefs/styleSectionRows.js:785
 msgid "Parts left at Theme keep the font of the theme"
 msgstr "保持为“主题”的部分使用主题字体"
 
-#: src/prefs/styleSectionRows.js:768
+#: src/prefs/styleSectionRows.js:803
 msgid "Text shadow"
 msgstr "文字阴影"
 
-#: src/prefs/styleSectionRows.js:825
+#: src/prefs/styleSectionRows.js:862
 #: src/shared/styleOptionPages/appButtons.js:301
 msgid "Gradient"
 msgstr "渐变"
 
-#: src/prefs/styleSectionRows.js:836 src/prefs/styleSectionRows.js:837
+#: src/prefs/styleSectionRows.js:873 src/prefs/styleSectionRows.js:874
 msgid "Second Color"
 msgstr "第二种颜色"
 
-#: src/prefs/styleSectionRows.js:843 src/prefs/styleSectionRows.js:965
+#: src/prefs/styleSectionRows.js:880 src/prefs/styleSectionRows.js:1002
 msgid "Angle"
 msgstr "角度"
 
-#: src/prefs/styleSectionRows.js:848
+#: src/prefs/styleSectionRows.js:885
 #: src/shared/styleOptionPages/appButtons.js:303
 msgid "Mid point"
 msgstr "中点"
 
-#: src/prefs/styleSectionRows.js:852
+#: src/prefs/styleSectionRows.js:889
 msgid "Where the two colors meet"
 msgstr "两种颜色交汇的位置"
 
-#: src/prefs/styleSectionRows.js:863
+#: src/prefs/styleSectionRows.js:900
 #: src/shared/styleOptionPages/appButtons.js:280
 msgid "Corner radius"
 msgstr "圆角半径"
 
-#: src/prefs/styleSectionRows.js:959
+#: src/prefs/styleSectionRows.js:996
 msgctxt "shadow"
 msgid "Weight"
 msgstr "粗细"
 
-#: src/prefs/styleSectionRows.js:960
+#: src/prefs/styleSectionRows.js:997
 msgctxt "shadow"
 msgid "Spread"
 msgstr "模糊"
 
-#: src/prefs/styleSectionRows.js:964
+#: src/prefs/styleSectionRows.js:1001
 msgid "Offset"
 msgstr "偏移"
 
-#: src/prefs/styleSectionRows.js:976
+#: src/prefs/styleSectionRows.js:1013
 msgctxt "padding side"
 msgid "Top"
 msgstr "顶部"
 
-#: src/prefs/styleSectionRows.js:977
+#: src/prefs/styleSectionRows.js:1014
 msgctxt "padding side"
 msgid "Right"
 msgstr "右侧"
 
-#: src/prefs/styleSectionRows.js:978
+#: src/prefs/styleSectionRows.js:1015
 msgctxt "padding side"
 msgid "Bottom"
 msgstr "底部"
 
-#: src/prefs/styleSectionRows.js:979
+#: src/prefs/styleSectionRows.js:1016
 msgctxt "padding side"
 msgid "Left"
 msgstr "左侧"
 
-#: src/prefs/styleSectionRows.js:997
+#: src/prefs/styleSectionRows.js:1034
 msgid "Same on every side"
 msgstr "各边相同"
 
-#: src/prefs/styleSectionRows.js:1078 src/shared/styleOptionPages/taskbar.js:32
+#: src/prefs/styleSectionRows.js:1115 src/shared/styleOptionPages/taskbar.js:32
 #: src/shared/styleOptionPages/taskbar.js:33
-#: src/shared/highlightEffects/frosted.js:117
+#: src/shared/highlightEffects/frosted.js:120
 msgid "Blur"
 msgstr "模糊"
 
-#: src/prefs/styleSectionRows.js:1079
+#: src/prefs/styleSectionRows.js:1116
 msgid "Blurs what is behind a transparent background"
 msgstr "模糊透明背景后面的内容"
 
-#: src/prefs/styleSectionRows.js:1089
+#: src/prefs/styleSectionRows.js:1126
 msgid "Blur Radius"
 msgstr "模糊半径"
 
-#: src/prefs/styleSectionRows.js:1096
+#: src/prefs/styleSectionRows.js:1133
 msgid "Static"
 msgstr "静态"
 
-#: src/prefs/styleSectionRows.js:1096
+#: src/prefs/styleSectionRows.js:1133
 msgid "Dynamic"
 msgstr "动态"
 
-#: src/prefs/styleSectionRows.js:1097
+#: src/prefs/styleSectionRows.js:1134
 msgid "Blur Mode"
 msgstr "模糊模式"
 
-#: src/prefs/styleSectionRows.js:1100
+#: src/prefs/styleSectionRows.js:1137
 msgid "Static blurs the wallpaper; dynamic blurs everything behind"
 msgstr "静态模糊壁纸；动态模糊后方的所有内容"
 
-#: src/prefs/styleSectionRows.js:1108 src/prefs/styleSectionRows.js:1112
+#: src/prefs/styleSectionRows.js:1145 src/prefs/styleSectionRows.js:1149
 msgid "Font Family"
 msgstr "字体系列"
 
-#: src/prefs/styleSectionRows.js:1135
+#: src/prefs/styleSectionRows.js:1172
 msgid "Font Size"
 msgstr "字体大小"
 
-#: src/prefs/styleSectionRows.js:1136
+#: src/prefs/styleSectionRows.js:1173
 msgid "0 keeps the size of the theme"
 msgstr "0 表示保持主题的大小"
 
-#: src/prefs/styleSectionRows.js:1152
+#: src/prefs/styleSectionRows.js:1189
 msgid "Font Weight"
 msgstr "字重"
 
-#: src/prefs/styleSectionRows.js:1160
+#: src/prefs/styleSectionRows.js:1197
 msgid "Italic"
 msgstr "斜体"
 
-#: src/prefs/styleSectionRows.js:1182
+#: src/prefs/styleSectionRows.js:1219
 msgid "Horizontal alignment"
 msgstr "水平对齐"
 
-#: src/prefs/styleSectionRows.js:1182
+#: src/prefs/styleSectionRows.js:1219
 msgid "Vertical alignment"
 msgstr "垂直对齐"
 
@@ -7499,7 +7509,7 @@ msgid "Spark glow"
 msgstr "火花发光"
 
 #: src/shared/styleOptionPages/attention.js:33
-#: src/shared/highlightEffects/aurora.js:105
+#: src/shared/highlightEffects/aurora.js:109
 msgid "Border width"
 msgstr "边框宽度"
 
@@ -7639,42 +7649,6 @@ msgstr "接触它的窗口"
 msgid "Window Distance"
 msgstr "窗口距离"
 
-#: src/shared/highlightEffects/index.js:90
-msgid "Draws the style as it is"
-msgstr "按原样绘制样式"
-
-#: src/shared/highlightEffects/glass.js:104
-msgid "Glass"
-msgstr "玻璃"
-
-#: src/shared/highlightEffects/glass.js:105
-msgid "Glass bends what is behind the highlight at its edge"
-msgstr "玻璃在边缘处折射高亮后方的内容"
-
-#: src/shared/highlightEffects/glass.js:108
-msgid "Refraction width"
-msgstr "折射宽度"
-
-#: src/shared/highlightEffects/glass.js:109
-msgid "Width of the band at the edge that bends what is behind"
-msgstr "边缘处折射后方内容的条带宽度"
-
-#: src/shared/highlightEffects/glass.js:155
-msgid "How strongly the edge bends what is behind"
-msgstr "边缘折射后方内容的强度"
-
-#: src/shared/highlightEffects/strength.js:12
-msgid "Opacity of the whole effect"
-msgstr "整个效果的不透明度"
-
-#: src/prefs/styleSectionRows.js:190
-msgid "Blend mode"
-msgstr "混合模式"
-
-#: src/prefs/styleSectionRows.js:198
-msgid "How it mixes with the surface effect"
-msgstr "它与表面效果的混合方式"
-
 #: src/shared/backgroundBlend.js:20
 msgid "Multiply"
 msgstr "正片叠底"
@@ -7699,17 +7673,46 @@ msgstr "颜色减淡"
 msgid "Color burn"
 msgstr "颜色加深"
 
-#: src/shared/highlightEffects/glass.js:112
+#: src/shared/backgroundBlend.js:26 src/shared/highlightEffects/acrylic.js:83
+msgid "Luminosity"
+msgstr "亮度"
+
+#: src/shared/highlightEffects/index.js:107
+msgid "Draws the style as it is"
+msgstr "按原样绘制样式"
+
+#: src/shared/highlightEffects/glass.js:231
+msgid "Glass"
+msgstr "玻璃"
+
+#: src/shared/highlightEffects/glass.js:232
+msgid "Glass bends what is behind the highlight at its edge"
+msgstr "玻璃在边缘处折射高亮后方的内容"
+
+#: src/shared/highlightEffects/glass.js:236
+msgid "Refraction width"
+msgstr "折射宽度"
+
+#: src/shared/highlightEffects/glass.js:237
+msgid "Width of the band at the edge that bends what is behind"
+msgstr "边缘处折射后方内容的条带宽度"
+
+#: src/shared/highlightEffects/glass.js:239
+#: src/shared/highlightEffects/frosted.js:117
+msgid "Distortion"
+msgstr "扭曲"
+
+#: src/shared/highlightEffects/glass.js:240
+msgid "How strongly the edge bends what is behind"
+msgstr "边缘折射后方内容的强度"
+
+#: src/shared/highlightEffects/glass.js:243
 msgid "Chromatic aberration"
 msgstr "色差"
 
-#: src/shared/highlightEffects/glass.js:113
+#: src/shared/highlightEffects/glass.js:244
 msgid "How far the colors split at the edge"
 msgstr "边缘处颜色分离的程度"
-
-#: src/shared/highlightEffects/followPointer.js:14
-msgid "Follow the pointer"
-msgstr "跟随指针"
 
 #: src/shared/highlightEffects/glass.js:246
 msgid "The glass gives way under the pointer, as if you pressed it"
@@ -7723,93 +7726,84 @@ msgstr "按压深度"
 msgid "How deep the pointer presses into the glass"
 msgstr "指针将玻璃压入的深度"
 
-#: src/shared/highlightEffects/frosted.js:108
+#: src/shared/highlightEffects/frosted.js:110
 msgid "Frosted"
 msgstr "磨砂"
 
-#: src/shared/highlightEffects/frosted.js:109
+#: src/shared/highlightEffects/frosted.js:111
 msgid "Frosted ripples and softly blurs what is behind the highlight"
 msgstr "磨砂使高亮后方的内容泛起波纹并柔和模糊"
 
-#: src/shared/highlightEffects/frosted.js:111
+#: src/shared/highlightEffects/frosted.js:114
 msgid "Ripple size"
 msgstr "波纹大小"
 
-#: src/shared/highlightEffects/frosted.js:112
+#: src/shared/highlightEffects/frosted.js:115
 msgid "Size of the pebbles in the frosted glass texture"
 msgstr "磨砂玻璃纹理中颗粒的大小"
 
-#: src/shared/highlightEffects/frosted.js:114
-#: src/shared/highlightEffects/glass.js:154
-msgid "Distortion"
-msgstr "扭曲"
-
-#: src/shared/highlightEffects/frosted.js:115
+#: src/shared/highlightEffects/frosted.js:118
 msgid "How strongly the texture bends what is behind"
 msgstr "纹理折射后方内容的强度"
 
-#: src/shared/highlightEffects/frosted.js:118
+#: src/shared/highlightEffects/frosted.js:121
 msgid "How softly the frosted glass blurs what is behind"
 msgstr "磨砂玻璃模糊后方内容的柔和程度"
 
-#: src/shared/highlightEffects/mica.js:46
+#: src/shared/highlightEffects/mica.js:48
 msgid "Mica"
 msgstr "云母"
 
-#: src/shared/highlightEffects/mica.js:47
+#: src/shared/highlightEffects/mica.js:49
 msgid "Mica tints the highlight with the blurred desktop wallpaper"
 msgstr "云母用模糊的桌面壁纸为高亮着色"
 
-#: src/shared/highlightEffects/mica.js:49
+#: src/shared/highlightEffects/mica.js:52
 msgid "Tint strength"
 msgstr "着色强度"
 
-#: src/shared/highlightEffects/mica.js:50
+#: src/shared/highlightEffects/mica.js:53
 msgid "How strongly the desktop wallpaper tints the highlight"
 msgstr "桌面壁纸为高亮着色的强度"
 
-#: src/shared/highlightEffects/mica.js:52
+#: src/shared/highlightEffects/mica.js:55
 msgid "Wallpaper blur"
 msgstr "壁纸模糊"
 
-#: src/shared/highlightEffects/mica.js:53
+#: src/shared/highlightEffects/mica.js:56
 msgid "How softly the desktop wallpaper is blurred"
 msgstr "桌面壁纸模糊的柔和程度"
 
-#: src/shared/highlightEffects/acrylic.js:70
+#: src/shared/highlightEffects/acrylic.js:76
 msgid "Acrylic"
 msgstr "亚克力"
 
-#: src/shared/highlightEffects/acrylic.js:71
+#: src/shared/highlightEffects/acrylic.js:77
 msgid ""
 "Acrylic blurs and calms what is behind the highlight and adds a fine grain"
 msgstr "亚克力会模糊并柔化高亮后方的内容，并添加细腻颗粒"
 
-#: src/shared/highlightEffects/acrylic.js:73
+#: src/shared/highlightEffects/acrylic.js:80
 msgid "Blur strength"
 msgstr "模糊强度"
 
-#: src/shared/highlightEffects/acrylic.js:74
+#: src/shared/highlightEffects/acrylic.js:81
 msgid "How strongly what is behind is blurred"
 msgstr "后方内容的模糊强度"
 
-#: src/shared/highlightEffects/acrylic.js:76
-msgid "Luminosity"
-msgstr "亮度"
+#: src/shared/highlightEffects/acrylic.js:84
+msgid "100% keeps the full colors of what is behind, 0% turns it gray"
+msgstr "100% 保留后方内容的全部颜色，0% 使其变为灰色"
 
-#: src/shared/highlightEffects/acrylic.js:77
-msgid "How far what is behind loses its colors, keeping its brightness"
-msgstr "后方内容在保持亮度的同时失去色彩的程度"
-
-#: src/shared/highlightEffects/acrylic.js:79
+#: src/shared/highlightEffects/acrylic.js:86
 msgid "Grain"
 msgstr "颗粒"
 
-#: src/shared/highlightEffects/acrylic.js:80
+#: src/shared/highlightEffects/acrylic.js:87
 msgid "Strength of the fine noise over the material"
 msgstr "材质上细微噪点的强度"
 
-#: src/shared/highlightEffects/reveal.js:65
+#: src/shared/highlightEffects/reveal.js:94
 msgid "Reveal light"
 msgstr "指针光照"
 
@@ -7817,23 +7811,23 @@ msgstr "指针光照"
 msgid "A soft light inside the highlight and along its edge"
 msgstr "高亮内部及其边缘的柔和光线"
 
-#: src/shared/highlightEffects/reveal.js:68
+#: src/shared/highlightEffects/reveal.js:98
 msgid "Light strength"
 msgstr "光照强度"
 
-#: src/shared/highlightEffects/reveal.js:69
+#: src/shared/highlightEffects/reveal.js:99
 msgid "How bright the light inside the highlight is"
 msgstr "高亮内部光线的亮度"
 
-#: src/shared/highlightEffects/reveal.js:71
+#: src/shared/highlightEffects/reveal.js:101
 msgid "Light size"
 msgstr "光照大小"
 
-#: src/shared/highlightEffects/reveal.js:72
+#: src/shared/highlightEffects/reveal.js:102
 msgid "Radius of the light around the pointer"
 msgstr "指针周围光线的半径"
 
-#: src/shared/highlightEffects/reveal.js:74
+#: src/shared/highlightEffects/reveal.js:104
 msgid "Border glow"
 msgstr "边框发光"
 
@@ -7845,67 +7839,67 @@ msgstr "边缘光线的亮度"
 msgid "The light moves with the pointer and reaches neighboring items"
 msgstr "光线随指针移动，并照到相邻项目"
 
-#: src/shared/highlightEffects/emboss.js:33
+#: src/shared/highlightEffects/emboss.js:36
 msgid "Emboss"
 msgstr "浮雕"
 
-#: src/shared/highlightEffects/emboss.js:34
+#: src/shared/highlightEffects/emboss.js:37
 msgid "Emboss lights and shades the inside edges of the highlight"
 msgstr "浮雕为高亮的内边缘添加明暗"
 
-#: src/shared/highlightEffects/emboss.js:36
+#: src/shared/highlightEffects/emboss.js:40
 msgid "Depth"
 msgstr "深度"
 
-#: src/shared/highlightEffects/emboss.js:37
+#: src/shared/highlightEffects/emboss.js:41
 msgid "Strength of the light and shadow"
 msgstr "光与影的强度"
 
-#: src/shared/highlightEffects/emboss.js:39
+#: src/shared/highlightEffects/emboss.js:43
 msgid "Softness"
 msgstr "柔和度"
 
-#: src/shared/highlightEffects/emboss.js:40
+#: src/shared/highlightEffects/emboss.js:44
 msgid "Distance the bevel fades toward the center"
 msgstr "斜面向中心淡出的距离"
 
-#: src/shared/highlightEffects/emboss.js:42
+#: src/shared/highlightEffects/emboss.js:46
 msgid "Light angle"
 msgstr "光照角度"
 
-#: src/shared/highlightEffects/emboss.js:44
+#: src/shared/highlightEffects/emboss.js:48
 msgid "Inset"
 msgstr "内凹"
 
-#: src/shared/highlightEffects/emboss.js:45
+#: src/shared/highlightEffects/emboss.js:49
 msgid "Reverse the light and shadow for a pressed-in look"
 msgstr "反转光与影，呈现按下的外观"
 
-#: src/shared/highlightEffects/aurora.js:99
+#: src/shared/highlightEffects/aurora.js:102
 msgid "Aurora"
 msgstr "极光"
 
-#: src/shared/highlightEffects/aurora.js:100
+#: src/shared/highlightEffects/aurora.js:103
 msgid "A rotating aurora gradient glows along the highlight border"
 msgstr "旋转的极光渐变沿高亮边框发光"
 
-#: src/shared/highlightEffects/aurora.js:102
+#: src/shared/highlightEffects/aurora.js:106
 msgid "Speed"
 msgstr "速度"
 
-#: src/shared/highlightEffects/aurora.js:103
+#: src/shared/highlightEffects/aurora.js:107
 msgid "How fast the gradient rotates around the border"
 msgstr "渐变绕边框旋转的速度"
 
-#: src/shared/highlightEffects/aurora.js:106
+#: src/shared/highlightEffects/aurora.js:110
 msgid "Thickness of the colored border along the edge"
 msgstr "沿边缘的彩色边框粗细"
 
-#: src/shared/highlightEffects/aurora.js:109
+#: src/shared/highlightEffects/aurora.js:113
 msgid "Strength of the soft colored glow inside the border"
 msgstr "边框内柔和彩色光晕的强度"
 
-#: src/shared/highlightEffects/iridescent.js:75
+#: src/shared/highlightEffects/iridescent.js:77
 msgid "Iridescent"
 msgstr "虹彩"
 
@@ -7913,25 +7907,34 @@ msgstr "虹彩"
 msgid "A rainbow sheen like a soap bubble"
 msgstr "如肥皂泡般的彩虹光泽"
 
+#: src/shared/highlightEffects/iridescent.js:80
+#: src/shared/highlightEffects/strength.js:12
+msgid "Strength"
+msgstr "强度"
+
+#: src/shared/highlightEffects/iridescent.js:81
+msgid "How strong the colours are, strongest at the edge"
+msgstr "颜色的强度，边缘处最强"
+
+#: src/shared/highlightEffects/iridescent.js:83
+msgid "Hue spread"
+msgstr "色相范围"
+
+#: src/shared/highlightEffects/iridescent.js:84
+msgid "How many colours show across the highlight"
+msgstr "高亮上显示多少种颜色"
+
 #: src/shared/highlightEffects/iridescent.js:86
 msgid "The colors shift as the pointer moves"
 msgstr "颜色随指针移动而变化"
 
-#: src/shared/highlightEffects/iridescent.js:78
-msgid "Strength"
-msgstr "强度"
+#: src/shared/highlightEffects/strength.js:12
+msgid "Opacity of the whole effect"
+msgstr "整个效果的不透明度"
 
-#: src/shared/highlightEffects/iridescent.js:79
-msgid "How strong the colours are, strongest at the edge"
-msgstr "颜色的强度，边缘处最强"
-
-#: src/shared/highlightEffects/iridescent.js:81
-msgid "Hue spread"
-msgstr "色相范围"
-
-#: src/shared/highlightEffects/iridescent.js:82
-msgid "How many colours show across the highlight"
-msgstr "高亮上显示多少种颜色"
+#: src/shared/highlightEffects/followPointer.js:14
+msgid "Follow the pointer"
+msgstr "跟随指针"
 
 #: src/shared/styleOptionPages/windowPopups.js:13
 msgid "Needs Grid Alt-Tab"
@@ -8023,7 +8026,7 @@ msgstr "窗口预览之间的间距"
 msgid "Space between the window cards of the Alt-Tab grid"
 msgstr "Alt-Tab 网格中窗口卡片之间的间距"
 
-#: src/prefs/styleOptionKinds/bars.js:75
+#: src/prefs/styleOptionKinds/bars.js:70
 msgid "Set by Match Thickness to Icon Size"
 msgstr "由“厚度匹配图标尺寸”设置"
 
@@ -8083,68 +8086,71 @@ msgstr "银色"
 msgid "(Empty)"
 msgstr "(空)"
 
-#: src/startMenu/windowsXpStartMenu.js:409
-#: src/startMenu/windowsXpStartMenu.js:457
+#: src/startMenu/windowsXpStartMenu.js:408
+#: src/startMenu/windowsXpStartMenu.js:456
 msgid "Log Off"
 msgstr "注销"
 
-#: src/startMenu/windowsXpStartMenu.js:414
-#: src/startMenu/windowsXpStartMenu.js:466
+#: src/startMenu/windowsXpStartMenu.js:413
+#: src/startMenu/windowsXpStartMenu.js:465
 msgid "Turn Off Computer"
 msgstr "关闭计算机"
 
-#: src/startMenu/windowsXpStartMenu.js:448
+#: src/startMenu/windowsXpStartMenu.js:447
 msgid "Log Off Windows"
 msgstr "注销 Windows"
 
-#: src/startMenu/windowsXpStartMenu.js:469
+#: src/startMenu/windowsXpStartMenu.js:468
 msgid "Stand By"
 msgstr "待机"
 
-#: src/startMenu/windowsXpStartMenu.js:475
+#: src/startMenu/windowsXpStartMenu.js:474
 msgid "Turn Off"
 msgstr "关闭"
 
-#: src/startMenu/windowsXpStartMenu.js:508
+#: src/startMenu/windowsXpStartMenu.js:507
 msgid "My Documents"
 msgstr "我的文档"
 
-#: src/startMenu/windowsXpStartMenu.js:509
+#: src/startMenu/windowsXpStartMenu.js:508
 msgid "My Pictures"
 msgstr "图片收藏"
 
-#: src/startMenu/windowsXpStartMenu.js:510
+#: src/startMenu/windowsXpStartMenu.js:509
 msgid "My Music"
 msgstr "我的音乐"
 
-#: src/startMenu/windowsXpStartMenu.js:515
+#: src/startMenu/windowsXpStartMenu.js:514
 msgid "Control Panel"
 msgstr "控制面板"
 
-#: src/startMenu/windowsXpStartMenu.js:532
+#: src/startMenu/windowsXpStartMenu.js:531
 msgid "Printers and Faxes"
 msgstr "打印机和传真"
 
-#: src/startMenu/windowsXpStartMenu.js:538
+#: src/startMenu/windowsXpStartMenu.js:537
 msgid "Run…"
 msgstr "运行…"
 
-#: src/startMenu/windowsXpStartMenu.js:543
+#: src/startMenu/windowsXpStartMenu.js:542
 msgid "Help and Support"
 msgstr "帮助和支持"
 
-#: src/startMenu/windowsXpStartMenu.js:552
+#: src/startMenu/windowsXpStartMenu.js:551
 msgid "My Computer"
 msgstr "我的电脑"
 
-#: src/startMenu/windowsXpStartMenu.js:685
-#: src/startMenu/windowsXpStartMenu.js:694
+#: src/startMenu/windowsXpStartMenu.js:684
+#: src/startMenu/windowsXpStartMenu.js:693
 msgid "All Programs"
 msgstr "所有程序"
 
-#: src/startMenu/windowsXpStartMenu.js:742
+#: src/startMenu/windowsXpStartMenu.js:741
 msgid "E-mail"
 msgstr "电子邮件"
+
+#~ msgid "How far what is behind loses its colors, keeping its brightness"
+#~ msgstr "后方内容在保持亮度的同时失去色彩的程度"
 
 #~ msgid "Eleven Start Menu"
 #~ msgstr "Eleven 开始菜单"

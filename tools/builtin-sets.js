@@ -28,7 +28,7 @@ const ink = color => ({source: 'custom', color: rgb(color), transparency: 0});
 // spread pixels of fade. A glow is the same on all sides.
 const shade = (color, transparency, spread, {size = 0, offset = 0, angle = 180} = {}) =>
     ({...color === ACCENT ? {source: ACCENT} : {color: rgb(color)}, transparency, size, spread, offset, angle});
-const acrylic = (blurStrength, luminosity, grain = 0) => ({id: 'acrylic', options: {blurStrength, luminosity, grain}});
+const acrylic = (blurStrength, saturation, grain = 0) => ({id: 'acrylic', options: {blurStrength, saturation, grain}});
 const pad = (vertical, horizontal = vertical) =>
     ({top: vertical, right: horizontal, bottom: vertical, left: horizontal});
 const bold = {family: 'Sans', weight: 700};
@@ -37,7 +37,7 @@ const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
 // The main colour of the icon, or color where it has none.
 const iconColor = (color, transparency = 0) => ({source: 'dominant', color: rgb(color), transparency});
 const semibold = {weight: 600};
-const GLASS = acrylic(60, 60);
+const GLASS = acrylic(60, 40);
 // The one shadow of both sets, wherever a style draws one: on a surface, an
 // icon or a text (user decision 2026-12-29).
 const SHADOW = shade(BLACK, 75, 4);
@@ -209,7 +209,7 @@ const inset = {shadow: null, glow: shade(BLACK, 25, 9, {size: 1})};
 const darkAcrylic = acrylicStyles({
     theme: 'dark', text: ink(WHITE), themeText: {}, iconless: WHITE, tint: BLACK, rim: RIM,
     textShadow: SHADOW, trayShadow: null,
-    bar: {background: smoke(35), border: RIM, highlightEffect: acrylic(60, 80)},
+    bar: {background: smoke(35), border: RIM, highlightEffect: acrylic(60, 20)},
     dock: {background: bg([66, 74, 90], 25, [BLACK, 5]), border: RIM,
         glow: shade(WHITE, 86, 1, {size: 1})},
     state: {

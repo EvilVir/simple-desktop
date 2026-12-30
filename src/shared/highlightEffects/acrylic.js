@@ -5,11 +5,11 @@
 // look of a highlight layer. The base (highlightEffectPaint.js) copies the
 // backdrop below the layer, with the margin of metrics around it; Acrylic
 // draws it back through the rounded shape of the layer blurred strongly,
-// its colour drawn toward grey of the same brightness (the luminosity layer
-// of Fluent), so busy content reads calm, and a fine grain over it that
-// stays the same from frame to frame. The layer's own look paints over it
-// and tints it, as the colour layer of Fluent does over the luminosity
-// layer.
+// its colour drawn toward grey of the same brightness below a Luminosity of
+// 100 % (the luminosity layer of Fluent), so busy content reads calm, and a
+// fine grain over it that stays the same from frame to frame. The layer's
+// own look paints over it and tints it, as the colour layer of Fluent does
+// over the luminosity layer.
 
 import {STRENGTH} from './strength.js';
 
@@ -18,7 +18,11 @@ const N_ = text => text;
 // The blur radius at 100 %, in framebuffer pixels.
 const MAX_BLUR = 24;
 const DEFAULT_BLUR_STRENGTH = 60;
-const DEFAULT_LUMINOSITY = 60;
+const DEFAULT_SATURATION = 100;
+// Until 2026-12-30 Luminosity ran the other way, stored as luminosity: how
+// far the colours went to grey. The new name tells a stored value of before
+// from one of now, so each converts exactly once, wherever it is stored.
+const LUMINOSITY_BEFORE = Object.freeze({name: 'luminosity', default: 60, convert: value => 100 - value});
 // Each framebuffer pixel of grain lifts or lowers the colour by up to this
 // at 100 %.
 const MAX_GRAIN = 0.08;
@@ -26,7 +30,7 @@ const DEFAULT_GRAIN = 30;
 
 const DECLARATIONS = `
     uniform float acrylic_blur;
-    uniform float acrylic_luminosity;
+    uniform float acrylic_saturation;
     uniform float acrylic_grain;
 
     // A wide blur: 32 samples on a golden-angle spiral.
@@ -60,7 +64,7 @@ const MATERIAL = `
     float inside = 1.0 - smoothstep(-aa, aa, edge);
     vec3 color = acrylic_blurred(point);
     float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-    color = mix(color, vec3(luma), acrylic_luminosity);
+    color = mix(vec3(luma), color, acrylic_saturation);
     color += vec3(acrylic_grain * (acrylic_hash(floor(point * effect_scale)) - 0.5) * 2.0);
     float alpha = inside * effect_opacity;
     cogl_color_out = vec4(clamp(color, 0.0, 1.0) * alpha, alpha);
@@ -76,9 +80,9 @@ export default Object.freeze({
         Object.freeze({name: 'blurStrength', title: N_('Blur strength'),
             subtitle: N_('How strongly what is behind is blurred'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_BLUR_STRENGTH}),
-        Object.freeze({name: 'luminosity', title: N_('Luminosity'),
-            subtitle: N_('How far what is behind loses its colors, keeping its brightness'),
-            kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_LUMINOSITY}),
+        Object.freeze({name: 'saturation', title: N_('Luminosity'),
+            subtitle: N_('100% keeps the full colors of what is behind, 0% turns it gray'),
+            kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_SATURATION, before: LUMINOSITY_BEFORE}),
         Object.freeze({name: 'grain', title: N_('Grain'),
             subtitle: N_('Strength of the fine noise over the material'),
             kind: 'int', lower: 0, upper: 100, unit: '%', default: DEFAULT_GRAIN}),
@@ -102,7 +106,7 @@ export default Object.freeze({
     uniforms({metrics, scale, options}) {
         return {
             acrylic_blur: [metrics.blur / scale],
-            acrylic_luminosity: [options.luminosity / 100],
+            acrylic_saturation: [options.saturation / 100],
             acrylic_grain: [MAX_GRAIN * options.grain / 100],
         };
     },

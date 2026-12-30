@@ -7,7 +7,7 @@
 // copy of a removed set from the set that replaced it. Their designs are
 // their own since (tools/builtin-sets.js); nothing else uses the conversion.
 
-import {chosenHighlightEffect} from './highlightEffects/index.js';
+import {normalizeHighlightEffect} from './highlightEffects/index.js';
 import {effectiveStyle} from './styleInheritance.js';
 import {groupStyle, parentStyleId} from './styleGroupData.js';
 import {SURFACE_EFFECT_KEYS} from './surfaceEffectPlaces.js';
@@ -142,11 +142,12 @@ export function resetOffFields(style) {
 
 // The Acrylic of a style: a surface effect of its own becomes Acrylic with
 // no grain. Acrylic keeps its blur strength and luminosity; another effect
-// takes the defaults of Acrylic. A style without an effect stays without.
+// takes what an Acrylic without options of its own meant then (acrylic.js:
+// LUMINOSITY_BEFORE). A style without an effect stays without.
 export function acrylicEffect(effect) {
     if (!effect)
         return null;
-    const acrylic = effect.id === ACRYLIC ? clone(effect) : chosenHighlightEffect(ACRYLIC);
+    const acrylic = effect.id === ACRYLIC ? clone(effect) : normalizeHighlightEffect({id: ACRYLIC});
     acrylic.options.grain = 0;
     return acrylic;
 }
@@ -182,7 +183,7 @@ export function withAcrylicSurfaces(set) {
         const held = ['blur'];
         style.blur = clone(fresh.blur);
         if (!drawn.highlightEffect) {
-            style.highlightEffect = acrylicEffect(chosenHighlightEffect(ACRYLIC));
+            style.highlightEffect = acrylicEffect(normalizeHighlightEffect({id: ACRYLIC}));
             held.push('highlightEffect');
         }
         if (Array.isArray(style.inherit))

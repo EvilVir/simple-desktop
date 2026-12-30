@@ -261,9 +261,9 @@ const painted = (field, {accent, icon}) => {
 // middle third of the bar's gradient.
 function shown(style, below, colorsOf, onBar) {
     let colors = below;
-    const luminosity = style.highlightEffect?.id === 'acrylic' ? style.highlightEffect.options.luminosity / 100 : 0;
-    if (luminosity)
-        colors = colors.map(c => over(Array(3).fill(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]), c, luminosity));
+    const gray = style.highlightEffect?.id === 'acrylic' ? 1 - style.highlightEffect.options.saturation / 100 : 0;
+    if (gray)
+        colors = colors.map(c => over(Array(3).fill(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]), c, gray));
     const {background} = style;
     if (background.source === COLOR_SOURCE.THEME)
         return colors;
