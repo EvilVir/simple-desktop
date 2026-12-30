@@ -282,6 +282,46 @@ async () => {
             await sleep(300);
             return result(near(on, off) && !near(on, indicator(editor())), {on, off, running: indicator(editor()), look});
         },
+        // The trash and the miniature of a minimized window draw each state
+        // of the buttons as a pinned application does: they drew the theme
+        // highlight, without the border and shadow of the style.
+        "locations": async () => {
+            const window = global.get_window_actors().map(actor => actor.meta_window)
+                .find(entry => entry.get_wm_class() === "org.gnome.TextEditor");
+            const location = minimized => [...taskbar()._appButtons.values()].find(entry => entry.mapped &&
+                entry._taskbarApp._simpleTaskbarLocation &&
+                Boolean(entry._taskbarApp._simpleTaskbarMinimizedWindow) === minimized);
+            const keys = ["taskbar-show-locations", "taskbar-show-minimized-windows"];
+            const shadow = {color: "rgb(200,0,0)", transparency: 0, size: 2, spread: 5, offset: 0, angle: 180};
+            const raw = {"appButtons-buttons-normal": own({background: fill("rgb(0,90,200)"), border: line(YELLOW)}),
+                "appButtons-buttons-hover": own({background: fill("rgb(230,0,230)"), border: line(YELLOW), shadow})};
+            const look = target => ({...layer(target), radius: target._taskbarHighlight.get_theme_node().get_border_radius(0),
+                shadow: target._taskbarHighlightHost.get_effect("simple-taskbar-style-effects")?._shadow ?? null,
+                theme: target._taskbarHighlightBorder.visible});
+            try {
+                keys.forEach(key => settings().set_boolean(key, true));
+                window.minimize();
+                await until(() => location(false) && location(true), "The trash and the miniature");
+                const looks = {rest: [], hover: []};
+                for (const target of [weather, () => location(false), () => location(true)]) {
+                    await atRest(raw, target);
+                    looks.rest.push(look(target()));
+                    hover(target());
+                    await until(() => target().hover, "The hover");
+                    await sleep(300);
+                    await painted();
+                    looks.hover.push(look(target()));
+                }
+                const same = ([app, ...others]) => others.every(other => JSON.stringify(other) === JSON.stringify(app));
+                return result(same(looks.rest) && same(looks.hover) && looks.hover[0].shadow &&
+                    near(looks.rest[0].background, [0, 90, 200, 255]) &&
+                    near(looks.hover[0].background, [230, 0, 230, 255]), looks);
+            } finally {
+                away();
+                window.unminimize();
+                keys.forEach(key => settings().reset(key));
+            }
+        },
     };
 
     global.testAppStates = {

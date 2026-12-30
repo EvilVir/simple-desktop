@@ -124,6 +124,11 @@ class MinimizedWindowLocation extends LocationApp {
         return this._window;
     }
 
+    // The application whose icon gives the item its colour.
+    iconApp() {
+        return this._app;
+    }
+
     open() {
         const icon = this._window._simpleTaskbarPreviewActor;
         if (icon)

@@ -51,8 +51,14 @@ function drawsOpenState(item, settings) {
     return Boolean(item._taskbarFolderOpen) && settings.get_boolean(OPEN_STYLED_KEY);
 }
 
+// Locations and minimized windows draw the styles of the application buttons.
+// Only the Windows XP look keeps its locations without one.
+export function isUnstyledLocation(item, settings) {
+    return Boolean(item._taskbarApp?._simpleTaskbarLocation) && settings.get_boolean('windows-xp-theme-enabled');
+}
+
 export function iconStateStylesAssigned(item, settings) {
-    if (item._taskbarApp?._simpleTaskbarLocation)
+    if (isUnstyledLocation(item, settings))
         return false;
 
     const {statePlaces, attention} = itemStyleFamily(item, settings);
