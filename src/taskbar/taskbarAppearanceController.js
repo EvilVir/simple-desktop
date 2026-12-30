@@ -10,7 +10,8 @@ import {highlightCss, syncSurfaceGradient} from '../shared/gradientPaint.js';
 import {IconDominantColorCache} from './iconDominantColor.js';
 import {TaskbarAppFolderIcon} from './taskbarAppFolderIcon.js';
 import {
-    FOLDER_ITEM_ATTENTION, iconStateStylesAssigned, iconStylePlace, iconSurfaceCss, pointerStylePlaces,
+    FOLDER_ITEM_ATTENTION, iconStateStylesAssigned, iconStylePlace, iconSurfaceCss, isUnstyledLocation,
+    pointerStylePlaces,
 } from './taskbarIconStyles.js';
 import {HIGHLIGHT_FADE_DURATION, setHighlightLayerOpacity} from '../panel/highlightLayerFade.js';
 import {panelIsVertical} from '../shared/panelPositionUtils.js';
@@ -162,7 +163,7 @@ export class TaskbarAppearanceController {
             return placeOverride;
         if (!item)
             return null;
-        if (item._taskbarApp?._simpleTaskbarLocation)
+        if (isUnstyledLocation(item, this._settings))
             return NORMAL_APP_BUTTON_PLACE;
         // While its mark shows, the Attention style shapes the button if it
         // has a padding of its own.
@@ -627,7 +628,7 @@ export class TaskbarAppearanceController {
         // of the Attention state in place of the look of the state below it.
         const attention = state.rest && !state.focused && this._attentionStyled(item);
         const stateFadeDuration = iconStateStylesAssigned(item, this._settings) ? HIGHLIGHT_FADE_DURATION : 0;
-        const surface = item._taskbarApp?._simpleTaskbarLocation || attention
+        const surface = attention || isUnstyledLocation(item, this._settings)
             ? null : this.iconStateSurface(item, state.place);
         // Every state draws its own style, the focused ones too: they drew
         // the highlight settings, scaled by the stock focus levels, which
@@ -649,7 +650,7 @@ export class TaskbarAppearanceController {
     // state, and show while it does; the icon takes the icon shadow. A styled
     // attention mark draws its own shadow and glow instead.
     _syncStateEffects(item, place, attention = false) {
-        const effects = item._taskbarApp?._simpleTaskbarLocation
+        const effects = isUnstyledLocation(item, this._settings)
             ? NO_EFFECTS
             : elementEffects(this._settings, place);
         item._taskbarStateEffects = effects;
@@ -657,7 +658,8 @@ export class TaskbarAppearanceController {
         // The host of the layers paints them in the shape of the layer of the
         // state, so they show also while that layer is faded out at rest.
         syncStyleEffects(item._taskbarHighlightHost, attention ? NO_EFFECTS : effects, target);
-        if (item._taskbarIcon)
+        // The picture of a minimized window is no icon and takes no icon shadow.
+        if (item._taskbarIcon && !item._taskbarApp?._simpleTaskbarMinimizedWindow)
             syncContentShadows(item._taskbarIcon, {iconShadow: effects.iconShadow});
         if (item._taskbarIcon instanceof TaskbarAppFolderIcon)
             item._taskbarIcon.setIconShadow(effects.iconShadow);
@@ -857,7 +859,7 @@ export class TaskbarAppearanceController {
 
     _colorSourceApp(item) {
         const app = item._taskbarApp;
-        return app._simpleTaskbarAppFolder
+        return app._simpleTaskbarAppFolder || app._simpleTaskbarMinimizedWindow
             ? app.iconApp() ?? app
             : app;
     }

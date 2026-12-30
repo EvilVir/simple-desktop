@@ -35,5 +35,19 @@ export class WindowPreviewMenu extends PopupMenu.PopupMenu {
         this.previewCloseLayer = undefined;
         this.previewCloseSyncs = undefined;
         this.previewQueueCloseSync = undefined;
+        // Whether the box animates out with an animation of its own, whose
+        // end destroys the menu.
+        this.previewLeaving = false;
+    }
+
+    // GNOME closes the menu again when its button leaves the screen. Its
+    // close stops the animation of the box and then eases the box, which the
+    // end of the animation has destroyed by then: here the end is all.
+    close(params) {
+        if (!this.previewLeaving)
+            return super.close(params);
+
+        this.actor.remove_all_transitions();
+        return true;
     }
 }

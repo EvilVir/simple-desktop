@@ -790,6 +790,27 @@ undrawn_windows() {
     check "$(js peek_windows_xp_1)"
     kill "$calculator"
     wait "$calculator" 2>/dev/null || :
+    # The box went on easing after its own animation had ended and destroyed it.
+    test "Check that a window preview that animates out takes another close"
+    check 'const previews = ext._core.windowPreviews;
+        const {item} = global.testUndrawn;
+        const animations = imports.gi.St.Settings.get();
+        const inhibited = !animations.enable_animations;
+        if (inhibited)
+            animations.uninhibit_animations();
+        ext._settings.set_string("window-preview-animation", "fade");
+        try {
+            previews._refresh(item);
+            const menu = previews.previewMenu(item._taskbarButton);
+            previews.hide(true);
+            const leaving = previews._closingPreviewMenus.has(menu);
+            menu.close();
+            return (leaving && !previews._closingPreviewMenus.size) || String(leaving);
+        } finally {
+            ext._settings.reset("window-preview-animation");
+            if (inhibited)
+                animations.inhibit_animations();
+        }'
     check 'const state = global.testUndrawn;
         ext._core.windowPreviews.hide();
         state.pointer.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), 640, 360);

@@ -122,7 +122,8 @@ app_button_states() {
     check_async 'return await global.testAppStates.ready();' 60
     for name in "focused transparency" "focused border from the icon" "focused hover background from the icon" \
         "focused hover border" "open border" "hover border off" "attention border off" "unstyled attention" \
-        "parked colour" "hover switch off" "focused indicator only" "focused indicator without highlight"; do
+        "parked colour" "hover switch off" "focused indicator only" "focused indicator without highlight" \
+        "locations"; do
         echo "$name"
         check_async "return await global.testAppStates.check(\"$name\");" 60
     done
