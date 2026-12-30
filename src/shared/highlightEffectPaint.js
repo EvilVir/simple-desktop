@@ -1061,8 +1061,12 @@ function removeMaterial(layer, material = materials.get(layer)) {
     const current = materials.get(layer) === material;
     if (current)
         materials.delete(layer);
-    else
+    else if (leavingMaterials.get(layer) === material)
         leavingMaterials.delete(layer);
+    else
+        // Without a fade, setActive already removed it through changed.
+        // Releasing its redirects twice would restore the bar's cache.
+        return;
     layer.disconnectObject(material);
     material.effect.changed = null;
     leaveRepairs(material.effect);

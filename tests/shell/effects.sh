@@ -1416,6 +1416,8 @@ acrylic_set_surfaces() {
             check_async "return await global.testAcrylicSurfaces.check(\"$surface\");"
         done
     done
+    test "Check that removing a highlight keeps the Acrylic bar on the stage"
+    check_async "$(js acrylic_set_surfaces_2)"
     # A tooltip follows a magnified icon by translation in each frame; its
     # material copies what is behind it where it is drawn now.
     test "Check that the Acrylic of a tooltip shows what is behind it where it moves"

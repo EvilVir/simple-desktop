@@ -17,6 +17,7 @@ No user-confirmed regression tests recorded yet.
 - An icon the pointer only passes shows no tooltip, on the bar and in a folder popup (user video 2026-12-28) — `tests/shell/taskbar.sh:tooltip_follow`.
 - Dragging a tray icon to the bar and back never leaves a grab: the desktop takes clicks after a drop, a return drop and Escape (desktop freeze on Shell 51, 2026-12-29) — `tests/shell/tray.sh:tray_drag`.
 - Leaving Windows XP mode with an icon in the tray drawer keeps Shell running: `src/overflow/trayOverflowController.js:_stash` restyles an icon only once it is out of the drawer, whatever the mode setting says. Guarded by `tests/shell/tray.sh:tray_windows_xp`.
+- Removing a button highlight without a fade keeps the Acrylic bar sampling the stage until the bar releases its own cache hold — `tests/shell/js/acrylic_set_surfaces_2.js`.
 
 ## Decisions
 
