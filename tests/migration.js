@@ -2361,6 +2361,23 @@ for (const id of ['appButtons-buttons-hover', 'otherButtons-buttons-hover', 'win
         bordered(SET_PARTS_REVISION, border('dominant', 50)).length !== 3)
         throw new Error('The replaced values of Dark Acrylic do not follow the set, or a chosen one went');
 
+    // The values Dark Acrylic took from the user (2026-12-30) leave no change
+    // where they are stored, nor does the gray they had given the focused app,
+    // which is full color now; another luminosity stays.
+    const taken = luminosity => {
+        const own = value => ({own: {highlightEffect: {id: 'acrylic', options: {blurStrength: 100, luminosity: value, grain: 0}}}});
+        const text = JSON.stringify({version: 2, sets: {}, builtinSets: {darkAcrylic: {...changes({
+            'taskbar-bar-normal': {own: {...own(0).own, background: {source: 'custom', color: 'rgb(0,0,0)', transparency: 20,
+                gradient: {enabled: false, source: 'custom', color: 'rgba(0,0,0,0.651)', angle: 180, midpoint: 5}}}},
+            'appButtons-buttons-hover': own(0), 'appButtons-buttons-active': own(luminosity),
+            'trayPopups-popups-normal': {own: {'tray-overflow-menu-icon-size': 18}},
+        }), partsRevision: 15}}});
+        const effect = librarySet(parseLibrary(text), dark).styles['appButtons-buttons-active'].highlightEffect;
+        return [isBuiltinSetChanged(parseLibrary(text), dark), effect.options.saturation];
+    };
+    if (!sameJson([100, 90].map(taken), [[false, 100], [true, 10]]))
+        throw new Error(`The new values of Dark Acrylic left ${JSON.stringify([100, 90].map(taken))}`);
+
     // The navy shadows the user had set in Light Acrylic follow the one black
     // shadow of the set (2026-12-29); any other shadow stays.
     const shaded = transparency => {
